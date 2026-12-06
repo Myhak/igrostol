@@ -15,8 +15,8 @@
     "paper": "#E8E2D2",
     "muted": "#9B968A",
     "accent": "#AD3D23",
-    "title-font": "Dela Gothic One, sans-serif",
-    "body-font": "Rubik, sans-serif"
+    "title-font": "'Dela Gothic One', 'Impact', 'Arial Black', sans-serif",
+    "body-font": "'Rubik', Arial, sans-serif"
   },
   "expansions": [
     {
@@ -471,11 +471,15 @@
   "showExpansions": false,
   "allowFanCharacters": true,
   "showCharacterSource": true,
-  "designVersion": 1,
+  "designVersion": 2,
   "visual": {
     "style": "comic",
     "artifact": "Турнирный разворот",
-    "caption": "Турнирный разворот",
-    "mark": "M17 26L56 21 53 6 77 17 95 5 102 20 143 17 125 41 150 51 126 67 142 91 106 88 100 106 81 92 59 105 54 87 19 90 35 65 10 54 34 43ZM90 24L52 64H76L68 93 111 50H86Z"
+    "mark": "M17 26L56 21 53 6 77 17 95 5 102 20 143 17 125 41 150 51 126 67 142 91 106 88 100 106 81 92 59 105 54 87 19 90 35 65 10 54 34 43ZM90 24L52 64H76L68 93 111 50H86Z",
+    "id": "unmatched",
+    "copy": {
+      "header": "Выпуск #01 · панель боя",
+      "save": "Записать бой"
+    }
   }
 }

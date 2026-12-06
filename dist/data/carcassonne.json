@@ -15,8 +15,8 @@
     "paper": "#E2D9C2",
     "muted": "#98A283",
     "accent": "#944428",
-    "title-font": "Cormorant Unicase, serif",
-    "body-font": "Alegreya, serif"
+    "title-font": "'Cormorant Unicase', Georgia, serif",
+    "body-font": "'Alegreya', Georgia, serif"
   },
   "expansions": [
     {
@@ -195,11 +195,15 @@
     }
   ],
   "note": "Цвета фишек доступны как справочник. Для записи матча достаточно имён и очков.",
-  "designVersion": 1,
+  "designVersion": 2,
   "visual": {
     "style": "cadastre",
     "artifact": "Кадастровая книга",
-    "caption": "Кадастровая книга · округ Каркассон",
-    "mark": "M18 29L54 19 98 29 143 19V89L100 100 56 90 18 98ZM54 19L56 90M98 29L100 100M20 70Q43 48 60 64T102 70T142 48M73 53V38H80V43H86V38H93V53ZM28 36L43 31M26 45L43 40M30 84L45 80M111 81L132 75M112 88L132 82"
+    "mark": "M18 29L54 19 98 29 143 19V89L100 100 56 90 18 98ZM54 19L56 90M98 29L100 100M20 70Q43 48 60 64T102 70T142 48M73 53V38H80V43H86V38H93V53ZM28 36L43 31M26 45L43 40M30 84L45 80M111 81L132 75M112 88L132 82",
+    "id": "carcassonne",
+    "copy": {
+      "header": "Кадастровая книга · округ Каркассон",
+      "save": "Записать владения"
+    }
   }
 }

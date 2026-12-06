@@ -22,7 +22,7 @@ test('Латиница и кириллица всех шрифтов досту�
  for(const name of JSON.parse(read('data/index.json'))){
   const game=JSON.parse(read('data/'+name+'.json'))
   for(const key of ['title-font','body-font']){
-   const family=game.theme[key].split(',')[0]
+   const family=game.theme[key].split(',')[0].replace(/^'|'$/g,'')
    const faces=Array.from(css.matchAll(/@font-face\s*\{[^}]+\}/g),match=>match[0]).filter(face=>face.includes("font-family: '"+family+"'"))
    assert.ok(faces.some(face=>face.includes('U+0301, U+0400-045F')),family+' · кириллица')
    assert.ok(faces.some(face=>face.includes('U+0000-00FF')),family+' · латиница')

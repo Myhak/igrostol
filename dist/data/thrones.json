@@ -15,8 +15,8 @@
     "paper": "#DFD5C3",
     "muted": "#9E9487",
     "accent": "#7D232A",
-    "title-font": "Cormorant SC, serif",
-    "body-font": "PT Serif, serif"
+    "title-font": "'Cormorant SC', 'Times New Roman', Georgia, serif",
+    "body-font": "'PT Serif', Georgia, serif"
   },
   "expansions": [
     {
@@ -285,12 +285,20 @@
       "description": "Если за Таргариенов играет участник, после колод I–III откройте одну карту «Вестероса IV»."
     }
   ],
-  "designVersion": 1,
+  "designVersion": 2,
   "visual": {
     "style": "citadel",
     "artifact": "Хроника Цитадели",
-    "caption": "Хроника Цитадели",
     "mark": "M28 34Q54 30 80 45Q106 30 132 34V85Q104 81 80 96Q57 81 28 85ZM80 45V96M35 32V23Q57 21 80 40Q103 21 125 23V32M39 54Q59 52 70 62M39 69Q55 67 70 76M90 62Q105 52 121 54M90 76Q105 67 121 69M77 21L80 15 83 21 80 27Z",
-    "draw": "Сломать печать"
+    "id": "game-of-thrones",
+    "copy": {
+      "header": "Хроника Цитадели",
+      "draw": "Сломать печать",
+      "next": "Принять нового ворона",
+      "log": "Открытые свитки",
+      "emptyLog": "Ни один свиток ещё не подшит.",
+      "decks": "Свитки",
+      "entry": "Свиток"
+    }
   }
 }

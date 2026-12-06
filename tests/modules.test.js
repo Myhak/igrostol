@@ -109,3 +109,20 @@ test('Пять цветов каждой темы покрывают контр�
   }
  }
 })
+
+test('Девять data-theme используют компактные SVG и контраст основного текста от 9:1',async()=>{
+ const {themeId,themedTokens,contrast}=await import('../dist/ui/design.js')
+ const expected=['zombicide-white-death','zombicide-undead-or-alive','game-of-thrones','star-wars-outer-rim','unfathomable','unmatched','intent-to-kill','carcassonne','munchkin']
+ const css=readFileSync(new URL('../dist/themes.css',import.meta.url),'utf8')
+ for(const [index,g] of games.entries()){
+  const id=themeId(g)
+  assert.equal(id,expected[index])
+  assert.ok(css.includes('[data-theme="'+id+'"]'),id)
+  const tokens=themedTokens(g)
+  assert.ok(contrast(tokens['text-on-card'],tokens['bg-card'])>=9,id+' · карта')
+  assert.ok(contrast(tokens['text-on-dark'],tokens['bg-table'])>=9,id+' · стол')
+  const textures=['table-bg-image','card-bg-image','tex-heraldic-corner'].flatMap(key=>[...tokens[key].matchAll(/data:image\/svg\+xml,[^"]+/g)])
+  assert.ok(textures.length>=2,id)
+  for(const [uri] of textures)assert.ok(Buffer.byteLength(uri)<600,id+' · '+Buffer.byteLength(uri))
+ }
+})

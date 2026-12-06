@@ -1,3 +1,4 @@
+import {copy as themeCopy} from './design.js'
 import {ctx,$,on,btn,ib,e,i,uid,today,fmt,modal,change,confirmAction,guard,heading,banner,extras,field,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,art,draft} from './common.js'
 import {total,scored,filterMatches,stats} from '../engine/records.js'
 import {limit} from '../engine/config.js'
@@ -18,14 +19,14 @@ export function matchForm(g){
  ${field('Дата партии','date',d.date,'date','required')}${extras(g,d.extras)}
  ${g.allowFanCharacters===true?btn('fan','Фановый персонаж','plus'):''}${sources(g)}
  </section></div><section class="panel stack"><h2>Игроки и результат</h2>${namesList()}
- ${d.players.map((p,j)=>`<fieldset class="participant"><legend>${g.visual?.style==='comic'?'<span class="panel-index">#'+String(j+1).padStart(2,'0')+'</span>':''}Игрок ${j+1}</legend>
+ ${d.players.map((p,j)=>`<fieldset class="participant bg-card"><legend>${g.visual?.style==='comic'?'<span class="panel-index">#'+String(j+1).padStart(2,'0')+'</span>':''}Игрок ${j+1}</legend>
  ${field('Имя или профиль','p'+j,p.name,'text','list="names" required maxlength="80"')}
  ${g.characters?select(g.showCharacterSource===false?'Роль':'Персонаж','a'+j,opt('',g.showCharacterSource===false?'Выберите роль':'Выберите персонажа')+g.roster.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(r=>opt(r.id,g.showCharacterSource===false?r.name:r.name+' · '+r.source,p.actor===r.id)).join(''),'required'):''}
  ${scores(g)?'<div class="fields">'+g.scores.map((n,k)=>field(n,'s'+j+'-'+k,p.points[k]??'','number','step="1" placeholder="0"')).join('')+'</div><strong class="total"></strong>':check('Победитель','w'+j,'1',p.win)}
  ${d.players.length>g.players.min?btn('removeSeat','Убрать игрока','minus','subtle',j):''}</fieldset>`).join('')}
  <button type="button" data-do="addSeat" ${d.players.length>=limit(g,d.extras)?'disabled':''}>Добавить игрока</button>
  <p class="muted">${scores(g)?'Пустое поле считается нулём. При равном лучшем счёте победят все лидеры.':'Отметьте одного или нескольких победителей.'}</p>
- ${submit('Сохранить матч')}</section></form>`
+ ${submit(themeCopy(g,'save','Сохранить матч'))}</section></form>`
 }
 export function updateMatch(){
  const form=$('#match');if(!form)return

@@ -1,14 +1,41 @@
 /* Each book uses its five catalog colors. Surface colors and foregrounds are
    assigned as pairs so moving a form from the table to paper keeps its contrast. */
-.theme-frost { --book-track:.04em; --book-transform:uppercase; }
-.theme-western { --book-track:.085em; --book-transform:uppercase; }
-.theme-citadel { --book-track:.055em; }
-.theme-terminal { --book-track:.065em; --book-transform:uppercase; }
-.theme-logbook { --book-weight:400; --book-track:.015em; }
-.theme-comic { --book-weight:400; --book-track:-.01em; --book-transform:uppercase; }
-.theme-archive { --book-track:.035em; --book-transform:uppercase; }
-.theme-cadastre { --book-track:.055em; }
-.theme-dungeon { --book-weight:400; --book-track:.025em; }
+[data-theme="zombicide-white-death"] {
+ --book-track:.04em; --book-transform:uppercase; --display-leading:1.1;
+ --body-tracking:.01em; --body-leading:1.45; --radius-panel:0px;
+}
+[data-theme="zombicide-undead-or-alive"] {
+ --book-track:.12em; --book-transform:uppercase; --display-leading:1.12;
+ --body-tracking:.01em; --body-leading:1.48; --radius-panel:2px;
+}
+[data-theme="game-of-thrones"] {
+ --book-track:.09em; --display-leading:1.15; --body-tracking:.01em;
+ --body-leading:1.5; --radius-panel:0px;
+}
+[data-theme="star-wars-outer-rim"] {
+ --book-track:.1em; --book-transform:uppercase; --display-leading:1.15;
+ --body-tracking:.02em; --body-leading:1.45; --radius-panel:2px;
+}
+[data-theme="unfathomable"] {
+ --book-weight:400; --book-track:.02em; --display-leading:1.15;
+ --body-tracking:.01em; --body-leading:1.55; --radius-panel:2px;
+}
+[data-theme="unmatched"] {
+ --book-weight:400; --book-track:-.01em; --book-transform:uppercase;
+ --display-leading:1.08; --body-leading:1.4; --radius-panel:0px;
+}
+[data-theme="intent-to-kill"] {
+ --book-track:.02em; --book-transform:uppercase; --display-leading:1.02;
+ --body-leading:1.5; --radius-panel:1px;
+}
+[data-theme="carcassonne"] {
+ --book-track:.06em; --display-leading:1.15; --body-tracking:.01em;
+ --body-leading:1.5; --radius-panel:2px;
+}
+[data-theme="munchkin"] {
+ --book-weight:400; --book-track:.03em; --display-leading:1.15;
+ --body-tracking:.01em; --body-leading:1.45; --radius-panel:2px;
+}
 
 body.neutral { background:var(--bg) url(assets/table.svg); }
 .library-title { padding-bottom:21px; border-bottom:1px solid var(--edge); }
@@ -43,7 +70,7 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  position:absolute;
  inset:8px;
  border:1px solid var(--muted);
- background:var(--table-pattern) top right;
+ background:var(--table-bg-image) top right;
  color:var(--muted);
  pointer-events:none;
 }
@@ -73,7 +100,7 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  text-transform:uppercase;
 }
 .book-cover .caption strong {
- font:var(--book-weight,700) clamp(1.38rem,2.4vw,2.05rem)/1.07 var(--title-font);
+ font:var(--book-weight,700) clamp(1.38rem,2.4vw,2.05rem)/var(--display-leading,1.1) var(--font-display);
  letter-spacing:var(--book-track,0);
  text-transform:var(--book-transform,none);
 }
@@ -88,13 +115,13 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  color:var(--accent-ink);
  border-radius:2px;
 }
-.book-cover.theme-western .cover-emblem { border:4px double var(--muted); border-radius:50% 50% 0 0 / 11% 11% 0 0; }
-.book-cover.theme-citadel .cover-emblem, .book-cover.theme-cadastre .cover-emblem { border:4px double var(--muted); }
-.book-cover.theme-logbook .cover-mark { inline-size:clamp(7.8rem,14vw,10rem); }
-.book-cover.theme-archive .cover-emblem { inset:17px 8px 8px; border-top-width:4px; }
-.book-cover.theme-comic { border-width:3px; border-radius:0; }
-.book-cover.theme-comic .cover-mark { transform:rotate(-8deg); }
-.book-cover.theme-dungeon .cover-emblem { transform:rotate(-.7deg); }
+.book-cover[data-theme="zombicide-undead-or-alive"] .cover-emblem { border:4px double var(--muted); border-radius:50% 50% 0 0 / 11% 11% 0 0; }
+.book-cover[data-theme="game-of-thrones"] .cover-emblem, .book-cover[data-theme="carcassonne"] .cover-emblem { border:4px double var(--muted); }
+.book-cover[data-theme="unfathomable"] .cover-mark { inline-size:clamp(7.8rem,14vw,10rem); }
+.book-cover[data-theme="intent-to-kill"] .cover-emblem { inset:17px 8px 8px; border-top-width:4px; }
+.book-cover[data-theme="unmatched"] { border-width:3px; border-radius:0; }
+.book-cover[data-theme="unmatched"] .cover-mark { transform:rotate(-8deg); }
+.book-cover[data-theme="munchkin"] .cover-emblem { transform:rotate(-.7deg); }
 @media(hover:hover) {
  .book-cover:hover:not(:disabled) { filter:none; border-color:var(--paper); }
  .book-cover:hover .cover-mark { color:var(--paper); }
@@ -119,39 +146,53 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  --veil:var(--bg);
  --shadow:var(--bg);
  --danger:var(--panel-accent);
- color:var(--text);
- background:var(--bg) var(--table-pattern);
- font-family:var(--body-font);
+ color:var(--text-on-dark);
+ background:var(--bg-table) var(--table-bg-image);
+ font-family:var(--font-body);
  font-variant-numeric:tabular-nums;
- line-height:1.48;
+ line-height:var(--body-leading,1.48);
+ letter-spacing:var(--body-tracking,0);
 }
-.diegetic :is(h1,h2,h3,legend,.badge,.artifact-caption) {
+.diegetic :is(h1,h2,h3,legend,.badge) {
  font-family:var(--title-font);
  font-weight:var(--book-weight,700);
  letter-spacing:var(--book-track,0);
  text-transform:var(--book-transform,none);
 }
-.diegetic h1 { font-size:clamp(2rem,4vw,3.8rem); line-height:1.06; overflow-wrap:anywhere; }
-.diegetic .artifact-caption {
- color:var(--text);
- background:var(--surface);
- border-inline-start:3px solid var(--accent);
- padding:.22rem .55rem;
- margin-top:.5rem;
- width:fit-content;
- font-size:clamp(.95rem,1.9vw,1.25rem);
+.diegetic .bg-header {
+ position:relative;
+ border:1px solid var(--border-subtle);
+ border-inline-start:4px solid var(--accent);
+ background:var(--bg-table);
+ padding:12px clamp(14px,2.8vw,26px) 18px;
 }
+.diegetic .bg-header__title {
+ font-size:clamp(1.85rem,3.7vw,3.45rem);
+ line-height:var(--display-leading,1.1);
+ color:var(--text-on-dark);
+ overflow-wrap:anywhere;
+}
+.diegetic .bg-header__meta { font-family:var(--font-body); margin-block-start:9px; }
+.diegetic .bg-btn-action {
+ font-family:var(--font-display);
+ font-weight:var(--book-weight,700);
+ text-transform:var(--book-transform,none);
+ line-height:var(--display-leading,1.1);
+ letter-spacing:var(--book-track,0);
+ font-size:1.05rem;
+}
+
 .diegetic :is(a,summary,.crumb,.subtle,.link,.winner,.bar nav [aria-current],.tools [aria-current],.panel-head h2 svg) { color:var(--link-ink); }
 .diegetic :is(.muted,small,.timing,.counts,.subtitle,.log div,input::placeholder,textarea::placeholder,.bar nav button:not([aria-current])) { color:var(--secondary); }
 .diegetic .bar { font-family:var(--body-font); }
 .diegetic .brand img { display:none; }
 .diegetic .brand svg { color:var(--paper); }
 .diegetic :focus-visible { outline:3px solid var(--text); outline-offset:3px; }
-.diegetic :is(.panel,dialog,.banner) { border-radius:2px; box-shadow:none; border:1px solid var(--edge); }
+.diegetic :is(.panel,dialog,.banner) { border-radius:var(--radius-panel); box-shadow:none; border:1px solid var(--edge); }
 .diegetic :is(input,textarea,select,output) { background:var(--surface); color:var(--text); border-color:var(--edge); border-radius:2px; }
 .diegetic select { appearance:auto; background-image:none; padding-inline-end:12px; }
 .diegetic input[type="checkbox"] { accent-color:var(--accent); }
-.diegetic :is(button,.modal-body>a) { border-radius:2px; color:var(--text); background:var(--surface); filter:none; }
+.diegetic :is(button,.modal-body>a) { border-radius:var(--radius-panel); color:var(--text); background:var(--surface); filter:none; }
 .diegetic :is(.icon,.crumb,.subtle,.link,.row,.editrow button,.matchrow,.bar nav button,button.brand) { background:transparent; color:var(--text); }
 .diegetic :is(.primary,.admin-tabs [aria-pressed=true],.filters [aria-pressed=true]) {
  background:var(--accent); border-color:var(--accent); color:var(--accent-ink);
@@ -178,14 +219,16 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  position:relative;
  min-height:170px;
  height:clamp(180px,23vw,300px);
- background:var(--paper) var(--paper-pattern);
+ background:var(--paper) var(--card-bg-image);
  color:var(--paper-accent);
  border:5px double var(--ink);
 }
 .diegetic .banner-mark { width:min(52%,235px); height:86%; }
 
 /* Paper artifacts keep a dark foreground even within a dark table. */
-.diegetic :is(.face,#match .participant,.theme-dungeon .people .panel) {
+.diegetic .face,
+.diegetic #match .participant,
+.diegetic[data-theme="munchkin"] .people .panel {
  --text:var(--ink);
  --surface:var(--paper);
  --secondary:var(--ink);
@@ -204,10 +247,11 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  box-shadow:none;
  min-height:clamp(285px,34vw,395px);
  padding:clamp(17px,3vw,32px);
- background:var(--paper);
- color:var(--text);
+ background:var(--bg-card);
+ color:var(--text-on-card);
 }
-.diegetic .face::before { background:var(--paper-pattern); z-index:-1; }
+.diegetic .face::before { background:var(--card-bg-image); z-index:-1; }
+.diegetic[data-theme="zombicide-white-death"] .face::before { background-repeat:repeat-x,repeat; }
 .diegetic .face .ornament {
  inset:7px;
  border:1px solid var(--ink);
@@ -224,9 +268,9 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
 }
 .diegetic .empty { align-items:center; gap:9px; text-align:center; }
 .diegetic .empty-mark { width:175px; height:120px; color:var(--paper-accent); }
-.diegetic .face .copy { margin:0; padding:12px 0 0; color:var(--text); text-shadow:none; }
+.diegetic .face .copy { margin:0; padding:12px 0 0; background:var(--bg-card); color:var(--text); text-shadow:none; }
 .diegetic .face h2 {
- font:var(--book-weight,700) clamp(1.95rem,4.7vw,3.4rem)/1.08 var(--title-font);
+ font:var(--book-weight,700) clamp(1.95rem,4.7vw,3.4rem)/var(--display-leading,1.1) var(--font-display);
  color:var(--text);
  text-shadow:none;
  letter-spacing:var(--book-track,0);
@@ -237,14 +281,15 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  align-self:center;
  order:-2;
  inset:auto;
- border:2px solid currentColor;
- padding:3px 10px;
- background:var(--paper);
- color:var(--paper-accent);
+ border:1px solid currentColor;
+ padding:4px 11px;
+ background:var(--accent);
+ color:var(--accent-contrast);
  font-size:.95rem;
  border-radius:0;
 }
-.diegetic .badge svg,.diegetic .scale { color:var(--paper-accent); }
+.diegetic .badge svg { color:inherit; }
+.diegetic .scale { color:var(--paper-accent); }
 .diegetic .divider { color:var(--ink); }
 .diegetic .divider::before,.diegetic .divider::after { background:currentColor; }
 .diegetic .divider b { background:var(--accent); box-shadow:none; }
@@ -256,30 +301,23 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
 .diegetic dialog { max-width:min(96vw,840px); }
 .diegetic dialog::backdrop { background:color-mix(in srgb,var(--ink) 82%,transparent); backdrop-filter:none; }
 
-.theme-frost :is(.face,.banner.artifact),.theme-terminal :is(.face,.banner.artifact,.cover-emblem) {
+[data-theme="zombicide-white-death"] :is(.face,.banner.artifact),[data-theme="star-wars-outer-rim"] :is(.face,.banner.artifact,.cover-emblem) {
  clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
 }
-.theme-frost .face .badge { transform:rotate(-1.5deg); letter-spacing:.08em; }
-.theme-frost .face::after {
- position:absolute;
- inset:3px;
- border:6px dotted var(--muted);
- opacity:.4;
- pointer-events:none;
- content:"";
-}
-.theme-western .face .ornament { border:5px double var(--ink); border-radius:48% 48% 48% 48% / 5% 5% 5% 5%; }
-.theme-western .face .badge { border-inline:0; border-top-style:double; border-bottom-style:double; }
-.theme-western .face .badge::before,.theme-western .face .badge::after { content:"✦"; }
-.theme-citadel .face .ornament,.theme-cadastre .banner.artifact { border:5px double var(--ink); }
-.theme-citadel .face .badge { border:3px double var(--paper-accent); border-radius:50%; padding:8px 13px; }
-.theme-citadel .face .copy h2::first-letter {
+[data-theme="zombicide-white-death"] .face .badge { transform:rotate(-1.5deg); letter-spacing:.08em; }
+
+[data-theme="zombicide-undead-or-alive"] .face .ornament { border:5px double var(--ink); border-radius:48% 48% 48% 48% / 5% 5% 5% 5%; }
+[data-theme="zombicide-undead-or-alive"] .face .badge { border-inline:0; border-top:3px double; border-bottom:3px double; }
+[data-theme="zombicide-undead-or-alive"] .face .badge::before,[data-theme="zombicide-undead-or-alive"] .face .badge::after { content:"✦"; }
+[data-theme="game-of-thrones"] .face .ornament,[data-theme="carcassonne"] .banner.artifact { border:5px double var(--ink); }
+[data-theme="game-of-thrones"] .face .badge { border:3px double var(--accent-contrast); border-radius:50%; padding:8px 13px; }
+[data-theme="game-of-thrones"] .face :is(.effect,.bg-card__title)::first-letter {
  border:1px solid var(--accent);
  color:var(--paper-accent);
  padding-inline:.08em;
  font-size:1.33em;
 }
-.diegetic.theme-terminal .face {
+.diegetic[data-theme="star-wars-outer-rim"] .face {
  --surface:var(--panel);
  --text:var(--paper);
  --secondary:var(--panel-muted);
@@ -288,43 +326,42 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  background:var(--panel);
  font-feature-settings:"zero";
 }
-.theme-terminal :is(.face,.banner.artifact) { clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px); }
-.theme-terminal .face::before { background:var(--table-pattern); }
-.theme-terminal .face .ornament { border-color:var(--muted); }
-.theme-terminal .face .badge { background:var(--panel); }
-.theme-terminal .divider { color:var(--muted); }
-.diegetic.theme-terminal .banner.artifact { background:var(--panel) var(--table-pattern); color:var(--accent); border-color:var(--muted); }
-.theme-logbook .face { padding-left:clamp(28px,6vw,74px); }
-.theme-logbook .face .ornament { border-left:3px double var(--accent); inset-inline-start:23px; }
-.theme-logbook .face .badge { border:0; font-size:1.55rem; }
-.theme-logbook .face .effect { line-height:1.55; }
-.diegetic.theme-comic :is(.banner.artifact,.participant) { border:3px solid var(--ink); border-radius:0; box-shadow:4px 4px 0 var(--ink); }
-.diegetic.theme-comic .participant legend { color:var(--paper); background:var(--ink); padding:4px 7px; }
-.theme-comic .panel-index { margin-inline-end:.65em; color:var(--accent-ink); background:var(--accent); padding-inline:5px; }
-.diegetic.theme-archive .banner.artifact { border-width:9px 9px 26px; border-style:solid; border-color:var(--paper); background-color:var(--panel); color:var(--paper); }
-.theme-archive .archive-stamp {
+[data-theme="star-wars-outer-rim"] :is(.face,.banner.artifact) { clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px); }
+[data-theme="star-wars-outer-rim"] .face::before { background:var(--card-bg-image); }
+[data-theme="star-wars-outer-rim"] .face .ornament { border-color:var(--muted); }
+[data-theme="star-wars-outer-rim"] .bg-card__footer { background:var(--panel); color:var(--paper); }
+[data-theme="star-wars-outer-rim"] .divider { color:var(--muted); }
+.diegetic[data-theme="star-wars-outer-rim"] .banner.artifact { background:var(--panel) var(--table-bg-image); color:var(--accent); border-color:var(--muted); }
+[data-theme="unfathomable"] .face { padding-left:clamp(28px,6vw,74px); }
+[data-theme="unfathomable"] .face .ornament { border-left:3px double var(--accent); inset-inline-start:23px; }
+[data-theme="unfathomable"] .face .badge { border:0; font-size:1.55rem; }
+[data-theme="unfathomable"] .face .effect { line-height:1.55; }
+.diegetic[data-theme="unmatched"] :is(.banner.artifact,.participant) { border:3px solid var(--ink); border-radius:0; box-shadow:4px 4px 0 var(--ink); }
+.diegetic[data-theme="unmatched"] .participant legend { color:var(--paper); background:var(--ink); padding:4px 7px; }
+[data-theme="unmatched"] .panel-index { margin-inline-end:.65em; color:var(--accent-ink); background:var(--accent); padding-inline:5px; }
+.diegetic[data-theme="intent-to-kill"] .banner.artifact { border-width:8px 8px 22px; border-style:solid; border-color:var(--paper); background-color:var(--panel); color:var(--paper); }
+[data-theme="intent-to-kill"] .archive-stamp {
  position:absolute; bottom:0; right:6px; border:2px solid currentColor;
- background:var(--paper); color:var(--paper-accent); transform:rotate(-7deg);
+ background:var(--paper); color:var(--paper-accent); transform:rotate(-3deg);
  font:800 1.65rem/.95 var(--title-font); text-transform:uppercase; padding:4px 8px;
 }
-.theme-archive .artifact-caption { border:1px solid var(--edge); border-bottom:3px solid var(--accent); padding-inline:14px; }
-.diegetic.theme-cadastre .participant { border:4px double var(--ink); }
-.diegetic.theme-cadastre .participant .total::before { content:"❧ "; color:var(--paper-accent); }
-.diegetic.theme-cadastre .participant legend { background:var(--paper); }
-.diegetic.theme-dungeon .people .panel {
+
+.diegetic[data-theme="carcassonne"] .participant { border:4px double var(--ink); }
+.diegetic[data-theme="carcassonne"] .participant .total::before { content:"❧ "; color:var(--paper-accent); }
+.diegetic[data-theme="carcassonne"] .participant legend { background:var(--paper); }
+.diegetic[data-theme="munchkin"] .people .panel {
  border:2px solid var(--ink);
  outline:1px solid var(--muted);
- background:var(--paper) var(--paper-pattern);
+ background:var(--paper) var(--card-bg-image);
  box-shadow:4px 4px 0 var(--muted);
 }
-.theme-dungeon .person span { border:2px solid var(--ink); background:var(--paper); }
-.theme-dungeon .counter-level button:not(.icon),.theme-dungeon .counter-power button:not(.icon) {
+[data-theme="munchkin"] .person span { border:2px solid var(--ink); background:var(--paper); }
+[data-theme="munchkin"] .counter-level button:not(.icon),[data-theme="munchkin"] .counter-power button:not(.icon) {
  border:2px solid var(--ink); background:var(--paper); color:var(--paper-accent);
- min-height:44px;
  font-family:var(--title-font);
  clip-path:polygon(0 1px,100% 0,98% 90%,46% 100%,0 91%);
 }
-.theme-dungeon button:active:not(:disabled) { transform:translateY(2px); }
+
 
 @media(hover:hover) {
  .diegetic button:hover:not(:disabled) { filter:none; box-shadow:inset 0 0 0 1px currentColor; }
@@ -341,38 +378,28 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  .book-cover .caption strong { font-size:1.58rem; }
  .book-cover .cover-emblem { inset:7px; }
  .diegetic .decks { padding:11px; }
- .diegetic .artifact-caption { font-size:.99rem; }
+
 }
 @media (max-height:540px) and (orientation:landscape) {
  .diegetic .face { min-height:220px; }
  .diegetic .face-mark,.diegetic .empty-mark { height:58px; }
 }
 @media (prefers-reduced-motion:no-preference) {
- .diegetic.theme-frost { animation:table-drift 85s linear infinite; }
- .diegetic.theme-western { animation:table-drift 130s linear infinite; }
- .theme-terminal .face-mark { animation:glimpse 11s linear infinite; }
- .theme-logbook .banner-mark { animation:tide 12s ease-in-out infinite; }
- .theme-archive .banner.artifact { animation:film 9s steps(2,end) infinite; }
- .theme-comic .participant:focus-within { animation:halftone .24s steps(2,end) 1; }
+ .diegetic[data-theme="zombicide-white-death"] { animation:table-drift 85s linear infinite; }
+ [data-theme="star-wars-outer-rim"] .face-mark { animation:glimpse 11s linear infinite; }
+ [data-theme="unfathomable"] .banner-mark { animation:tide 12s ease-in-out infinite; }
+ [data-theme="unmatched"] .participant:focus-within { animation:halftone .24s steps(2,end) 1; }
+ [data-theme="munchkin"] .bg-btn-action:active:not(:disabled) { transform:translateY(2px); }
+ @keyframes table-drift { to { background-position:120px 120px; } }
+ @keyframes glimpse { 0%,100%,94%,97% { opacity:1; } 95%,98% { opacity:.78; } }
+ @keyframes tide { 0%,100% { transform:translateY(0); } 50% { transform:translateY(3px); } }
+ @keyframes halftone { to { background-position:8px 8px; } }
 }
-@keyframes table-drift { to { background-position:160px 120px; } }
-@keyframes glimpse { 0%,100%,94%,97% { opacity:1; } 95%,98% { opacity:.78; } }
-@keyframes tide { 0%,100% { transform:translateY(0); } 50% { transform:translateY(3px); } }
-@keyframes film { 99% { background-position:0 0; } 100% { background-position:1px 2px; } }
-@keyframes halftone { to { background-position:8px 8px; } }
 @media (prefers-reduced-motion:reduce) {
  *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
- .theme-dungeon button:active:not(:disabled) { transform:none; }
+
 }
-.diegetic .folio {
- position:absolute;
- right:20px;
- bottom:12px;
- color:var(--text);
- font-size:.86rem;
-}
-.theme-citadel .face:has(.folio) { padding-bottom:40px; }
-.theme-logbook .watch-entry {
+[data-theme="unfathomable"] .watch-entry {
  position:absolute;
  inset:auto 12px 10px;
  background:var(--paper);
@@ -380,15 +407,45 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  font-size:.87rem;
  text-align:center;
 }
-.diegetic.theme-logbook .face .badge {
+.diegetic[data-theme="unfathomable"] .face .badge {
  background:var(--accent);
  color:var(--accent-ink);
  padding-inline:12px;
 }
-.theme-logbook .face .badge svg { color:inherit; }
-.diegetic.theme-comic .participant,
-.diegetic.theme-cadastre .participant { background-image:var(--paper-pattern); }
-.theme-comic .participant :is(input:not([type=checkbox]),select),
-.theme-cadastre .participant :is(input:not([type=checkbox]),select) { background:var(--paper); }
-.diegetic.theme-dungeon .counter-level button:not(.icon),
-.diegetic.theme-dungeon .counter-power button:not(.icon) { background:var(--accent); color:var(--accent-ink); }
+[data-theme="unfathomable"] .face .badge svg { color:inherit; }
+.diegetic[data-theme="unmatched"] .participant,
+.diegetic[data-theme="carcassonne"] .participant { background-image:var(--card-bg-image); }
+[data-theme="unmatched"] .participant :is(input:not([type=checkbox]),select),
+[data-theme="carcassonne"] .participant :is(input:not([type=checkbox]),select) { background:var(--paper); }
+.diegetic[data-theme="munchkin"] .counter-level button:not(.icon),
+.diegetic[data-theme="munchkin"] .counter-power button:not(.icon) { background:var(--accent); color:var(--accent-ink); }
+
+
+.diegetic .bg-card__footer {
+ display:flex;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ column-gap:16px;
+ row-gap:6px;
+ margin-top:18px;
+ padding:7px 4px 0;
+ background:var(--bg-card);
+ color:var(--text-on-card);
+ border-top:1px solid var(--text-on-card);
+ font:600 .91rem/1.35 var(--font-body);
+}
+[data-theme="game-of-thrones"] .face .ornament,
+[data-theme="carcassonne"] .banner.artifact {
+ background-image:var(--tex-heraldic-corner),var(--tex-heraldic-corner),var(--tex-heraldic-corner),var(--tex-heraldic-corner);
+ background-position:top left,top right,bottom left,bottom right;
+ background-repeat:no-repeat;
+}
+.diegetic[data-theme="munchkin"] .bg-card {
+ clip-path:polygon(0 1%,99% 0,100% 99%,1% 100%);
+ padding:21px;
+}
+.diegetic [data-do="number"] { font-variant-numeric:tabular-nums; }
+[data-theme="munchkin"] .person,[data-theme="munchkin"] .bg-tracker__label {
+ background:var(--paper);
+ color:var(--ink);
+}

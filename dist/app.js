@@ -1,4 +1,4 @@
-import {themedTokens,visualStyle,mark} from './ui/design.js'
+import {themedTokens,visualStyle,themeId,mark} from './ui/design.js'
 import {upgradeCatalog} from './data/upgrades.js'
 import {storage} from './storage/index.js'
 import {modules,parse} from './engine/config.js'
@@ -26,7 +26,7 @@ function home(){
  const active=ctx.db.sessions[g.id]||ctx.db.trackers[g.id],max=Math.max(g.players.max,...g.expansions.map(x=>x.max||0))
  const style=visualStyle(g)
  const tokens=style?Object.entries(themedTokens(g)).map(([key,value])=>'--'+key+':'+value).join(';'):''
- return `<button class="cover ${style?'book-cover theme-'+style:''}" style="${e(tokens)}" data-do="go" data-k="game/${g.id}">
+ return `<button class="cover ${style?'book-cover':''}" data-theme="${themeId(g)}" style="${e(tokens)}" data-do="go" data-k="game/${g.id}">
  ${style?`<span class="cover-emblem">${mark(g,'cover-mark')}</span>`:`<img src="${src(g.cover)}" alt="">`}
  ${active?'<span class="ongoing">В игре</span>':''}
  <span class="caption">${style?`<span class="artifact-label">${e(g.visual.artifact)}</span>`:''}<strong>${e(g.name)}</strong><span class="meta">${i('users',17)}${g.players.min===max?max:g.players.min+'–'+max}<em></em>${g.modules.map(m=>i(moduleIcon[m],17)+' '+modeLabel[m]).join(' · ')}</span></span></button>`
@@ -52,7 +52,9 @@ function render(){
  const root=document.documentElement
  root.removeAttribute('style')
  if(themed)for(const [key,value] of Object.entries(themedTokens(g)))root.style.setProperty('--'+key,value)
- document.body.className=style?'themed diegetic theme-'+style:themed?'themed':'neutral'
+ document.body.className=style?'bg-app themed diegetic':themed?'bg-app themed':'bg-app neutral'
+ if(style)document.body.setAttribute('data-theme',themeId(g))
+ else document.body.removeAttribute('data-theme')
  document.title=(gameScreen?g.name:titles[ctx.page]||'Игры')+' · Игростол'
  bar()
  if(page==='admin')table.innerHTML=admin()

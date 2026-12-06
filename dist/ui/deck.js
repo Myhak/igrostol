@@ -1,4 +1,4 @@
-import {mark,visualStyle} from './design.js'
+import {mark,visualStyle,copy as themeCopy} from './design.js'
 import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession} from '../engine/decks.js'
 import {limit,setupRules,isPhysical} from '../engine/config.js'
 import {ctx,$,table,dialog,change,modal,confirmAction,guard,notify,on,btn,ib,e,i,players,photo,art,thumbnail,heading,banner,extras,field,check,submit} from './common.js'
@@ -81,13 +81,14 @@ function details(c,choice,n,live=false){
  return `${c.effectText?'<p class="effect">'+e(c.effectText)+'</p>':''}${value?'<div class="scale">'+players(n)+' → '+e(value)+'</div>':''}
  ${c.choices?`<div class="choices">${c.choices.map((v,k)=>live?`<button data-do="choose" data-k="${k}" aria-pressed="${choice===k}"><strong>${choice===k?'✓ ':''}${e(v.title)}</strong><span>${e(v.text)}</span></button>`:choice===k?'<p><b>'+e(v.title)+'</b><br>'+e(v.text)+'</p>':'').join('')}${!live&&choice==null?'Вариант не выбран':''}</div>`:''}`
 }
-function face(d,c){
- if(!c)return `<article class="face empty"><div class="ornament"></div>${mark(ctx.game,'empty-mark')||i(d.symbol,68)}<h2>${e(d.name)}</h2><p>Откройте следующую карту</p></article>`
+function face(d,c,draws){
+ if(!c)return `<article class="face bg-card empty"><div class="ornament"></div>${mark(ctx.game,'empty-mark')||i(d.symbol,68)}<h2 class="bg-card__title">${e(d.name)}</h2></article>`
  const scan=photo(c.photo)
- return `<article class="face ${scan?'has-scan':''}">${scan?`<button class="photo-button" data-do="zoom" data-k="${e(c.photo)}" aria-label="Увеличить фото"><img src="${e(scan)}" alt="Фото карты">${i('expand')}</button>`:visualStyle(ctx.game)?mark(ctx.game,'face-mark'):`<img class="art" src="${art(c)}" alt="">`}<div class="ornament"></div>
- <div class="badge">${i(d.symbol,18)}${ctx.game.visual?.style==='western'?'Живым или мёртвым · ':''}${e(kind(c))}${c.sample?' · Пример':''}</div>
- ${ctx.game.visual?.style==='citadel'?'<p class="folio">Лист '+e(d.name.split(' ').at(-1))+'</p>':''}
- <div class="copy"><h2>${e(c.name)}</h2><div class="divider"><b></b></div>${details(c,d.choice,session().players,true)}</div></article>`
+ return `<article class="face bg-card ${scan?'has-scan':''}" data-card-type="${e(c.type)}">${scan?`<button class="photo-button" data-do="zoom" data-k="${e(c.photo)}" aria-label="Увеличить фото"><img src="${e(scan)}" alt="Фото карты">${i('expand')}</button>`:visualStyle(ctx.game)?mark(ctx.game,'face-mark'):`<img class="art" src="${art(c)}" alt="">`}<div class="ornament"></div>
+ <div class="badge bg-card__stamp">${i(d.symbol,18)}${e(themeCopy(ctx.game,'stamp',kind(c)))}${c.sample?' · Пример':''}</div>
+ <div class="copy bg-card__body"><h2 class="bg-card__title">${e(c.name)}</h2><div class="divider"><b></b></div>${details(c,d.choice,session().players,true)}</div>
+ <footer class="bg-card__footer"><span>${e(d.name)}</span><span>${e(themeCopy(ctx.game,'entry','Карта'))} ${String(draws).padStart(2,'0')}</span></footer></article>`
+
 }
 function row(v,k){
  const c=cardFor(session(),v.key)
@@ -95,15 +96,18 @@ function row(v,k){
 }
 export function deckScreen(g){
  const s=session(),d=current(s),c=cardFor(s,d.open),recent=visits(s).map((v,k)=>({v,k})).filter(x=>x.v.discarded).slice(0,5)
- const drawLabel=g.visual?.draw||'Тянуть карту'
+ const drawLabel=themeCopy(g,'draw',g.visual?.draw||'Открыть карту')
+ const nextLabel=themeCopy(g,'next','Сбросить и открыть следующую')
+ const logLabel=themeCopy(g,'log','Последние карты')
+ const blankLog=themeCopy(g,'emptyLog','Здесь появятся сброшенные карты.')
  const n=d.scenario?.count||1,draws=s.history.filter(x=>x.deck===d.id&&x.events.some(v=>v.kind==='draw')).length
  return heading(g,'',btn('count',players(s.players),'users')+ib('deckMenu','more','Параметры партии'))+`
- <div class="layout"><section class="play"><div aria-live="polite">${face(d,c)}</div>
- <div class="actions">${btn(c?'next':'draw',c?'Сбросить и тянуть следующую':drawLabel,'draw','primary')}${btn('discard','Только сбросить','discard','secondary','',c?'':'disabled')}${btn('undo','Отменить','undo','secondary','',s.history.length?'':'disabled')}</div></section>
- <section class="panel decks"><div class="panel-head"><h2>${i('layers')}Колоды</h2>${ib('mix','shuffle','Перемешать')}</div>
- <div class="deck-list">${s.decks.map(x=>`<button class="deck" data-do="switch" data-k="${e(x.id)}" aria-pressed="${x.id===d.id}"><span class="back ${e(x.tone)}"><span>${i(x.symbol,30)}</span></span><span class="deck-info"><strong>${e(x.name)}</strong><span class="counts"><span>Колода <b>${x.pile.length}</b></span><em></em><span>Сброс <b>${x.discard.length}</b></span></span></span><span class="radio"></span></button>`).join('')}</div>
+ <div class="layout"><section class="play"><div aria-live="polite">${face(d,c,draws)}</div>
+ <div class="actions">${btn(c?'next':'draw',c?nextLabel:drawLabel,'draw','primary','',c?'title="Сбросить карту и открыть следующую"':'')}${btn('discard','Только сбросить','discard','secondary','',c?'':'disabled')}${btn('undo','Отменить','undo','secondary','',s.history.length?'':'disabled')}</div></section>
+ <section class="panel decks bg-tracker"><div class="panel-head"><h2>${i('layers')}${e(themeCopy(g,'decks','Колоды'))}</h2>${ib('mix','shuffle','Перемешать')}</div>
+ <div class="deck-list">${s.decks.map(x=>`<button class="deck" data-do="switch" data-k="${e(x.id)}" aria-pressed="${x.id===d.id}"><span class="back ${e(x.tone)}"><span>${i(x.symbol,30)}</span></span><span class="deck-info"><strong>${e(x.name)}</strong><span class="counts"><span>Колода <b class="bg-tracker__value">${x.pile.length}</b></span><em></em><span>Сброс <b class="bg-tracker__value">${x.discard.length}</b></span></span></span><span class="radio"></span></button>`).join('')}</div>
  <div class="timing">${i('info',17)}${e(desc(d))} · ${n===1?'1 карта':'Карта '+(draws?(draws-1)%n+1:0)+' из '+e(n)}</div></section>
- <section class="panel recent"><div class="panel-head"><h2>${i('history')}Последние карты</h2>${btn('visits','Все','','link')}</div>${recent.map(({v,k})=>row(v,k)).join('')||'<p class="muted">Здесь появятся сброшенные карты.</p>'}</section></div>`
+ <section class="panel recent bg-log"><div class="panel-head"><h2 class="bg-log__title">${i('history')}${e(logLabel)}</h2>${btn('visits','Все','','link')}</div>${recent.map(({v,k})=>row(v,k)).join('')||'<p class="muted">'+e(blankLog)+'</p>'}</section></div>`
 }
 function move(type,index){
  const s=session()
@@ -117,7 +121,7 @@ function history(log=false){
   const c=cardFor(s,v.key)
   return '<div>'+names[v.kind]+(c?' · '+e(c.name):'')+(v.kind==='choose'?' · '+e(c.choices[v.choice].title):'')+'</div>'
  }).join('')+'</div>').join(''):visits(s).map(row).join('')
- modal('История партии','<div class="tabs">'+btn('visits','Карты','','','',!log?'aria-pressed="true"':'')+btn('events','Действия','','','',log?'aria-pressed="true"':'')+'</div>'+(rows||'Пока нет действий'))
+ modal(themeCopy(ctx.game,'log','История партии'),'<div class="tabs">'+btn('visits','Карты','','','',!log?'aria-pressed="true"':'')+btn('events','Действия','','','',log?'aria-pressed="true"':'')+'</div>'+(rows||'Пока нет действий'))
 }
 on({
  resume:()=>ctx.render(),switch:k=>save(select(session(),k)),draw:()=>move('draw'),next:()=>move('next'),discard:()=>move('discard'),choose:k=>move('choose',+k),

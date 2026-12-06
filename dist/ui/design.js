@@ -1,6 +1,17 @@
-const styles = ['frost', 'western', 'citadel', 'terminal', 'logbook', 'comic', 'archive', 'cadastre', 'dungeon']
+const themeIds = {
+ frost:'zombicide-white-death',
+ western:'zombicide-undead-or-alive',
+ citadel:'game-of-thrones',
+ terminal:'star-wars-outer-rim',
+ logbook:'unfathomable',
+ comic:'unmatched',
+ archive:'intent-to-kill',
+ cadastre:'carcassonne',
+ dungeon:'munchkin'
+}
 export function visualStyle(game) {
- return styles.includes(game?.visual?.style) ? game.visual.style : ''
+ const style = game?.visual?.style
+ return Object.hasOwn(themeIds,style) ? style : ''
 }
 
 function luminance(hex) {
@@ -34,27 +45,75 @@ export function mark(game, className = '') {
  return `<svg class="${className}" viewBox="0 0 160 112" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>`
 }
 
-const patterns = {
- frost:'<path d="M22 16v14m-6-10 12 6m-12 0 12-6M94 69v10m-4-7 8 4m-8 0 8-4M140 112h3m-80-8h2" fill="none" stroke="COLOR"/>',
- western:'<path d="M0 17Q39 11 80 17T160 17M0 23Q39 17 80 23T160 23M0 89Q48 80 80 89T160 89M0 96Q48 86 80 96T160 96M26 61h2m33-13h2m61-9h2m17 24h2" fill="none" stroke="COLOR"/>',
- citadel:'<path d="M80 9l8 9-8 9-8-9zM3 53l8 9-8 9m154-18-8 9 8 9M80 97l8 9-8 9-8-9z" fill="none" stroke="COLOR"/>',
- terminal:'<defs><pattern id="scan" width="160" height="3" patternUnits="userSpaceOnUse"><path d="M0 1.5H160" stroke="COLOR" opacity=".28"/></pattern></defs><path d="M0 0H160V120H0Z" fill="url(#scan)"/><path d="M0 .5H160M0 30.5H160M0 60.5H160M0 90.5H160M.5 0V120M40.5 0V120M80.5 0V120M120.5 0V120" fill="none" stroke="COLOR"/>',
- logbook:'<path d="M0 19.5H160M0 43.5H160M0 67.5H160M0 91.5H160M0 115.5H160" fill="none" stroke="COLOR"/>',
- comic:'<defs><pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" fill="COLOR"/><circle cx="6" cy="6" r="1" fill="COLOR"/></pattern></defs><path d="M0 0H160V120H0Z" fill="url(#dots)"/>',
- archive:'<path d="M0 30H160M0 60H160M0 90H160M25 0V120" fill="none" stroke="COLOR" stroke-dasharray="2 5"/>',
- cadastre:'<path d="M0 18H42L59 0M42 18L57 47H107L123 20H160M0 78H23L57 47M107 47L118 77L160 92M23 78L41 120M118 77L94 120" fill="none" stroke="COLOR"/>',
- dungeon:'<path d="M5 10l27-7M6 17l26-8M47 48l19-9M49 55l20-9M83 94l27-10M85 103l28-11M121 22l27-10m-24 16 24-9M129 75l25-9m-21 17 21-8" fill="none" stroke="COLOR"/>'
+export function themeId(game) {
+ const style = visualStyle(game)
+ if (!style) return ''
+ const expected = themeIds[style]
+ return game.visual.id === expected ? game.visual.id : expected
 }
+
+export function copy(game,key,fallback) {
+ const label = game?.visual?.copy?.[key]
+ return typeof label === 'string' && label.trim() ? label : fallback
+}
+
+// Solid text surfaces sit above the ornaments. Keeping these as individual
+// small tiles avoids raster downloads and large filter regions.
+const textures = {
+ grain:[64,64,
+  '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch" result="g"/><feComposite in="SourceGraphic" in2="g" operator="in"/></filter><path fill="INK" opacity=".045" filter="url(#n)" d="M0 0h64v64H0z"/>'],
+ frost:[64,16,
+  '<path fill="INK" opacity=".28" d="M0 0h64v2l-8 5-6-4-10 10-8-6-9 7-7-7-8 5-8-7z"/>'],
+ snow:[120,120,
+  '<path fill="none" stroke="INK" stroke-width="2" stroke-linecap="round" opacity=".24" d="M18 24h.1m60 28h.1m-34 44h.1m60-82h.1"/>'],
+ wood:[128,72,
+  '<path fill="none" stroke="INK" opacity=".21" d="M0 1h128M0 4h128M0 28q32-4 64 0t64 0M0 53q31 3 62 0t66 0M0 69h128"/>'],
+ dots:[8,8,
+  '<path fill="none" stroke="INK" stroke-width="2.2" stroke-linecap="round" opacity=".14" d="M2 2h.1M6 6h.1"/>'],
+ lines:[32,28, '<path stroke="INK" opacity=".14" d="M0 27.5h32"/>'],
+ hatch:[10,10, '<path stroke="INK" opacity=".12" d="M-1 1l2-2M0 10 10 0M9 11l2-2"/>'],
+ diamond:[16,16, '<path fill="none" stroke="INK" d="M2 2h12v12H2zM8 4l4 4-4 4-4-4z"/>'],
+ scan:[12,3, '<path stroke="INK" opacity=".05" d="M0 1.5h12"/>'],
+ grid:[32,24, '<path fill="none" stroke="INK" opacity=".15" d="M0 .5h32M.5 0v24"/>'],
+ plots:[64,48, '<path fill="none" stroke="INK" opacity=".16" d="M1 0v48M1 25l23-9 20 9 20-9M24 16V0M44 25v23"/>']
+}
+
+function texture(name,color) {
+ const [width,height,shape] = textures[name]
+ const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">${shape.replaceAll('INK',color)}</svg>`
+ // The generator only interpolates validated hex colors and fixed SVG. Escape
+ // the URI delimiters and leave compact SVG punctuation as written.
+ const encoded = svg.replace(/[%#<>" ()]/g,char=>'%'+char.charCodeAt(0).toString(16).toUpperCase())
+ return `url("data:image/svg+xml,${encoded}")`
+}
+
+const surfaces = {
+ frost:{table:['snow'],card:['frost','grain']},
+ western:{table:['wood'],card:['grain']},
+ citadel:{table:[],card:['grain']},
+ terminal:{table:['grid'],card:['scan']},
+ logbook:{table:[],card:['lines','grain']},
+ comic:{table:['dots'],card:['dots']},
+ archive:{table:['grain'],card:['grain']},
+ cadastre:{table:[],card:['plots','grain']},
+ dungeon:{table:['hatch'],card:['hatch','grain']}
+}
+
 export function themedTokens(game) {
  const palette = designTokens(game.theme)
  const style = visualStyle(game)
  if (!style || !palette) return game.theme
- const svg = (color) => {
-  const grit = ['frost','western','archive'].includes(style)
-   ? '<defs><filter id="fibres"><feTurbulence type="fractalNoise" baseFrequency=".85 .18" numOctaves="2" stitchTiles="stitch" result="noise"/><feComposite in="SourceGraphic" in2="noise" operator="in"/></filter></defs><rect width="160" height="120" fill="'+color+'" filter="url(#fibres)" opacity=".07"/>'
-   : ''
-  const image = '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120">'+grit+'<g opacity=".17">'+patterns[style].replaceAll('COLOR',color)+'</g></svg>'
-  return 'url("data:image/svg+xml,'+encodeURIComponent(image)+'")'
+ const rules = surfaces[style]
+ const tones = {grain:palette.bg,frost:palette.muted,snow:palette.paper,wood:palette.muted,dots:palette.bg,lines:palette.bg,hatch:palette.bg,scan:palette.paper,grid:palette.muted,plots:palette.muted}
+ const images = (layers,colors) => layers.map(name=>texture(name,colors[name])).join(', ') || 'none'
+ const terminal = style==='terminal'
+ return {
+  ...palette,
+  'bg-table':palette.bg, 'bg-panel':palette.panel, 'bg-card':terminal?palette.panel:palette.paper,
+  'text-on-dark':palette.paper, 'text-on-card':terminal?palette.paper:palette.bg,
+  'text-muted':palette['panel-muted'], 'accent-contrast':palette['accent-ink'],
+  'border-subtle':palette.muted, 'font-display':palette['title-font'], 'font-body':palette['body-font'],
+  'table-bg-image':images(rules.table,{...tones,dots:palette.muted}), 'card-bg-image':images(rules.card,tones),
+  'tex-heraldic-corner':texture('diamond',palette['paper-accent'])
  }
- return {...palette,'table-pattern':svg(palette.muted),'paper-pattern':svg(palette.bg)}
 }

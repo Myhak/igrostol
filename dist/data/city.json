@@ -15,8 +15,8 @@
     "paper": "#DDD8CC",
     "muted": "#A3A099",
     "accent": "#A82D2D",
-    "title-font": "Sofia Sans Extra Condensed, sans-serif",
-    "body-font": "PT Mono, monospace"
+    "title-font": "'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif",
+    "body-font": "'PT Mono', 'Courier New', monospace"
   },
   "expansions": [
     {
@@ -83,11 +83,16 @@
   "showExpansions": false,
   "allowFanCharacters": false,
   "showCharacterSource": false,
-  "designVersion": 1,
+  "designVersion": 2,
   "visual": {
     "style": "archive",
     "artifact": "Папка дела",
-    "caption": "Дело № 64-B",
-    "mark": "M12 43V26H54L65 36H140V95H12V43H126M35 53H93V82H35ZM45 62H82M45 73H75M104 49V71A8 8 0 0 0 120 71V49A4 4 0 0 0 112 49V68M20 91H62M130 42V87"
+    "mark": "M12 43V26H54L65 36H140V95H12V43H126M35 53H93V82H35ZM45 62H82M45 73H75M104 49V71A8 8 0 0 0 120 71V49A4 4 0 0 0 112 49V68M20 91H62M130 42V87",
+    "id": "intent-to-kill",
+    "copy": {
+      "header": "Архивное дело № 64-B",
+      "save": "Подшить протокол",
+      "stamp": "Секретно"
+    }
   }
 }

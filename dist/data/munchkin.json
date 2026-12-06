@@ -15,8 +15,8 @@
     "paper": "#E0D2B8",
     "muted": "#9C8D78",
     "accent": "#CC6E33",
-    "title-font": "Underdog, sans-serif",
-    "body-font": "PT Sans, sans-serif"
+    "title-font": "'Underdog', 'Comic Sans MS', 'Trebuchet MS', sans-serif",
+    "body-font": "'PT Sans', Arial, sans-serif"
   },
   "expansions": [
     {
@@ -705,11 +705,15 @@
     }
   ],
   "note": "Каталог включает дополнения, наборы и отдельные линейки издателя. Проверьте совместимость со своей коробкой. Отсутствующее издание можно добавить вручную.",
-  "designVersion": 1,
+  "designVersion": 2,
   "visual": {
     "style": "dungeon",
     "artifact": "Летопись подземелья",
-    "caption": "Летопись подземелья",
-    "mark": "M24 50L34 31 126 33 141 49 136 89 21 90ZM24 50L141 49M21 62L138 61M51 33L44 88M112 33L117 88M71 55L90 54 89 72 71 73ZM79 60V66M30 75l10-7m-7 12l8-5m81-3l11-8m-8 14l7-5M60 36l-7 9m15-8l-7 8M18 98l127-3"
+    "mark": "M24 50L34 31 126 33 141 49 136 89 21 90ZM24 50L141 49M21 62L138 61M51 33L44 88M112 33L117 88M71 55L90 54 89 72 71 73ZM79 60V66M30 75l10-7m-7 12l8-5m81-3l11-8m-8 14l7-5M60 36l-7 9m15-8l-7 8M18 98l127-3",
+    "id": "munchkin",
+    "copy": {
+      "header": "Летопись подземелья",
+      "battle": "Вышибить дверь"
+    }
   }
 }

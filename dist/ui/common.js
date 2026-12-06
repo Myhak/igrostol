@@ -1,4 +1,4 @@
-import {visualStyle,mark} from './design.js'
+import {visualStyle,mark,copy as themeCopy} from './design.js'
 import {icon} from '../icons.js'
 import {inspect} from '../engine/config.js'
 export {icon as i}
@@ -9,13 +9,13 @@ export const fmt=d=>d.split('-').reverse().join('.')
 export const players=n=>n+' '+(n%10===1&&n%100!==11?'игрок':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?'игрока':'игроков')
 export const ctx={db:null,games:[],errors:[],loadErrors:[],revision:0,busy:false,actions:{},page:'',id:'',get game(){return this.games.find(g=>g.id===this.id)}}
 export const on=actions=>Object.assign(ctx.actions,actions)
-export const btn=(a,label,sym='',cls='',k='',extra='')=>`<button type="button" class="${cls}" data-do="${e(a)}" data-k="${e(k)}" ${extra}>${sym?icon(sym,20):''}${e(label)}</button>`
+export const btn=(a,label,sym='',cls='',k='',extra='')=>`<button type="button" class="${cls}${cls==='primary'?' bg-btn-action':''}" data-do="${e(a)}" data-k="${e(k)}" ${extra}>${sym?icon(sym,20):''}${e(label)}</button>`
 export const ib=(a,sym,title,k='',extra='')=>btn(a,'',sym,'icon',k,`title="${e(title)}" aria-label="${e(title)}" ${extra}`)
 export const field=(label,name,value='',type='text',attrs='')=>`<label>${e(label)}<input type="${type}" name="${e(name)}" value="${e(value)}" ${attrs}></label>`
 export const opt=(value,text,selected=false)=>`<option value="${e(value)}" ${selected?'selected':''}>${e(text)}</option>`
 export const select=(label,name,options,attrs='')=>`<label>${e(label)}<select name="${name}" ${attrs}>${options}</select></label>`
 export const check=(label,name,value,checked=false,attrs='')=>`<label class="check"><input type="checkbox" name="${e(name)}" value="${e(value)}" ${checked?'checked':''} ${attrs}>${e(label)}</label>`
-export const submit=label=>`<button class="primary" type="submit">${e(label)}</button>`
+export const submit=label=>`<button class="primary bg-btn-action" type="submit">${e(label)}</button>`
 export const src=key=>typeof key==='string'&&/^[\w-]+$/.test(key)?'./assets/'+key+'.webp':'./assets/dice.svg'
 export const photo=key=>ctx.db.photos[key]||''
 export const art=(card,g=ctx.game)=>photo(card.photo)||src(card.art||g.cover)
@@ -100,12 +100,13 @@ document.addEventListener('input',ev=>{
  if(ev.target.name==='extras'){const d=ev.target.closest('details');d.querySelector('.picked').textContent=d.querySelectorAll(':checked').length||''}
 })
 export function heading(g,sub,actions=''){
- const caption=g.visual?.caption
- return `<div class="heading"><div><button class="crumb" data-do="go">Мои игры</button><h1>${e(g.name)}</h1>${caption?'<p class="artifact-caption">'+e(caption)+'</p>':''}${sub?'<p class="subtitle">'+e(sub)+'</p>':''}</div><div class="inline">${actions}</div></div>`
+ const label=themeCopy(g,'header',g.visual?.caption || g.name)
+ const meta=[label!==g.name?g.name:'',sub].filter(Boolean).join(' · ')
+ return `<header class="heading bg-header"><div><button class="crumb" data-do="go">Мои игры</button><h1 class="bg-header__title">${e(label)}</h1>${meta?'<p class="subtitle bg-header__meta">'+e(meta)+'</p>':''}</div><div class="inline">${actions}</div></header>`
 }
 export function banner(g){
  if(!visualStyle(g))return `<img class="banner" alt="" src="${src(g.cover)}">`
- return `<div class="banner artifact" aria-hidden="true">${mark(g,'banner-mark')}${g.visual.style==='archive'?'<span class="archive-stamp">Секретно</span>':g.visual.style==='logbook'?'<span class="watch-entry">Вахта 03:15 · 48°N 31°W</span>':''}</div>`
+ return `<div class="banner artifact" aria-hidden="true">${mark(g,'banner-mark')}${g.visual.style==='archive'?'<span class="archive-stamp">'+e(themeCopy(g,'stamp','Секретно'))+'</span>':g.visual.style==='logbook'?'<span class="watch-entry">Вахта 03:15 · 48°N 31°W</span>':''}</div>`
 }
 export function thumbnail(card,g=ctx.game){
  const image=photo(card.photo)

@@ -4,7 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createSession,act} from '../dist/engine/decks.js'
-const stub=()=>({innerHTML:'',addEventListener(){},removeAttribute(){},style:{setProperty(){}},contains(){return false},append(){},showModal(){this.open=true},close(){this.open=false}})
+const stub=()=>({innerHTML:'',addEventListener(){},removeAttribute(){},setAttribute(){},style:{setProperty(){}},contains(){return false},append(){},showModal(){this.open=true},close(){this.open=false}})
 const nodes=Object.fromEntries(['#table','.bar','dialog','#warning','#toast'].map(n=>[n,stub()]))
 globalThis.document={...stub(),body:stub(),documentElement:stub(),querySelector:q=>nodes[q]||null}
 globalThis.window=stub()
@@ -80,4 +80,22 @@ test('Настройка новой партии отражает сохранё
  assert.match(html,/Карт без текста и фото · 10/)
  delete ctx.db.sessions[g.id]
  assert.doesNotMatch(setupDeck(g),/name="options"|Вестерос IV/)
+})
+
+test('Главный экран и основные команды берут тематические подписи из игры',()=>{
+ for(const g of ctx.games){
+  if(g.modules.includes('decks')){
+   const session=createSession(g)
+   ctx.db.sessions[g.id]=act(session,{type:'draw'})
+  }
+  const html=render('game/'+g.id)
+  assert.ok(html.includes(g.visual.copy.header),g.name)
+  if(g.modules.includes('decks')){
+   assert.ok(html.includes(g.visual.copy.next),g.name)
+   assert.ok(html.includes(g.visual.copy.log),g.name)
+   assert.ok(html.includes('bg-card__footer'),g.name)
+  }
+  if(g.modules.includes('match-log'))assert.ok(html.includes(g.visual.copy.save),g.name)
+  if(g.modules.includes('score-tracker'))assert.ok(html.includes(g.visual.copy.battle),g.name)
+ }
 })
