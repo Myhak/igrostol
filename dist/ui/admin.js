@@ -1,6 +1,6 @@
 import {upgradeCatalog} from '../data/upgrades.js'
 import {isPhysical} from '../engine/config.js'
-import {ctx,$,table,dialog,on,btn,ib,e,i,uid,modal,change,confirmAction,guard,go,notify,field,check,select,opt,submit,sources,art,photo} from './common.js'
+import {ctx,$,table,dialog,on,btn,ib,e,i,uid,modal,change,confirmAction,guard,go,notify,field,check,select,opt,submit,sources,thumbnail,photo} from './common.js'
 import {parse,validate,inspect} from '../engine/config.js'
 import {verify} from '../engine/backup.js'
 let section='',last='',search=''
@@ -34,7 +34,7 @@ function filtered(){
  return (cards?g.cards:g.roster).map(x=>{
   const sub=cards?[g.decks.find(d=>d.id===x.deck)?.name,g.expansions.find(a=>a.id===x.expansion)?.name,g.types[x.type]||x.type,'× '+x.count,x.sample?'Пример':isPhysical(x)?'По номеру':''].filter(Boolean).join(' · '):g.showCharacterSource===false?'':x.source
   if(![x.name,sub,x.effectText,x.type].join(' ').toLowerCase().includes(search.toLowerCase()))return ''
-  return `<div class="editrow">${cards?'<img alt="" loading="lazy" src="'+e(art(x,g))+'">':''}<button data-do="${cards?'card':'actor'}" data-k="${e(x.id)}"><strong>${e(x.name)}</strong><small>${e(sub)}</small></button>${ib(cards?'card':'actor','edit','Изменить '+x.name,x.id)}${ib('deleteItem','trash','Удалить '+x.name,x.id)}</div>`
+  return `<div class="editrow">${cards?thumbnail(x,g):''}<button data-do="${cards?'card':'actor'}" data-k="${e(x.id)}"><strong>${e(x.name)}</strong><small>${e(sub)}</small></button>${ib(cards?'card':'actor','edit','Изменить '+x.name,x.id)}${ib('deleteItem','trash','Удалить '+x.name,x.id)}</div>`
  }).join('')||'<p class="muted">Нет записей. Добавьте новую или измените поиск.</p>'
 }
 function library(g){

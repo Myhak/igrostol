@@ -10,30 +10,13 @@
     "max": 6
   },
   "theme": {
-    "bg": "#150e11",
-    "panel": "#24141b",
-    "bar": "#24141b",
-    "accent": "#e3bd69",
-    "edge": "#664135",
-    "frame": "#e3bd69",
-    "text": "#f6e6cc",
-    "muted": "#c7afa2",
-    "faint": "#c7afa2",
-    "button": "#372129",
-    "selected": "#51262b",
-    "card": "#1e0d13",
-    "glow": "#51262b",
-    "ice": "#e3bd69",
-    "pattern": "repeating-conic-gradient(from 45deg,#aa773111 0 25%,transparent 0 50%) 0 0 / 42px 42px",
-    "radius": "3px",
-    "scheme": "dark",
-    "accent-ink": "#311b0c",
-    "title-font": "Slab, Georgia, serif",
-    "body-font": "Table, sans-serif",
-    "motif": "M40 8Q24 27 39 45C14 17 6 52 30 49Q20 40 36 48H44Q60 40 50 49C74 52 66 17 41 45Q56 27 40 8ZM29 52H51M40 53L35 64L40 70L45 64Z",
-    "border-style": "double",
-    "lift": "1px",
-    "heading-style": "normal"
+    "bg": "#1B1917",
+    "panel": "#2C2825",
+    "paper": "#DFD5C3",
+    "muted": "#9E9487",
+    "accent": "#7D232A",
+    "title-font": "Cormorant SC, serif",
+    "body-font": "PT Serif, serif"
   },
   "expansions": [
     {
@@ -301,5 +284,13 @@
       "requiredFrom": 8,
       "description": "Если за Таргариенов играет участник, после колод I–III откройте одну карту «Вестероса IV»."
     }
-  ]
+  ],
+  "designVersion": 1,
+  "visual": {
+    "style": "citadel",
+    "artifact": "Хроника Цитадели",
+    "caption": "Хроника Цитадели",
+    "mark": "M28 34Q54 30 80 45Q106 30 132 34V85Q104 81 80 96Q57 81 28 85ZM80 45V96M35 32V23Q57 21 80 40Q103 21 125 23V32M39 54Q59 52 70 62M39 69Q55 67 70 76M90 62Q105 52 121 54M90 76Q105 67 121 69M77 21L80 15 83 21 80 27Z",
+    "draw": "Сломать печать"
+  }
 }

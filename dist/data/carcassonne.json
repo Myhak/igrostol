@@ -10,30 +10,13 @@
     "max": 5
   },
   "theme": {
-    "bg": "#efe5c7",
-    "panel": "#fff8de",
-    "bar": "#fff8de",
-    "accent": "#486622",
-    "edge": "#b5a16d",
-    "frame": "#486622",
-    "text": "#30270f",
-    "muted": "#665a37",
-    "faint": "#665a37",
-    "button": "#f5e8bc",
-    "selected": "#dbe7bd",
-    "card": "#342f15",
-    "glow": "#dbe7bd",
-    "ice": "#486622",
-    "pattern": "repeating-linear-gradient(15deg,transparent 0 6px,#99672a0b 7px,transparent 8px)",
-    "radius": "18px",
-    "scheme": "light",
-    "accent-ink": "#fffff5",
-    "title-font": "Quill, Georgia, serif",
-    "body-font": "Table, sans-serif",
-    "motif": "M19 63V27H26V34H33V18H39V24H45V18H51V34H57V27H63V63H19ZM35 63V52Q41 43 47 52V63M39 33V39M46 33V39",
-    "border-style": "double",
-    "lift": "0px",
-    "heading-style": "normal"
+    "bg": "#211F1A",
+    "panel": "#333027",
+    "paper": "#E2D9C2",
+    "muted": "#98A283",
+    "accent": "#944428",
+    "title-font": "Cormorant Unicase, serif",
+    "body-font": "Alegreya, serif"
   },
   "expansions": [
     {
@@ -211,5 +194,12 @@
       "choices": null
     }
   ],
-  "note": "Цвета фишек доступны как справочник. Для записи матча достаточно имён и очков."
+  "note": "Цвета фишек доступны как справочник. Для записи матча достаточно имён и очков.",
+  "designVersion": 1,
+  "visual": {
+    "style": "cadastre",
+    "artifact": "Кадастровая книга",
+    "caption": "Кадастровая книга · округ Каркассон",
+    "mark": "M18 29L54 19 98 29 143 19V89L100 100 56 90 18 98ZM54 19L56 90M98 29L100 100M20 70Q43 48 60 64T102 70T142 48M73 53V38H80V43H86V38H93V53ZM28 36L43 31M26 45L43 40M30 84L45 80M111 81L132 75M112 88L132 82"
+  }
 }

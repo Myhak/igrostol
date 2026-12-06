@@ -10,30 +10,13 @@
     "max": 4
   },
   "theme": {
-    "bg": "#131020",
-    "panel": "#211c31",
-    "bar": "#211c31",
-    "accent": "#ffce42",
-    "edge": "#7454a1",
-    "frame": "#ffce42",
-    "text": "#fffcfc",
-    "muted": "#cbbde9",
-    "faint": "#cbbde9",
-    "button": "#352746",
-    "selected": "#49356a",
-    "card": "#161225",
-    "glow": "#49356a",
-    "ice": "#ffce42",
-    "pattern": "radial-gradient(#e691ff17 1.4px,transparent 1.5px) 0 0 / 7px 7px",
-    "radius": "2px",
-    "scheme": "dark",
-    "accent-ink": "#1a1032",
-    "title-font": "Condensed, sans-serif",
-    "body-font": "Table, sans-serif",
-    "motif": "M47 6L18 45H37L32 74L63 32H42Z",
-    "border-style": "solid",
-    "lift": "3px",
-    "heading-style": "italic"
+    "bg": "#161618",
+    "panel": "#242529",
+    "paper": "#E8E2D2",
+    "muted": "#9B968A",
+    "accent": "#AD3D23",
+    "title-font": "Dela Gothic One, sans-serif",
+    "body-font": "Rubik, sans-serif"
   },
   "expansions": [
     {
@@ -487,5 +470,12 @@
   "catalogVersion": 2,
   "showExpansions": false,
   "allowFanCharacters": true,
-  "showCharacterSource": true
+  "showCharacterSource": true,
+  "designVersion": 1,
+  "visual": {
+    "style": "comic",
+    "artifact": "Турнирный разворот",
+    "caption": "Турнирный разворот",
+    "mark": "M17 26L56 21 53 6 77 17 95 5 102 20 143 17 125 41 150 51 126 67 142 91 106 88 100 106 81 92 59 105 54 87 19 90 35 65 10 54 34 43ZM90 24L52 64H76L68 93 111 50H86Z"
+  }
 }

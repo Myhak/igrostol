@@ -19,15 +19,15 @@ function render(hash){
  assert.ok(!text.includes('undefined'),hash);return text
 }
 test('Главная выводит девять обложек и фильтрует три режима',()=>{
- assert.equal(render('').match(/class="cover"/g).length,9)
+ assert.equal(render('').match(/class="cover(?: |")/g).length,9)
  for(const [m,n] of [['decks',5],['match-log',3],['score-tracker',1]]){
-  ctx.actions.filter(m);assert.equal(table.innerHTML.match(/class="cover"/g).length,n)
+  ctx.actions.filter(m);assert.equal(table.innerHTML.match(/class="cover(?: |")/g).length,n)
  }
  ctx.actions.filter('all')
 })
 test('Открываются все девять игр, редакторы, настройки, журнал и статистика',()=>{
  for(const g of ctx.games){
-  assert.match(render('game/'+g.id),/class="banner"/)
+  assert.match(render('game/'+g.id),/class="banner artifact"/)
   assert.match(render('admin/'+g.id),/Управление/)
   ctx.actions.section('config');assert.match(table.innerHTML,/Проверить конфиг/)
   ctx.actions.section('data');assert.match(table.innerHTML,/Поделиться файлом/)

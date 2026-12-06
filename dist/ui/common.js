@@ -1,3 +1,4 @@
+import {visualStyle,mark} from './design.js'
 import {icon} from '../icons.js'
 import {inspect} from '../engine/config.js'
 export {icon as i}
@@ -99,6 +100,14 @@ document.addEventListener('input',ev=>{
  if(ev.target.name==='extras'){const d=ev.target.closest('details');d.querySelector('.picked').textContent=d.querySelectorAll(':checked').length||''}
 })
 export function heading(g,sub,actions=''){
- return `<div class="heading"><div><button class="crumb" data-do="go">Мои игры</button><h1>${e(g.name)}</h1>${sub?'<p class="subtitle">'+e(sub)+'</p>':''}</div><div class="inline">${actions}</div></div>`
+ const caption=g.visual?.caption
+ return `<div class="heading"><div><button class="crumb" data-do="go">Мои игры</button><h1>${e(g.name)}</h1>${caption?'<p class="artifact-caption">'+e(caption)+'</p>':''}${sub?'<p class="subtitle">'+e(sub)+'</p>':''}</div><div class="inline">${actions}</div></div>`
 }
-export function banner(g){return `<img class="banner" alt="" src="${src(g.cover)}">`}
+export function banner(g){
+ if(!visualStyle(g))return `<img class="banner" alt="" src="${src(g.cover)}">`
+ return `<div class="banner artifact" aria-hidden="true">${mark(g,'banner-mark')}${g.visual.style==='archive'?'<span class="archive-stamp">Секретно</span>':g.visual.style==='logbook'?'<span class="watch-entry">Вахта 03:15 · 48°N 31°W</span>':''}</div>`
+}
+export function thumbnail(card,g=ctx.game){
+ const image=photo(card.photo)
+ return image||!visualStyle(g)?`<img alt="" loading="lazy" src="${e(image||art(card,g))}">`:`<span class="thumb">${mark(g)}</span>`
+}

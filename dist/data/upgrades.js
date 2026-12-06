@@ -5,6 +5,10 @@ export function upgradeCatalog(db,defaults){
  for(const fresh of defaults){
   const saved=db.games.find(g=>g?.id===fresh.id)
   if(!saved){db.games.push(structuredClone(fresh));changed=true;continue}
+  if(fresh.designVersion && (saved.designVersion||0)<fresh.designVersion){
+   for(const key of ['theme','visual','designVersion'])saved[key]=structuredClone(fresh[key])
+   changed=true
+  }
   if(!(fresh.catalogVersion>1) || (saved.catalogVersion||1)>=fresh.catalogVersion)continue
   if(fresh.showExpansions===false){
    for(const key of ['showExpansions','allowFanCharacters','showCharacterSource','note'])saved[key]=fresh[key]

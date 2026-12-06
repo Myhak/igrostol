@@ -14,7 +14,7 @@ export function validate(raw){
  if(!obj(theme))errors.push('Тема · неверный JSON или формат объекта')
  else for(const [key,value] of Object.entries(theme)){
   const valid=typeof value==='string'&&(
-   ['accent','accent-ink','text','panel','bar','bg','edge','frame','muted','faint','button','selected','card','glow','ice','ember','rust','hover','ok'].includes(key)?/^#[\da-f]{3,8}$/i.test(value):
+   ['paper','accent','accent-ink','text','panel','bar','bg','edge','frame','muted','faint','button','selected','card','glow','ice','ember','rust','hover','ok'].includes(key)?/^#[\da-f]{3,8}$/i.test(value):
    ['title-font','body-font'].includes(key)?/^[\w ,"'-]+$/.test(value):
    key==='pattern'?/^[\w#.,%() /-]+$/.test(value)&&!/(url|image|var|paint|element)\s*\(/i.test(value):
    key==='motif'?/^[MmLlHhVvQqTtCcSsAaZz0-9., +\-]+$/.test(value):

@@ -18,7 +18,7 @@ export function matchForm(g){
  ${field('Дата партии','date',d.date,'date','required')}${extras(g,d.extras)}
  ${g.allowFanCharacters===true?btn('fan','Фановый персонаж','plus'):''}${sources(g)}
  </section></div><section class="panel stack"><h2>Игроки и результат</h2>${namesList()}
- ${d.players.map((p,j)=>`<fieldset class="participant"><legend>Игрок ${j+1}</legend>
+ ${d.players.map((p,j)=>`<fieldset class="participant"><legend>${g.visual?.style==='comic'?'<span class="panel-index">#'+String(j+1).padStart(2,'0')+'</span>':''}Игрок ${j+1}</legend>
  ${field('Имя или профиль','p'+j,p.name,'text','list="names" required maxlength="80"')}
  ${g.characters?select(g.showCharacterSource===false?'Роль':'Персонаж','a'+j,opt('',g.showCharacterSource===false?'Выберите роль':'Выберите персонажа')+g.roster.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(r=>opt(r.id,g.showCharacterSource===false?r.name:r.name+' · '+r.source,p.actor===r.id)).join(''),'required'):''}
  ${scores(g)?'<div class="fields">'+g.scores.map((n,k)=>field(n,'s'+j+'-'+k,p.points[k]??'','number','step="1" placeholder="0"')).join('')+'</div><strong class="total"></strong>':check('Победитель','w'+j,'1',p.win)}

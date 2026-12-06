@@ -76,3 +76,19 @@ test('Пользовательская четвёртая колода сохр�
  assert.equal(old.decks.length,4);assert.equal(old.decks[3].requiresOption,'targaryen')
  assert.equal(old.cards.length,5)
 })
+
+test('Новое оформление обновляет установленную тему без замены её колод и карт',()=>{
+ const old=structuredClone(g)
+ delete old.designVersion;delete old.visual
+ old.theme={bg:'#666'}
+ old.cards[0].photo='local-photo'
+ const priorCards=structuredClone(old.cards)
+ const db={games:[old],sessions:{thrones:create(5,['x1'],opts)}}
+ const session=structuredClone(db.sessions.thrones)
+ assert.ok(upgradeCatalog(db,[g]))
+ assert.deepEqual(old.theme,g.theme)
+ assert.deepEqual(old.visual,g.visual)
+ assert.deepEqual(old.cards,priorCards)
+ assert.deepEqual(db.sessions.thrones,session)
+ assert.equal(upgradeCatalog(db,[g]),false)
+})

@@ -10,30 +10,13 @@
     "max": 4
   },
   "theme": {
-    "bg": "#050a11",
-    "panel": "#0c1925",
-    "bar": "#0c1925",
-    "accent": "#ffab52",
-    "edge": "#326281",
-    "frame": "#ffab52",
-    "text": "#c8efff",
-    "muted": "#94bcd2",
-    "faint": "#94bcd2",
-    "button": "#102839",
-    "selected": "#1a374c",
-    "card": "#041020",
-    "glow": "#1a374c",
-    "ice": "#ffab52",
-    "pattern": "radial-gradient(#7dcbff66 1px,transparent 1px) 0 0 / 83px 71px,radial-gradient(#ffffff38 1px,transparent 1px) 22px 9px / 121px 89px",
-    "radius": "4px",
-    "scheme": "dark",
-    "accent-ink": "#1b0b00",
-    "title-font": "Mono, monospace",
-    "body-font": "Mono, monospace",
-    "motif": "M10 17h12m-6-6v12M54 43h6m-3-3v6M34 68h3M68 12h2",
-    "border-style": "solid",
-    "lift": "0px",
-    "heading-style": "normal"
+    "bg": "#11171C",
+    "panel": "#1B262F",
+    "paper": "#D6E6EE",
+    "muted": "#7A99A9",
+    "accent": "#D49B38",
+    "title-font": "Tektur, sans-serif",
+    "body-font": "IBM Plex Mono, monospace"
   },
   "expansions": [
     {
@@ -131,5 +114,13 @@
     "event": "Событие",
     "spawn": "Появление",
     "choice": "Выбор"
+  },
+  "designVersion": 1,
+  "visual": {
+    "style": "terminal",
+    "artifact": "Бортовой терминал",
+    "caption": "SYS//RIM-07 · Бортовой терминал",
+    "mark": "M16 31V20H32M128 20H144V31M144 89V100H128M32 100H16V89M47 61A33 33 0 1 1 113 61A33 33 0 1 1 47 61M60 61A20 20 0 1 1 100 61A20 20 0 1 1 60 61M80 21V101M37 61H123M80 61L101 41M76 58H84V65H76ZM32 40H40M121 81H130M30 80H40",
+    "draw": "Запросить контракт"
   }
 }

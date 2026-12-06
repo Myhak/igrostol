@@ -1,0 +1,394 @@
+/* Each book uses its five catalog colors. Surface colors and foregrounds are
+   assigned as pairs so moving a form from the table to paper keeps its contrast. */
+.theme-frost { --book-track:.04em; --book-transform:uppercase; }
+.theme-western { --book-track:.085em; --book-transform:uppercase; }
+.theme-citadel { --book-track:.055em; }
+.theme-terminal { --book-track:.065em; --book-transform:uppercase; }
+.theme-logbook { --book-weight:400; --book-track:.015em; }
+.theme-comic { --book-weight:400; --book-track:-.01em; --book-transform:uppercase; }
+.theme-archive { --book-track:.035em; --book-transform:uppercase; }
+.theme-cadastre { --book-track:.055em; }
+.theme-dungeon { --book-weight:400; --book-track:.025em; }
+
+body.neutral { background:var(--bg) url(assets/table.svg); }
+.library-title { padding-bottom:21px; border-bottom:1px solid var(--edge); }
+.game-count {
+ display:inline-grid;
+ place-items:center;
+ min-width:1.75rem;
+ padding:.2rem .45rem;
+ vertical-align:middle;
+ margin-inline-start:.35rem;
+ border:1px solid var(--edge);
+ border-radius:4px;
+ color:var(--muted);
+ font:600 .88rem/1.1 var(--body-font);
+ letter-spacing:0;
+}
+.filters button { border-radius:6px; }
+.book-cover {
+ --edge:var(--panel-muted);
+ display:grid;
+ align-content:end;
+ aspect-ratio:1.53;
+ min-height:225px;
+ background:var(--bg);
+ border:1px solid var(--muted);
+ border-radius:4px;
+ box-shadow:3px 4px 0 var(--panel);
+ isolation:isolate;
+}
+.book-cover::after { display:none; }
+.book-cover .cover-emblem {
+ position:absolute;
+ inset:8px;
+ border:1px solid var(--muted);
+ background:var(--table-pattern) top right;
+ color:var(--muted);
+ pointer-events:none;
+}
+.cover-mark {
+ position:absolute;
+ inline-size:clamp(7.5rem,15vw,12rem);
+ block-size:auto;
+ right:8px;
+ top:1px;
+}
+.book-cover .caption {
+ overflow:hidden;
+ z-index:1;
+ padding:13px 15px 14px;
+ margin:19px;
+ width:auto;
+ gap:7px;
+ background:var(--panel);
+ border-top:2px solid var(--accent);
+ color:var(--paper);
+ text-shadow:none;
+}
+.book-cover .artifact-label {
+ color:var(--panel-muted);
+ font:600 .82rem/1.2 var(--body-font);
+ letter-spacing:.06em;
+ text-transform:uppercase;
+}
+.book-cover .caption strong {
+ font:var(--book-weight,700) clamp(1.38rem,2.4vw,2.05rem)/1.07 var(--title-font);
+ letter-spacing:var(--book-track,0);
+ text-transform:var(--book-transform,none);
+}
+.book-cover .meta, .book-cover .meta svg { color:var(--panel-muted); }
+.book-cover .ongoing {
+ z-index:2;
+ top:16px;
+ left:16px;
+ right:auto;
+ background:var(--accent);
+ border-color:var(--accent);
+ color:var(--accent-ink);
+ border-radius:2px;
+}
+.book-cover.theme-western .cover-emblem { border:4px double var(--muted); border-radius:50% 50% 0 0 / 11% 11% 0 0; }
+.book-cover.theme-citadel .cover-emblem, .book-cover.theme-cadastre .cover-emblem { border:4px double var(--muted); }
+.book-cover.theme-logbook .cover-mark { inline-size:clamp(7.8rem,14vw,10rem); }
+.book-cover.theme-archive .cover-emblem { inset:17px 8px 8px; border-top-width:4px; }
+.book-cover.theme-comic { border-width:3px; border-radius:0; }
+.book-cover.theme-comic .cover-mark { transform:rotate(-8deg); }
+.book-cover.theme-dungeon .cover-emblem { transform:rotate(-.7deg); }
+@media(hover:hover) {
+ .book-cover:hover:not(:disabled) { filter:none; border-color:var(--paper); }
+ .book-cover:hover .cover-mark { color:var(--paper); }
+}
+
+/* Shared table surfaces. The variable names remain compatible with the
+   controls and dialogs used by the rest of the application. */
+.diegetic {
+ --bar:var(--panel);
+ --text:var(--paper);
+ --button:var(--panel);
+ --edge:var(--muted);
+ --faint:var(--muted);
+ --frame:var(--muted);
+ --selected:var(--bg);
+ --card:var(--paper);
+ --radius:2px;
+ --ink:var(--bg);
+ --surface:var(--panel);
+ --secondary:var(--panel-muted);
+ --link-ink:var(--panel-accent);
+ --veil:var(--bg);
+ --shadow:var(--bg);
+ --danger:var(--panel-accent);
+ color:var(--text);
+ background:var(--bg) var(--table-pattern);
+ font-family:var(--body-font);
+ font-variant-numeric:tabular-nums;
+ line-height:1.48;
+}
+.diegetic :is(h1,h2,h3,legend,.badge,.artifact-caption) {
+ font-family:var(--title-font);
+ font-weight:var(--book-weight,700);
+ letter-spacing:var(--book-track,0);
+ text-transform:var(--book-transform,none);
+}
+.diegetic h1 { font-size:clamp(2rem,4vw,3.8rem); line-height:1.06; overflow-wrap:anywhere; }
+.diegetic .artifact-caption {
+ color:var(--text);
+ background:var(--surface);
+ border-inline-start:3px solid var(--accent);
+ padding:.22rem .55rem;
+ margin-top:.5rem;
+ width:fit-content;
+ font-size:clamp(.95rem,1.9vw,1.25rem);
+}
+.diegetic :is(a,summary,.crumb,.subtle,.link,.winner,.bar nav [aria-current],.tools [aria-current],.panel-head h2 svg) { color:var(--link-ink); }
+.diegetic :is(.muted,small,.timing,.counts,.subtitle,.log div,input::placeholder,textarea::placeholder,.bar nav button:not([aria-current])) { color:var(--secondary); }
+.diegetic .bar { font-family:var(--body-font); }
+.diegetic .brand img { display:none; }
+.diegetic .brand svg { color:var(--paper); }
+.diegetic :focus-visible { outline:3px solid var(--text); outline-offset:3px; }
+.diegetic :is(.panel,dialog,.banner) { border-radius:2px; box-shadow:none; border:1px solid var(--edge); }
+.diegetic :is(input,textarea,select,output) { background:var(--surface); color:var(--text); border-color:var(--edge); border-radius:2px; }
+.diegetic select { appearance:auto; background-image:none; padding-inline-end:12px; }
+.diegetic input[type="checkbox"] { accent-color:var(--accent); }
+.diegetic :is(button,.modal-body>a) { border-radius:2px; color:var(--text); background:var(--surface); filter:none; }
+.diegetic :is(.icon,.crumb,.subtle,.link,.row,.editrow button,.matchrow,.bar nav button,button.brand) { background:transparent; color:var(--text); }
+.diegetic :is(.primary,.admin-tabs [aria-pressed=true],.filters [aria-pressed=true]) {
+ background:var(--accent); border-color:var(--accent); color:var(--accent-ink);
+}
+.diegetic :is(.deck,.choices button,.tabs button)[aria-pressed=true] {
+ border-color:var(--text);
+ outline:2px solid var(--text);
+ outline-offset:-4px;
+}
+.diegetic [aria-pressed=true] .radio { border-color:var(--text); background:var(--text); box-shadow:inset 0 0 0 3px var(--surface); }
+.diegetic .back { border:1px solid var(--muted); color:var(--text); background:var(--bg); box-shadow:none; }
+.diegetic .back svg { filter:none; }
+.diegetic .back::before { display:none; }
+.diegetic .decks { padding:18px; }
+.diegetic .panel-head { height:auto; min-height:28px; }
+.diegetic .deck-list { display:grid; overflow:visible; }
+.diegetic .deck { flex:none; }
+.diegetic .timing { display:flex; }
+.diegetic :is(.panel,.face) h2 { overflow-wrap:anywhere; }
+.diegetic .banner.artifact {
+ display:grid;
+ place-items:center;
+ isolation:isolate;
+ position:relative;
+ min-height:170px;
+ height:clamp(180px,23vw,300px);
+ background:var(--paper) var(--paper-pattern);
+ color:var(--paper-accent);
+ border:5px double var(--ink);
+}
+.diegetic .banner-mark { width:min(52%,235px); height:86%; }
+
+/* Paper artifacts keep a dark foreground even within a dark table. */
+.diegetic :is(.face,#match .participant,.theme-dungeon .people .panel) {
+ --text:var(--ink);
+ --surface:var(--paper);
+ --secondary:var(--ink);
+ --link-ink:var(--paper-accent);
+ --edge:var(--ink);
+ color:var(--text);
+ background:var(--paper);
+}
+.diegetic .face {
+ position:relative;
+ align-items:stretch;
+ justify-content:center;
+ gap:0;
+ border:0;
+ overflow:hidden;
+ box-shadow:none;
+ min-height:clamp(285px,34vw,395px);
+ padding:clamp(17px,3vw,32px);
+ background:var(--paper);
+ color:var(--text);
+}
+.diegetic .face::before { background:var(--paper-pattern); z-index:-1; }
+.diegetic .face .ornament {
+ inset:7px;
+ border:1px solid var(--ink);
+ border-radius:0;
+ box-shadow:none;
+}
+.diegetic .ornament::before, .diegetic .ornament::after { border-color:var(--ink); background:var(--paper); }
+.diegetic .face-mark {
+ width:100%;
+ height:98px;
+ flex:none;
+ margin:8px auto 0;
+ color:var(--paper-accent);
+}
+.diegetic .empty { align-items:center; gap:9px; text-align:center; }
+.diegetic .empty-mark { width:175px; height:120px; color:var(--paper-accent); }
+.diegetic .face .copy { margin:0; padding:12px 0 0; color:var(--text); text-shadow:none; }
+.diegetic .face h2 {
+ font:var(--book-weight,700) clamp(1.95rem,4.7vw,3.4rem)/1.08 var(--title-font);
+ color:var(--text);
+ text-shadow:none;
+ letter-spacing:var(--book-track,0);
+ text-transform:var(--book-transform,none);
+}
+.diegetic .face .badge {
+ position:relative;
+ align-self:center;
+ order:-2;
+ inset:auto;
+ border:2px solid currentColor;
+ padding:3px 10px;
+ background:var(--paper);
+ color:var(--paper-accent);
+ font-size:.95rem;
+ border-radius:0;
+}
+.diegetic .badge svg,.diegetic .scale { color:var(--paper-accent); }
+.diegetic .divider { color:var(--ink); }
+.diegetic .divider::before,.diegetic .divider::after { background:currentColor; }
+.diegetic .divider b { background:var(--accent); box-shadow:none; }
+.diegetic .choices span { color:var(--text); }
+.diegetic .photo-button { margin:12px auto 0; }
+.diegetic .photo-button svg { background:var(--ink); color:var(--paper); }
+.diegetic .thumb { width:48px; height:47px; display:grid; place-items:center; border:1px solid var(--muted); flex:none; color:var(--text); }
+.diegetic .thumb svg { width:38px; height:auto; margin:0; color:inherit; }
+.diegetic dialog { max-width:min(96vw,840px); }
+.diegetic dialog::backdrop { background:color-mix(in srgb,var(--ink) 82%,transparent); backdrop-filter:none; }
+
+.theme-frost :is(.face,.banner.artifact),.theme-terminal :is(.face,.banner.artifact,.cover-emblem) {
+ clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px);
+}
+.theme-frost .face .badge { transform:rotate(-1.5deg); letter-spacing:.08em; }
+.theme-frost .face::after {
+ position:absolute;
+ inset:3px;
+ border:6px dotted var(--muted);
+ opacity:.4;
+ pointer-events:none;
+ content:"";
+}
+.theme-western .face .ornament { border:5px double var(--ink); border-radius:48% 48% 48% 48% / 5% 5% 5% 5%; }
+.theme-western .face .badge { border-inline:0; border-top-style:double; border-bottom-style:double; }
+.theme-western .face .badge::before,.theme-western .face .badge::after { content:"✦"; }
+.theme-citadel .face .ornament,.theme-cadastre .banner.artifact { border:5px double var(--ink); }
+.theme-citadel .face .badge { border:3px double var(--paper-accent); border-radius:50%; padding:8px 13px; }
+.theme-citadel .face .copy h2::first-letter {
+ border:1px solid var(--accent);
+ color:var(--paper-accent);
+ padding-inline:.08em;
+ font-size:1.33em;
+}
+.diegetic.theme-terminal .face {
+ --surface:var(--panel);
+ --text:var(--paper);
+ --secondary:var(--panel-muted);
+ --paper-accent:var(--accent);
+ --edge:var(--muted);
+ background:var(--panel);
+ font-feature-settings:"zero";
+}
+.theme-terminal :is(.face,.banner.artifact) { clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px); }
+.theme-terminal .face::before { background:var(--table-pattern); }
+.theme-terminal .face .ornament { border-color:var(--muted); }
+.theme-terminal .face .badge { background:var(--panel); }
+.theme-terminal .divider { color:var(--muted); }
+.diegetic.theme-terminal .banner.artifact { background:var(--panel) var(--table-pattern); color:var(--accent); border-color:var(--muted); }
+.theme-logbook .face { padding-left:clamp(28px,6vw,74px); }
+.theme-logbook .face .ornament { border-left:3px double var(--accent); inset-inline-start:23px; }
+.theme-logbook .face .badge { border:0; font-size:1.55rem; }
+.theme-logbook .face .effect { line-height:1.55; }
+.diegetic.theme-comic :is(.banner.artifact,.participant) { border:3px solid var(--ink); border-radius:0; box-shadow:4px 4px 0 var(--ink); }
+.diegetic.theme-comic .participant legend { color:var(--paper); background:var(--ink); padding:4px 7px; }
+.theme-comic .panel-index { margin-inline-end:.65em; color:var(--accent-ink); background:var(--accent); padding-inline:5px; }
+.diegetic.theme-archive .banner.artifact { border-width:9px 9px 26px; border-style:solid; border-color:var(--paper); background-color:var(--panel); color:var(--paper); }
+.theme-archive .archive-stamp {
+ position:absolute; bottom:0; right:6px; border:2px solid currentColor;
+ background:var(--paper); color:var(--paper-accent); transform:rotate(-7deg);
+ font:800 1.65rem/.95 var(--title-font); text-transform:uppercase; padding:4px 8px;
+}
+.theme-archive .artifact-caption { border:1px solid var(--edge); border-bottom:3px solid var(--accent); padding-inline:14px; }
+.diegetic.theme-cadastre .participant { border:4px double var(--ink); }
+.diegetic.theme-cadastre .participant .total::before { content:"❧ "; color:var(--paper-accent); }
+.diegetic.theme-cadastre .participant legend { background:var(--paper); }
+.diegetic.theme-dungeon .people .panel {
+ border:2px solid var(--ink);
+ outline:1px solid var(--muted);
+ background:var(--paper) var(--paper-pattern);
+ box-shadow:4px 4px 0 var(--muted);
+}
+.theme-dungeon .person span { border:2px solid var(--ink); background:var(--paper); }
+.theme-dungeon .counter-level button:not(.icon),.theme-dungeon .counter-power button:not(.icon) {
+ border:2px solid var(--ink); background:var(--paper); color:var(--paper-accent);
+ min-height:44px;
+ font-family:var(--title-font);
+ clip-path:polygon(0 1px,100% 0,98% 90%,46% 100%,0 91%);
+}
+.theme-dungeon button:active:not(:disabled) { transform:translateY(2px); }
+
+@media(hover:hover) {
+ .diegetic button:hover:not(:disabled) { filter:none; box-shadow:inset 0 0 0 1px currentColor; }
+ .diegetic :is(a,.bar nav button,.editrow button,.icon):hover { filter:none; color:var(--text); text-decoration:underline; }
+}
+@media (max-width:800px) {
+ .diegetic .decks .deck-list { grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); gap:8px; }
+ .diegetic .deck .back { display:grid; }
+ .diegetic .deck { width:100%; min-width:0; }
+ .diegetic .face-mark { height:76px; }
+}
+@media (max-width:540px) {
+ .book-cover { aspect-ratio:1.83; min-height:208px; }
+ .book-cover .caption strong { font-size:1.58rem; }
+ .book-cover .cover-emblem { inset:7px; }
+ .diegetic .decks { padding:11px; }
+ .diegetic .artifact-caption { font-size:.99rem; }
+}
+@media (max-height:540px) and (orientation:landscape) {
+ .diegetic .face { min-height:220px; }
+ .diegetic .face-mark,.diegetic .empty-mark { height:58px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+ .diegetic.theme-frost { animation:table-drift 85s linear infinite; }
+ .diegetic.theme-western { animation:table-drift 130s linear infinite; }
+ .theme-terminal .face-mark { animation:glimpse 11s linear infinite; }
+ .theme-logbook .banner-mark { animation:tide 12s ease-in-out infinite; }
+ .theme-archive .banner.artifact { animation:film 9s steps(2,end) infinite; }
+ .theme-comic .participant:focus-within { animation:halftone .24s steps(2,end) 1; }
+}
+@keyframes table-drift { to { background-position:160px 120px; } }
+@keyframes glimpse { 0%,100%,94%,97% { opacity:1; } 95%,98% { opacity:.78; } }
+@keyframes tide { 0%,100% { transform:translateY(0); } 50% { transform:translateY(3px); } }
+@keyframes film { 99% { background-position:0 0; } 100% { background-position:1px 2px; } }
+@keyframes halftone { to { background-position:8px 8px; } }
+@media (prefers-reduced-motion:reduce) {
+ *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+ .theme-dungeon button:active:not(:disabled) { transform:none; }
+}
+.diegetic .folio {
+ position:absolute;
+ right:20px;
+ bottom:12px;
+ color:var(--text);
+ font-size:.86rem;
+}
+.theme-citadel .face:has(.folio) { padding-bottom:40px; }
+.theme-logbook .watch-entry {
+ position:absolute;
+ inset:auto 12px 10px;
+ background:var(--paper);
+ color:var(--ink);
+ font-size:.87rem;
+ text-align:center;
+}
+.diegetic.theme-logbook .face .badge {
+ background:var(--accent);
+ color:var(--accent-ink);
+ padding-inline:12px;
+}
+.theme-logbook .face .badge svg { color:inherit; }
+.diegetic.theme-comic .participant,
+.diegetic.theme-cadastre .participant { background-image:var(--paper-pattern); }
+.theme-comic .participant :is(input:not([type=checkbox]),select),
+.theme-cadastre .participant :is(input:not([type=checkbox]),select) { background:var(--paper); }
+.diegetic.theme-dungeon .counter-level button:not(.icon),
+.diegetic.theme-dungeon .counter-power button:not(.icon) { background:var(--accent); color:var(--accent-ink); }

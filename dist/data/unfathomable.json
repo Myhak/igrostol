@@ -10,30 +10,13 @@
     "max": 6
   },
   "theme": {
-    "bg": "#061519",
-    "panel": "#10262c",
-    "bar": "#10262c",
-    "accent": "#70dabc",
-    "edge": "#305354",
-    "frame": "#70dabc",
-    "text": "#ede9d4",
-    "muted": "#a0c6bf",
-    "faint": "#a0c6bf",
-    "button": "#17353b",
-    "selected": "#1a4644",
-    "card": "#071a20",
-    "glow": "#1a4644",
-    "ice": "#70dabc",
-    "pattern": "repeating-radial-gradient(ellipse at 30% 110%,transparent 0 27px,#6ab69e09 29px,transparent 32px)",
-    "radius": "24px",
-    "scheme": "dark",
-    "accent-ink": "#052720",
-    "title-font": "Quill, Georgia, serif",
-    "body-font": "Table, sans-serif",
-    "motif": "M40 12a5 5 0 1 0 0 10a5 5 0 1 0 0-10M40 22v43M28 29h24M17 44q8 20 23 21 15-1 23-21M17 44l1 11m-1-11 10 4m36-4-1 11m1-11-10 4",
-    "border-style": "double",
-    "lift": "1px",
-    "heading-style": "normal"
+    "bg": "#12191A",
+    "panel": "#1D2729",
+    "paper": "#D2D0C5",
+    "muted": "#839291",
+    "accent": "#57967F",
+    "title-font": "Marck Script, serif",
+    "body-font": "Lora, serif"
   },
   "expansions": [
     {
@@ -128,5 +111,13 @@
     "event": "Событие",
     "spawn": "Появление",
     "choice": "Выбор"
+  },
+  "designVersion": 1,
+  "visual": {
+    "style": "logbook",
+    "artifact": "Судовой журнал",
+    "caption": "Судовой журнал · Атлантика, 1913",
+    "mark": "M32 60A48 48 0 1 1 128 60A48 48 0 1 1 32 60M42 60A38 38 0 1 1 118 60A38 38 0 1 1 42 60M47 62Q57 55 67 62T87 62T107 62M51 73Q62 67 71 73T91 73T109 73M64 54L81 35V54ZM80 17V20M80 100V103M37 60H40M120 60H123",
+    "draw": "Вскрыть кризис"
   }
 }

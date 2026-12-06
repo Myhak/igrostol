@@ -1,5 +1,5 @@
 {
-  "name":"igrostol","version":"1.1.0","private":true,"type":"module",
+  "name":"igrostol","version":"1.2.0","private":true,"type":"module",
   "engines":{"node":">=22"},
   "scripts":{"test":"node --test","start":"node scripts/serve.js","cache":"node scripts/cache.js","pack:source":"node scripts/cache.js && node scripts/package.js"}
 }

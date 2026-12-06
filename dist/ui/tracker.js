@@ -18,14 +18,14 @@ function start(g){
  ${d.players.length<g.players.max?btn('addPlayer','Добавить игрока','plus'):''}${submit('Начать партию')}</section></form>`
 }
 function adjust(k,attr,label,value){
- return `<div class="counter"><span>${label}</span>${ib('adjust','minus','Уменьшить · '+label,k+':'+attr+':-1',attr==='level'&&value<=1?'disabled':'')}
+ return `<div class="counter counter-${attr}"><span>${label}</span>${ib('adjust','minus','Уменьшить · '+label,k+':'+attr+':-1',attr==='level'&&value<=1?'disabled':'')}
  <button data-do="number" data-k="${k}:${attr}" title="Ввести вручную">${value}</button>${ib('adjust','plus','Увеличить · '+label,k+':'+attr+':1')}</div>`
 }
 export function tracker(g){
  const t=current()
  if(!t)return start(g)
  const winners=t.players.filter(p=>p.level>=t.goal)
- return heading(g,'Победа на уровне '+t.goal,btn('battles','Бои · '+t.battles.length,'book')+btn('finish','Конец партии','trophy','primary'))+`
+ return heading(g,'Уровень '+Math.max(...t.players.map(p=>p.level))+' · Победа на уровне '+t.goal,btn('battles','Бои · '+t.battles.length,'book')+btn('finish','Конец партии','trophy','primary'))+`
  ${winners.length?'<div class="panel win">'+i('trophy')+' Достигли цели · '+e(winners.map(p=>p.name).join(', '))+' '+btn('finish','Сохранить итог')+'</div>':''}
  <div class="people">${t.players.map((p,k)=>`<section class="panel stack"><h2 class="person"><span style="--player:${/^#[\da-f]{6}$/i.test(p.color)?p.color:colors[0]}">${e(p.name.slice(0,1))}</span>${e(p.name)}</h2>
  ${adjust(k,'level','Уровень',p.level)}${adjust(k,'bonus','Бонусы',p.bonus)}${adjust(k,'power','Сила',strength(p))}

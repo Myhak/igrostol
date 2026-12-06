@@ -9,7 +9,7 @@ const file=n=>JSON.parse(readFileSync(new URL('../dist/data/'+n+'.json',import.m
 const games=file('index').map(file),game=games[0]
 test('Девять независимых тем, локальные обложки и корректные конфиги',()=>{
  assert.equal(games.length,9)
- assert.equal(new Set(games.map(g=>g.theme.pattern)).size,9)
+ assert.equal(new Set(games.map(g=>g.visual.style)).size,9)
  assert.deepEqual(inspect(games).errors,[])
  for(const g of games){
   assert.ok(existsSync(new URL('../dist/assets/'+g.cover+'.webp',import.meta.url)))
@@ -89,4 +89,23 @@ test('Локальное хранение выбирается по умолча
  const {local}=await import('../dist/storage/local.js')
  assert.equal(await storage(),local)
  await assert.rejects(storage('data:text/javascript,export function connect(){return {}}'),/модуль хранения/)
+})
+
+test('Пять цветов каждой темы покрывают контраст текста, панелей и кнопок',async()=>{
+ const {designTokens,contrast}=await import('../dist/ui/design.js')
+ for(const game of games){
+  const t=designTokens(game.theme)
+  assert.ok(t,game.name)
+  const palette=['bg','panel','paper','muted','accent'].map(k=>t[k])
+  assert.equal(new Set(palette).size,5,game.name)
+  for(const hex of palette){
+   const channels=hex.slice(1).match(/.{2}/g).map(s=>parseInt(s,16)/255)
+   const low=Math.min(...channels),high=Math.max(...channels)
+   assert.ok((high-low)/(1-Math.abs(high+low-1))<=.67000001,hex)
+  }
+  for(const [a,b] of [['paper','bg'],['paper','panel'],['panel-muted','panel'],['panel-muted','bg'],
+   ['accent-ink','accent'],['panel-accent','panel'],['paper-accent','paper']]){
+   assert.ok(contrast(t[a],t[b])>=4.5,[game.name,a,b,contrast(t[a],t[b])].join(' · '))
+  }
+ }
 })

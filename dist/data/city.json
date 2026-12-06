@@ -10,30 +10,13 @@
     "max": 2
   },
   "theme": {
-    "bg": "#100d18",
-    "panel": "#21182b",
-    "bar": "#21182b",
-    "accent": "#ff85c4",
-    "edge": "#513654",
-    "frame": "#ff85c4",
-    "text": "#fcf3ff",
-    "muted": "#c8b2d3",
-    "faint": "#c8b2d3",
-    "button": "#302338",
-    "selected": "#432843",
-    "card": "#160c19",
-    "glow": "#432843",
-    "ice": "#ff85c4",
-    "pattern": "repeating-linear-gradient(106deg,transparent 0 13px,#ec5cad0d 14px,transparent 15px 32px)",
-    "radius": "8px",
-    "scheme": "dark",
-    "accent-ink": "#270c20",
-    "title-font": "Condensed, sans-serif",
-    "body-font": "Table, sans-serif",
-    "motif": "M12 17L6 33M32 47L23 71M69 8L52 56M40 3L36 15",
-    "border-style": "solid",
-    "lift": "0px",
-    "heading-style": "normal"
+    "bg": "#1A1B1E",
+    "panel": "#3A342C",
+    "paper": "#DDD8CC",
+    "muted": "#A3A099",
+    "accent": "#A82D2D",
+    "title-font": "Sofia Sans Extra Condensed, sans-serif",
+    "body-font": "PT Mono, monospace"
   },
   "expansions": [
     {
@@ -99,5 +82,12 @@
   "catalogVersion": 2,
   "showExpansions": false,
   "allowFanCharacters": false,
-  "showCharacterSource": false
+  "showCharacterSource": false,
+  "designVersion": 1,
+  "visual": {
+    "style": "archive",
+    "artifact": "Папка дела",
+    "caption": "Дело № 64-B",
+    "mark": "M12 43V26H54L65 36H140V95H12V43H126M35 53H93V82H35ZM45 62H82M45 73H75M104 49V71A8 8 0 0 0 120 71V49A4 4 0 0 0 112 49V68M20 91H62M130 42V87"
+  }
 }
