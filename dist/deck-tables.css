@@ -1,4 +1,4 @@
-/* Shared arrangement for the three material themes. */
+/* Shared arrangement for the game tables. */
 body[data-deck-table] > header { display:none; }
 body[data-deck-table] > #table { width:100%; max-width:none; padding:0; }
 
@@ -567,6 +567,277 @@ body[data-deck-table] > #table { width:100%; max-width:none; padding:0; }
 }
 .diegetic [data-layout="chronicle"] .deck-table__deck[aria-pressed=true] small { color:var(--accent-ink); }
 
+/* Outer Rim console */
+[data-layout="terminal"] .deck-table__folio,
+[data-layout="logbook"] .deck-table__folio { margin-top:auto; }
+[data-layout="terminal"] .deck-table__folio + .deck-table__actions,
+[data-layout="logbook"] .deck-table__folio + .deck-table__actions { margin-top:0; }
+
+[data-layout="terminal"] {
+ --chamfer:clamp(12px,1.85vw,27px);
+ --cut:polygon(var(--chamfer) 0,calc(100% - var(--chamfer)) 0,100% var(--chamfer),100% calc(100% - var(--chamfer)),calc(100% - var(--chamfer)) 100%,var(--chamfer) 100%,0 calc(100% - var(--chamfer)),0 var(--chamfer));
+ --terminal-line:color-mix(in srgb,var(--muted) 48%,var(--panel));
+ --terminal-fill:color-mix(in srgb,var(--panel) 57%,var(--bg));
+}
+[data-layout="terminal"] .deck-table__layout { gap:clamp(14px,2.2vw,36px); }
+[data-layout="terminal"] :is(.deck-table__bar,.deck-table__ledger),
+.diegetic [data-layout="terminal"] .deck-table__sheet.face {
+ position:relative;
+ isolation:isolate;
+ clip-path:var(--cut);
+ border:0;
+ border-radius:0;
+ background:var(--terminal-line);
+}
+[data-layout="terminal"] :is(.deck-table__bar,.deck-table__ledger)::before,
+.diegetic [data-layout="terminal"] .deck-table__sheet.face::before {
+ display:block;
+ position:absolute;
+ inset:3px;
+ content:"";
+ z-index:-1;
+ clip-path:var(--cut);
+ background:var(--card-bg-image),linear-gradient(138deg,var(--panel),var(--terminal-fill));
+ pointer-events:none;
+}
+[data-layout="terminal"] .deck-table__bar > .icon {
+ color:var(--accent-ink);
+ background:var(--accent);
+ border-color:var(--accent);
+}
+.diegetic [data-layout="terminal"] .deck-table__players { color:var(--accent); }
+.diegetic [data-layout="terminal"] .deck-table__sheet.face {
+ --text:var(--paper);
+ --surface:var(--terminal-fill);
+ --secondary:var(--paper);
+ --link-ink:var(--accent);
+ --edge:var(--terminal-line);
+ grid-template-columns:minmax(0,1fr);
+}
+[data-layout="terminal"] .deck-table__inner {
+ padding-inline-start:calc(var(--paper-padding) + clamp(10px,2.6vw,38px));
+}
+[data-layout="terminal"] .deck-table__inner::before {
+ inset:3px auto 3px 3px;
+ width:clamp(11px,3.05vw,43px);
+ border:0;
+ border-right:3px double var(--terminal-line);
+ background:var(--accent);
+ clip-path:var(--cut);
+}
+[data-layout="terminal"] .deck-table__inner::after {
+ content:"";
+ position:absolute;
+ inset:18px 18px 18px calc(clamp(17px,3.7vw,55px) + 10px);
+ pointer-events:none;
+ background:
+  linear-gradient(var(--muted),var(--muted)) top right / 16px 2px no-repeat,
+  linear-gradient(var(--muted),var(--muted)) top right / 2px 16px no-repeat,
+  linear-gradient(var(--muted),var(--muted)) bottom left / 16px 2px no-repeat,
+  linear-gradient(var(--muted),var(--muted)) bottom left / 2px 16px no-repeat;
+}
+[data-layout="terminal"] .deck-table__artifact { color:var(--paper); }
+[data-layout="terminal"] .deck-table__stamp {
+ color:var(--accent-ink);
+ background:var(--accent);
+ border:0;
+ border-radius:4px;
+}
+.diegetic [data-layout="terminal"] .deck-table__sheet h1 {
+ color:var(--paper);
+ border-bottom:1px solid var(--terminal-line);
+ padding-bottom:.3em;
+ font-feature-settings:"zero";
+}
+[data-layout="terminal"] :is(.deck-table__intro,.deck-table__example,.deck-table__content .effect,.deck-table__content .scale) { color:var(--paper); }
+[data-layout="terminal"] .deck-table__emblem { color:var(--accent); }
+.diegetic [data-layout="terminal"] .deck-table__folio {
+ color:var(--paper);
+ border:1px solid var(--terminal-line);
+ padding:9px 12px;
+}
+[data-layout="terminal"] .deck-table__content .choices button {
+ color:var(--paper);
+ background:var(--terminal-fill);
+ border-color:var(--muted);
+}
+[data-layout="terminal"] .deck-table__content .choices button[aria-pressed=true] { outline-color:var(--accent); }
+.diegetic [data-layout="terminal"] .deck-table__sheet button:focus-visible { outline-color:var(--paper); }
+.diegetic [data-layout="terminal"] .deck-table__actions > .primary {
+ clip-path:polygon(16px 0,100% 0,100% calc(100% - 16px),calc(100% - 16px) 100%,0 100%,0 16px);
+}
+.diegetic [data-layout="terminal"] .deck-table__actions > .primary:focus-visible { outline-color:var(--accent-ink); outline-offset:-7px; }
+.diegetic [data-layout="terminal"] .deck-table__secondary .secondary {
+ color:var(--accent);
+ background:var(--terminal-fill);
+ border-color:var(--accent);
+}
+[data-layout="terminal"] .deck-table__ledger h2 {
+ color:var(--accent-ink);
+ background:var(--accent);
+ margin:calc(-1 * clamp(12px,1.75vw,26px));
+ margin-bottom:0;
+ padding:clamp(14px,1.8vw,26px);
+ text-align:start;
+}
+[data-layout="terminal"] .deck-table__counts div {
+ padding:0 0 7px;
+ overflow:hidden;
+ border:2px solid var(--terminal-line);
+ border-radius:4px;
+ background:var(--panel);
+}
+[data-layout="terminal"] .deck-table__counts dt {
+ width:100%;
+ padding:3px 2px;
+ color:var(--accent-ink);
+ background:var(--accent);
+ font-weight:700;
+}
+.diegetic [data-layout="terminal"] .deck-table__deck { border-width:0 0 1px; border-color:var(--terminal-line); border-radius:0; }
+.diegetic [data-layout="terminal"] .deck-table__deck[aria-pressed=true] { border-inline-start:4px solid var(--accent); }
+[data-layout="terminal"] .deck-table__deck svg { color:var(--accent); }
+
+/* The ship's ledger, steel plates and enamel fittings */
+[data-layout="logbook"] {
+ --spine:clamp(24px,5vw,74px);
+ --steel:color-mix(in srgb,var(--muted) 38%,var(--panel));
+ --patina:color-mix(in srgb,var(--accent) 55%,var(--panel));
+ --rivet:radial-gradient(circle at 37% 33%,var(--paper),var(--muted) 22%,var(--panel) 52%,var(--bg) 68%,transparent 74%);
+}
+[data-layout="logbook"] .deck-table__layout { gap:clamp(18px,3.4vw,54px); }
+[data-layout="logbook"] :is(.deck-table__bar,.deck-table__ledger) {
+ border:3px ridge var(--steel);
+ background:var(--card-bg-image),linear-gradient(112deg,var(--steel),var(--panel) 22%,var(--bg) 100%);
+ box-shadow:0 6px 13px var(--deep-shadow);
+}
+[data-layout="logbook"] :is(.deck-table__bar,.deck-table__ledger)::after {
+ position:absolute;
+ inset:2px;
+ content:"";
+ background:
+  var(--rivet) top left / 12px 12px no-repeat,
+  var(--rivet) top right / 12px 12px no-repeat,
+  var(--rivet) bottom left / 12px 12px no-repeat,
+  var(--rivet) bottom right / 12px 12px no-repeat;
+ pointer-events:none;
+}
+[data-layout="logbook"] .deck-table__bar .icon {
+ border:2px outset var(--muted);
+ background:linear-gradient(var(--steel),var(--panel));
+ border-radius:5px;
+}
+[data-layout="logbook"] .deck-table__game { text-align:center; }
+[data-layout="logbook"] .deck-table__game strong {
+ text-transform:none;
+ font-weight:400;
+ text-shadow:1px 2px 2px var(--bg);
+}
+.diegetic [data-layout="logbook"] .deck-table__players {
+ font-family:var(--font-body);
+ text-transform:none;
+ background:var(--bg);
+ border:1px solid var(--steel);
+}
+.diegetic [data-layout="logbook"] .deck-table__sheet.face {
+ grid-template-columns:minmax(0,1fr);
+ border-radius:8px 12px 10px 6px;
+ background:
+  radial-gradient(ellipse at 97% 3%,var(--paper-edge),transparent 34%),
+  radial-gradient(ellipse at 12% 100%,var(--paper-edge),transparent 38%),
+  linear-gradient(105deg,var(--paper-edge),var(--paper) 20% 92%,var(--paper-edge));
+ box-shadow:0 6px 17px var(--deep-shadow);
+}
+[data-layout="logbook"] .deck-table__inner { padding-inline-start:calc(var(--spine) + var(--paper-padding)); }
+[data-layout="logbook"] .deck-table__inner::before {
+ inset:0 auto 0 0;
+ width:var(--spine);
+ border:0;
+ border-right:5px double var(--steel);
+ background:
+  repeating-linear-gradient(var(--bg) 0 7px,transparent 7px 14px) right 6px top / 2px 100% no-repeat,
+  linear-gradient(90deg,var(--patina),var(--accent) 19%,var(--patina) 33%,var(--accent) 72%,var(--panel));
+ box-shadow:3px 0 6px color-mix(in srgb,var(--bg) 30%,transparent);
+}
+[data-layout="logbook"] .deck-table__inner::after {
+ content:"";
+ position:absolute;
+ inset:0 auto 0 calc(var(--spine) + clamp(6px,1.2vw,19px));
+ border-left:3px double color-mix(in srgb,var(--paper-accent) 63%,var(--paper));
+ pointer-events:none;
+}
+[data-layout="logbook"] .deck-table__artifact,
+[data-layout="logbook"] .deck-table__stamp { font-family:var(--font-body); }
+[data-layout="logbook"] .deck-table__stamp {
+ color:var(--accent-ink);
+ background:var(--accent);
+ border:3px double var(--edge-highlight);
+ border-radius:6px;
+}
+.diegetic [data-layout="logbook"] .deck-table__sheet h1 {
+ font-family:var(--font-display);
+ font-weight:400;
+ text-transform:none;
+ letter-spacing:0;
+}
+.diegetic [data-layout="logbook"] .deck-table__content .effect {
+ line-height:1.65;
+ max-width:none;
+ background:repeating-linear-gradient(transparent 0 calc(1.65em - 1px),color-mix(in srgb,var(--bg) 17%,transparent) calc(1.65em - 1px) 1.65em);
+}
+.diegetic [data-layout="logbook"] .deck-table__actions > .primary {
+ background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 87%,var(--paper)),var(--accent));
+ color:var(--bg);
+ border:3px ridge var(--steel);
+ border-radius:7px;
+ box-shadow:inset 0 0 0 2px var(--accent),0 4px 5px var(--deep-shadow);
+ font-family:var(--font-body);
+}
+.diegetic [data-layout="logbook"] .deck-table__secondary .secondary {
+ background:transparent;
+ color:var(--bg);
+ border-color:var(--steel);
+ font-family:var(--font-body);
+}
+[data-layout="logbook"] .deck-table__ledger h2 { font-family:var(--font-body); font-weight:600; }
+[data-layout="logbook"] .deck-table__counts { grid-template-columns:minmax(0,1fr); }
+[data-layout="logbook"] .deck-table__counts div {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:clamp(6px,1.2vw,16px);
+ min-height:66px;
+ background:var(--paper);
+ border:6px ridge var(--muted);
+ border-radius:50px;
+ box-shadow:inset 0 2px 9px var(--steel),0 4px 7px var(--deep-shadow);
+}
+[data-layout="logbook"] .deck-table__counts div+div { border-color:var(--patina); }
+[data-layout="logbook"] .deck-table__counts :is(dt,dd) { color:var(--bg); }
+[data-layout="logbook"] .deck-table__counts dd {
+ padding:3px 5px;
+ border:1px inset var(--muted);
+ border-radius:2px;
+ font:600 clamp(1.5rem,2.65vw,2.5rem)/1 var(--font-body);
+}
+[data-layout="logbook"] .deck-table__links {
+ padding:6px;
+ border:2px inset var(--steel);
+ border-radius:8px;
+ background:var(--bg);
+}
+.diegetic [data-layout="logbook"] .deck-table__deck {
+ border:0;
+ border-bottom:1px solid var(--steel);
+ background:var(--bg);
+}
+.diegetic [data-layout="logbook"] .deck-table__deck[aria-pressed=true] {
+ border-inline-start:5px solid var(--accent);
+ background:var(--panel);
+}
+[data-layout="logbook"] .deck-table__deck strong { font-family:var(--font-body); }
+[data-layout="logbook"] .deck-table__deck svg { color:var(--accent); }
+
 @media(min-width:921px){
  .deck-table__bar [data-do=pickDeck] { display:none; }
 }
@@ -577,6 +848,7 @@ body[data-deck-table] > #table { width:100%; max-width:none; padding:0; }
   min-height:0;
  }
  .deck-table__links { grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); }
+ [data-layout="logbook"] .deck-table__counts { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media(max-width:610px){
  .deck-table { --paper-padding:clamp(20px,6vw,35px); }
@@ -591,6 +863,8 @@ body[data-deck-table] > #table { width:100%; max-width:none; padding:0; }
  [data-layout="field-report"] .deck-table__stamp { font-size:clamp(1.01rem,5.2vw,1.75rem); }
  .deck-table__actions { flex-direction:column; align-items:stretch; }
  .deck-table__secondary>* { flex:1; }
+ [data-layout="terminal"] .deck-table__inner::after { inset:13px 13px 13px auto; width:16px; background:linear-gradient(var(--muted),var(--muted)) top right / 12px 2px no-repeat,linear-gradient(var(--muted),var(--muted)) top right / 2px 12px no-repeat; }
+ [data-layout="logbook"] .deck-table__counts div { flex-wrap:wrap; border-width:4px; }
 }
 @media(max-width:380px){
  .deck-table__bar { grid-template-columns:auto minmax(0,1fr); }

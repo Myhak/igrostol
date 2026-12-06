@@ -78,7 +78,7 @@ const textures = {
  hatch:[10,10, '<path stroke="INK" opacity=".12" d="M-1 1l2-2M0 10 10 0M9 11l2-2"/>'],
  diamond:[16,16, '<path fill="none" stroke="INK" d="M2 2h12v12H2zM8 4l4 4-4 4-4-4z"/>'],
  scan:[12,3, '<path stroke="INK" opacity=".05" d="M0 1.5h12"/>'],
- grid:[32,24, '<path fill="none" stroke="INK" opacity=".15" d="M0 .5h32M.5 0v24"/>'],
+ grid:[16,16, '<circle cx="2" cy="2" r="1" fill="INK" opacity=".24"/>'],
  plots:[64,48, '<path fill="none" stroke="INK" opacity=".16" d="M1 0v48M1 25l23-9 20 9 20-9M24 16V0M44 25v23"/>']
 }
 

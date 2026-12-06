@@ -29,6 +29,7 @@ test('Открываются все девять игр, редакторы, н�
  for(const g of ctx.games){
   const fresh=render('game/'+g.id)
   if(g.visual.deckLayout)assert.match(fresh,/class="deck-table"/)
+  else if(g.visual.matchLayout==='comic')assert.match(fresh,/class="comic-match stack"/)
   else assert.match(fresh,/class="banner artifact"/)
   assert.match(render('admin/'+g.id),/Управление/)
   ctx.actions.section('config');assert.match(table.innerHTML,/Проверить конфиг/)
@@ -104,8 +105,8 @@ test('Главный экран и основные команды берут т
  }
 })
 
-test('Три тематических стола показывают текущие карты и работают с прежней настройкой',()=>{
- const layouts={'white-death-demo':'field-report','zombicide-undead-or-alive':'wanted',thrones:'chronicle'}
+test('Тематические столы показывают текущие карты и работают с прежней настройкой',()=>{
+ const layouts={'white-death-demo':'field-report','zombicide-undead-or-alive':'wanted',thrones:'chronicle','outer-rim':'terminal',unfathomable:'logbook'}
  for(const [id,layout] of Object.entries(layouts)){
   const g=ctx.games.find(game=>game.id===id)
   const prior=ctx.db.sessions[id]
@@ -127,6 +128,12 @@ test('Три тематических стола показывают текущ
   assert.match(table,/В колоде/)
   assert.match(table,/В сбросе/)
   const deck=current(ctx.db.sessions[id])
+  const card=cardFor(ctx.db.sessions[id],deck.open)
+  assert.ok(table.includes(card.name))
+  if(['terminal','logbook'].includes(layout)){
+   assert.ok(table.includes(g.types[card.type]||card.type))
+   assert.ok(table.includes(deck.name))
+  }
   assert.ok(table.includes('<dt>В колоде</dt><dd>'+deck.pile.length+'</dd>'))
   assert.ok(table.includes('<dt>В сбросе</dt><dd>'+deck.discard.length+'</dd>'))
   ctx.actions.pickDeck()
@@ -134,5 +141,33 @@ test('Три тематических стола показывают текущ
   dialog.close()
   if(prior)ctx.db.sessions[id]=prior
   else delete ctx.db.sessions[id]
+ }
+})
+test('Комиксная форма сохраняет поля матча, а её вкладки показывают только выбранную игру',()=>{
+ const match=render('game/unmatched')
+ assert.match(match,/class="comic-bar"/)
+ assert.match(match,/data-k="match-log\/unmatched" aria-current="page"/)
+ assert.equal(match.match(/class="participant bg-card"/g).length,2)
+ for(const name of ['date','p0','p1','a0','a1','w0','w1'])assert.ok(match.includes('name="'+name+'"'),name)
+ assert.match(match,/list="names"/)
+ assert.match(match,/Сохранить партию/)
+ const before=ctx.db.matches
+ const players=[{name:'Профиль',actor:'Персонаж',source:'Коробка',win:true}]
+ ctx.db.matches=[
+  {id:'comic',game:'unmatched',title:'Матч в Unmatched',date:'2026-12-07',boxes:['Коробка'],players},
+  {id:'other',game:'city',title:'Матч в другой игре',date:'2026-12-07',boxes:[],players}
+ ]
+ try{
+  const history=render('journal/unmatched')
+  assert.match(history,/data-k="journal\/unmatched" aria-current="page"/)
+  assert.match(history,/Матч в Unmatched/)
+  assert.doesNotMatch(history,/Матч в другой игре|name="game"/)
+  const stats=render('stats/unmatched')
+  assert.match(stats,/data-k="stats\/unmatched" aria-current="page"/)
+  assert.match(stats,/Рейтинг игроков/)
+  assert.doesNotMatch(stats,/Матч в другой игре/)
+  assert.match(render('journal'),/Матч в другой игре/)
+ }finally{
+  ctx.db.matches=before
  }
 })

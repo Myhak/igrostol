@@ -1,7 +1,7 @@
 import {btn,e,i,ib,photo,players} from './common.js'
 import {copy as themeCopy,mark} from './design.js'
 
-const layouts = ['field-report','wanted','chronicle']
+const layouts = ['field-report','wanted','chronicle','terminal','logbook']
 export function deckLayout(game) {
  const layout = game?.visual?.deckLayout
  return layouts.includes(layout) ? layout : ''
@@ -55,7 +55,9 @@ export function themedDeckTable(game,state,deck,card,draws,effect) {
  const artifact = game.visual.sheetLabel || game.visual.artifact
  const title = card?.name || deck?.name || themeCopy(game,'header',game.name)
  const scan = card ? photo(card.photo) : ''
- const stamp = game.visual.tableSeal || deck?.name || ''
+ const type = card ? game.types[card.type] || card.type : ''
+ const typed = layout==='terminal' || layout==='logbook'
+ const stamp = game.visual.tableSeal || (typed && type) || deck?.name || ''
  const image = scan
   ? `<button type="button" class="deck-table__scan" data-do="zoom" data-k="${e(card.photo)}" aria-label="Увеличить фото карты"><img src="${e(scan)}" alt="Фото карты">${i('expand')}</button>`
   : !card ? mark(game,'deck-table__emblem') : ''
@@ -76,7 +78,7 @@ export function themedDeckTable(game,state,deck,card,draws,effect) {
       ${!state?'<p class="deck-table__intro">Выберите игроков и колоды, чтобы начать партию.</p>':''}
       ${card?.sample?'<span class="deck-table__example">Карта-пример</span>':''}
      </div>
-     ${deck?`<div class="deck-table__folio bg-card__footer"><span>${e(deck.timing || deck.name)}</span>${card?`<span>${e(game.types[card.type]||card.type)} · ${e(themeCopy(game,'entry','Карта'))} ${String(draws).padStart(2,'0')}</span>`:''}</div>`:''}
+     ${deck?`<div class="deck-table__folio bg-card__footer"><span>${e(typed && deck.timing ? deck.name+' · '+deck.timing : deck.timing || deck.name)}</span>${card?`<span>${typed?'':e(type)+' · '}${e(themeCopy(game,'entry','Карта'))} ${String(draws).padStart(2,'0')}</span>`:''}</div>`:''}
      ${commands(game,state,card)}
     </div>
    </article>
