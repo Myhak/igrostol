@@ -1,3 +1,4 @@
+import {setupRules,limit} from './config.js'
 // Pure session transitions. A physical copy has its own integer key.
 // The last array element is the top of the stack.
 const check = (ok, message) => { if (!ok) throw new Error(message) }
@@ -23,10 +24,11 @@ export function scale(card, players) {
 export function createSession(game, options = {}, random) {
   const {players = game.players.min, expansions = [], active = game.decks.map(d => d.id), ordered = false} = options
   check(game.modules.includes('decks'), 'В игре нет модуля колод')
-  check(Number.isInteger(players) && players >= game.players.min && players <= game.players.max, 'Проверьте число игроков')
+  const rules=setupRules(game,players,expansions,options.setupOptions)
+  check(Number.isInteger(players) && players >= game.players.min && players <= limit(game,expansions), 'Проверьте число игроков')
   const enabled = new Set(['base', ...expansions])
   const cards = [], copies = [], decks = []
-  for (const def of game.decks.filter(d => active.includes(d.id))) {
+  for (const def of rules.decks.filter(d => active.includes(d.id))) {
     check(!decks.some(d => d.id === def.id), 'Повтор колоды')
     const pile = []
     for (const card of game.cards.filter(c => c.game === game.id && c.deck === def.id && enabled.has(c.expansion))) {
@@ -38,7 +40,7 @@ export function createSession(game, options = {}, random) {
     decks.push({...structuredClone(def), pile:ordered ? pile.reverse() : shuffle(pile,random), discard:[], open:null, choice:null})
   }
   check(decks.length, 'Выберите хотя бы одну колоду')
-  return {version:1,game:game.id,limits:{...game.players},players,expansions:[...enabled],cards,copies,decks,selected:decks[0].id,history:[]}
+  return {version:1,game:game.id,limits:rules.limits,setupOptions:rules.enabled,players,expansions:[...enabled],cards,copies,decks,selected:decks[0].id,history:[]}
 }
 export const cardFor = (s, key) => key == null ? null : s.cards[s.copies[key]]
 export const current = s => s.decks.find(d => d.id === s.selected)

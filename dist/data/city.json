@@ -39,10 +39,6 @@
     {
       "id": "base",
       "name": "Базовая игра"
-    },
-    {
-      "id": "x1",
-      "name": "Делюкс-набор"
     }
   ],
   "decks": [],
@@ -99,5 +95,9 @@
       "choices": null
     }
   ],
-  "note": "Для партии выбирайте роли детектива и убийцы. Свои варианты можно добавить в ростер."
+  "note": "Выберите, кто играл за детектива, а кто за убийцу.",
+  "catalogVersion": 2,
+  "showExpansions": false,
+  "allowFanCharacters": false,
+  "showCharacterSource": false
 }

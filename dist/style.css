@@ -284,3 +284,8 @@ dialog:has(.scan:only-child){width:min(920px,96vw)}
 .themed .deck-list{overflow-wrap:anywhere}
 .themed .deck{flex-shrink:0}
 @media(max-width:800px) and (orientation:portrait){.themed .deck-list{flex-wrap:wrap}.themed .deck{min-width:44%}.themed .timing{margin-top:7px}}
+#conditions:empty{display:none}
+.rule{padding:12px 16px;border:1px solid var(--edge);border-radius:var(--radius);background:var(--button)}
+.rule .check{min-height:36px}
+.rule .muted{margin:5px 0 3px}
+#active-decks{display:grid;gap:4px}

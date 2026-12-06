@@ -90,6 +90,7 @@ dialog.addEventListener('submit',guard(ev=>{ev.preventDefault();return callback?
 dialog.addEventListener('cancel',ev=>{ev.preventDefault();close()})
 on({close,go,full:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(),zoom:key=>modal('Фотография карты',`<img class="scan" src="${e(photo(key))}" alt="Карта целиком">`)})
 export function extras(g,selected=[]){
+ if(g.showExpansions===false)return ''
  const ex=g.expansions.filter(x=>x.id!=='base')
  return ex.length?`<details class="extras" ${ex.length<=5?'open':''}><summary>Дополнения и коробки <span class="picked">${selected.length||''}</span></summary>${ex.length>7?'<input type="search" class="find-extra" placeholder="Найти по названию" aria-label="Поиск дополнения">':''}<div class="extra-list">${ex.map(x=>check(x.name,'extras',x.id,selected.includes(x.id))).join('')}</div></details>`:''
 }

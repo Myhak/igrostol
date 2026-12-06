@@ -42,7 +42,15 @@ export function validate(raw){
  }
  g.expansions=unique('expansions','Дополнение',e=>e.max!=null&&(!Number.isInteger(e.max)||e.max<1||e.max>100)?['неверный лимит игроков']:[])
  if(!g.expansions.some(e=>e.id==='base'))g.expansions.unshift({id:'base',name:'Базовая игра'})
- g.decks=unique('decks','Колода',d=>!str(d.scenario?.when)||!Number.isInteger(d.scenario?.count)||d.scenario.count<1||d.scenario.count>100?['задайте момент и число карт от 1 до 100']:[])
+ g.setupOptions=unique('setupOptions','Условие партии',o=>{
+  if(!g.expansions.some(x=>x.id===o.expansion))return ['неизвестное дополнение']
+  if(!Number.isInteger(o.minPlayers)||o.minPlayers<1||o.requiredFrom!=null&&(!Number.isInteger(o.requiredFrom)||o.requiredFrom<o.minPlayers))return ['неверные границы числа игроков']
+  return []
+ })
+ g.decks=unique('decks','Колода',d=>{
+  if(d.requiresOption&&!g.setupOptions.some(o=>o.id===d.requiresOption))return ['неизвестное условие партии']
+  return !str(d.scenario?.when)||!Number.isInteger(d.scenario?.count)||d.scenario.count<1||d.scenario.count>100?['задайте момент и число карт от 1 до 100']:[]
+ })
  g.cards=unique('cards','Карта',c=>{
   const problems=[]
   if(c.game!==g.id)problems.push('неверная игра')
@@ -51,7 +59,7 @@ export function validate(raw){
   if(!Number.isSafeInteger(c.count)||c.count<0||c.count>10000)problems.push('число копий должно быть целым от 0 до 10 000')
   if(!str(c.type))problems.push('укажите тип')
   if(c.choices!=null&&(![2,3].includes(list(c.choices).length)||!c.choices.every(x=>str(x?.title)&&str(x?.text))))problems.push('нужно 2–3 заполненных варианта')
-  if(!str(c.effectText)&&!c.choices&&!c.photo)problems.push('нужен текст, варианты или фотография')
+  if(!str(c.effectText)&&!c.choices&&!c.photo&&!isPhysical(c))problems.push('нужен текст, варианты или фотография')
   if(c.scaling!=null&&(c.scaling.type!=='per-player'||!str(c.scaling.text)||!c.scaling.text.includes('{N}')))problems.push('для пересчёта укажите {N}')
   return problems
  })
@@ -62,7 +70,7 @@ export function validate(raw){
  g.goal=Number.isInteger(g.goal)&&g.goal>1?g.goal:10
  return {game:g,errors}
 }
-export function limit(g,extras=[]){return Math.max(g.players.max,...g.expansions.filter(e=>extras.includes(e.id)).map(e=>e.max||0))}
+export function limit(g,extras=[]){return Math.max(g.players.max,...(g.expansions||[]).filter(e=>extras.includes(e.id)).map(e=>e.max||0))}
 export function inspect(raws){
  const games=[],errors=[]
  for(const raw of raws){
@@ -73,4 +81,21 @@ export function inspect(raws){
   games.push(r.game)
  }
  return {games,errors}
+}
+
+export const isPhysical=c=>Number.isSafeInteger(c?.physicalNumber)&&c.physicalNumber>0&&!c.effectText&&!c.photo&&!c.choices
+export function setupRules(g,players,expansions=[],selected=[]){
+ const options=(g.setupOptions||[]).filter(o=>expansions.includes(o.expansion)).map(o=>{
+  const available=players>=o.minPlayers,required=available&&o.requiredFrom!=null&&players>=o.requiredFrom
+  return {...o,available,required,enabled:available&&(required||selected.includes(o.id))}
+ })
+ const enabled=options.filter(o=>o.enabled).map(o=>o.id)
+ const decks=g.decks.filter(d=>!d.requiresOption||enabled.includes(d.requiresOption))
+ // Changing the player count mid-session must not silently add or drop a deck.
+ const limits={min:g.players.min,max:limit(g,expansions)}
+ for(const o of options){
+  if(o.enabled)limits.min=Math.max(limits.min,o.minPlayers)
+  else if(o.requiredFrom!=null)limits.max=Math.min(limits.max,o.requiredFrom-1)
+ }
+ return {options,enabled,decks,limits}
 }

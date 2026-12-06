@@ -1,4 +1,4 @@
-const cacheName='igrostol-f7af403a3f4d47e0'
+const cacheName='igrostol-41cf786bf89ece77'
 const files=[
   "./",
   "./app.js",
@@ -40,6 +40,7 @@ const files=[
   "./data/thrones.json",
   "./data/unfathomable.json",
   "./data/unmatched.json",
+  "./data/upgrades.js",
   "./data/zombicide-undead-or-alive.json",
   "./engine/backup.js",
   "./engine/config.js",

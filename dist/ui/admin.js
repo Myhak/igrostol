@@ -1,3 +1,5 @@
+import {upgradeCatalog} from '../data/upgrades.js'
+import {isPhysical} from '../engine/config.js'
 import {ctx,$,table,dialog,on,btn,ib,e,i,uid,modal,change,confirmAction,guard,go,notify,field,check,select,opt,submit,sources,art,photo} from './common.js'
 import {parse,validate,inspect} from '../engine/config.js'
 import {verify} from '../engine/backup.js'
@@ -25,21 +27,21 @@ function config(g){
  ${g.modules.includes('decks')?btn('newDeck','Добавить колоду','plus')+g.decks.map(d=>btn('newDeck',d.name+' · '+d.scenario.count,'edit','',d.id)).join(''):''}
  ${sources(g)}<p class="muted">Новые карты и правила применяются при запуске следующей партии. Для текущей сохраняется исходный состав.</p>
  ${ctx.errors.length?report(ctx.errors):''}</section>
- <section class="panel stack"><h2>Коробки и дополнения</h2>${btn('extra','Добавить дополнение','plus')}<div class="long-list">${g.expansions.map(x=>'<p>'+e(x.name)+'</p>').join('')}</div></section></div>`
+ ${g.showExpansions===false?'':`<section class="panel stack"><h2>Коробки и дополнения</h2>${btn('extra','Добавить дополнение','plus')}<div class="long-list">${g.expansions.map(x=>'<p>'+e(x.name)+'</p>').join('')}</div></section>`}</div>`
 }
 function filtered(){
  const g=game(),cards=section==='cards'
  return (cards?g.cards:g.roster).map(x=>{
-  const sub=cards?[g.decks.find(d=>d.id===x.deck)?.name,g.expansions.find(a=>a.id===x.expansion)?.name,g.types[x.type]||x.type,'× '+x.count,x.sample?'Пример':''].filter(Boolean).join(' · '):x.source
+  const sub=cards?[g.decks.find(d=>d.id===x.deck)?.name,g.expansions.find(a=>a.id===x.expansion)?.name,g.types[x.type]||x.type,'× '+x.count,x.sample?'Пример':isPhysical(x)?'По номеру':''].filter(Boolean).join(' · '):g.showCharacterSource===false?'':x.source
   if(![x.name,sub,x.effectText,x.type].join(' ').toLowerCase().includes(search.toLowerCase()))return ''
   return `<div class="editrow">${cards?'<img alt="" loading="lazy" src="'+e(art(x,g))+'">':''}<button data-do="${cards?'card':'actor'}" data-k="${e(x.id)}"><strong>${e(x.name)}</strong><small>${e(sub)}</small></button>${ib(cards?'card':'actor','edit','Изменить '+x.name,x.id)}${ib('deleteItem','trash','Удалить '+x.name,x.id)}</div>`
  }).join('')||'<p class="muted">Нет записей. Добавьте новую или измените поиск.</p>'
 }
 function library(g){
  const cards=section==='cards'
- return `<section class="panel stack"><div class="heading"><h2>${cards?'Карты · '+g.cards.length:'Персонажи · '+g.roster.length}</h2>${cards?btn('card','Добавить карту','plus','primary'):btn('fan','Фановый персонаж','plus','primary')}</div>
+ return `<section class="panel stack"><div class="heading"><h2>${cards?'Карты · '+g.cards.length:(g.showCharacterSource===false?'Роли · ':'Персонажи · ')+g.roster.length}</h2>${cards?btn('card','Добавить карту','plus','primary'):g.allowFanCharacters===true?btn('fan','Фановый персонаж','plus','primary'):''}</div>
  ${cards?'<p class="muted">Можно сфотографировать карту или выбрать снимок из галереи. Изменения появятся в новой партии.</p>':sources(g)}
- <input id="find-item" type="search" aria-label="Поиск" placeholder="Поиск по названию или источнику" value="${e(search)}"><div id="items">${filtered()}</div></section>`
+ <input id="find-item" type="search" aria-label="Поиск" placeholder="${g.showCharacterSource===false?'Поиск по названию':'Поиск по названию или источнику'}" value="${e(search)}"><div id="items">${filtered()}</div></section>`
 }
 export function admin(){
  const g=game()
@@ -74,6 +76,7 @@ function editCard(id){
  ${select('Дополнение','expansion',g.expansions.map(x=>opt(x.id,x.name,c.expansion===x.id)).join(''))}
  ${select('Колода','deck',g.decks.map(x=>opt(x.id,x.name,c.deck===x.id)).join(''),'required')}
  ${field('Название','name',c.name,'text','required')}${field('Тип','type',c.type||'Событие','text','required list="types"')}<datalist id="types"><option>Событие</option><option>Появление</option><option>Миссия</option><option>Выбор</option></datalist>
+ ${isPhysical(c)?'<p class="muted">Пока используется номер физической карты. Введите эффект или прикрепите снимок. В новой партии он появится вместо подсказки.</p>':''}
  <label>Текст эффекта<textarea name="effectText" rows="3">${e(c.effectText)}</textarea></label>
  <div id="variants">${(c.choices||[]).map(variant).join('')}</div>${btn('addChoice','Вариант','plus')}
  ${field('Пересчёт на игрока, необязательно','scaling',c.scaling?.text||'','text','placeholder="Например, {N} зомби"')}
@@ -87,6 +90,9 @@ function editCard(id){
   const choices=fd.getAll('choiceTitle').map((t,j)=>({title:t.trim(),text:fd.getAll('choiceText')[j].trim()}))
   const text=fd.get('scaling').trim()
   const item={...c,id:id||uid(),game:g.id,name:fd.get('name').trim(),type:fd.get('type').trim(),effectText:fd.get('effectText').trim()||null,count:+fd.get('count'),deck:fd.get('deck'),expansion:fd.get('expansion'),scaling:text?{type:'per-player',text}:null,choices:choices.length?choices:null,photo:key,sample:fd.has('sample')}
+  const deck=g.decks.find(d=>d.id===item.deck)
+  const option=g.setupOptions.find(o=>o.id===deck?.requiresOption)
+  if(option&&item.expansion!==option.expansion)throw Error('Для этой колоды выберите дополнение «'+g.expansions.find(x=>x.id===option.expansion).name+'»')
   const result=validate({...g,cards:[item]})
   if(result.errors.length)throw Error(result.errors.join('. '))
   return change(db=>{if(data)db.photos[key]=data;upsert(raw(db,g.id),'cards',item);cleanPhotos(db)},null,'Карта сохранена')
@@ -103,6 +109,12 @@ document.addEventListener('change',guard(async ev=>{
  try{const data=await task;if(task===imageTask)node.innerHTML='<img class="scan" alt="Фото карты" src="'+data+'">'+btn('removePhoto','Убрать фото','trash')}
  catch(err){if(task===imageTask){imageTask=null;node.textContent=err.message}}
 }))
+document.addEventListener('change',ev=>{
+ if(ev.target.name!=='deck'||!ev.target.closest('dialog'))return
+ const g=game(),deck=g.decks.find(d=>d.id===ev.target.value)
+ const option=g.setupOptions.find(o=>o.id===deck?.requiresOption)
+ if(option)ev.target.form.elements.expansion.value=option.expansion
+})
 function upsert(g,key,item){
  const rows=g[key]??[],j=rows.findIndex(x=>x.id===item.id)
  if(j<0)rows.push(item);else rows[j]=item
@@ -110,10 +122,16 @@ function upsert(g,key,item){
 }
 function actor(id){
  const g=game(),r=g.roster.find(x=>x.id===id)
+ if(!r&&g.allowFanCharacters!==true)return
+ if(g.showCharacterSource===false)return modal('Роль',field('Название роли','name',r.name,'text','required')+submit('Сохранить'),fd=>{
+  const name=fd.get('name').trim()
+  if(!name)throw Error('Укажите название роли')
+  return change(db=>upsert(raw(db,g.id),'roster',{...r,name}),null,'Роль сохранена')
+ })
  modal(r?'Персонаж':'Фановый персонаж',field('Имя','name',r?.name,'text','required')+field('Источник или коробка','source',r?.source||'Фановый набор','text','required')+submit('Сохранить'),fd=>{
   const name=fd.get('name').trim(),source=fd.get('source').trim()
   if(!name||!source)throw Error('Заполните имя и источник')
-  return change(db=>{const target=raw(db,g.id);upsert(target,'roster',{id:id||uid(),name,source});if(!target.expansions.some(x=>x.name===source))upsert(target,'expansions',{id:uid(),name:source})},null,'Персонаж сохранён')
+  return change(db=>{const target=raw(db,g.id);upsert(target,'roster',{...r,id:id||uid(),name,source});if(g.showExpansions!==false&&!target.expansions.some(x=>x.name===source))upsert(target,'expansions',{id:uid(),name:source})},null,'Персонаж сохранён')
  })
 }
 function fileForm(single){
@@ -126,6 +144,8 @@ function fileForm(single){
    if(!result.game||ctx.games.some(g=>g.id===data.id))throw Error('Проверьте название и уникальность id игры')
    return modal('Добавить игру?',e(data.name)+report(result.errors)+submit('Добавить доступные данные'),()=>change(db=>db.games.push(data),'admin/'+data.id))
   }
+  verify(data)
+  upgradeCatalog(data,ctx.defaults)
   const errors=verify(data)
   modal('Заменить всю базу?',`<p>В файле игр · ${data.games.length}, матчей · ${data.matches.length}, фото · ${Object.keys(data.photos).length}. Текущие данные этого браузера будут заменены.</p>${report(errors)}${submit('Заменить базу')}${btn('close','Отмена')}`,()=>change(db=>{for(const k of Object.keys(db))delete db[k];for(const k of ['version','games','profiles','sessions','trackers','matches','photos','drafts'])db[k]=data[k]},'','Данные восстановлены'))
  })
@@ -136,13 +156,13 @@ on({
  addChoice:()=>{const box=$('#variants');if(box.children.length>=3)return notify('Максимум три варианта');box.insertAdjacentHTML('beforeend',variant()+(box.children.length?'':variant()))},
  removeChoice:(_,b)=>b.closest('fieldset').remove(),
  deleteItem:id=>{const g=game(),key=section==='cards'?'cards':'roster',item=g[key].find(x=>x.id===id);confirmAction('Удалить запись?',item.name+'. Завершённые матчи и открытые партии сохранятся.','Удалить',()=>change(db=>{const r=raw(db,g.id);r[key]=r[key].filter(x=>x.id!==id);cleanPhotos(db)}))},
- extra:()=>{const g=game();modal('Своё дополнение',field('Название','name','','text','required')+submit('Добавить'),fd=>{
+ extra:()=>{const g=game();if(g.showExpansions===false)return;modal('Своё дополнение',field('Название','name','','text','required')+submit('Добавить'),fd=>{
   const name=fd.get('name').trim(),id=uid()
   if(!name||g.expansions.some(x=>x.name===name))throw Error('Укажите новое название')
   return change(db=>{upsert(raw(db,g.id),'expansions',{id,name});if(ctx.page!=='admin'){const k=g.id+'-start';if(db.drafts[k])db.drafts[k].extras.push(id)}},null,'Дополнение добавлено')
  })},
  goal:()=>{const g=game();modal('Порог победы',field('Уровень','goal',g.goal,'number','required min="2"')+submit('Сохранить'),fd=>change(db=>raw(db,g.id).goal=+fd.get('goal')))},
- newDeck:id=>{const g=game(),d=g.decks.find(x=>x.id===id);modal('Колода',field('Название','name',d?.name,'text','required')+select('Когда тянуть','when',opt('round-end','Конец раунда')+opt('turn-end','Конец хода',d?.scenario.when==='turn-end'))+field('Карт за раз','count',d?.scenario.count||1,'number','required min="1" max="100"')+submit('Сохранить'),fd=>change(db=>upsert(raw(db,g.id),'decks',{...d,id:id||uid(),name:fd.get('name'),timing:fd.get('when')==='turn-end'?'Конец хода':'Конец раунда',scenario:{when:fd.get('when'),count:+fd.get('count')}})))},
+ newDeck:id=>{const g=game(),d=g.decks.find(x=>x.id===id);modal('Колода',field('Название','name',d?.name,'text','required')+select('Когда тянуть','when',opt('round-end','Конец раунда')+opt('turn-end','Конец хода',d?.scenario.when==='turn-end')+(d&&!['round-end','turn-end'].includes(d.scenario.when)?opt(d.scenario.when,d.timing||d.scenario.when,true):''))+field('Карт за раз','count',d?.scenario.count||1,'number','required min="1" max="100"')+submit('Сохранить'),fd=>change(db=>upsert(raw(db,g.id),'decks',{...d,id:id||uid(),name:fd.get('name'),timing:({'turn-end':'Конец хода','round-end':'Конец раунда'})[fd.get('when')]||d?.timing,scenario:{when:fd.get('when'),count:+fd.get('count')}})))},
  validate:()=>{const r=validate(raw(ctx.db,game().id));modal('Проверка конфигурации','<p>'+e(game().name)+' · проверено карт '+game().cards.length+'</p>'+report(r.errors))},
  editJSON:()=>{const g=game();modal('Конфигурация игры','<label>JSON<textarea class="code" rows="18" name="raw" spellcheck="false">'+e(JSON.stringify(raw(ctx.db,g.id),null,2))+'</textarea></label><div id="issues"></div>'+submit('Проверить и сохранить'),fd=>{
   const r=parse(fd.get('raw')),v=validate(r.value),errors=[...r.errors,...v.errors]

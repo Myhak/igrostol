@@ -39,114 +39,6 @@
     {
       "id": "base",
       "name": "Базовая игра"
-    },
-    {
-      "id": "x1",
-      "name": "Battle of Legends Vol. 1"
-    },
-    {
-      "id": "x2",
-      "name": "Battle of Legends Vol. 2"
-    },
-    {
-      "id": "x3",
-      "name": "Battle of Legends Vol. 3"
-    },
-    {
-      "id": "x4",
-      "name": "Robin Hood vs. Bigfoot"
-    },
-    {
-      "id": "x5",
-      "name": "Bruce Lee"
-    },
-    {
-      "id": "x6",
-      "name": "Deadpool"
-    },
-    {
-      "id": "x7",
-      "name": "Cobble & Fog"
-    },
-    {
-      "id": "x8",
-      "name": "Jurassic Park · InGen vs. Raptors"
-    },
-    {
-      "id": "x9",
-      "name": "Jurassic Park · Dr. Sattler vs. T. Rex"
-    },
-    {
-      "id": "x10",
-      "name": "Buffy the Vampire Slayer"
-    },
-    {
-      "id": "x11",
-      "name": "Little Red Riding Hood vs. Beowulf"
-    },
-    {
-      "id": "x12",
-      "name": "Marvel · Hell’s Kitchen"
-    },
-    {
-      "id": "x13",
-      "name": "Marvel · Redemption Row"
-    },
-    {
-      "id": "x14",
-      "name": "Marvel · Teen Spirit"
-    },
-    {
-      "id": "x15",
-      "name": "Marvel · For King and Country"
-    },
-    {
-      "id": "x16",
-      "name": "Marvel · Brains and Brawn"
-    },
-    {
-      "id": "x17",
-      "name": "Houdini vs. The Genie"
-    },
-    {
-      "id": "x18",
-      "name": "Adventures · Tales to Amaze"
-    },
-    {
-      "id": "x19",
-      "name": "Sun’s Origin"
-    },
-    {
-      "id": "x20",
-      "name": "Slings and Arrows"
-    },
-    {
-      "id": "x21",
-      "name": "The Witcher · Steel and Silver"
-    },
-    {
-      "id": "x22",
-      "name": "The Witcher · Realms Fall"
-    },
-    {
-      "id": "x23",
-      "name": "Muhammad Ali vs. Bruce Lee"
-    },
-    {
-      "id": "x24",
-      "name": "Adventures · Teenage Mutant Ninja Turtles"
-    },
-    {
-      "id": "x25",
-      "name": "Shredder and Krang Hero Decks"
-    },
-    {
-      "id": "x26",
-      "name": "Stars and Stripes"
-    },
-    {
-      "id": "x27",
-      "name": "Hellboy"
     }
   ],
   "decks": [],
@@ -591,5 +483,9 @@
       "choices": null
     }
   ],
-  "note": "78 бойцов из 27 наборов. Брюс Ли доступен в двух коробках. В статистике обе версии объединены. Тандемы выбираются одной строкой."
+  "note": "78 бойцов из 27 наборов. Брюс Ли доступен в двух коробках. В статистике обе версии объединены. Тандемы выбираются одной строкой.",
+  "catalogVersion": 2,
+  "showExpansions": false,
+  "allowFanCharacters": true,
+  "showCharacterSource": true
 }

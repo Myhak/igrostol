@@ -7,7 +7,7 @@ const initial=g=>({date:today(),extras:[],players:Array.from({length:g.players.m
 const scores=g=>!!g.scores.length
 function read(form){
  const f=new FormData(form),g=ctx.game
- return {date:f.get('date'),extras:f.getAll('extras'),players:[...form.querySelectorAll('.participant')].map((_,j)=>({
+ return {date:f.get('date'),extras:g.showExpansions===false?[]:f.getAll('extras'),players:[...form.querySelectorAll('.participant')].map((_,j)=>({
   name:f.get('p'+j),actor:f.get('a'+j)||'',win:f.has('w'+j),points:g.scores.map((_,k)=>f.get('s'+j+'-'+k)||'')
  }))}
 }
@@ -16,11 +16,11 @@ export function matchForm(g){
  return heading(g,'Запись матча',btn('go','История','book','','journal')+btn('go','Настроить','settings','','admin/'+g.id))+`
  <form id="match" class="split"><div class="stack">${banner(g)}<section class="panel stack">
  ${field('Дата партии','date',d.date,'date','required')}${extras(g,d.extras)}
- ${g.characters?btn('fan','Фановый персонаж','plus'):''}${sources(g)}
+ ${g.allowFanCharacters===true?btn('fan','Фановый персонаж','plus'):''}${sources(g)}
  </section></div><section class="panel stack"><h2>Игроки и результат</h2>${namesList()}
  ${d.players.map((p,j)=>`<fieldset class="participant"><legend>Игрок ${j+1}</legend>
  ${field('Имя или профиль','p'+j,p.name,'text','list="names" required maxlength="80"')}
- ${g.characters?select('Персонаж','a'+j,opt('','Выберите персонажа')+g.roster.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(r=>opt(r.id,r.name+' · '+r.source,p.actor===r.id)).join(''),'required'):''}
+ ${g.characters?select(g.showCharacterSource===false?'Роль':'Персонаж','a'+j,opt('',g.showCharacterSource===false?'Выберите роль':'Выберите персонажа')+g.roster.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(r=>opt(r.id,g.showCharacterSource===false?r.name:r.name+' · '+r.source,p.actor===r.id)).join(''),'required'):''}
  ${scores(g)?'<div class="fields">'+g.scores.map((n,k)=>field(n,'s'+j+'-'+k,p.points[k]??'','number','step="1" placeholder="0"')).join('')+'</div><strong class="total"></strong>':check('Победитель','w'+j,'1',p.win)}
  ${d.players.length>g.players.min?btn('removeSeat','Убрать игрока','minus','subtle',j):''}</fieldset>`).join('')}
  <button type="button" data-do="addSeat" ${d.players.length>=limit(g,d.extras)?'disabled':''}>Добавить игрока</button>
@@ -43,7 +43,7 @@ document.addEventListener('submit',guard(ev=>{
  let rows=d.players.map(p=>{
   const r=g.roster.find(r=>r.id===p.actor)
   if(g.characters&&!r)throw Error('Выберите персонажа для каждого игрока')
-  return {...p,name:p.name.trim(),actor:r?.name||'',source:r?.source||'',points:p.points.map(Number)}
+  return {...p,name:p.name.trim(),actor:r?.name||'',source:g.showCharacterSource===false?'':r?.source||'',points:p.points.map(Number)}
  })
  requireNames(rows)
  if(scores(g))rows=scored(rows)
@@ -59,9 +59,10 @@ function seats(k){
 let f={game:'',box:'',from:'',to:'',a:'',b:''}
 function filters(){
  const games=ctx.games.filter(g=>g.modules.some(m=>m!=='decks'))
+ const selected=games.find(g=>g.id===f.game)
  const boxes=[...new Set(ctx.db.matches.filter(m=>!f.game||f.game===m.game).flatMap(m=>m.boxes))].sort()
  return `<div class="panel filterbar" id="filters">${select('Игра','game',opt('','Все игры')+games.map(g=>opt(g.id,g.name,g.id===f.game)).join(''))}
- ${select('Коробка или дополнение','box',opt('','Все наборы')+boxes.map(x=>opt(x,x,x===f.box)).join(''))}
+ ${selected?.showExpansions===false&&selected.showCharacterSource===false?'':select(selected?.showExpansions===false?'Источник персонажа':'Коробка или дополнение','box',opt('','Все наборы')+boxes.map(x=>opt(x,x,x===f.box)).join(''))}
  ${field('С даты','from',f.from,'date')}${field('По дату','to',f.to,'date')}${btn('clearFilters','Сбросить','','subtle')}</div>`
 }
 document.addEventListener('change',ev=>{
@@ -99,9 +100,9 @@ on({
  newMatch:()=>modal('Выберите игру',ctx.games.flatMap(g=>g.modules.filter(m=>m!=='decks').map(m=>btn('go',g.name,m==='match-log'?'book':'trophy','',m+'/'+g.id))).join('')),
  matchDetail:id=>{
   const m=ctx.db.matches.find(m=>m.id===id)
-  modal(m.title,`<p>${fmt(m.date)} · ${e(m.boxes.join(', ')||'Базовая игра')}</p>
+  modal(m.title,`<p>${fmt(m.date)}${m.boxes.length?' · '+e(m.boxes.join(', ')):''}</p>
    ${m.players.map(p=>`<div class="log"><b>${p.win?'★ ':''}${e(p.name)} ${p.total!=null?' · '+e(p.total)+' очк.':''}</b>
-   ${p.actor?'<div>'+e(p.actor)+' · '+e(p.source)+'</div>':''}
+   ${p.actor?'<div>'+e(p.actor)+(p.source?' · '+e(p.source):'')+'</div>':''}
    ${p.level!=null?'<div>Уровень '+e(p.level)+' · Сила '+e(p.power)+'</div>':''}
    ${(m.labels||[]).map((n,k)=>'<div>'+e(n)+' · '+e(p.points[k])+'</div>').join('')}</div>`).join('')}
    ${m.battles?.length?'<h3>Бои</h3>'+m.battles.map(battleLine).join(''):''}${btn('deleteMatch','Удалить запись','trash','danger',id)}`)

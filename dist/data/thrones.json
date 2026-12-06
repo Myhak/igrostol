@@ -60,9 +60,9 @@
       "name": "Вестерос I",
       "symbol": "crown",
       "tone": "ice",
-      "timing": "Конец раунда",
+      "timing": "Фаза Вестероса",
       "scenario": {
-        "when": "round-end",
+        "when": "westeros",
         "count": 1
       }
     },
@@ -71,9 +71,9 @@
       "name": "Вестерос II",
       "symbol": "crown",
       "tone": "ice",
-      "timing": "Конец раунда",
+      "timing": "Фаза Вестероса",
       "scenario": {
-        "when": "round-end",
+        "when": "westeros",
         "count": 1
       }
     },
@@ -82,9 +82,21 @@
       "name": "Вестерос III",
       "symbol": "crown",
       "tone": "ice",
-      "timing": "Конец раунда",
+      "timing": "Фаза Вестероса",
       "scenario": {
-        "when": "round-end",
+        "when": "westeros",
+        "count": 1
+      }
+    },
+    {
+      "id": "w3",
+      "name": "Вестерос IV",
+      "symbol": "crown",
+      "tone": "ember",
+      "requiresOption": "targaryen",
+      "timing": "Фаза Вестероса",
+      "scenario": {
+        "when": "westeros",
         "count": 1
       }
     }
@@ -145,14 +157,149 @@
       "count": 1,
       "art": "throne",
       "sample": true
+    },
+    {
+      "id": "westeros-iv-1",
+      "game": "thrones",
+      "expansion": "x1",
+      "deck": "w3",
+      "name": "Вестерос IV · 01",
+      "type": "physical",
+      "effectText": null,
+      "physicalNumber": 1,
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "westeros-iv-2",
+      "game": "thrones",
+      "expansion": "x1",
+      "deck": "w3",
+      "name": "Вестерос IV · 02",
+      "type": "physical",
+      "effectText": null,
+      "physicalNumber": 2,
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "westeros-iv-3",
+      "game": "thrones",
+      "expansion": "x1",
+      "deck": "w3",
+      "name": "Вестерос IV · 03",
+      "type": "physical",
+      "effectText": null,
+      "physicalNumber": 3,
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "westeros-iv-4",
+      "game": "thrones",
+      "expansion": "x1",
+      "deck": "w3",
+      "name": "Вестерос IV · 04",
+      "type": "physical",
+      "effectText": null,
+      "physicalNumber": 4,
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "westeros-iv-5",
+      "game": "thrones",
+      "expansion": "x1",
+      "deck": "w3",
+      "name": "Вестерос IV · 05",
+      "type": "physical",
+      "effectText": null,
+      "physicalNumber": 5,
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "westeros-iv-6",
+      "game": "thrones",
+      "expansion": "x1",
+      "deck": "w3",
+      "name": "Вестерос IV · 06",
+      "type": "physical",
+      "effectText": null,
+      "physicalNumber": 6,
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "westeros-iv-7",
+      "game": "thrones",
+      "expansion": "x1",
+      "deck": "w3",
+      "name": "Вестерос IV · 07",
+      "type": "physical",
+      "effectText": null,
+      "physicalNumber": 7,
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "westeros-iv-8",
+      "game": "thrones",
+      "expansion": "x1",
+      "deck": "w3",
+      "name": "Вестерос IV · 08",
+      "type": "physical",
+      "effectText": null,
+      "physicalNumber": 8,
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "westeros-iv-9",
+      "game": "thrones",
+      "expansion": "x1",
+      "deck": "w3",
+      "name": "Вестерос IV · 09",
+      "type": "physical",
+      "effectText": null,
+      "physicalNumber": 9,
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "westeros-iv-10",
+      "game": "thrones",
+      "expansion": "x1",
+      "deck": "w3",
+      "name": "Вестерос IV · 10",
+      "type": "physical",
+      "effectText": null,
+      "physicalNumber": 10,
+      "count": 1,
+      "art": "throne"
     }
   ],
   "roster": [],
-  "sources": [],
+  "sources": [
+    "https://hobbygames.ru/download/rules/igra-prestolov-mat-drakonov-rules.pdf",
+    "https://images-cdn.fantasyflightgames.com/filer_public/3d/92/3d92cef0-91d7-4d25-abdd-5e9e555d9f7c/va103_rulebook-compressed.pdf"
+  ],
   "edition": "Второе издание",
   "types": {
     "event": "Событие",
     "spawn": "Появление",
-    "choice": "Выбор"
-  }
+    "choice": "Выбор",
+    "physical": "Карта Вестероса"
+  },
+  "catalogVersion": 2,
+  "setupOptions": [
+    {
+      "id": "targaryen",
+      "name": "В партии есть дом Таргариенов",
+      "expansion": "x1",
+      "minPlayers": 4,
+      "requiredFrom": 8,
+      "description": "Если за Таргариенов играет участник, после колод I–III откройте одну карту «Вестероса IV»."
+    }
+  ]
 }

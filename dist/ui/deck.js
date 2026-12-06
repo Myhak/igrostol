@@ -1,37 +1,73 @@
 import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession} from '../engine/decks.js'
-import {limit} from '../engine/config.js'
+import {limit,setupRules,isPhysical} from '../engine/config.js'
 import {ctx,$,table,dialog,change,modal,confirmAction,guard,notify,on,btn,ib,e,i,players,photo,art,heading,banner,extras,field,check,submit} from './common.js'
 const session=()=>ctx.db.sessions[ctx.id]
 const save=(s,msg)=>change(db=>db.sessions[ctx.id]=s,null,msg)
 const desc=d=>d.timing||({'turn-end':'Конец хода','round-end':'Конец раунда'}[d.scenario?.when]||d.scenario?.when)
 const kind=c=>ctx.game.types[c.type]||c.type
+function optionFields(rules){
+ return rules.options.map(o=>{
+  const hint=!o.available?'Доступно от '+o.minPlayers+' игроков.':o.required?'При таком составе дом участвует обязательно.':o.description
+  return '<div class="rule">'+check(o.name,'options',o.id,o.enabled,!o.available||o.required?'disabled':'')+'<p class="muted">'+e(hint)+'</p></div>'
+ }).join('')
+}
+function deckFields(rules,active){
+ return rules.decks.map(d=>check(d.name+' · '+desc(d)+' · '+d.scenario.count,'active',d.id,active.includes(d.id))).join('')
+}
+function availableCards(g,expansions,active,samples,physical){
+ return g.cards.filter(c=>active.includes(c.deck)&&['base',...expansions].includes(c.expansion)&&(!c.sample||samples)&&(!isPhysical(c)||physical))
+}
+function physicalHint(g,expansions,active,samples){
+ const rows=availableCards(g,expansions,active,samples,true).filter(isPhysical)
+ if(!rows.length)return ''
+ return '<p class="muted">Карт без текста и фото · '+rows.length+'. Разложите физические карты по номерам в постоянном порядке или заполните эти номера в разделе «Управление → Карты».</p>'
+}
 export function setupDeck(g){
- const s=session(),mine=g.cards.some(c=>!c.sample)
+ const s=session(),mine=g.cards.some(c=>!c.sample&&!c.physicalNumber)
+ const n=s?.players||Math.max(g.players.min,Math.min(4,g.players.max)),ex=s?.expansions?.filter(x=>x!=='base')||[]
+ const rules=setupRules(g,n,ex,s?.setupOptions)
+ const active=rules.decks.filter(d=>!s||s.decks.some(x=>x.id===d.id)||d.requiresOption&&!s.setupOptions?.includes(d.requiresOption)).map(d=>d.id)
+ const hint=physicalHint(g,ex,active,!mine)
  return heading(g,g.edition||'Настройка партии',btn('go','Карты','cards','','admin/'+g.id))+`
  <div class="split"><div class="stack">${banner(g)}<section class="panel stack"><h2>Состав партии</h2>
  <p>Карты с пометкой «Пример» содержат авторские эффекты. Свои карты и фотографии можно добавить в разделе «Управление».</p>
  ${s?btn('resume','Вернуться в партию','history'):''}</section></div>
  <form id="deck-setup" class="panel stack"><h2>Новая партия</h2>
- ${field('Количество игроков','players',s?.players||Math.max(g.players.min,Math.min(4,g.players.max)),'number','required min="'+g.players.min+'" max="'+limit(g,s?.expansions)+'"')}
- ${extras(g,s?.expansions?.filter(x=>x!=='base'))}
- <h3>Активные колоды</h3>${g.decks.map(d=>check(d.name+' · '+desc(d)+' · '+d.scenario.count,'active',d.id,s?s.decks.some(x=>x.id===d.id):true)).join('')}
+ ${field('Количество игроков','players',n,'number','required min="'+g.players.min+'" max="'+limit(g,ex)+'"')}
+ ${extras(g,ex)}
+ <div id="conditions" class="stack" aria-live="polite">${optionFields(rules)}</div>
+ <h3>Активные колоды</h3><div id="active-decks" aria-live="polite">${deckFields(rules,active)}</div>
  ${g.cards.some(c=>c.sample)?check('Включить карты-примеры','samples','yes',!mine):''}
+ <div id="physical" class="rule" ${hint?'':'hidden'}>${check('Использовать номера физических карт','physical','yes',true)}<div id="physical-hint">${hint}</div></div>
  <p class="muted">Для каждого хода или раунда открывайте карты по очереди. Счётчик под колодой показывает позицию в серии.</p><p id="available" class="muted">Пустые колоды будут пропущены. Остальные перемешаются.</p>
  ${s?'<p>Начало новой партии очистит текущую историю этой игры.</p>':''}
  ${submit('Начать партию')}</form></div>`
 }
+function readSetup(form){
+ const fd=new FormData(form),g=ctx.game,expansions=fd.getAll('extras'),players=Number(fd.get('players'))
+ const selected=[...form.querySelectorAll('[name=options]:checked')].map(input=>input.value)
+ const rules=setupRules(g,players,expansions,selected)
+ const previous=new Map([...form.querySelectorAll('[name=active]')].map(input=>[input.value,input.checked]))
+ const active=rules.decks.filter(d=>previous.get(d.id)??true).map(d=>d.id)
+ const cards=availableCards(g,expansions,active,fd.has('samples'),fd.has('physical'))
+ return {rules,expansions,players,active,cards,samples:fd.has('samples')}
+}
 document.addEventListener('input',ev=>{
  const form=ev.target.closest('#deck-setup');if(!form)return
- const fd=new FormData(form),g=ctx.game
- form.elements.players.max=limit(g,fd.getAll('extras'))
- const cards=g.cards.filter(c=>fd.getAll('active').includes(c.deck)&&['base',...fd.getAll('extras')].includes(c.expansion)&&(!c.sample||fd.has('samples')))
+ const {rules,expansions,active,cards,samples}=readSetup(form),g=ctx.game
+ form.elements.players.max=limit(g,expansions)
+ if(['extras','players'].includes(ev.target.name))$('#conditions').innerHTML=optionFields(rules)
+ if(['extras','players','options'].includes(ev.target.name))$('#active-decks').innerHTML=deckFields(rules,active)
+ const hint=physicalHint(g,expansions,active,samples)
+ $('#physical').hidden=!hint
+ $('#physical-hint').innerHTML=hint
  $('#available').textContent='Карт в выбранных колодах · '+cards.reduce((a,c)=>a+c.count,0)+'. Пустые колоды будут пропущены.'
 })
 document.addEventListener('submit',guard(ev=>{
  if(ev.target.id!=='deck-setup')return
  ev.preventDefault()
- const fd=new FormData(ev.target),g=ctx.game,expansions=fd.getAll('extras'),active=fd.getAll('active')
- const s=createSession({...g,players:{...g.players,max:limit(g,expansions)},cards:g.cards.filter(c=>!c.sample||fd.has('samples'))},{players:Number(fd.get('players')),expansions,active})
+ const {rules,expansions,players,active,cards}=readSetup(ev.target)
+ const s=createSession({...ctx.game,cards},{players,expansions,active,setupOptions:rules.enabled})
  s.decks=s.decks.filter(d=>d.pile.length)
  if(!s.decks.length)throw Error('В выбранных колодах нет карт. Включите примеры или добавьте свои карты.')
  s.selected=s.decks[0].id
@@ -39,6 +75,7 @@ document.addEventListener('submit',guard(ev=>{
  return session()?confirmAction('Начать заново?','Текущая партия и история отмены будут удалены.','Начать',start):start()
 }))
 function details(c,choice,n,live=false){
+ if(isPhysical(c))return '<p class="effect">Разыграйте физическую карту № '+c.physicalNumber+'.</p>'
  const value=scale(c,n)
  return `${c.effectText?'<p class="effect">'+e(c.effectText)+'</p>':''}${value?'<div class="scale">'+players(n)+' → '+e(value)+'</div>':''}
  ${c.choices?`<div class="choices">${c.choices.map((v,k)=>live?`<button data-do="choose" data-k="${k}" aria-pressed="${choice===k}"><strong>${choice===k?'✓ ':''}${e(v.title)}</strong><span>${e(v.text)}</span></button>`:choice===k?'<p><b>'+e(v.title)+'</b><br>'+e(v.text)+'</p>':'').join('')}${!live&&choice==null?'Вариант не выбран':''}</div>`:''}`

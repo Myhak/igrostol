@@ -56,3 +56,28 @@ test('Команды стола меняют только выбранную п�
  await ctx.actions.undo()
  assert.deepEqual(ctx.db.sessions[g.id],snapshot)
 })
+test('Дополнения скрыты в двух журналах, фановый персонаж доступен только в Unmatched',()=>{
+ for(const id of ['unmatched','city','carcassonne']){
+  const match=render('game/'+id)
+  assert.equal(match.includes('name="extras"'),id==='carcassonne')
+  assert.equal(match.includes('data-do="fan"'),id==='unmatched')
+  if(id==='city'){assert.match(match,/Выберите роль/);assert.doesNotMatch(match,/Детектив · Базовая игра/)}
+  if(id==='unmatched')assert.match(match,/Брюс Ли · Bruce Lee/)
+  render('admin/'+id);ctx.actions.section('roster')
+  assert.equal(table.innerHTML.includes('data-do="fan"'),id==='unmatched')
+  ctx.actions.section('config')
+  assert.equal(table.innerHTML.includes('Добавить дополнение'),id==='carcassonne')
+ }
+})
+test('Настройка новой партии отражает сохранённый состав и выбранный дом',async()=>{
+ const {setupDeck}=await import('../dist/ui/deck.js')
+ const g=ctx.games.find(g=>g.id==='thrones')
+ ctx.id=g.id
+ ctx.db.sessions[g.id]=createSession(g,{players:5,expansions:['x1'],setupOptions:['targaryen']})
+ const html=setupDeck(g)
+ assert.match(html,/name="options" value="targaryen" checked/)
+ assert.match(html,/name="active" value="w3" checked/)
+ assert.match(html,/Карт без текста и фото · 10/)
+ delete ctx.db.sessions[g.id]
+ assert.doesNotMatch(setupDeck(g),/name="options"|Вестерос IV/)
+})
