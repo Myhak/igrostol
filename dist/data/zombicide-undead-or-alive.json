@@ -125,7 +125,7 @@
     "spawn": "Появление",
     "choice": "Выбор"
   },
-  "designVersion": 2,
+  "designVersion": 3,
   "visual": {
     "style": "western",
     "artifact": "Лист розыска",
@@ -140,6 +140,9 @@
       "decks": "Листовки",
       "entry": "Листовка",
       "stamp": "Живым или мёртвым"
-    }
+    },
+    "reference": "wanted",
+    "sheetTitle": "Розыск",
+    "sheetIntro": "Выберите колоды для партии."
   }
 }

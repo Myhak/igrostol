@@ -1,3 +1,4 @@
+import {referenceDecks,referenceLayout,referenceTable} from './reference-deck.js'
 import {mark,visualStyle,copy as themeCopy} from './design.js'
 import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession} from '../engine/decks.js'
 import {limit,setupRules,isPhysical} from '../engine/config.js'
@@ -24,16 +25,20 @@ function physicalHint(g,expansions,active,samples){
  return '<p class="muted">Карт без текста и фото · '+rows.length+'. Разложите физические карты по номерам в постоянном порядке или заполните эти номера в разделе «Управление → Карты».</p>'
 }
 export function setupDeck(g){
+ const s=session()
+ return heading(g,g.edition||'Настройка партии',btn('go','Карты','cards','','admin/'+g.id))+`
+ <div class="split"><div class="stack">${banner(g)}<section class="panel stack"><h2>Состав партии</h2>
+ <p>Карты с пометкой «Пример» содержат авторские эффекты. Свои карты и фотографии можно добавить в разделе «Управление».</p>
+ ${s?btn('resume','Вернуться в партию','history'):''}</section></div>${setupDeckForm(g)}</div>`
+}
+
+function setupDeckForm(g){
  const s=session(),mine=g.cards.some(c=>!c.sample&&!c.physicalNumber)
  const n=s?.players||Math.max(g.players.min,Math.min(4,g.players.max)),ex=s?.expansions?.filter(x=>x!=='base')||[]
  const rules=setupRules(g,n,ex,s?.setupOptions)
  const active=rules.decks.filter(d=>!s||s.decks.some(x=>x.id===d.id)||d.requiresOption&&!s.setupOptions?.includes(d.requiresOption)).map(d=>d.id)
  const hint=physicalHint(g,ex,active,!mine)
- return heading(g,g.edition||'Настройка партии',btn('go','Карты','cards','','admin/'+g.id))+`
- <div class="split"><div class="stack">${banner(g)}<section class="panel stack"><h2>Состав партии</h2>
- <p>Карты с пометкой «Пример» содержат авторские эффекты. Свои карты и фотографии можно добавить в разделе «Управление».</p>
- ${s?btn('resume','Вернуться в партию','history'):''}</section></div>
- <form id="deck-setup" class="panel stack"><h2>Новая партия</h2>
+ return ` <form id="deck-setup" class="panel stack"><h2>Новая партия</h2>
  ${field('Количество игроков','players',n,'number','required min="'+g.players.min+'" max="'+limit(g,ex)+'"')}
  ${extras(g,ex)}
  <div id="conditions" class="stack" aria-live="polite">${optionFields(rules)}</div>
@@ -42,7 +47,7 @@ export function setupDeck(g){
  <div id="physical" class="rule" ${hint?'':'hidden'}>${check('Использовать номера физических карт','physical','yes',true)}<div id="physical-hint">${hint}</div></div>
  <p class="muted">Для каждого хода или раунда открывайте карты по очереди. Счётчик под колодой показывает позицию в серии.</p><p id="available" class="muted">Пустые колоды будут пропущены. Остальные перемешаются.</p>
  ${s?'<p>Начало новой партии очистит текущую историю этой игры.</p>':''}
- ${submit('Начать партию')}</form></div>`
+ ${submit('Начать партию')}</form>`
 }
 function readSetup(form){
  const fd=new FormData(form),g=ctx.game,expansions=fd.getAll('extras'),players=Number(fd.get('players'))
@@ -95,6 +100,15 @@ function row(v,k){
  return `<button class="row" data-do="visit" data-k="${k}">${thumbnail(c)}<span><strong>${e(c.name)}</strong><small>${e(v.choice!=null?'Выбор · '+c.choices[v.choice].title:kind(c))}${v.discarded?'':' · На столе'}</small></span>${i('right',18)}</button>`
 }
 export function deckScreen(g){
+ const ref=referenceLayout(g)
+ if(ref){
+  const s=session()
+  if(!s)return referenceTable(g,null,null,null,0,'')
+  const d=current(s),c=cardFor(s,d.open)
+  const draws=s.history.filter(x=>x.deck===d.id&&x.events.some(v=>v.kind==='draw')).length
+  return referenceTable(g,s,d,c,draws,c?details(c,d.choice,s.players,true):'')
+ }
+ if(!session())return setupDeck(g)
  const s=session(),d=current(s),c=cardFor(s,d.open),recent=visits(s).map((v,k)=>({v,k})).filter(x=>x.v.discarded).slice(0,5)
  const drawLabel=themeCopy(g,'draw',g.visual?.draw||'Открыть карту')
  const nextLabel=themeCopy(g,'next','Сбросить и открыть следующую')
@@ -128,8 +142,13 @@ on({
  undo:()=>session()?.history.length&&save(undo(session()),'Действие отменено'),
  mix:()=>confirmAction('Перемешать колоду?',current(session()).name+'. Открытая карта останется на столе.','Перемешать',()=>move('shuffle')),
  count:()=>{const s=session();modal('Количество игроков',field('Участники','count',s.players,'number','required min="'+s.limits.min+'" max="'+s.limits.max+'"')+submit('Применить'),fd=>save(setPlayers(s,+fd.get('count'))))},
- deckMenu:()=>modal('Параметры партии',btn('visits','История партии','history')+btn('mix','Перемешать колоду','shuffle')+btn('setup','Новая партия','plus')+btn('go','Редактор карт','edit','','admin/'+ctx.id)+btn('endDeck','Завершить партию')+'<p class="muted">Отмена доступна жестом вправо по карте или сочетанием Ctrl + Z (⌘ + Z). Изменения карт применяются в следующей партии.</p>'),
- setup:()=>{dialog.close();table.innerHTML=setupDeck(ctx.game)},
+ deckMenu:()=>modal('Параметры партии',btn('visits','История партии','history')+btn('mix','Перемешать колоду','shuffle')+(document.fullscreenEnabled?btn('full','Полный экран','expand'):'')+btn('setup','Новая партия','plus')+btn('go','Редактор карт','edit','','admin/'+ctx.id)+btn('endDeck','Завершить партию')+'<p class="muted">Отмена доступна жестом вправо по карте или сочетанием Ctrl + Z (⌘ + Z). Изменения карт применяются в следующей партии.</p>'),
+ setup:()=>{
+  if(referenceLayout(ctx.game))return modal('Настройка партии',setupDeckForm(ctx.game))
+  dialog.close()
+  table.innerHTML=setupDeck(ctx.game)
+ },
+ referenceDecks:()=>modal(themeCopy(ctx.game,'decks','Колоды'),referenceDecks(session())),
  endDeck:()=>confirmAction('Завершить партию?','Стопки и история отмены этой партии будут удалены. Карты в редакторе сохранятся.','Завершить',()=>change(db=>delete db.sessions[ctx.id],'')),
  visits:()=>history(),events:()=>history(true),visit:k=>{const v=visits(session())[k],c=cardFor(session(),v.key);const image=photo(c.photo)||(!visualStyle(ctx.game)?art(c):'');modal(c.name,(image?'<img class="scan" src="'+e(image)+'" alt="">':'')+details(c,v.choice,v.discarded?v.players:session().players)+btn('visits','Вся история'))}
 })

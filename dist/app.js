@@ -3,7 +3,8 @@ import {upgradeCatalog} from './data/upgrades.js'
 import {storage} from './storage/index.js'
 import {modules,parse} from './engine/config.js'
 import {ctx,$,table,close,refresh,go,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard} from './ui/common.js'
-import {deckScreen,setupDeck} from './ui/deck.js'
+import {referenceLayout} from './ui/reference-deck.js'
+import {deckScreen} from './ui/deck.js'
 import {journal,matchForm,updateMatch} from './ui/journal.js'
 import {tracker} from './ui/tracker.js'
 import {admin} from './ui/admin.js'
@@ -38,7 +39,7 @@ function choose(g){
 }
 function modulePage(m,g){
  if(!g.modules.includes(m))return choose(g)
- if(m==='decks')return ctx.db.sessions[g.id]?deckScreen(g):setupDeck(g)
+ if(m==='decks')return deckScreen(g)
  if(m==='match-log')return matchForm(g)
  if(m==='score-tracker')return tracker(g)
  return '<p>Добавьте модуль в конфигурацию игры.</p>'
@@ -49,10 +50,13 @@ function render(){
  const g=ctx.game, gameScreen=g&&['game',...Object.keys(modules)].includes(page)
  const themed=g&&(gameScreen||page==='admin')
  const style=themed?visualStyle(g):''
+ const reference=gameScreen&&(page==='decks'||page==='game'&&g.modules.length===1&&g.modules[0]==='decks')?referenceLayout(g):''
  const root=document.documentElement
  root.removeAttribute('style')
  if(themed)for(const [key,value] of Object.entries(themedTokens(g)))root.style.setProperty('--'+key,value)
  document.body.className=style?'bg-app themed diegetic':themed?'bg-app themed':'bg-app neutral'
+ if(reference)document.body.setAttribute('data-reference',reference)
+ else document.body.removeAttribute('data-reference')
  if(style)document.body.setAttribute('data-theme',themeId(g))
  else document.body.removeAttribute('data-theme')
  document.title=(gameScreen?g.name:titles[ctx.page]||'Игры')+' · Игростол'

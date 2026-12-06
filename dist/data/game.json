@@ -16,7 +16,7 @@
     "muted": "#8A99A3",
     "accent": "#9E2A2B",
     "title-font": "'Oswald', 'Arial Narrow', 'Roboto Condensed', sans-serif",
-    "body-font": "'PT Sans', 'Helvetica Neue', Arial, sans-serif"
+    "body-font": "'PT Mono', 'Courier New', monospace"
   },
   "expansions": [
     {
@@ -291,7 +291,7 @@
     "spawn": "Появление",
     "choice": "Выбор"
   },
-  "designVersion": 2,
+  "designVersion": 3,
   "visual": {
     "style": "frost",
     "artifact": "Полевой журнал",
@@ -304,7 +304,11 @@
       "log": "Донесения",
       "emptyLog": "Донесений с бастионов пока не поступало.",
       "decks": "Карты угрозы",
-      "entry": "Донесение"
-    }
+      "entry": "Донесение",
+      "stamp": "Осада"
+    },
+    "reference": "field-report",
+    "sheetTitle": "Винтерград · сектор 04",
+    "sheetIntro": "Полевой журнал комендатуры. Выберите состав партии и колоды, чтобы открыть первое донесение."
   }
 }

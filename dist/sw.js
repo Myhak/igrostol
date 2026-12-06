@@ -1,4 +1,4 @@
-const cacheName='igrostol-3c7b81387f78a3a5'
+const cacheName='igrostol-b80569649c5941fc'
 const files=[
   "./",
   "./app.js",
@@ -128,6 +128,9 @@ const files=[
   "./assets/logo.svg",
   "./assets/loot.webp",
   "./assets/noir.webp",
+  "./assets/references/citadel.webp",
+  "./assets/references/wanted.webp",
+  "./assets/references/wintergrad.webp",
   "./assets/sea.webp",
   "./assets/space.webp",
   "./assets/storm.webp",
@@ -155,6 +158,7 @@ const files=[
   "./icons.js",
   "./index.html",
   "./manifest.webmanifest",
+  "./reference-decks.css",
   "./storage/index.js",
   "./storage/local.js",
   "./style.css",
@@ -164,6 +168,7 @@ const files=[
   "./ui/deck.js",
   "./ui/design.js",
   "./ui/journal.js",
+  "./ui/reference-deck.js",
   "./ui/tracker.js"
 ]
 // Runtime

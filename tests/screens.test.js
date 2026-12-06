@@ -27,7 +27,9 @@ test('Главная выводит девять обложек и фильтр�
 })
 test('Открываются все девять игр, редакторы, настройки, журнал и статистика',()=>{
  for(const g of ctx.games){
-  assert.match(render('game/'+g.id),/class="banner artifact"/)
+  const fresh=render('game/'+g.id)
+  if(g.visual.reference)assert.match(fresh,/class="ref-table"/)
+  else assert.match(fresh,/class="banner artifact"/)
   assert.match(render('admin/'+g.id),/Управление/)
   ctx.actions.section('config');assert.match(table.innerHTML,/Проверить конфиг/)
   ctx.actions.section('data');assert.match(table.innerHTML,/Поделиться файлом/)
@@ -89,7 +91,7 @@ test('Главный экран и основные команды берут т
    ctx.db.sessions[g.id]=act(session,{type:'draw'})
   }
   const html=render('game/'+g.id)
-  assert.ok(html.includes(g.visual.copy.header),g.name)
+  assert.ok(html.includes(g.visual.sheetTitle || g.visual.copy.header),g.name)
   if(g.modules.includes('decks')){
    assert.ok(html.includes(g.visual.copy.next),g.name)
    assert.ok(html.includes(g.visual.copy.log),g.name)
@@ -97,5 +99,37 @@ test('Главный экран и основные команды берут т
   }
   if(g.modules.includes('match-log'))assert.ok(html.includes(g.visual.copy.save),g.name)
   if(g.modules.includes('score-tracker'))assert.ok(html.includes(g.visual.copy.battle),g.name)
+ }
+})
+
+test('Три экрана по референсам используют действующие колоды и открывают настройку партии',()=>{
+ const layouts={
+  'white-death-demo':['field-report','wintergrad','Осада'],
+  'zombicide-undead-or-alive':['wanted','wanted','ref-portrait'],
+  thrones:['chronicle','citadel','ref-chapter-list']
+ }
+ for(const [id,[layout,art,detail]] of Object.entries(layouts)){
+  const g=ctx.games.find(game=>game.id===id)
+  const prior=ctx.db.sessions[id]
+  delete ctx.db.sessions[id]
+  const intro=render('game/'+id)
+  assert.ok(intro.includes('data-layout="'+layout+'"'))
+  assert.ok(intro.includes('./assets/references/'+art+'.webp'))
+  assert.ok(intro.includes(detail))
+  ctx.actions.setup()
+  assert.match(dialog.innerHTML,/id="deck-setup"/)
+  if(id==='thrones')assert.match(dialog.innerHTML,/Мать драконов/)
+  dialog.close()
+  ctx.db.sessions[id]=act(createSession(g),{type:'draw'})
+  const table=render('game/'+id)
+  assert.match(table,/data-do="next"/)
+  assert.match(table,/data-do="undo"/)
+  assert.match(table,/В колоде/)
+  assert.match(table,/Сброс/)
+  ctx.actions.referenceDecks()
+  assert.match(dialog.innerHTML,/data-do="switch"/)
+  dialog.close()
+  if(prior)ctx.db.sessions[id]=prior
+  else delete ctx.db.sessions[id]
  }
 })
