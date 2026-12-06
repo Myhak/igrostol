@@ -1,0 +1,103 @@
+{
+  "id": "city",
+  "name": "Городской убийца",
+  "cover": "noir",
+  "modules": [
+    "match-log"
+  ],
+  "players": {
+    "min": 2,
+    "max": 2
+  },
+  "theme": {
+    "bg": "#100d18",
+    "panel": "#21182b",
+    "bar": "#21182b",
+    "accent": "#ff85c4",
+    "edge": "#513654",
+    "frame": "#ff85c4",
+    "text": "#fcf3ff",
+    "muted": "#c8b2d3",
+    "faint": "#c8b2d3",
+    "button": "#302338",
+    "selected": "#432843",
+    "card": "#160c19",
+    "glow": "#432843",
+    "ice": "#ff85c4",
+    "pattern": "repeating-linear-gradient(106deg,transparent 0 13px,#ec5cad0d 14px,transparent 15px 32px)",
+    "radius": "8px",
+    "scheme": "dark",
+    "accent-ink": "#270c20",
+    "title-font": "Condensed, sans-serif",
+    "body-font": "Table, sans-serif",
+    "motif": "M12 17L6 33M32 47L23 71M69 8L52 56M40 3L36 15",
+    "border-style": "solid",
+    "lift": "0px",
+    "heading-style": "normal"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    },
+    {
+      "id": "x1",
+      "name": "Делюкс-набор"
+    }
+  ],
+  "decks": [],
+  "cards": [],
+  "roster": [
+    {
+      "id": "r0",
+      "name": "Детектив",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "r1",
+      "name": "Убийца",
+      "source": "Базовая игра"
+    }
+  ],
+  "sources": [
+    "https://hobbyworld.ru/gorodskoj-ubijca",
+    "https://hobbygames.ru/download/rules/gorodskoi-ubijca-rules-new.pdf"
+  ],
+  "characters": true,
+  "types": {
+    "event": "Событие",
+    "spawn": "Появление",
+    "choice": "Выбор"
+  },
+  "templates": [
+    {
+      "id": "city-sample-0",
+      "game": "city",
+      "deck": "events",
+      "expansion": "base",
+      "name": "Передышка",
+      "type": "event",
+      "effectText": "Сделайте паузу перед следующим ходом.",
+      "count": 1,
+      "sample": true,
+      "art": "noir",
+      "scaling": null,
+      "choices": null
+    },
+    {
+      "id": "city-sample-1",
+      "game": "city",
+      "deck": "events",
+      "expansion": "base",
+      "name": "Новый раунд",
+      "type": "event",
+      "effectText": "Передайте жетон первого игрока.",
+      "count": 1,
+      "sample": true,
+      "art": "noir",
+      "scaling": null,
+      "choices": null
+    }
+  ],
+  "note": "Для партии выбирайте роли детектива и убийцы. Свои варианты можно добавить в ростер."
+}

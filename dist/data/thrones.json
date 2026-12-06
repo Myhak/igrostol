@@ -1,0 +1,158 @@
+{
+  "id": "thrones",
+  "name": "Игра Престолов",
+  "cover": "throne",
+  "modules": [
+    "decks"
+  ],
+  "players": {
+    "min": 3,
+    "max": 6
+  },
+  "theme": {
+    "bg": "#150e11",
+    "panel": "#24141b",
+    "bar": "#24141b",
+    "accent": "#e3bd69",
+    "edge": "#664135",
+    "frame": "#e3bd69",
+    "text": "#f6e6cc",
+    "muted": "#c7afa2",
+    "faint": "#c7afa2",
+    "button": "#372129",
+    "selected": "#51262b",
+    "card": "#1e0d13",
+    "glow": "#51262b",
+    "ice": "#e3bd69",
+    "pattern": "repeating-conic-gradient(from 45deg,#aa773111 0 25%,transparent 0 50%) 0 0 / 42px 42px",
+    "radius": "3px",
+    "scheme": "dark",
+    "accent-ink": "#311b0c",
+    "title-font": "Slab, Georgia, serif",
+    "body-font": "Table, sans-serif",
+    "motif": "M40 8Q24 27 39 45C14 17 6 52 30 49Q20 40 36 48H44Q60 40 50 49C74 52 66 17 41 45Q56 27 40 8ZM29 52H51M40 53L35 64L40 70L45 64Z",
+    "border-style": "double",
+    "lift": "1px",
+    "heading-style": "normal"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    },
+    {
+      "id": "x1",
+      "name": "Мать драконов",
+      "max": 8
+    },
+    {
+      "id": "x2",
+      "name": "Танец с драконами"
+    },
+    {
+      "id": "x3",
+      "name": "Пир стервятников"
+    }
+  ],
+  "decks": [
+    {
+      "id": "w0",
+      "name": "Вестерос I",
+      "symbol": "crown",
+      "tone": "ice",
+      "timing": "Конец раунда",
+      "scenario": {
+        "when": "round-end",
+        "count": 1
+      }
+    },
+    {
+      "id": "w1",
+      "name": "Вестерос II",
+      "symbol": "crown",
+      "tone": "ice",
+      "timing": "Конец раунда",
+      "scenario": {
+        "when": "round-end",
+        "count": 1
+      }
+    },
+    {
+      "id": "w2",
+      "name": "Вестерос III",
+      "symbol": "crown",
+      "tone": "ice",
+      "timing": "Конец раунда",
+      "scenario": {
+        "when": "round-end",
+        "count": 1
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "thrones-1",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "w0",
+      "name": "Сбор знаменосцев",
+      "type": "event",
+      "effectText": "Каждый дом выбирает одну подконтрольную область.",
+      "choices": null,
+      "scaling": null,
+      "count": 2,
+      "art": "throne",
+      "sample": true
+    },
+    {
+      "id": "thrones-2",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "w1",
+      "name": "Совет лордов",
+      "type": "event",
+      "effectText": "Обсудите перемирие до конца раунда.",
+      "choices": null,
+      "scaling": null,
+      "count": 2,
+      "art": "throne",
+      "sample": true
+    },
+    {
+      "id": "thrones-3",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "w2",
+      "name": "Зимний ветер",
+      "type": "event",
+      "effectText": "В этом раунде походы через горы закрыты.",
+      "choices": null,
+      "scaling": null,
+      "count": 2,
+      "art": "throne",
+      "sample": true
+    },
+    {
+      "id": "thrones-4",
+      "game": "thrones",
+      "expansion": "x1",
+      "deck": "w0",
+      "name": "Тень дракона",
+      "type": "event",
+      "effectText": "Отметьте одну прибрежную область.",
+      "choices": null,
+      "scaling": null,
+      "count": 1,
+      "art": "throne",
+      "sample": true
+    }
+  ],
+  "roster": [],
+  "sources": [],
+  "edition": "Второе издание",
+  "types": {
+    "event": "Событие",
+    "spawn": "Появление",
+    "choice": "Выбор"
+  }
+}

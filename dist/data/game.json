@@ -1,0 +1,311 @@
+{
+  "id": "white-death-demo",
+  "name": "Zombicide: White Death",
+  "cover": "storm",
+  "modules": [
+    "decks"
+  ],
+  "players": {
+    "min": 1,
+    "max": 6
+  },
+  "theme": {
+    "bg": "#0c1016",
+    "panel": "#151c26",
+    "bar": "#151c26",
+    "accent": "#86dcff",
+    "edge": "#354351",
+    "frame": "#86dcff",
+    "text": "#f4f7fc",
+    "muted": "#a4b2c3",
+    "faint": "#a4b2c3",
+    "button": "#1a222e",
+    "selected": "#162d3d",
+    "card": "#091725",
+    "glow": "#162d3d",
+    "ice": "#86dcff",
+    "pattern": "repeating-linear-gradient(122deg,transparent 0 47px,#b1deff08 48px,transparent 49px)",
+    "radius": "16px",
+    "scheme": "dark",
+    "accent-ink": "#062335",
+    "title-font": "Condensed, sans-serif",
+    "body-font": "Table, sans-serif",
+    "motif": "M40 9v62M13 24l54 32M13 56l54-32M32 17l8 8 8-8M32 63l8-8 8 8M15 34l12-3-3-12M56 61l-3-12 12-3M24 61l3-12-12-3M65 34l-12-3 3-12",
+    "border-style": "solid",
+    "lift": "0px",
+    "heading-style": "normal"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    },
+    {
+      "id": "x1",
+      "name": "Eternal Empire"
+    },
+    {
+      "id": "x2",
+      "name": "Divine Beasts"
+    },
+    {
+      "id": "x3",
+      "name": "Crossfire"
+    },
+    {
+      "id": "x4",
+      "name": "Celestial Knights"
+    },
+    {
+      "id": "x5",
+      "name": "Climbers and Terrorcotta Walkers"
+    }
+  ],
+  "decks": [
+    {
+      "id": "events",
+      "name": "События",
+      "symbol": "snow",
+      "tone": "ice",
+      "timing": "Конец раунда",
+      "scenario": {
+        "when": "round-end",
+        "count": 1
+      }
+    },
+    {
+      "id": "spawn",
+      "name": "Появление зомби",
+      "symbol": "skull",
+      "tone": "ember",
+      "timing": "Конец хода",
+      "scenario": {
+        "when": "turn-end",
+        "count": 1
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "alarm",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "events",
+      "name": "Удар колокола",
+      "type": "event",
+      "effectText": "Переместите ближайшую группу зомби на одну зону к колокольне.",
+      "count": 1,
+      "art": "bell",
+      "sample": true
+    },
+    {
+      "id": "light",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "events",
+      "name": "Сигнальный огонь",
+      "type": "choice",
+      "effectText": "Решите, оставить ли огонь на стене.",
+      "choices": [
+        {
+          "title": "Зажечь маяк",
+          "text": "Все выжившие видят на одну зону дальше до конца раунда."
+        },
+        {
+          "title": "Погасить огонь",
+          "text": "Уберите один жетон шума из любой зоны."
+        }
+      ],
+      "count": 1,
+      "art": "fire",
+      "sample": true
+    },
+    {
+      "id": "storm",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "events",
+      "name": "Снежная буря",
+      "type": "event",
+      "effectText": "До конца раунда дальность обзора всех выживших ограничена одной зоной.",
+      "count": 1,
+      "art": "storm",
+      "sample": true
+    },
+    {
+      "id": "alley",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "events",
+      "name": "Тени в переулке",
+      "type": "event",
+      "effectText": "Добавьте зомби в ближайшую пустую улицу. Их число равно числу игроков.",
+      "scaling": {
+        "type": "per-player",
+        "text": "{N} зомби"
+      },
+      "count": 2,
+      "art": "street",
+      "sample": true
+    },
+    {
+      "id": "fork",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "events",
+      "name": "Тревожный звон",
+      "type": "choice",
+      "effectText": "Как отреагирует отряд?",
+      "choices": [
+        {
+          "title": "Укрыться",
+          "text": "Каждый выживший может войти в соседнее здание."
+        },
+        {
+          "title": "Поднять тревогу",
+          "text": "Положите жетон шума на площадь."
+        },
+        {
+          "title": "Выждать",
+          "text": "Ничего не происходит."
+        }
+      ],
+      "count": 2,
+      "art": "bell",
+      "sample": true
+    },
+    {
+      "id": "warm",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "events",
+      "name": "Передышка у огня",
+      "type": "event",
+      "effectText": "Один выживший по вашему выбору восстанавливает единицу здоровья.",
+      "count": 3,
+      "art": "fire",
+      "sample": true
+    },
+    {
+      "id": "wind",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "events",
+      "name": "Северный ветер",
+      "type": "event",
+      "effectText": "Уберите все жетоны шума с открытых улиц.",
+      "count": 3,
+      "art": "storm",
+      "sample": true
+    },
+    {
+      "id": "night",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "events",
+      "name": "Ночной дозор",
+      "type": "event",
+      "effectText": "Один выживший может бесплатно переместиться в соседнюю свободную зону.",
+      "count": 2,
+      "art": "street",
+      "sample": true
+    },
+    {
+      "id": "horde",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "spawn",
+      "name": "Ледяная орда",
+      "type": "spawn",
+      "effectText": "В ближайшей зоне появления разместите по одному зомби на игрока.",
+      "scaling": {
+        "type": "per-player",
+        "text": "{N} зомби"
+      },
+      "count": 7,
+      "art": "horde",
+      "sample": true
+    },
+    {
+      "id": "gate",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "spawn",
+      "name": "У ворот",
+      "type": "spawn",
+      "effectText": "Поместите двух зомби у ближайших ворот.",
+      "count": 6,
+      "art": "street",
+      "sample": true
+    },
+    {
+      "id": "crowd",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "spawn",
+      "name": "Из метели",
+      "type": "spawn",
+      "effectText": "Каждый игрок размещает одного зомби на краю поля.",
+      "scaling": {
+        "type": "per-player",
+        "text": "{N} зомби"
+      },
+      "count": 6,
+      "art": "storm",
+      "sample": true
+    },
+    {
+      "id": "white-death-demo-12",
+      "game": "white-death-demo",
+      "expansion": "x1",
+      "deck": "events",
+      "name": "Стражи империи",
+      "type": "event",
+      "effectText": "Переместите одного выжившего к воротам.",
+      "choices": null,
+      "scaling": null,
+      "count": 1,
+      "art": "storm",
+      "sample": true
+    }
+  ],
+  "roster": [],
+  "sources": [
+    "https://www.zombicide.com/fantasy-zombicide-products/"
+  ],
+  "example": {
+    "players": 4,
+    "actions": [
+      {
+        "deck": "events",
+        "type": "draw"
+      },
+      {
+        "deck": "events",
+        "type": "next"
+      },
+      {
+        "deck": "events",
+        "type": "choose",
+        "index": 0
+      },
+      {
+        "deck": "spawn",
+        "type": "draw"
+      },
+      {
+        "deck": "spawn",
+        "type": "discard"
+      },
+      {
+        "deck": "events",
+        "type": "next"
+      }
+    ]
+  },
+  "types": {
+    "event": "Событие",
+    "spawn": "Появление",
+    "choice": "Выбор"
+  }
+}

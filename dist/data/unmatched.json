@@ -1,0 +1,595 @@
+{
+  "id": "unmatched",
+  "name": "Unmatched",
+  "cover": "duel",
+  "modules": [
+    "match-log"
+  ],
+  "players": {
+    "min": 2,
+    "max": 4
+  },
+  "theme": {
+    "bg": "#131020",
+    "panel": "#211c31",
+    "bar": "#211c31",
+    "accent": "#ffce42",
+    "edge": "#7454a1",
+    "frame": "#ffce42",
+    "text": "#fffcfc",
+    "muted": "#cbbde9",
+    "faint": "#cbbde9",
+    "button": "#352746",
+    "selected": "#49356a",
+    "card": "#161225",
+    "glow": "#49356a",
+    "ice": "#ffce42",
+    "pattern": "radial-gradient(#e691ff17 1.4px,transparent 1.5px) 0 0 / 7px 7px",
+    "radius": "2px",
+    "scheme": "dark",
+    "accent-ink": "#1a1032",
+    "title-font": "Condensed, sans-serif",
+    "body-font": "Table, sans-serif",
+    "motif": "M47 6L18 45H37L32 74L63 32H42Z",
+    "border-style": "solid",
+    "lift": "3px",
+    "heading-style": "italic"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    },
+    {
+      "id": "x1",
+      "name": "Battle of Legends Vol. 1"
+    },
+    {
+      "id": "x2",
+      "name": "Battle of Legends Vol. 2"
+    },
+    {
+      "id": "x3",
+      "name": "Battle of Legends Vol. 3"
+    },
+    {
+      "id": "x4",
+      "name": "Robin Hood vs. Bigfoot"
+    },
+    {
+      "id": "x5",
+      "name": "Bruce Lee"
+    },
+    {
+      "id": "x6",
+      "name": "Deadpool"
+    },
+    {
+      "id": "x7",
+      "name": "Cobble & Fog"
+    },
+    {
+      "id": "x8",
+      "name": "Jurassic Park · InGen vs. Raptors"
+    },
+    {
+      "id": "x9",
+      "name": "Jurassic Park · Dr. Sattler vs. T. Rex"
+    },
+    {
+      "id": "x10",
+      "name": "Buffy the Vampire Slayer"
+    },
+    {
+      "id": "x11",
+      "name": "Little Red Riding Hood vs. Beowulf"
+    },
+    {
+      "id": "x12",
+      "name": "Marvel · Hell’s Kitchen"
+    },
+    {
+      "id": "x13",
+      "name": "Marvel · Redemption Row"
+    },
+    {
+      "id": "x14",
+      "name": "Marvel · Teen Spirit"
+    },
+    {
+      "id": "x15",
+      "name": "Marvel · For King and Country"
+    },
+    {
+      "id": "x16",
+      "name": "Marvel · Brains and Brawn"
+    },
+    {
+      "id": "x17",
+      "name": "Houdini vs. The Genie"
+    },
+    {
+      "id": "x18",
+      "name": "Adventures · Tales to Amaze"
+    },
+    {
+      "id": "x19",
+      "name": "Sun’s Origin"
+    },
+    {
+      "id": "x20",
+      "name": "Slings and Arrows"
+    },
+    {
+      "id": "x21",
+      "name": "The Witcher · Steel and Silver"
+    },
+    {
+      "id": "x22",
+      "name": "The Witcher · Realms Fall"
+    },
+    {
+      "id": "x23",
+      "name": "Muhammad Ali vs. Bruce Lee"
+    },
+    {
+      "id": "x24",
+      "name": "Adventures · Teenage Mutant Ninja Turtles"
+    },
+    {
+      "id": "x25",
+      "name": "Shredder and Krang Hero Decks"
+    },
+    {
+      "id": "x26",
+      "name": "Stars and Stripes"
+    },
+    {
+      "id": "x27",
+      "name": "Hellboy"
+    }
+  ],
+  "decks": [],
+  "cards": [],
+  "roster": [
+    {
+      "id": "r0",
+      "name": "Король Артур",
+      "source": "Battle of Legends Vol. 1"
+    },
+    {
+      "id": "r1",
+      "name": "Алиса",
+      "source": "Battle of Legends Vol. 1"
+    },
+    {
+      "id": "r2",
+      "name": "Медуза",
+      "source": "Battle of Legends Vol. 1"
+    },
+    {
+      "id": "r3",
+      "name": "Синдбад",
+      "source": "Battle of Legends Vol. 1"
+    },
+    {
+      "id": "r4",
+      "name": "Ахиллес",
+      "source": "Battle of Legends Vol. 2"
+    },
+    {
+      "id": "r5",
+      "name": "Кровавая Мэри",
+      "source": "Battle of Legends Vol. 2"
+    },
+    {
+      "id": "r6",
+      "name": "Сунь Укун",
+      "source": "Battle of Legends Vol. 2"
+    },
+    {
+      "id": "r7",
+      "name": "Йенненга",
+      "source": "Battle of Legends Vol. 2"
+    },
+    {
+      "id": "r8",
+      "name": "Чёрная Борода",
+      "source": "Battle of Legends Vol. 3"
+    },
+    {
+      "id": "r9",
+      "name": "Чупакабра",
+      "source": "Battle of Legends Vol. 3"
+    },
+    {
+      "id": "r10",
+      "name": "Локи",
+      "source": "Battle of Legends Vol. 3"
+    },
+    {
+      "id": "r11",
+      "name": "Пандора",
+      "source": "Battle of Legends Vol. 3"
+    },
+    {
+      "id": "r12",
+      "name": "Робин Гуд",
+      "source": "Robin Hood vs. Bigfoot"
+    },
+    {
+      "id": "r13",
+      "name": "Снежный человек",
+      "source": "Robin Hood vs. Bigfoot"
+    },
+    {
+      "id": "r14",
+      "name": "Брюс Ли",
+      "source": "Bruce Lee"
+    },
+    {
+      "id": "r15",
+      "name": "Дэдпул",
+      "source": "Deadpool"
+    },
+    {
+      "id": "r16",
+      "name": "Шерлок Холмс",
+      "source": "Cobble & Fog"
+    },
+    {
+      "id": "r17",
+      "name": "Дракула",
+      "source": "Cobble & Fog"
+    },
+    {
+      "id": "r18",
+      "name": "Человек-невидимка",
+      "source": "Cobble & Fog"
+    },
+    {
+      "id": "r19",
+      "name": "Доктор Джекил и мистер Хайд",
+      "source": "Cobble & Fog"
+    },
+    {
+      "id": "r20",
+      "name": "Роберт Малдун",
+      "source": "Jurassic Park · InGen vs. Raptors"
+    },
+    {
+      "id": "r21",
+      "name": "Рапторы",
+      "source": "Jurassic Park · InGen vs. Raptors"
+    },
+    {
+      "id": "r22",
+      "name": "Доктор Элли Сэттлер",
+      "source": "Jurassic Park · Dr. Sattler vs. T. Rex"
+    },
+    {
+      "id": "r23",
+      "name": "Тираннозавр",
+      "source": "Jurassic Park · Dr. Sattler vs. T. Rex"
+    },
+    {
+      "id": "r24",
+      "name": "Баффи",
+      "source": "Buffy the Vampire Slayer"
+    },
+    {
+      "id": "r25",
+      "name": "Ангел",
+      "source": "Buffy the Vampire Slayer"
+    },
+    {
+      "id": "r26",
+      "name": "Уиллоу",
+      "source": "Buffy the Vampire Slayer"
+    },
+    {
+      "id": "r27",
+      "name": "Спайк",
+      "source": "Buffy the Vampire Slayer"
+    },
+    {
+      "id": "r28",
+      "name": "Красная Шапочка",
+      "source": "Little Red Riding Hood vs. Beowulf"
+    },
+    {
+      "id": "r29",
+      "name": "Беовульф",
+      "source": "Little Red Riding Hood vs. Beowulf"
+    },
+    {
+      "id": "r30",
+      "name": "Сорвиголова",
+      "source": "Marvel · Hell’s Kitchen"
+    },
+    {
+      "id": "r31",
+      "name": "Электра",
+      "source": "Marvel · Hell’s Kitchen"
+    },
+    {
+      "id": "r32",
+      "name": "Меченый",
+      "source": "Marvel · Hell’s Kitchen"
+    },
+    {
+      "id": "r33",
+      "name": "Лунный рыцарь",
+      "source": "Marvel · Redemption Row"
+    },
+    {
+      "id": "r34",
+      "name": "Призрачный гонщик",
+      "source": "Marvel · Redemption Row"
+    },
+    {
+      "id": "r35",
+      "name": "Люк Кейдж",
+      "source": "Marvel · Redemption Row"
+    },
+    {
+      "id": "r36",
+      "name": "Мисс Марвел",
+      "source": "Marvel · Teen Spirit"
+    },
+    {
+      "id": "r37",
+      "name": "Девушка-белка",
+      "source": "Marvel · Teen Spirit"
+    },
+    {
+      "id": "r38",
+      "name": "Плащ и Кинжал",
+      "source": "Marvel · Teen Spirit"
+    },
+    {
+      "id": "r39",
+      "name": "Чёрная Пантера",
+      "source": "Marvel · For King and Country"
+    },
+    {
+      "id": "r40",
+      "name": "Чёрная Вдова",
+      "source": "Marvel · For King and Country"
+    },
+    {
+      "id": "r41",
+      "name": "Зимний солдат",
+      "source": "Marvel · For King and Country"
+    },
+    {
+      "id": "r42",
+      "name": "Человек-паук",
+      "source": "Marvel · Brains and Brawn"
+    },
+    {
+      "id": "r43",
+      "name": "Доктор Стрэндж",
+      "source": "Marvel · Brains and Brawn"
+    },
+    {
+      "id": "r44",
+      "name": "Женщина-Халк",
+      "source": "Marvel · Brains and Brawn"
+    },
+    {
+      "id": "r45",
+      "name": "Гарри Гудини",
+      "source": "Houdini vs. The Genie"
+    },
+    {
+      "id": "r46",
+      "name": "Джинн",
+      "source": "Houdini vs. The Genie"
+    },
+    {
+      "id": "r47",
+      "name": "Никола Тесла",
+      "source": "Adventures · Tales to Amaze"
+    },
+    {
+      "id": "r48",
+      "name": "Энни Кристмас",
+      "source": "Adventures · Tales to Amaze"
+    },
+    {
+      "id": "r49",
+      "name": "Доктор Джилл Трент",
+      "source": "Adventures · Tales to Amaze"
+    },
+    {
+      "id": "r50",
+      "name": "Золотая Летучая Мышь",
+      "source": "Adventures · Tales to Amaze"
+    },
+    {
+      "id": "r51",
+      "name": "Ода Нобунага",
+      "source": "Sun’s Origin"
+    },
+    {
+      "id": "r52",
+      "name": "Томоэ Годзэн",
+      "source": "Sun’s Origin"
+    },
+    {
+      "id": "r53",
+      "name": "Уильям Шекспир",
+      "source": "Slings and Arrows"
+    },
+    {
+      "id": "r54",
+      "name": "Гамлет",
+      "source": "Slings and Arrows"
+    },
+    {
+      "id": "r55",
+      "name": "Титания",
+      "source": "Slings and Arrows"
+    },
+    {
+      "id": "r56",
+      "name": "Вещие сёстры",
+      "source": "Slings and Arrows"
+    },
+    {
+      "id": "r57",
+      "name": "Геральт из Ривии",
+      "source": "The Witcher · Steel and Silver"
+    },
+    {
+      "id": "r58",
+      "name": "Цири",
+      "source": "The Witcher · Steel and Silver"
+    },
+    {
+      "id": "r59",
+      "name": "Древний леший",
+      "source": "The Witcher · Steel and Silver"
+    },
+    {
+      "id": "r60",
+      "name": "Эредин",
+      "source": "The Witcher · Realms Fall"
+    },
+    {
+      "id": "r61",
+      "name": "Филиппа Эйльхарт",
+      "source": "The Witcher · Realms Fall"
+    },
+    {
+      "id": "r62",
+      "name": "Йеннифэр и Трисс",
+      "source": "The Witcher · Realms Fall"
+    },
+    {
+      "id": "r63",
+      "name": "Мухаммед Али",
+      "source": "Muhammad Ali vs. Bruce Lee"
+    },
+    {
+      "id": "r64",
+      "name": "Брюс Ли",
+      "source": "Muhammad Ali vs. Bruce Lee"
+    },
+    {
+      "id": "r65",
+      "name": "Леонардо",
+      "source": "Adventures · Teenage Mutant Ninja Turtles"
+    },
+    {
+      "id": "r66",
+      "name": "Рафаэль",
+      "source": "Adventures · Teenage Mutant Ninja Turtles"
+    },
+    {
+      "id": "r67",
+      "name": "Донателло",
+      "source": "Adventures · Teenage Mutant Ninja Turtles"
+    },
+    {
+      "id": "r68",
+      "name": "Микеланджело",
+      "source": "Adventures · Teenage Mutant Ninja Turtles"
+    },
+    {
+      "id": "r69",
+      "name": "Шреддер",
+      "source": "Shredder and Krang Hero Decks"
+    },
+    {
+      "id": "r70",
+      "name": "Крэнг",
+      "source": "Shredder and Krang Hero Decks"
+    },
+    {
+      "id": "r71",
+      "name": "Джордж Вашингтон",
+      "source": "Stars and Stripes"
+    },
+    {
+      "id": "r72",
+      "name": "Джон Генри",
+      "source": "Stars and Stripes"
+    },
+    {
+      "id": "r73",
+      "name": "Рози-клепальщица",
+      "source": "Stars and Stripes"
+    },
+    {
+      "id": "r74",
+      "name": "Уайетт Эрп",
+      "source": "Stars and Stripes"
+    },
+    {
+      "id": "r75",
+      "name": "Хеллбой",
+      "source": "Hellboy"
+    },
+    {
+      "id": "r76",
+      "name": "Эйб Сапиен",
+      "source": "Hellboy"
+    },
+    {
+      "id": "r77",
+      "name": "Лиз Шерман",
+      "source": "Hellboy"
+    },
+    {
+      "id": "r78",
+      "name": "Баба-яга",
+      "source": "Hellboy"
+    }
+  ],
+  "sources": [
+    "https://restorationgames.com/unmatched/",
+    "https://restorationgames.com/from-comic-to-game-unmatched-hellboy-available-now/",
+    "https://www.unmatched.games/fighters",
+    "https://unmatched.cards/umdb/sets",
+    "https://boardgamegeek.com/boardgame/295564/unmatched-game-system"
+  ],
+  "characters": true,
+  "types": {
+    "event": "Событие",
+    "spawn": "Появление",
+    "choice": "Выбор"
+  },
+  "templates": [
+    {
+      "id": "unmatched-sample-0",
+      "game": "unmatched",
+      "deck": "events",
+      "expansion": "base",
+      "name": "Передышка",
+      "type": "event",
+      "effectText": "Сделайте паузу перед следующим ходом.",
+      "count": 1,
+      "sample": true,
+      "art": "duel",
+      "scaling": null,
+      "choices": null
+    },
+    {
+      "id": "unmatched-sample-1",
+      "game": "unmatched",
+      "deck": "events",
+      "expansion": "base",
+      "name": "Новый раунд",
+      "type": "event",
+      "effectText": "Передайте жетон первого игрока.",
+      "count": 1,
+      "sample": true,
+      "art": "duel",
+      "scaling": null,
+      "choices": null
+    }
+  ],
+  "note": "78 бойцов из 27 наборов. Брюс Ли доступен в двух коробках. В статистике обе версии объединены. Тандемы выбираются одной строкой."
+}

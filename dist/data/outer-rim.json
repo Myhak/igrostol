@@ -1,0 +1,135 @@
+{
+  "id": "outer-rim",
+  "name": "Star Wars: Outer Rim",
+  "cover": "space",
+  "modules": [
+    "decks"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "theme": {
+    "bg": "#050a11",
+    "panel": "#0c1925",
+    "bar": "#0c1925",
+    "accent": "#ffab52",
+    "edge": "#326281",
+    "frame": "#ffab52",
+    "text": "#c8efff",
+    "muted": "#94bcd2",
+    "faint": "#94bcd2",
+    "button": "#102839",
+    "selected": "#1a374c",
+    "card": "#041020",
+    "glow": "#1a374c",
+    "ice": "#ffab52",
+    "pattern": "radial-gradient(#7dcbff66 1px,transparent 1px) 0 0 / 83px 71px,radial-gradient(#ffffff38 1px,transparent 1px) 22px 9px / 121px 89px",
+    "radius": "4px",
+    "scheme": "dark",
+    "accent-ink": "#1b0b00",
+    "title-font": "Mono, monospace",
+    "body-font": "Mono, monospace",
+    "motif": "M10 17h12m-6-6v12M54 43h6m-3-3v6M34 68h3M68 12h2",
+    "border-style": "solid",
+    "lift": "0px",
+    "heading-style": "normal"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    },
+    {
+      "id": "x1",
+      "name": "Незаконченное дело · Unfinished Business"
+    }
+  ],
+  "decks": [
+    {
+      "id": "contact",
+      "name": "Контакты",
+      "symbol": "star",
+      "tone": "ice",
+      "timing": "Конец хода",
+      "scenario": {
+        "when": "turn-end",
+        "count": 1
+      }
+    },
+    {
+      "id": "encounter",
+      "name": "Встречи",
+      "symbol": "star",
+      "tone": "ice",
+      "timing": "Конец хода",
+      "scenario": {
+        "when": "turn-end",
+        "count": 1
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "outer-rim-1",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "contact",
+      "name": "Сигнал с орбиты",
+      "type": "choice",
+      "effectText": "Выберите ответ.",
+      "choices": [
+        {
+          "title": "Ответить",
+          "text": "Получите координаты."
+        },
+        {
+          "title": "Промолчать",
+          "text": "Сохраните маршрут."
+        }
+      ],
+      "scaling": null,
+      "count": 2,
+      "art": "space",
+      "sample": true
+    },
+    {
+      "id": "outer-rim-2",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "encounter",
+      "name": "Затерянный груз",
+      "type": "event",
+      "effectText": "Разместите по контейнеру на игрока.",
+      "choices": null,
+      "scaling": {
+        "type": "per-player",
+        "text": "Грузов · {N}"
+      },
+      "count": 2,
+      "art": "space",
+      "sample": true
+    },
+    {
+      "id": "outer-rim-3",
+      "game": "outer-rim",
+      "expansion": "x1",
+      "deck": "encounter",
+      "name": "Новый заказ",
+      "type": "event",
+      "effectText": "Посетите ближайший порт.",
+      "choices": null,
+      "scaling": null,
+      "count": 1,
+      "art": "space",
+      "sample": true
+    }
+  ],
+  "roster": [],
+  "sources": [],
+  "types": {
+    "event": "Событие",
+    "spawn": "Появление",
+    "choice": "Выбор"
+  }
+}

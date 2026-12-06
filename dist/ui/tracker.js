@@ -1,0 +1,96 @@
+import {ctx,$,on,btn,ib,e,i,uid,today,modal,change,guard,heading,banner,extras,field,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,confirmAction} from './common.js'
+import {strength,combat} from '../engine/records.js'
+import {battleLine} from './journal.js'
+const colors=['#ed6655','#3988d5','#379056','#e39b16','#9a59c8','#15a5a0','#de5998','#57586a']
+const seat=j=>({name:'',color:colors[j%colors.length]})
+const key=()=>ctx.id+'-start'
+const current=()=>ctx.db.trackers[ctx.id]
+function read(form){
+ const fd=new FormData(form)
+ return {extras:fd.getAll('extras'),players:[...form.querySelectorAll('.seat')].map((_,j)=>({name:fd.get('n'+j),color:fd.get('c'+j)}))}
+}
+function start(g){
+ const d=ctx.db.drafts[key()]||{extras:[],players:Array.from({length:g.players.min},(_,j)=>seat(j))}
+ return heading(g,'Победа на уровне '+g.goal,btn('go','Настройки','settings','','admin/'+g.id))+`
+ <form id="start" class="split"><div class="stack">${banner(g)}<section class="panel stack">${extras(g,d.extras)}${btn('trackerExtra','Своё дополнение','plus')}${sources(g)}</section></div>
+ <section class="panel stack"><h2>Участники</h2>${namesList()}
+ ${d.players.map((p,j)=>`<div class="seat">${field('Цвет','c'+j,p.color,'color')}${field('Игрок '+(j+1),'n'+j,p.name,'text','required list="names" maxlength="80"')}${d.players.length>g.players.min?ib('removePlayer','minus','Убрать игрока',j):''}</div>`).join('')}
+ ${d.players.length<g.players.max?btn('addPlayer','Добавить игрока','plus'):''}${submit('Начать партию')}</section></form>`
+}
+function adjust(k,attr,label,value){
+ return `<div class="counter"><span>${label}</span>${ib('adjust','minus','Уменьшить · '+label,k+':'+attr+':-1',attr==='level'&&value<=1?'disabled':'')}
+ <button data-do="number" data-k="${k}:${attr}" title="Ввести вручную">${value}</button>${ib('adjust','plus','Увеличить · '+label,k+':'+attr+':1')}</div>`
+}
+export function tracker(g){
+ const t=current()
+ if(!t)return start(g)
+ const winners=t.players.filter(p=>p.level>=t.goal)
+ return heading(g,'Победа на уровне '+t.goal,btn('battles','Бои · '+t.battles.length,'book')+btn('finish','Конец партии','trophy','primary'))+`
+ ${winners.length?'<div class="panel win">'+i('trophy')+' Достигли цели · '+e(winners.map(p=>p.name).join(', '))+' '+btn('finish','Сохранить итог')+'</div>':''}
+ <div class="people">${t.players.map((p,k)=>`<section class="panel stack"><h2 class="person"><span style="--player:${/^#[\da-f]{6}$/i.test(p.color)?p.color:colors[0]}">${e(p.name.slice(0,1))}</span>${e(p.name)}</h2>
+ ${adjust(k,'level','Уровень',p.level)}${adjust(k,'bonus','Бонусы',p.bonus)}${adjust(k,'power','Сила',strength(p))}
+ ${btn('fight','Бой','star','primary',k)}</section>`).join('')}</div>`
+}
+function seats(index){
+ const d=read($('#start'))
+ if(index==null)d.players.push(seat(d.players.length));else d.players.splice(+index,1)
+ draft(key(),d);ctx.render()
+}
+document.addEventListener('submit',guard(ev=>{
+ if(ev.target.id!=='start')return
+ ev.preventDefault()
+ const d=read(ev.target),g=ctx.game
+ const rows=d.players.map(p=>({...p,name:p.name.trim(),level:1,bonus:0}))
+ requireNames(rows)
+ return change(db=>{remember(db,rows);db.trackers[g.id]={players:rows,goal:g.goal,boxes:boxNames(g,d.extras),battles:[]};delete db.drafts[key()]})
+}))
+function set(k,attr,n){
+ if(!Number.isSafeInteger(n)||Math.abs(n)>99999||attr==='level'&&n<1)throw Error('Проверьте значение. Минимальный уровень равен 1.')
+ return change(db=>{const p=db.trackers[ctx.id].players[k];if(attr==='power')p.bonus=n-p.level;else p[attr]=n})
+}
+const readBattle=f=>({monster:+f.get('monster'),modifier:+f.get('modifier'),helper:+f.get('helper'),extra:+f.get('extra'),tie:f.has('tie')})
+function updateFight(){
+ const out=$('#fight-result');if(!out)return
+ const form=out.closest('form'),r=combat(current().players[+out.dataset.k],readBattle(new FormData(form)))
+ out.textContent='Сила '+r.hero+' против '+r.enemy+'. '+(r.win?(r.delta===0?'Победа при равенстве.':'Преимущество · '+r.delta):'Для победы не хватает '+r.need+'.')
+}
+document.addEventListener('input',ev=>{
+ if(ev.target.closest('#start'))draft(key(),read($('#start')))
+ if(ev.target.closest('dialog')&&$('#fight-result'))updateFight()
+})
+function fight(k){
+ const t=current(),p=t.players[k]
+ modal('Бой · '+p.name,`
+ <p>Сила игрока · ${strength(p)}</p>
+ <div class="fields">${field('Сила монстра','monster',1,'number','min="0" required')}${field('Модификатор','modifier',0,'number')}</div>
+ <details><summary>+ Подмога</summary>${select('Помощник','ally',opt('','Указать вручную')+t.players.map((x,j)=>j===+k?'':opt(j,x.name+' · '+strength(x))).join(''))}${field('Сила помощника','helper',0,'number')}</details>
+ <details><summary>+ Разовые бонусы и проклятия</summary>${field('Поправка к силе игрока','extra',0,'number')}</details>
+ ${check('Победа при равной силе','tie','yes')}
+ <output id="fight-result" data-k="${k}"></output>
+ ${select('Фактический исход','result',opt('','Выберите исход')+['Победа','Бегство','Смерть'].map(n=>opt(n,n)).join(''),'required')}
+ <p class="muted">После боя измените уровень и постоянные бонусы на столе по результату партии.</p>${submit('Записать бой')}`,fd=>{
+  const values=readBattle(fd),entry={...values,...combat(p,values),name:p.name,result:fd.get('result'),ally:t.players[+fd.get('ally')]&&fd.get('ally')!==''?t.players[+fd.get('ally')].name:''}
+  return change(db=>db.trackers[ctx.id].battles.unshift(entry),null,'Бой записан')
+ })
+ updateFight()
+}
+document.addEventListener('change',ev=>{
+ if(ev.target.name==='ally'){
+  ev.target.form.elements.helper.value=ev.target.value===''?0:strength(current().players[+ev.target.value]);updateFight()
+ }
+})
+on({
+ trackerExtra:()=>{draft(key(),read($('#start')));ctx.actions.extra()},addPlayer:()=>seats(),removePlayer:k=>seats(k),
+ adjust:key=>{const [k,a,d]=key.split(':'),p=current().players[k];return set(k,a,(a==='power'?strength(p):p[a])+(+d))},
+ number:key=>{const [k,a]=key.split(':'),p=current().players[k];modal(p.name,field({level:'Уровень',bonus:'Бонусы',power:'Итоговая сила'}[a],'value',a==='power'?strength(p):p[a],'number','required')+(a==='power'?'<p>Бонусы пересчитаются по введённой силе.</p>':'')+submit('Сохранить'),fd=>set(k,a,+fd.get('value')))},
+ fight,battles:()=>modal('Журнал боёв',current().battles.map(battleLine).join('')||'<p>Боев пока нет.</p>'),
+ finish:()=>{
+  const t=current(),g=ctx.game
+  modal('Итог партии',field('Дата','date',today(),'date','required')+'<h3>Победители</h3>'+t.players.map((p,k)=>check(p.name+' · уровень '+p.level+' · сила '+strength(p),'win',k,p.level>=t.goal)).join('')+submit('Сохранить в журнал')+btn('abandon','Завершить без записи','','danger'),fd=>{
+   const winners=fd.getAll('win');if(!winners.length)throw Error('Выберите победителя')
+   const m={...t,id:uid(),game:g.id,title:g.name,date:fd.get('date'),players:t.players.map((p,j)=>({...p,power:strength(p),win:winners.includes(String(j))}))}
+   return change(db=>{db.matches.unshift(m);delete db.trackers[g.id]},'journal','Итог сохранён')
+  })
+ },
+ abandon:()=>confirmAction('Удалить текущую партию?','Уровни и журнал боёв этой партии будут потеряны.','Завершить без записи',()=>change(db=>delete db.trackers[ctx.id],''))
+})

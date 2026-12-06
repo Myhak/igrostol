@@ -1,0 +1,215 @@
+{
+  "id": "carcassonne",
+  "name": "Каркассон",
+  "cover": "castle",
+  "modules": [
+    "match-log"
+  ],
+  "players": {
+    "min": 2,
+    "max": 5
+  },
+  "theme": {
+    "bg": "#efe5c7",
+    "panel": "#fff8de",
+    "bar": "#fff8de",
+    "accent": "#486622",
+    "edge": "#b5a16d",
+    "frame": "#486622",
+    "text": "#30270f",
+    "muted": "#665a37",
+    "faint": "#665a37",
+    "button": "#f5e8bc",
+    "selected": "#dbe7bd",
+    "card": "#342f15",
+    "glow": "#dbe7bd",
+    "ice": "#486622",
+    "pattern": "repeating-linear-gradient(15deg,transparent 0 6px,#99672a0b 7px,transparent 8px)",
+    "radius": "18px",
+    "scheme": "light",
+    "accent-ink": "#fffff5",
+    "title-font": "Quill, Georgia, serif",
+    "body-font": "Table, sans-serif",
+    "motif": "M19 63V27H26V34H33V18H39V24H45V18H51V34H57V27H63V63H19ZM35 63V52Q41 43 47 52V63M39 33V39M46 33V39",
+    "border-style": "double",
+    "lift": "0px",
+    "heading-style": "normal"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    },
+    {
+      "id": "x1",
+      "name": "Таверны и соборы",
+      "max": 6
+    },
+    {
+      "id": "x2",
+      "name": "Купцы и строители"
+    },
+    {
+      "id": "x3",
+      "name": "Принцесса и дракон"
+    },
+    {
+      "id": "x4",
+      "name": "Башня"
+    },
+    {
+      "id": "x5",
+      "name": "Аббатство и мэр"
+    },
+    {
+      "id": "x6",
+      "name": "Граф, король и культ"
+    },
+    {
+      "id": "x7",
+      "name": "Катапульта"
+    },
+    {
+      "id": "x8",
+      "name": "Мосты, замки и базары"
+    },
+    {
+      "id": "x9",
+      "name": "Холмы и овцы"
+    },
+    {
+      "id": "x10",
+      "name": "Цирк"
+    },
+    {
+      "id": "x11",
+      "name": "Река"
+    },
+    {
+      "id": "x12",
+      "name": "Река II"
+    },
+    {
+      "id": "x13",
+      "name": "Настоятель"
+    },
+    {
+      "id": "x14",
+      "name": "Летательные аппараты"
+    },
+    {
+      "id": "x15",
+      "name": "Гонцы"
+    },
+    {
+      "id": "x16",
+      "name": "Паромы"
+    },
+    {
+      "id": "x17",
+      "name": "Золотые прииски"
+    },
+    {
+      "id": "x18",
+      "name": "Маг и ведьма"
+    },
+    {
+      "id": "x19",
+      "name": "Разбойники"
+    },
+    {
+      "id": "x20",
+      "name": "Круги на полях"
+    },
+    {
+      "id": "x21",
+      "name": "Праздник"
+    },
+    {
+      "id": "x22",
+      "name": "Фантом"
+    },
+    {
+      "id": "x23",
+      "name": "Коробочки"
+    }
+  ],
+  "decks": [],
+  "cards": [],
+  "roster": [
+    {
+      "id": "r0",
+      "name": "Красный",
+      "source": "Фишки"
+    },
+    {
+      "id": "r1",
+      "name": "Синий",
+      "source": "Фишки"
+    },
+    {
+      "id": "r2",
+      "name": "Зелёный",
+      "source": "Фишки"
+    },
+    {
+      "id": "r3",
+      "name": "Жёлтый",
+      "source": "Фишки"
+    },
+    {
+      "id": "r4",
+      "name": "Чёрный",
+      "source": "Фишки"
+    },
+    {
+      "id": "r5",
+      "name": "Серый",
+      "source": "Фишки"
+    }
+  ],
+  "sources": [],
+  "scores": [
+    "Дороги",
+    "Города",
+    "Монастыри",
+    "Поля",
+    "Бонусы"
+  ],
+  "types": {
+    "event": "Событие",
+    "spawn": "Появление",
+    "choice": "Выбор"
+  },
+  "templates": [
+    {
+      "id": "carcassonne-sample-0",
+      "game": "carcassonne",
+      "deck": "events",
+      "expansion": "base",
+      "name": "Передышка",
+      "type": "event",
+      "effectText": "Сделайте паузу перед следующим ходом.",
+      "count": 1,
+      "sample": true,
+      "art": "castle",
+      "scaling": null,
+      "choices": null
+    },
+    {
+      "id": "carcassonne-sample-1",
+      "game": "carcassonne",
+      "deck": "events",
+      "expansion": "base",
+      "name": "Новый раунд",
+      "type": "event",
+      "effectText": "Передайте жетон первого игрока.",
+      "count": 1,
+      "sample": true,
+      "art": "castle",
+      "scaling": null,
+      "choices": null
+    }
+  ],
+  "note": "Цвета фишек доступны как справочник. Для записи матча достаточно имён и очков."
+}

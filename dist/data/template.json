@@ -1,0 +1,106 @@
+{
+  "id": "my-game",
+  "name": "Моя игра",
+  "cover": "storm",
+  "modules": [
+    "decks"
+  ],
+  "players": {
+    "min": 1,
+    "max": 6
+  },
+  "theme": {
+    "bg": "#0c1016",
+    "panel": "#151c26",
+    "bar": "#151c26",
+    "accent": "#86dcff",
+    "edge": "#354351",
+    "frame": "#86dcff",
+    "text": "#f4f7fc",
+    "muted": "#a4b2c3",
+    "faint": "#a4b2c3",
+    "button": "#1a222e",
+    "selected": "#162d3d",
+    "card": "#091725",
+    "glow": "#162d3d",
+    "ice": "#86dcff",
+    "pattern": "repeating-linear-gradient(122deg,transparent 0 47px,#b1deff08 48px,transparent 49px)",
+    "radius": "16px",
+    "scheme": "dark",
+    "accent-ink": "#062335",
+    "title-font": "Condensed, sans-serif",
+    "body-font": "Table, sans-serif",
+    "motif": "M40 9v62M13 24l54 32M13 56l54-32M32 17l8 8 8-8M32 63l8-8 8 8M15 34l12-3-3-12M56 61l-3-12 12-3M24 61l3-12-12-3M65 34l-12-3 3-12",
+    "border-style": "solid",
+    "lift": "0px",
+    "heading-style": "normal"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    },
+    {
+      "id": "addon",
+      "name": "Дополнение"
+    }
+  ],
+  "decks": [
+    {
+      "id": "events",
+      "name": "События",
+      "symbol": "snow",
+      "tone": "ice",
+      "timing": "Конец раунда",
+      "scenario": {
+        "when": "round-end",
+        "count": 1
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "one",
+      "game": "my-game",
+      "expansion": "base",
+      "deck": "events",
+      "name": "Караван",
+      "type": "event",
+      "effectText": "Получите по одной монете на игрока.",
+      "scaling": {
+        "type": "per-player",
+        "text": "Монет · {N}"
+      },
+      "choices": null,
+      "count": 2
+    },
+    {
+      "id": "two",
+      "game": "my-game",
+      "expansion": "addon",
+      "deck": "events",
+      "name": "Развилка",
+      "type": "choice",
+      "effectText": null,
+      "choices": [
+        {
+          "title": "Привал",
+          "text": "Возьмите припасы."
+        },
+        {
+          "title": "В путь",
+          "text": "Перейдите в соседнюю область."
+        }
+      ],
+      "scaling": null,
+      "count": 1
+    }
+  ],
+  "roster": [],
+  "sources": [],
+  "types": {
+    "event": "Событие",
+    "spawn": "Появление",
+    "choice": "Выбор"
+  }
+}

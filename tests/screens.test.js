@@ -1,0 +1,58 @@
+// Rendering smoke tests use a tiny document stub. No browser APIs are simulated
+// for layout, image decoding, IndexedDB or service-worker installation.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+import {createSession,act} from '../dist/engine/decks.js'
+const stub=()=>({innerHTML:'',addEventListener(){},removeAttribute(){},style:{setProperty(){}},contains(){return false},append(){},showModal(){this.open=true},close(){this.open=false}})
+const nodes=Object.fromEntries(['#table','.bar','dialog','#warning','#toast'].map(n=>[n,stub()]))
+globalThis.document={...stub(),body:stub(),documentElement:stub(),querySelector:q=>nodes[q]||null}
+globalThis.window=stub()
+globalThis.location={hash:''}
+globalThis.fetch=async path=>({ok:true,text:async()=>readFileSync(new URL('../dist/'+path,import.meta.url),'utf8')})
+await import('../dist/app.js')
+const {ctx,table,dialog}=await import('../dist/ui/common.js')
+await new Promise(resolve=>setImmediate(resolve))
+function render(hash){
+ location.hash='#'+hash;ctx.render()
+ const text=table.innerHTML
+ assert.ok(!text.includes('undefined'),hash);return text
+}
+test('Главная выводит девять обложек и фильтрует три режима',()=>{
+ assert.equal(render('').match(/class="cover"/g).length,9)
+ for(const [m,n] of [['decks',5],['match-log',3],['score-tracker',1]]){
+  ctx.actions.filter(m);assert.equal(table.innerHTML.match(/class="cover"/g).length,n)
+ }
+ ctx.actions.filter('all')
+})
+test('Открываются все девять игр, редакторы, настройки, журнал и статистика',()=>{
+ for(const g of ctx.games){
+  assert.match(render('game/'+g.id),/class="banner"/)
+  assert.match(render('admin/'+g.id),/Управление/)
+  ctx.actions.section('config');assert.match(table.innerHTML,/Проверить конфиг/)
+  ctx.actions.section('data');assert.match(table.innerHTML,/Поделиться файлом/)
+  if(g.modules.includes('decks')){
+   ctx.actions.card('');assert.match(dialog.innerHTML,/capture="environment"/)
+   const s=createSession(g);ctx.db.sessions[g.id]=act(s,{type:'draw'})
+   assert.match(render('game/'+g.id),/Только сбросить/)
+  }
+ }
+ assert.match(render('journal'),/История матчей/);assert.match(render('stats'),/Статистика/)
+})
+test('Трекер показывает уровень, итог, бой и завершение',()=>{
+ const g=ctx.games.find(g=>g.modules.includes('score-tracker'))
+ ctx.db.trackers[g.id]={goal:10,players:[{name:'А',level:1,bonus:2,color:'#ff0000'}],battles:[]}
+ assert.match(render('game/'+g.id),/Конец партии/);assert.match(table.innerHTML,/data-do="fight"/)
+})
+test('Команды стола меняют только выбранную партию, фото выводится без обрезки',async()=>{
+ const g=ctx.games[0],s=ctx.db.sessions[g.id]
+ const c=s.cards[s.copies[s.decks[0].open]]
+ c.photo='snapshot';ctx.db.photos.snapshot='data:image/jpeg;base64,AA=='
+ dialog.close()
+ assert.match(render('game/'+g.id),/Увеличить фото/)
+ const snapshot=structuredClone(s)
+ await ctx.actions.next()
+ assert.notDeepEqual(ctx.db.sessions[g.id],snapshot)
+ await ctx.actions.undo()
+ assert.deepEqual(ctx.db.sessions[g.id],snapshot)
+})

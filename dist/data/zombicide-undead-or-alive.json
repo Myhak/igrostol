@@ -1,0 +1,145 @@
+{
+  "id": "zombicide-undead-or-alive",
+  "name": "Zombicide: Undead or Alive",
+  "cover": "west",
+  "modules": [
+    "decks"
+  ],
+  "players": {
+    "min": 1,
+    "max": 6
+  },
+  "theme": {
+    "bg": "#1f1510",
+    "panel": "#302118",
+    "bar": "#302118",
+    "accent": "#f1b35b",
+    "edge": "#785535",
+    "frame": "#f1b35b",
+    "text": "#fff1d4",
+    "muted": "#d1ba99",
+    "faint": "#d1ba99",
+    "button": "#443023",
+    "selected": "#513720",
+    "card": "#23150d",
+    "glow": "#513720",
+    "ice": "#f1b35b",
+    "pattern": "repeating-linear-gradient(1deg,#d29d4b0c 0 1px,transparent 2px 6px,#13080425 7px 9px,transparent 10px 22px)",
+    "radius": "5px",
+    "scheme": "dark",
+    "accent-ink": "#211306",
+    "title-font": "Slab, Georgia, serif",
+    "body-font": "Table, sans-serif",
+    "motif": "M2 20Q22 16 39 20T78 20M2 23Q20 20 40 23T78 23M1 51Q27 53 32 45T56 46T79 49M3 55Q24 58 35 50T55 51T78 53M35 44Q44 35 50 44Q45 51 35 44",
+    "border-style": "double",
+    "lift": "1px",
+    "heading-style": "normal"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    },
+    {
+      "id": "x1",
+      "name": "Gears & Guns"
+    },
+    {
+      "id": "x2",
+      "name": "Running Wild"
+    },
+    {
+      "id": "x3",
+      "name": "Dead West"
+    }
+  ],
+  "decks": [
+    {
+      "id": "events",
+      "name": "События",
+      "symbol": "sun",
+      "tone": "ice",
+      "timing": "Конец раунда",
+      "scenario": {
+        "when": "round-end",
+        "count": 1
+      }
+    },
+    {
+      "id": "spawn",
+      "name": "Появление зомби",
+      "symbol": "skull",
+      "tone": "ice",
+      "timing": "Конец хода",
+      "scenario": {
+        "when": "turn-end",
+        "count": 1
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "zombicide-undead-or-alive-1",
+      "game": "zombicide-undead-or-alive",
+      "expansion": "base",
+      "deck": "events",
+      "name": "Пыльная тропа",
+      "type": "choice",
+      "effectText": "Выберите путь отряда.",
+      "choices": [
+        {
+          "title": "Через салун",
+          "text": "Сделайте привал."
+        },
+        {
+          "title": "По улице",
+          "text": "Перейдите в соседнюю зону."
+        }
+      ],
+      "scaling": null,
+      "count": 2,
+      "art": "west",
+      "sample": true
+    },
+    {
+      "id": "zombicide-undead-or-alive-2",
+      "game": "zombicide-undead-or-alive",
+      "expansion": "base",
+      "deck": "spawn",
+      "name": "На горизонте",
+      "type": "event",
+      "effectText": "Поставьте по одному зомби на игрока.",
+      "choices": null,
+      "scaling": {
+        "type": "per-player",
+        "text": "{N} зомби"
+      },
+      "count": 3,
+      "art": "west",
+      "sample": true
+    },
+    {
+      "id": "zombicide-undead-or-alive-3",
+      "game": "zombicide-undead-or-alive",
+      "expansion": "x1",
+      "deck": "events",
+      "name": "Паровой гудок",
+      "type": "event",
+      "effectText": "Добавьте жетон шума у станции.",
+      "choices": null,
+      "scaling": null,
+      "count": 1,
+      "art": "west",
+      "sample": true
+    }
+  ],
+  "roster": [],
+  "sources": [
+    "https://www.zombicide.com/western-zombicide-products/"
+  ],
+  "types": {
+    "event": "Событие",
+    "spawn": "Появление",
+    "choice": "Выбор"
+  }
+}

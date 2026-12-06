@@ -1,0 +1,725 @@
+{
+  "id": "munchkin",
+  "name": "Манчкин",
+  "cover": "loot",
+  "modules": [
+    "score-tracker"
+  ],
+  "players": {
+    "min": 2,
+    "max": 8
+  },
+  "theme": {
+    "bg": "#f9df9b",
+    "panel": "#fff2c7",
+    "bar": "#fff2c7",
+    "accent": "#b32c20",
+    "edge": "#a65e1e",
+    "frame": "#b32c20",
+    "text": "#371d0b",
+    "muted": "#71472a",
+    "faint": "#71472a",
+    "button": "#ffe099",
+    "selected": "#ffd066",
+    "card": "#481909",
+    "glow": "#ffd066",
+    "ice": "#b32c20",
+    "pattern": "radial-gradient(#b76e181a 2px,transparent 2.5px) 0 0 / 19px 19px",
+    "radius": "20px",
+    "scheme": "light",
+    "accent-ink": "#ffffef",
+    "title-font": "Condensed, sans-serif",
+    "body-font": "Table, sans-serif",
+    "motif": "M40 12a28 28 0 1 0 0 56a28 28 0 1 0 0-56M40 19a21 21 0 1 0 0 42a21 21 0 1 0 0-42M40 26l4 9 10 1-8 7 3 10-9-5-9 5 3-10-8-7 10-1z",
+    "border-style": "solid",
+    "lift": "2px",
+    "heading-style": "normal"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    },
+    {
+      "id": "x1",
+      "name": "Munchkin 2 — Unnatural Axe · Дикий топор"
+    },
+    {
+      "id": "x2",
+      "name": "Munchkin 3 — Clerical Errors · Клирические ошибки"
+    },
+    {
+      "id": "x3",
+      "name": "Munchkin 4 – The Need For Steed · Тяга к коняге"
+    },
+    {
+      "id": "x4",
+      "name": "Munchkin 5 — De-Ranged · Следопуты"
+    },
+    {
+      "id": "x5",
+      "name": "Munchkin 6 — Demented Dungeons · Безбашенные подземелья"
+    },
+    {
+      "id": "x6",
+      "name": "Munchkin 6 — Double Dungeons"
+    },
+    {
+      "id": "x19",
+      "name": "Munchkin 6.5 — Terrible Tombs"
+    },
+    {
+      "id": "x7",
+      "name": "Munchkin 7 — Cheat With Both Hands · Двуручный чит"
+    },
+    {
+      "id": "x8",
+      "name": "Munchkin 7 — More Good Cards"
+    },
+    {
+      "id": "x9",
+      "name": "Munchkin 8 — Half Horse, Will Travel · В хвост и в гриву"
+    },
+    {
+      "id": "x10",
+      "name": "Munchkin 9 — Jurassic Snark · Пранк юрского периода"
+    },
+    {
+      "id": "x18",
+      "name": "Munchkin 10 – Time Warp · Искривляние времени"
+    },
+    {
+      "id": "x12",
+      "name": "Exclusive Warehouse 23 Munchkin Booster 2010"
+    },
+    {
+      "id": "x13",
+      "name": "Exclusive Warehouse 23 Munchkin Booster 2011"
+    },
+    {
+      "id": "x14",
+      "name": "Exclusive Warehouse 23 Munchkin Booster 2012"
+    },
+    {
+      "id": "x15",
+      "name": "Exclusive Warehouse 23 Munchkin Booster 2013"
+    },
+    {
+      "id": "x16",
+      "name": "Exclusive Warehouse 23 Munchkin Booster 2014"
+    },
+    {
+      "id": "x17",
+      "name": "Moop's Monster Mashup"
+    },
+    {
+      "id": "x20",
+      "name": "Munchkin Adventure Time 2 — It's a Dungeon Crawl!"
+    },
+    {
+      "id": "x21",
+      "name": "Munchkin Apocalypse 2 — Sheep Impact"
+    },
+    {
+      "id": "x22",
+      "name": "Munchkin Apocalypse: Judge Dredd"
+    },
+    {
+      "id": "x23",
+      "name": "Munchkin Apocalypse: Kaiju"
+    },
+    {
+      "id": "x24",
+      "name": "Munchkin Apocalypse: Mars Attacks!"
+    },
+    {
+      "id": "x25",
+      "name": "Munchkin Babies – Stork Naked"
+    },
+    {
+      "id": "x26",
+      "name": "Munchkin Big Box"
+    },
+    {
+      "id": "x27",
+      "name": "Munchkin Bites! 2 — Pants Macabre"
+    },
+    {
+      "id": "x28",
+      "name": "Munchkin Board of Health"
+    },
+    {
+      "id": "x29",
+      "name": "Munchkin Booty 2 — Jump The Shark"
+    },
+    {
+      "id": "x30",
+      "name": "Munchkin Booty: Fish & Ships"
+    },
+    {
+      "id": "x31",
+      "name": "Munchkin Cheats"
+    },
+    {
+      "id": "x32",
+      "name": "Munchkin Christmas Lite"
+    },
+    {
+      "id": "x33",
+      "name": "Munchkin Clowns"
+    },
+    {
+      "id": "x34",
+      "name": "Munchkin Conan"
+    },
+    {
+      "id": "x35",
+      "name": "Munchkin Conan the Barbarian"
+    },
+    {
+      "id": "x36",
+      "name": "Munchkin Cows"
+    },
+    {
+      "id": "x37",
+      "name": "Munchkin Crazy Cooks"
+    },
+    {
+      "id": "x38",
+      "name": "Munchkin Cthulhu 2 — Call of Cowthulhu"
+    },
+    {
+      "id": "x39",
+      "name": "Munchkin Cthulhu 3 — The Unspeakable Vault"
+    },
+    {
+      "id": "x40",
+      "name": "Munchkin Cthulhu 4 — Crazed Caverns"
+    },
+    {
+      "id": "x41",
+      "name": "Munchkin Cthulhu Crypts of Concealment"
+    },
+    {
+      "id": "x42",
+      "name": "Munchkin Cthulhu: Sanity Check"
+    },
+    {
+      "id": "x43",
+      "name": "Munchkin Curses"
+    },
+    {
+      "id": "x44",
+      "name": "Munchkin Dead & Deader"
+    },
+    {
+      "id": "x45",
+      "name": "Munchkin Deathly Pail"
+    },
+    {
+      "id": "x46",
+      "name": "Munchkin Dice"
+    },
+    {
+      "id": "x47",
+      "name": "Munchkin Dragon's Trike"
+    },
+    {
+      "id": "x48",
+      "name": "Munchkin Dragons"
+    },
+    {
+      "id": "x49",
+      "name": "Munchkin Dragons: Four More"
+    },
+    {
+      "id": "x50",
+      "name": "Munchkin Druids"
+    },
+    {
+      "id": "x51",
+      "name": "Munchkin Duck of Doom"
+    },
+    {
+      "id": "x52",
+      "name": "Munchkin Duck of Gloom"
+    },
+    {
+      "id": "x53",
+      "name": "Munchkin Easter Eggs"
+    },
+    {
+      "id": "x54",
+      "name": "Munchkin Enhancers"
+    },
+    {
+      "id": "x55",
+      "name": "Munchkin Fairy Dust"
+    },
+    {
+      "id": "x56",
+      "name": "Munchkin Fairy Dust Dice"
+    },
+    {
+      "id": "x57",
+      "name": "Munchkin Fowl Play"
+    },
+    {
+      "id": "x58",
+      "name": "Munchkin Fu 2 — Monky Business"
+    },
+    {
+      "id": "x59",
+      "name": "Munchkin Game Changers"
+    },
+    {
+      "id": "x60",
+      "name": "Munchkin Gets Promoted"
+    },
+    {
+      "id": "x61",
+      "name": "Munchkin Gets Promoted 2"
+    },
+    {
+      "id": "x62",
+      "name": "Munchkin Goats"
+    },
+    {
+      "id": "x63",
+      "name": "Munchkin Grimm Tidings"
+    },
+    {
+      "id": "x64",
+      "name": "Munchkin Halloween Pack"
+    },
+    {
+      "id": "x65",
+      "name": "Munchkin Hidden Treasures"
+    },
+    {
+      "id": "x66",
+      "name": "Munchkin Hipsters"
+    },
+    {
+      "id": "x67",
+      "name": "Munchkin Holiday Surprise"
+    },
+    {
+      "id": "x68",
+      "name": "Munchkin Holidazed"
+    },
+    {
+      "id": "x69",
+      "name": "Munchkin Imaginary Frenemies"
+    },
+    {
+      "id": "x70",
+      "name": "Munchkin Kittens"
+    },
+    {
+      "id": "x71",
+      "name": "Munchkin Knights"
+    },
+    {
+      "id": "x72",
+      "name": "Munchkin Kobolds Ate My Baby"
+    },
+    {
+      "id": "x73",
+      "name": "Munchkin Legends"
+    },
+    {
+      "id": "x74",
+      "name": "Munchkin Legends 2 — Faun and Games"
+    },
+    {
+      "id": "x75",
+      "name": "Munchkin Legends 3 — Myth Prints"
+    },
+    {
+      "id": "x76",
+      "name": "Munchkin Lite"
+    },
+    {
+      "id": "x77",
+      "name": "Munchkin Love Shark Baby"
+    },
+    {
+      "id": "x78",
+      "name": "Munchkin Magical Mess"
+    },
+    {
+      "id": "x79",
+      "name": "Munchkin Marked for Death"
+    },
+    {
+      "id": "x80",
+      "name": "Munchkin Monster Enhancers"
+    },
+    {
+      "id": "x81",
+      "name": "Munchkin Naughty & Nice"
+    },
+    {
+      "id": "x82",
+      "name": "Munchkin Oz 2 — Yellow Brick Raid"
+    },
+    {
+      "id": "x83",
+      "name": "Munchkin Party Pack"
+    },
+    {
+      "id": "x84",
+      "name": "Munchkin Pathfinder"
+    },
+    {
+      "id": "x85",
+      "name": "Munchkin Pathfinder 2 — Guns and Razzes"
+    },
+    {
+      "id": "x86",
+      "name": "Munchkin Pathfinder 3 – Odd Ventures"
+    },
+    {
+      "id": "x87",
+      "name": "Munchkin Pathfinder: Gobsmacked!"
+    },
+    {
+      "id": "x88",
+      "name": "Munchkin Pathfinder: Truly Gobnoxious"
+    },
+    {
+      "id": "x89",
+      "name": "Munchkin Penny Arcade"
+    },
+    {
+      "id": "x90",
+      "name": "Munchkin Petting Zoo"
+    },
+    {
+      "id": "x91",
+      "name": "Munchkin Pony Excess"
+    },
+    {
+      "id": "x92",
+      "name": "Munchkin Princesses"
+    },
+    {
+      "id": "x93",
+      "name": "Munchkin Puppies"
+    },
+    {
+      "id": "x94",
+      "name": "Munchkin Rats"
+    },
+    {
+      "id": "x95",
+      "name": "Munchkin Reindeer Games"
+    },
+    {
+      "id": "x96",
+      "name": "Munchkin Reloaded"
+    },
+    {
+      "id": "x97",
+      "name": "Munchkin Shadowrun: Hack The Future"
+    },
+    {
+      "id": "x98",
+      "name": "Munchkin Shakespeare Drama Dice"
+    },
+    {
+      "id": "x99",
+      "name": "Munchkin Shakespeare Limited Engagement"
+    },
+    {
+      "id": "x100",
+      "name": "Munchkin Side Quests 2"
+    },
+    {
+      "id": "x101",
+      "name": "Munchkin Skullkickers"
+    },
+    {
+      "id": "x102",
+      "name": "Munchkin Snakes"
+    },
+    {
+      "id": "x103",
+      "name": "Munchkin Something Fishy"
+    },
+    {
+      "id": "x104",
+      "name": "Munchkin Spell Skool"
+    },
+    {
+      "id": "x105",
+      "name": "Munchkin Squids"
+    },
+    {
+      "id": "x106",
+      "name": "Munchkin Starfinder 2 - Far Out"
+    },
+    {
+      "id": "x107",
+      "name": "Munchkin Starfinder Hero Pack"
+    },
+    {
+      "id": "x108",
+      "name": "Munchkin Starfinder Space Goblins"
+    },
+    {
+      "id": "x109",
+      "name": "Munchkin Starfinder The Swarm"
+    },
+    {
+      "id": "x110",
+      "name": "Munchkin Steampunk Science! Dice"
+    },
+    {
+      "id": "x111",
+      "name": "Munchkin Steampunk: Girl Genius"
+    },
+    {
+      "id": "x112",
+      "name": "Munchkin Stocking Stuffers"
+    },
+    {
+      "id": "x113",
+      "name": "Munchkin Tails"
+    },
+    {
+      "id": "x114",
+      "name": "Munchkin Tails of the Season"
+    },
+    {
+      "id": "x115",
+      "name": "Munchkin The Guild"
+    },
+    {
+      "id": "x116",
+      "name": "Munchkin Tricky Treats"
+    },
+    {
+      "id": "x117",
+      "name": "Munchkin Turtle Carnage"
+    },
+    {
+      "id": "x118",
+      "name": "Munchkin Undead"
+    },
+    {
+      "id": "x119",
+      "name": "Munchkin Unicorns"
+    },
+    {
+      "id": "x120",
+      "name": "Munchkin Unicorns and Friends"
+    },
+    {
+      "id": "x121",
+      "name": "Munchkin Valentines"
+    },
+    {
+      "id": "x122",
+      "name": "Munchkin Waiting For Santa"
+    },
+    {
+      "id": "x123",
+      "name": "Munchkin Warhammer 40,000: Cults and Cogs"
+    },
+    {
+      "id": "x124",
+      "name": "Munchkin Warhammer 40,000: Faith and Firepower"
+    },
+    {
+      "id": "x125",
+      "name": "Munchkin Warhammer 40,000: Grudges and Gore"
+    },
+    {
+      "id": "x126",
+      "name": "Munchkin Warhammer 40,000: Rank and Vile"
+    },
+    {
+      "id": "x127",
+      "name": "Munchkin Warhammer 40,000: Savagery and Sorcery"
+    },
+    {
+      "id": "x128",
+      "name": "Munchkin Warhammer 40,000: Storming the Warp"
+    },
+    {
+      "id": "x129",
+      "name": "Munchkin Warhammer Age of Sigmar: Chaos and Order"
+    },
+    {
+      "id": "x130",
+      "name": "Munchkin Warhammer Age of Sigmar: Death and Destruction"
+    },
+    {
+      "id": "x131",
+      "name": "Munchkin Warhammer Age of Sigmar: Dire Domains"
+    },
+    {
+      "id": "x132",
+      "name": "Munchkin Warhammer Age of Sigmar: Guts and Gory"
+    },
+    {
+      "id": "x133",
+      "name": "Munchkin Warm Fuzzies"
+    },
+    {
+      "id": "x134",
+      "name": "Munchkin Witches"
+    },
+    {
+      "id": "x135",
+      "name": "Munchkin Yule Log"
+    },
+    {
+      "id": "x136",
+      "name": "Munchkin Zombies 2 — Armed and Dangerous"
+    },
+    {
+      "id": "x137",
+      "name": "Munchkin Zombies 3 — Hideous Hideouts"
+    },
+    {
+      "id": "x138",
+      "name": "Munchkin Zombies 4 — Spare Parts"
+    },
+    {
+      "id": "x139",
+      "name": "Munchkin Zombies Decay D6"
+    },
+    {
+      "id": "x140",
+      "name": "Munchkin Zombies Meat Lockers"
+    },
+    {
+      "id": "x141",
+      "name": "Munchkin Zombies: Grave Mistakes"
+    },
+    {
+      "id": "x142",
+      "name": "Munchkin Zombies: The Walking Dead"
+    },
+    {
+      "id": "x143",
+      "name": "Munchkin: Duck of Many Things"
+    },
+    {
+      "id": "x144",
+      "name": "Munchkin: Not My Monkeys"
+    },
+    {
+      "id": "x145",
+      "name": "Munchkin: Santa's Revenge"
+    },
+    {
+      "id": "x146",
+      "name": "Munchkin: Taken for Granite"
+    },
+    {
+      "id": "x147",
+      "name": "Munchkin: The Floor is Larva"
+    },
+    {
+      "id": "x148",
+      "name": "Munchkin: The Red Dragon Inn"
+    },
+    {
+      "id": "x149",
+      "name": "Munchkinomicon"
+    },
+    {
+      "id": "x150",
+      "name": "Munchkins & Mazes"
+    },
+    {
+      "id": "x151",
+      "name": "Star Munchkin 2 — The Clown Wars"
+    },
+    {
+      "id": "x152",
+      "name": "Star Munchkin 3 — Diplomatic Impunity"
+    },
+    {
+      "id": "x153",
+      "name": "Star Munchkin: Landing Party"
+    },
+    {
+      "id": "x154",
+      "name": "Star Munchkin: Space Ships"
+    },
+    {
+      "id": "x155",
+      "name": "Super Munchkin 2 — The Narrow S Cape"
+    },
+    {
+      "id": "x156",
+      "name": "The Good, The Bad, and the Munchkin (Complete Edition)"
+    },
+    {
+      "id": "x157",
+      "name": "The Good, The Bad, and the Munchkin 2 — Beating a Dead Horse"
+    },
+    {
+      "id": "x158",
+      "name": "Munchkin Side Quests"
+    },
+    {
+      "id": "extra0",
+      "name": "Munchkin Blender"
+    },
+    {
+      "id": "extra1",
+      "name": "Munchkin Bosses"
+    }
+  ],
+  "decks": [],
+  "cards": [],
+  "roster": [],
+  "sources": [
+    "https://munchkin.game/gameplay/icons/",
+    "https://munchkin.game/tags/expansion/",
+    "https://munchkin.game/gameplay/rules/"
+  ],
+  "goal": 10,
+  "types": {
+    "event": "Событие",
+    "spawn": "Появление",
+    "choice": "Выбор"
+  },
+  "templates": [
+    {
+      "id": "munchkin-sample-0",
+      "game": "munchkin",
+      "deck": "events",
+      "expansion": "base",
+      "name": "Передышка",
+      "type": "event",
+      "effectText": "Сделайте паузу перед следующим ходом.",
+      "count": 1,
+      "sample": true,
+      "art": "loot",
+      "scaling": null,
+      "choices": null
+    },
+    {
+      "id": "munchkin-sample-1",
+      "game": "munchkin",
+      "deck": "events",
+      "expansion": "base",
+      "name": "Новый раунд",
+      "type": "event",
+      "effectText": "Передайте жетон первого игрока.",
+      "count": 1,
+      "sample": true,
+      "art": "loot",
+      "scaling": null,
+      "choices": null
+    }
+  ],
+  "note": "Каталог включает дополнения, наборы и отдельные линейки издателя. Проверьте совместимость со своей коробкой. Отсутствующее издание можно добавить вручную."
+}

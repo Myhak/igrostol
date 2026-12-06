@@ -1,0 +1,155 @@
+import {ctx,$,table,dialog,on,btn,ib,e,i,uid,modal,change,confirmAction,guard,go,notify,field,check,select,opt,submit,sources,art,photo} from './common.js'
+import {parse,validate,inspect} from '../engine/config.js'
+import {verify} from '../engine/backup.js'
+let section='',last='',search=''
+const game=()=>ctx.game||ctx.games[0]
+const raw=(db,id)=>db.games.find(g=>g.id===id)
+const tabs=g=>[...(g.modules.includes('decks')?[['cards','Карты']]:[]),...(g.modules.includes('match-log')?[['roster','Персонажи']]:[]),['config','Настройки игры'],['data','Перенос данных']]
+const report=errors=>errors.length?'<ul class="errors">'+errors.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>':'<p>Ошибок не найдено.</p>'
+function download(file){
+ const url=URL.createObjectURL(file),a=document.createElement('a')
+ a.href=url;a.download=file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+const json=(data,name)=>new File([JSON.stringify(data,null,2)],name,{type:'application/json'})
+const backup=()=>json(ctx.db,'igrostol-'+new Date().toISOString().slice(0,10)+'.json')
+const dataPage=()=>`<div class="split"><section class="panel stack"><h2>Резервная копия</h2>
+ <p>В одном JSON сохраняются игры, карты, фотографии, ростеры, профили, текущие партии, отмены и журнал. Рейтинги пересчитаются из матчей.</p>
+ ${btn('export','Скачать всю базу','download','primary')}${btn('share','Поделиться файлом','share')}${btn('import','Восстановить из JSON','upload')}
+ <p class="muted">При восстановлении база этого браузера заменяется целиком. Перед переносом сохраните актуальную копию. Облачный модуль не подключён.</p></section>
+ <section class="panel stack"><h2>Игра и документация</h2>${btn('exportGame','Скачать конфиг игры','download')}${btn('importGame','Добавить игру из JSON','upload')}
+ <p class="muted">Файл одной игры содержит ссылки на локальные фото. Для переноса самих снимков используйте всю базу.</p>
+ <a href="./architecture.html">Инструкции и источники</a><a href="./data/template.json" download>Шаблон новой игры</a><a href="./igrostol.zip" download>Код приложения и тесты</a></section></div>`
+function config(g){
+ return `<div class="split"><section class="panel stack"><h2>Конфигурация</h2>${btn('validate','Проверить конфиг игры','check','primary')}${btn('editJSON','Редактировать JSON','edit')}
+ ${g.modules.includes('score-tracker')?btn('goal','Порог победы · '+g.goal,'trophy'):''}
+ ${g.modules.includes('decks')?btn('newDeck','Добавить колоду','plus')+g.decks.map(d=>btn('newDeck',d.name+' · '+d.scenario.count,'edit','',d.id)).join(''):''}
+ ${sources(g)}<p class="muted">Новые карты и правила применяются при запуске следующей партии. Для текущей сохраняется исходный состав.</p>
+ ${ctx.errors.length?report(ctx.errors):''}</section>
+ <section class="panel stack"><h2>Коробки и дополнения</h2>${btn('extra','Добавить дополнение','plus')}<div class="long-list">${g.expansions.map(x=>'<p>'+e(x.name)+'</p>').join('')}</div></section></div>`
+}
+function filtered(){
+ const g=game(),cards=section==='cards'
+ return (cards?g.cards:g.roster).map(x=>{
+  const sub=cards?[g.decks.find(d=>d.id===x.deck)?.name,g.expansions.find(a=>a.id===x.expansion)?.name,g.types[x.type]||x.type,'× '+x.count,x.sample?'Пример':''].filter(Boolean).join(' · '):x.source
+  if(![x.name,sub,x.effectText,x.type].join(' ').toLowerCase().includes(search.toLowerCase()))return ''
+  return `<div class="editrow">${cards?'<img alt="" loading="lazy" src="'+e(art(x,g))+'">':''}<button data-do="${cards?'card':'actor'}" data-k="${e(x.id)}"><strong>${e(x.name)}</strong><small>${e(sub)}</small></button>${ib(cards?'card':'actor','edit','Изменить '+x.name,x.id)}${ib('deleteItem','trash','Удалить '+x.name,x.id)}</div>`
+ }).join('')||'<p class="muted">Нет записей. Добавьте новую или измените поиск.</p>'
+}
+function library(g){
+ const cards=section==='cards'
+ return `<section class="panel stack"><div class="heading"><h2>${cards?'Карты · '+g.cards.length:'Персонажи · '+g.roster.length}</h2>${cards?btn('card','Добавить карту','plus','primary'):btn('fan','Фановый персонаж','plus','primary')}</div>
+ ${cards?'<p class="muted">Можно сфотографировать карту или выбрать снимок из галереи. Изменения появятся в новой партии.</p>':sources(g)}
+ <input id="find-item" type="search" aria-label="Поиск" placeholder="Поиск по названию или источнику" value="${e(search)}"><div id="items">${filtered()}</div></section>`
+}
+export function admin(){
+ const g=game()
+ if(!g)return '<h1>Управление</h1>'+report(ctx.errors)+btn('importGame','Добавить игру из JSON')
+ if(last!==g.id||!tabs(g).some(([k])=>k===section)){last=g.id;section=tabs(g)[0][0];search=''}
+ return `<div class="heading"><h1>Управление</h1>${select('Игра','adminGame',ctx.games.map(x=>opt(x.id,x.name,x.id===g.id)).join(''))}</div>
+ <div class="admin-tabs">${tabs(g).map(([k,n])=>btn('section',n,'','',k,'aria-pressed="'+(section===k)+'"')).join('')}</div>
+ ${ctx.errors.length&&section!=='config'?'<details class="panel"><summary>Ошибки конфигурации</summary>'+report(ctx.errors)+'</details>':''}
+ ${section==='data'?dataPage():section==='config'?config(g):library(g)}`
+}
+document.addEventListener('input',ev=>{if(ev.target.id==='find-item'){search=ev.target.value;$('#items').innerHTML=filtered()}})
+document.addEventListener('change',ev=>{if(ev.target.name==='adminGame')go('admin/'+ev.target.value)})
+async function compress(file){
+ if(!file||!file.size)return null
+ const url=URL.createObjectURL(file)
+ try{
+  const img=new Image();img.src=url;await img.decode()
+  const ratio=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas')
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio))
+  const c=canvas.getContext('2d');c.drawImage(img,0,0,canvas.width,canvas.height)
+  const result=canvas.toDataURL('image/jpeg',.9)
+  if(!result.startsWith('data:image/jpeg'))throw Error()
+  return result
+ }catch{throw Error('Не удалось открыть снимок. Попробуйте JPEG или PNG.')}finally{URL.revokeObjectURL(url)}
+}
+let imageTask=null,removePhoto=false
+const variant=(v={})=>`<fieldset class="variant"><legend>Вариант</legend>${field('Заголовок','choiceTitle',v.title,'text','required')}<label>Эффект<textarea name="choiceText" required>${e(v.text)}</textarea></label>${btn('removeChoice','Убрать вариант','minus','subtle')}</fieldset>`
+function editCard(id){
+ const g=game(),c=g.cards.find(x=>x.id===id)||{}
+ imageTask=null;removePhoto=false
+ modal(id?'Редактирование карты':'Новая карта',`<p>${e(g.name)}</p>
+ ${select('Дополнение','expansion',g.expansions.map(x=>opt(x.id,x.name,c.expansion===x.id)).join(''))}
+ ${select('Колода','deck',g.decks.map(x=>opt(x.id,x.name,c.deck===x.id)).join(''),'required')}
+ ${field('Название','name',c.name,'text','required')}${field('Тип','type',c.type||'Событие','text','required list="types"')}<datalist id="types"><option>Событие</option><option>Появление</option><option>Миссия</option><option>Выбор</option></datalist>
+ <label>Текст эффекта<textarea name="effectText" rows="3">${e(c.effectText)}</textarea></label>
+ <div id="variants">${(c.choices||[]).map(variant).join('')}</div>${btn('addChoice','Вариант','plus')}
+ ${field('Пересчёт на игрока, необязательно','scaling',c.scaling?.text||'','text','placeholder="Например, {N} зомби"')}
+ ${field('Число копий','count',c.count??1,'number','min="0" max="10000" required')}
+ <h3>Фото физической карты</h3><p class="muted">Снимок хранится в этом браузере. Длинная сторона уменьшается до 2048 пикселей. Можно оставить эффект пустым, если он виден на фото.</p>
+ <div class="inline">${btn('camera','Снять','camera')}${btn('gallery','Из галереи','upload')}</div>
+ <input hidden id="camera" type="file" accept="image/*" capture="environment"><input hidden id="gallery" type="file" accept="image/*">
+ <div id="preview">${photo(c.photo)?'<img class="scan" src="'+e(photo(c.photo))+'" alt="Фото карты">'+btn('removePhoto','Убрать фото','trash'):''}</div>
+ ${c.sample?check('Оставить пометку «Пример»','sample','yes',true):''}${submit('Сохранить карту')}`,async fd=>{
+  const data=await imageTask,key=data?uid():removePhoto?null:c.photo
+  const choices=fd.getAll('choiceTitle').map((t,j)=>({title:t.trim(),text:fd.getAll('choiceText')[j].trim()}))
+  const text=fd.get('scaling').trim()
+  const item={...c,id:id||uid(),game:g.id,name:fd.get('name').trim(),type:fd.get('type').trim(),effectText:fd.get('effectText').trim()||null,count:+fd.get('count'),deck:fd.get('deck'),expansion:fd.get('expansion'),scaling:text?{type:'per-player',text}:null,choices:choices.length?choices:null,photo:key,sample:fd.has('sample')}
+  const result=validate({...g,cards:[item]})
+  if(result.errors.length)throw Error(result.errors.join('. '))
+  return change(db=>{if(data)db.photos[key]=data;upsert(raw(db,g.id),'cards',item);cleanPhotos(db)},null,'Карта сохранена')
+ })
+}
+function cleanPhotos(db){
+ const used=new Set([...db.games,...Object.values(db.sessions)].flatMap(g=>Array.isArray(g?.cards)?g.cards.map(c=>c?.photo):[]))
+ for(const k of Object.keys(db.photos))if(!used.has(k))delete db.photos[k]
+}
+document.addEventListener('change',guard(async ev=>{
+ if(!['camera','gallery'].includes(ev.target.id)||!ev.target.files.length)return
+ const node=$('#preview'),task=imageTask=compress(ev.target.files[0])
+ node.textContent='Обрабатываем снимок…'
+ try{const data=await task;if(task===imageTask)node.innerHTML='<img class="scan" alt="Фото карты" src="'+data+'">'+btn('removePhoto','Убрать фото','trash')}
+ catch(err){if(task===imageTask){imageTask=null;node.textContent=err.message}}
+}))
+function upsert(g,key,item){
+ const rows=g[key]??[],j=rows.findIndex(x=>x.id===item.id)
+ if(j<0)rows.push(item);else rows[j]=item
+ g[key]=rows
+}
+function actor(id){
+ const g=game(),r=g.roster.find(x=>x.id===id)
+ modal(r?'Персонаж':'Фановый персонаж',field('Имя','name',r?.name,'text','required')+field('Источник или коробка','source',r?.source||'Фановый набор','text','required')+submit('Сохранить'),fd=>{
+  const name=fd.get('name').trim(),source=fd.get('source').trim()
+  if(!name||!source)throw Error('Заполните имя и источник')
+  return change(db=>{const target=raw(db,g.id);upsert(target,'roster',{id:id||uid(),name,source});if(!target.expansions.some(x=>x.name===source))upsert(target,'expansions',{id:uid(),name:source})},null,'Персонаж сохранён')
+ })
+}
+function fileForm(single){
+ modal(single?'Добавить игру':'Восстановить базу','<label>Файл JSON<input type="file" name="file" required accept=".json,application/json"></label>'+submit('Проверить файл'),async fd=>{
+  const r=parse(await fd.get('file').text())
+  if(r.errors.length)throw Error(r.errors[0])
+  const data=r.value
+  if(single){
+   const result=validate(data)
+   if(!result.game||ctx.games.some(g=>g.id===data.id))throw Error('Проверьте название и уникальность id игры')
+   return modal('Добавить игру?',e(data.name)+report(result.errors)+submit('Добавить доступные данные'),()=>change(db=>db.games.push(data),'admin/'+data.id))
+  }
+  const errors=verify(data)
+  modal('Заменить всю базу?',`<p>В файле игр · ${data.games.length}, матчей · ${data.matches.length}, фото · ${Object.keys(data.photos).length}. Текущие данные этого браузера будут заменены.</p>${report(errors)}${submit('Заменить базу')}${btn('close','Отмена')}`,()=>change(db=>{for(const k of Object.keys(db))delete db[k];for(const k of ['version','games','profiles','sessions','trackers','matches','photos','drafts'])db[k]=data[k]},'','Данные восстановлены'))
+ })
+}
+on({
+ section:k=>{section=k;search='';ctx.render()},card:editCard,actor,fan:()=>actor(''),
+ camera:()=>$('#camera').click(),gallery:()=>$('#gallery').click(),removePhoto:()=>{removePhoto=true;imageTask=null;$('#preview').innerHTML='';$('#camera').value=$('#gallery').value=''},
+ addChoice:()=>{const box=$('#variants');if(box.children.length>=3)return notify('Максимум три варианта');box.insertAdjacentHTML('beforeend',variant()+(box.children.length?'':variant()))},
+ removeChoice:(_,b)=>b.closest('fieldset').remove(),
+ deleteItem:id=>{const g=game(),key=section==='cards'?'cards':'roster',item=g[key].find(x=>x.id===id);confirmAction('Удалить запись?',item.name+'. Завершённые матчи и открытые партии сохранятся.','Удалить',()=>change(db=>{const r=raw(db,g.id);r[key]=r[key].filter(x=>x.id!==id);cleanPhotos(db)}))},
+ extra:()=>{const g=game();modal('Своё дополнение',field('Название','name','','text','required')+submit('Добавить'),fd=>{
+  const name=fd.get('name').trim(),id=uid()
+  if(!name||g.expansions.some(x=>x.name===name))throw Error('Укажите новое название')
+  return change(db=>{upsert(raw(db,g.id),'expansions',{id,name});if(ctx.page!=='admin'){const k=g.id+'-start';if(db.drafts[k])db.drafts[k].extras.push(id)}},null,'Дополнение добавлено')
+ })},
+ goal:()=>{const g=game();modal('Порог победы',field('Уровень','goal',g.goal,'number','required min="2"')+submit('Сохранить'),fd=>change(db=>raw(db,g.id).goal=+fd.get('goal')))},
+ newDeck:id=>{const g=game(),d=g.decks.find(x=>x.id===id);modal('Колода',field('Название','name',d?.name,'text','required')+select('Когда тянуть','when',opt('round-end','Конец раунда')+opt('turn-end','Конец хода',d?.scenario.when==='turn-end'))+field('Карт за раз','count',d?.scenario.count||1,'number','required min="1" max="100"')+submit('Сохранить'),fd=>change(db=>upsert(raw(db,g.id),'decks',{...d,id:id||uid(),name:fd.get('name'),timing:fd.get('when')==='turn-end'?'Конец хода':'Конец раунда',scenario:{when:fd.get('when'),count:+fd.get('count')}})))},
+ validate:()=>{const r=validate(raw(ctx.db,game().id));modal('Проверка конфигурации','<p>'+e(game().name)+' · проверено карт '+game().cards.length+'</p>'+report(r.errors))},
+ editJSON:()=>{const g=game();modal('Конфигурация игры','<label>JSON<textarea class="code" rows="18" name="raw" spellcheck="false">'+e(JSON.stringify(raw(ctx.db,g.id),null,2))+'</textarea></label><div id="issues"></div>'+submit('Проверить и сохранить'),fd=>{
+  const r=parse(fd.get('raw')),v=validate(r.value),errors=[...r.errors,...v.errors]
+  if(r.value?.id!==g.id)errors.push('При редактировании нельзя менять id игры')
+  if(errors.length){$('#issues').innerHTML=report(errors);return}
+  return change(db=>db.games[db.games.findIndex(x=>x.id===g.id)]=r.value,null,'Конфигурация сохранена')
+ })},
+ export:()=>download(backup()),exportGame:()=>download(json(raw(ctx.db,game().id),game().id+'.json')),
+ share:async()=>{const file=backup();if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Игростол'})}catch(err){if(err.name!=='AbortError')throw err}}else{download(file);notify('Браузер не поддерживает отправку файла. Поделитесь скачанным JSON вручную.')}},import:()=>fileForm(false),importGame:()=>fileForm(true)
+})
