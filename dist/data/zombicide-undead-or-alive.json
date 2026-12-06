@@ -125,14 +125,14 @@
     "spawn": "Появление",
     "choice": "Выбор"
   },
-  "designVersion": 3,
+  "designVersion": 4,
   "visual": {
     "style": "western",
     "artifact": "Лист розыска",
     "mark": "M21 25Q80 11 139 25V91Q80 105 21 91ZM27 31Q80 19 133 31V85Q80 97 27 85ZM80 28L91 49 116 51 98 68 103 91 80 80 57 91 62 68 44 51 69 49ZM73 60A7 7 0 1 1 87 60A7 7 0 1 1 73 60M32 58h9m78 0h9",
     "id": "zombicide-undead-or-alive",
     "copy": {
-      "header": "Розыск · дело шерифа — 1874",
+      "header": "Доска розыска",
       "draw": "Сорвать листовку",
       "next": "Сорвать новую листовку",
       "log": "Доска розыска",
@@ -141,8 +141,6 @@
       "entry": "Листовка",
       "stamp": "Живым или мёртвым"
     },
-    "reference": "wanted",
-    "sheetTitle": "Розыск",
-    "sheetIntro": "Выберите колоды для партии."
+    "deckLayout": "wanted"
   }
 }

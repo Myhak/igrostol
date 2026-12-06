@@ -3,7 +3,7 @@ import {upgradeCatalog} from './data/upgrades.js'
 import {storage} from './storage/index.js'
 import {modules,parse} from './engine/config.js'
 import {ctx,$,table,close,refresh,go,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard} from './ui/common.js'
-import {referenceLayout} from './ui/reference-deck.js'
+import {deckLayout} from './ui/deck-table.js'
 import {deckScreen} from './ui/deck.js'
 import {journal,matchForm,updateMatch} from './ui/journal.js'
 import {tracker} from './ui/tracker.js'
@@ -50,13 +50,13 @@ function render(){
  const g=ctx.game, gameScreen=g&&['game',...Object.keys(modules)].includes(page)
  const themed=g&&(gameScreen||page==='admin')
  const style=themed?visualStyle(g):''
- const reference=gameScreen&&(page==='decks'||page==='game'&&g.modules.length===1&&g.modules[0]==='decks')?referenceLayout(g):''
+ const deckTable=gameScreen&&(page==='decks'||page==='game'&&g.modules.length===1&&g.modules[0]==='decks')?deckLayout(g):''
  const root=document.documentElement
  root.removeAttribute('style')
  if(themed)for(const [key,value] of Object.entries(themedTokens(g)))root.style.setProperty('--'+key,value)
  document.body.className=style?'bg-app themed diegetic':themed?'bg-app themed':'bg-app neutral'
- if(reference)document.body.setAttribute('data-reference',reference)
- else document.body.removeAttribute('data-reference')
+ if(deckTable)document.body.setAttribute('data-deck-table',deckTable)
+ else document.body.removeAttribute('data-deck-table')
  if(style)document.body.setAttribute('data-theme',themeId(g))
  else document.body.removeAttribute('data-theme')
  document.title=(gameScreen?g.name:titles[ctx.page]||'Игры')+' · Игростол'

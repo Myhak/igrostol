@@ -3,7 +3,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {createSession,act} from '../dist/engine/decks.js'
+import {createSession,act,current,cardFor} from '../dist/engine/decks.js'
 const stub=()=>({innerHTML:'',addEventListener(){},removeAttribute(){},setAttribute(){},style:{setProperty(){}},contains(){return false},append(){},showModal(){this.open=true},close(){this.open=false}})
 const nodes=Object.fromEntries(['#table','.bar','dialog','#warning','#toast'].map(n=>[n,stub()]))
 globalThis.document={...stub(),body:stub(),documentElement:stub(),querySelector:q=>nodes[q]||null}
@@ -28,7 +28,7 @@ test('Главная выводит девять обложек и фильтр�
 test('Открываются все девять игр, редакторы, настройки, журнал и статистика',()=>{
  for(const g of ctx.games){
   const fresh=render('game/'+g.id)
-  if(g.visual.reference)assert.match(fresh,/class="ref-table"/)
+  if(g.visual.deckLayout)assert.match(fresh,/class="deck-table"/)
   else assert.match(fresh,/class="banner artifact"/)
   assert.match(render('admin/'+g.id),/Управление/)
   ctx.actions.section('config');assert.match(table.innerHTML,/Проверить конфиг/)
@@ -91,7 +91,9 @@ test('Главный экран и основные команды берут т
    ctx.db.sessions[g.id]=act(session,{type:'draw'})
   }
   const html=render('game/'+g.id)
-  assert.ok(html.includes(g.visual.sheetTitle || g.visual.copy.header),g.name)
+  const session=ctx.db.sessions[g.id]
+  const title=g.visual.deckLayout&&session?cardFor(session,current(session).open).name:g.visual.copy.header
+  assert.ok(html.includes(title),g.name)
   if(g.modules.includes('decks')){
    assert.ok(html.includes(g.visual.copy.next),g.name)
    assert.ok(html.includes(g.visual.copy.log),g.name)
@@ -102,20 +104,17 @@ test('Главный экран и основные команды берут т
  }
 })
 
-test('Три экрана по референсам используют действующие колоды и открывают настройку партии',()=>{
- const layouts={
-  'white-death-demo':['field-report','wintergrad','Осада'],
-  'zombicide-undead-or-alive':['wanted','wanted','ref-portrait'],
-  thrones:['chronicle','citadel','ref-chapter-list']
- }
- for(const [id,[layout,art,detail]] of Object.entries(layouts)){
+test('Три тематических стола показывают текущие карты и работают с прежней настройкой',()=>{
+ const layouts={'white-death-demo':'field-report','zombicide-undead-or-alive':'wanted',thrones:'chronicle'}
+ for(const [id,layout] of Object.entries(layouts)){
   const g=ctx.games.find(game=>game.id===id)
   const prior=ctx.db.sessions[id]
   delete ctx.db.sessions[id]
   const intro=render('game/'+id)
   assert.ok(intro.includes('data-layout="'+layout+'"'))
-  assert.ok(intro.includes('./assets/references/'+art+'.webp'))
-  assert.ok(intro.includes(detail))
+  assert.match(intro,/Настроить партию/)
+  assert.match(intro,/class="deck-table__emblem"/)
+  assert.doesNotMatch(intro,/assets\/references\//)
   ctx.actions.setup()
   assert.match(dialog.innerHTML,/id="deck-setup"/)
   if(id==='thrones')assert.match(dialog.innerHTML,/Мать драконов/)
@@ -126,7 +125,7 @@ test('Три экрана по референсам используют дей�
   assert.match(table,/data-do="undo"/)
   assert.match(table,/В колоде/)
   assert.match(table,/Сброс/)
-  ctx.actions.referenceDecks()
+  ctx.actions.pickDeck()
   assert.match(dialog.innerHTML,/data-do="switch"/)
   dialog.close()
   if(prior)ctx.db.sessions[id]=prior

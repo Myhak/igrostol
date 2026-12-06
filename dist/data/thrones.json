@@ -285,7 +285,7 @@
       "description": "Если за Таргариенов играет участник, после колод I–III откройте одну карту «Вестероса IV»."
     }
   ],
-  "designVersion": 3,
+  "designVersion": 4,
   "visual": {
     "style": "citadel",
     "artifact": "Хроника Цитадели",
@@ -300,8 +300,6 @@
       "decks": "Свитки",
       "entry": "Свиток"
     },
-    "reference": "chronicle",
-    "sheetTitle": "Хроника Цитадели",
-    "sheetIntro": "Выберите состав партии и свитки Вестероса. «Мать драконов» и участие Таргариенов настраиваются там же."
+    "deckLayout": "chronicle"
   }
 }

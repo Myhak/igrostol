@@ -1,0 +1,341 @@
+/* The table is built out of the game's palette and typography. All layouts
+   share the same live card, actions, player controls and deck list. */
+body[data-deck-table] > header { display:none; }
+body[data-deck-table] > #table { width:100%; max-width:none; padding:0; }
+
+.deck-table {
+ --table-max:1240px;
+ --sheet-radius:4px;
+ --surface-inset:clamp(17px,3.8vw,52px);
+ width:min(100%,var(--table-max));
+ margin:auto;
+ padding:clamp(12px,3vw,42px);
+ font-variant-numeric:tabular-nums;
+}
+.deck-table__bar {
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto auto;
+ align-items:center;
+ gap:clamp(7px,1.3vw,18px);
+ padding:9px clamp(9px,1.5vw,19px);
+ background:var(--panel);
+ border:1px solid var(--muted);
+}
+.deck-table__game { min-width:0; display:grid; gap:3px; }
+.deck-table__game strong {
+ font:var(--book-weight,700) clamp(1.02rem,2.1vw,1.5rem)/1.15 var(--font-display);
+ overflow-wrap:anywhere;
+}
+.deck-table__game small { color:var(--text-muted); overflow-wrap:anywhere; }
+.deck-table__tools { display:flex; gap:5px; }
+.deck-table__bar .icon { width:48px; height:48px; }
+.deck-table__players { white-space:nowrap; }
+
+.deck-table__layout {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(205px,27%);
+ grid-template-areas:'sheet ledger';
+ gap:clamp(16px,2.4vw,36px);
+ align-items:start;
+ margin-top:clamp(16px,3vw,39px);
+}
+.diegetic .deck-table .deck-table__sheet.face {
+ grid-area:sheet;
+ --text:var(--bg);
+ --secondary:var(--bg);
+ --surface:var(--paper);
+ --edge:var(--bg);
+ display:block;
+ min-width:0;
+ min-height:0;
+ height:auto;
+ border:1px solid var(--muted);
+ padding:0;
+ color:var(--text);
+ background:var(--paper);
+ border-radius:var(--sheet-radius);
+ text-align:left;
+ clip-path:none;
+}
+.diegetic .deck-table .deck-table__sheet.face::before { display:none; }
+.deck-table__inner {
+ position:relative;
+ display:grid;
+ gap:clamp(12px,2.2vw,27px);
+ padding:var(--surface-inset);
+ min-width:0;
+}
+.deck-table__sheet-header {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ column-gap:12px;
+ row-gap:8px;
+}
+.deck-table__sheet-header:empty { display:none; }
+.deck-table__artifact,.deck-table__stamp {
+ font:600 .94rem/1.26 var(--font-display);
+ letter-spacing:.075em;
+ text-transform:uppercase;
+}
+.deck-table__artifact { color:var(--bg); }
+.deck-table__stamp {
+ padding:6px 9px;
+ border:2px solid currentColor;
+ color:var(--paper-accent);
+ width:fit-content;
+ max-width:100%;
+ overflow-wrap:anywhere;
+}
+.deck-table__content { min-width:0; }
+.diegetic .deck-table__sheet h1 {
+ margin:0 0 .45em;
+ color:var(--bg);
+ font-size:clamp(2rem,4.55vw,4.25rem);
+ line-height:1.04;
+ overflow-wrap:anywhere;
+}
+.deck-table__emblem {
+ display:block;
+ max-width:100%;
+ width:clamp(112px,20vw,240px);
+ height:auto;
+ color:var(--paper-accent);
+ margin-bottom:16px;
+}
+.deck-table__content .effect,.deck-table__content .scale {
+ color:var(--bg);
+ font-size:clamp(1.02rem,1.55vw,1.34rem);
+ margin-inline:0;
+ line-height:1.54;
+}
+.deck-table__content .choices button {
+ color:var(--bg);
+ background:var(--paper);
+ border-color:var(--bg);
+}
+.deck-table__content .choices button[aria-pressed=true] {
+ outline:2px solid var(--bg);
+ outline-offset:-4px;
+}
+.deck-table__example {
+ display:inline-block;
+ padding-top:7px;
+ font-size:.86rem;
+ color:var(--bg);
+}
+.diegetic .deck-table__folio.bg-card__footer {
+ display:flex;
+ justify-content:space-between;
+ gap:7px 16px;
+ flex-wrap:wrap;
+ padding-top:8px;
+ border-top:1px solid var(--muted);
+ color:var(--bg);
+ font-size:.94rem;
+}
+.deck-table__actions {
+ display:grid;
+ align-items:center;
+ justify-items:start;
+ gap:12px;
+}
+.diegetic .deck-table__actions > .primary {
+ min-height:58px;
+ max-width:100%;
+ color:var(--accent-ink);
+ background:var(--accent);
+ border-color:var(--accent);
+ text-align:center;
+}
+.deck-table__secondary { display:flex; gap:8px; flex-wrap:wrap; }
+.diegetic .deck-table__secondary .secondary {
+ color:var(--bg);
+ background:var(--paper);
+ border-color:var(--muted);
+}
+.diegetic .deck-table__sheet button:focus-visible { outline-color:var(--bg); }
+.deck-table__scan {
+ display:inline-flex;
+ position:relative;
+ max-width:100%;
+ background:var(--paper);
+ border-color:var(--muted);
+ margin-bottom:12px;
+ padding:6px;
+}
+.deck-table__scan img { display:block; max-width:100%; max-height:57dvh; object-fit:contain; }
+.deck-table__scan svg {
+ position:absolute;
+ right:10px;
+ bottom:10px;
+ width:36px;
+ height:36px;
+ padding:7px;
+ background:var(--panel);
+ color:var(--paper);
+}
+
+.deck-table__ledger {
+ grid-area:ledger;
+ border:1px solid var(--muted);
+ background:var(--panel);
+ color:var(--paper);
+ padding:clamp(12px,2.1vw,24px);
+}
+.deck-table__ledger h2 { font-size:clamp(1.12rem,2.25vw,1.62rem); }
+.deck-table__counts {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:7px;
+ margin:14px 0;
+}
+.deck-table__counts div {
+ padding:8px;
+ min-width:0;
+ border:1px solid var(--muted);
+ background:var(--bg);
+}
+.deck-table__counts dt { font-size:.85rem; color:var(--text-muted); overflow-wrap:anywhere; }
+.deck-table__counts dd {
+ margin:0;
+ color:var(--paper);
+ font:700 clamp(1.5rem,3vw,2.4rem)/1.12 var(--font-display);
+}
+.deck-table__links { padding:0; display:grid; gap:7px; }
+.deck-table__links li { display:flex; align-items:center; gap:9px; list-style:none; }
+.diegetic .deck-table__deck {
+ width:100%;
+ min-width:0;
+ display:flex;
+ justify-content:flex-start;
+ align-items:center;
+ color:var(--paper);
+ border:1px solid var(--muted);
+ padding:8px;
+ background:var(--panel);
+ text-align:left;
+}
+.diegetic .deck-table__deck[aria-pressed=true] {
+ border-inline-start:4px solid var(--accent);
+ background:var(--bg);
+}
+.deck-table__deck span { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
+.deck-table__deck small { color:var(--text-muted); }
+
+/* Wintergrad: a dispatch clipped to a cold steel workstation. */
+[data-deck-table="field-report"] {
+ background:var(--bg-table) var(--table-bg-image);
+}
+[data-layout="field-report"] .deck-table__bar {
+ border:3px ridge var(--muted);
+ background:var(--panel);
+}
+[data-layout="field-report"] .deck-table__tools .icon,
+[data-layout="field-report"] .deck-table__bar > .icon { border:2px outset var(--muted); }
+.diegetic [data-layout="field-report"] .deck-table__sheet.face {
+ clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);
+ background:var(--paper) var(--card-bg-image);
+ background-repeat:repeat-x,repeat;
+}
+[data-layout="field-report"] .deck-table__inner {
+ border:1px solid color-mix(in srgb,var(--muted) 50%,transparent);
+ margin:9px;
+}
+[data-layout="field-report"] .deck-table__stamp { transform:rotate(-4deg); margin:3px; }
+[data-layout="field-report"] .deck-table__emblem { width:clamp(110px,22vw,260px); }
+[data-layout="field-report"] .deck-table__ledger {
+ border:3px ridge var(--muted);
+}
+[data-layout="field-report"] .deck-table__counts dd { font-family:var(--font-display); }
+
+/* A notice in a wooden sheriff's office, with rules printed in two tones. */
+[data-deck-table="wanted"] {
+ background:var(--table-bg-image),repeating-linear-gradient(90deg,var(--bg) 0 78px,var(--panel) 79px 87px,var(--bg) 88px 91px);
+}
+.deck-table[data-layout="wanted"] { --table-max:1120px; }
+[data-layout="wanted"] .deck-table__bar {
+ border-radius:7px;
+ outline:1px dashed var(--muted);
+ outline-offset:-5px;
+}
+[data-layout="wanted"] .deck-table__layout {
+ grid-template-columns:minmax(190px,29%) minmax(0,1fr);
+ grid-template-areas:'ledger sheet';
+}
+.diegetic [data-layout="wanted"] .deck-table__sheet.face {
+ background:var(--paper) var(--card-bg-image);
+ border:5px double var(--bg);
+ border-radius:1px;
+ outline:1px solid var(--paper);
+}
+[data-layout="wanted"] .deck-table__inner { border:1px solid var(--bg); margin:8px; }
+[data-layout="wanted"] .deck-table__content { text-align:center; }
+[data-layout="wanted"] .deck-table__emblem { margin-inline:auto; width:clamp(100px,18vw,180px); }
+[data-layout="wanted"] .deck-table__sheet h1 { font-weight:800; letter-spacing:.04em; }
+[data-layout="wanted"] .deck-table__content .effect { margin-inline:auto; }
+[data-layout="wanted"] .deck-table__content .choices { text-align:left; }
+[data-layout="wanted"] .deck-table__actions { justify-items:center; }
+[data-layout="wanted"] .deck-table__secondary { justify-content:center; }
+.diegetic [data-layout="wanted"] .deck-table__actions > .primary { border:4px double var(--paper); }
+
+/* The Citadel: restrained chapter labels, a ruled leaf and a wax seal. */
+[data-layout="chronicle"] .deck-table__bar,
+[data-layout="chronicle"] .deck-table__ledger { border:3px double var(--muted); }
+[data-layout="chronicle"] .deck-table__layout {
+ grid-template-columns:minmax(190px,24%) minmax(0,1fr);
+ grid-template-areas:'ledger sheet';
+}
+.diegetic [data-layout="chronicle"] .deck-table__sheet.face {
+ background:var(--paper) var(--card-bg-image);
+ border:4px double var(--accent);
+ border-radius:1px;
+}
+[data-layout="chronicle"] .deck-table__inner { margin:9px; border:1px solid var(--accent); }
+[data-layout="chronicle"] .deck-table__inner::before {
+ position:absolute;
+ inset:-3px;
+ content:"";
+ background-image:var(--tex-heraldic-corner),var(--tex-heraldic-corner),var(--tex-heraldic-corner),var(--tex-heraldic-corner);
+ background-position:top left,top right,bottom left,bottom right;
+ background-repeat:no-repeat;
+ pointer-events:none;
+}
+[data-layout="chronicle"] .deck-table__content .effect::first-letter {
+ float:left;
+ color:var(--accent);
+ font:700 2.45em/.85 var(--font-display);
+ border:3px double currentColor;
+ padding:.1em;
+ margin:.11em .13em 0 0;
+}
+[data-layout="chronicle"] .deck-table__emblem { width:clamp(90px,18vw,160px); }
+.diegetic [data-layout="chronicle"] .deck-table__actions > .primary {
+ border-radius:28px 22px 26px 20px;
+ border:4px double var(--paper);
+ padding-inline:20px;
+ letter-spacing:.025em;
+}
+
+@media(max-width:800px){
+ .deck-table__layout,
+ [data-layout="wanted"] .deck-table__layout,
+ [data-layout="chronicle"] .deck-table__layout {
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:'sheet' 'ledger';
+ }
+ .deck-table__links { grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr)); }
+}
+@media(max-width:530px){
+ .deck-table__bar { grid-template-columns:auto minmax(0,1fr) auto; gap:6px; }
+ .deck-table__players { grid-row:2; grid-column:2/-1; justify-self:start; }
+ .deck-table__tools { grid-row:1; grid-column:3; gap:2px; }
+ .deck-table__game strong { font-size:1rem; }
+ .deck-table__game small { font-size:.75rem; }
+}
+@media(max-width:365px){
+ .deck-table__bar { grid-template-columns:auto minmax(0,1fr); }
+ .deck-table__tools { grid-row:2; grid-column:1/-1; }
+ .deck-table__players { grid-row:3; grid-column:1/-1; }
+}

@@ -1,4 +1,4 @@
-const cacheName='igrostol-b80569649c5941fc'
+const cacheName='igrostol-b7618cb5e0f96581'
 const files=[
   "./",
   "./app.js",
@@ -128,9 +128,6 @@ const files=[
   "./assets/logo.svg",
   "./assets/loot.webp",
   "./assets/noir.webp",
-  "./assets/references/citadel.webp",
-  "./assets/references/wanted.webp",
-  "./assets/references/wintergrad.webp",
   "./assets/sea.webp",
   "./assets/space.webp",
   "./assets/storm.webp",
@@ -150,6 +147,7 @@ const files=[
   "./data/unmatched.json",
   "./data/upgrades.js",
   "./data/zombicide-undead-or-alive.json",
+  "./deck-tables.css",
   "./engine/backup.js",
   "./engine/config.js",
   "./engine/decks.js",
@@ -158,17 +156,16 @@ const files=[
   "./icons.js",
   "./index.html",
   "./manifest.webmanifest",
-  "./reference-decks.css",
   "./storage/index.js",
   "./storage/local.js",
   "./style.css",
   "./themes.css",
   "./ui/admin.js",
   "./ui/common.js",
+  "./ui/deck-table.js",
   "./ui/deck.js",
   "./ui/design.js",
   "./ui/journal.js",
-  "./ui/reference-deck.js",
   "./ui/tracker.js"
 ]
 // Runtime

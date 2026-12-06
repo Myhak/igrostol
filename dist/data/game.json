@@ -16,7 +16,7 @@
     "muted": "#8A99A3",
     "accent": "#9E2A2B",
     "title-font": "'Oswald', 'Arial Narrow', 'Roboto Condensed', sans-serif",
-    "body-font": "'PT Mono', 'Courier New', monospace"
+    "body-font": "'PT Sans', 'Helvetica Neue', Arial, sans-serif"
   },
   "expansions": [
     {
@@ -291,24 +291,21 @@
     "spawn": "Появление",
     "choice": "Выбор"
   },
-  "designVersion": 3,
+  "designVersion": 4,
   "visual": {
     "style": "frost",
     "artifact": "Полевой журнал",
     "mark": "M8 92H152V103H8ZM20 91V47H34V57H45V47H57V67H65V31H77V41H91V31H102V66H109V47H122V57H134V47H144V92M72 91V76Q81 60 90 76V91M80 9V27M71 13L89 23M71 23L89 13M20 74H57M109 74H144M26 80h8m7 0h8m66 0h8m7 0h8",
     "id": "zombicide-white-death",
     "copy": {
-      "header": "Полевой журнал // Винтерград — сектор 04",
+      "header": "Полевой журнал Винтерграда",
       "draw": "Вскрыть донесение",
       "next": "Сменить донесение",
       "log": "Донесения",
       "emptyLog": "Донесений с бастионов пока не поступало.",
       "decks": "Карты угрозы",
-      "entry": "Донесение",
-      "stamp": "Осада"
+      "entry": "Донесение"
     },
-    "reference": "field-report",
-    "sheetTitle": "Винтерград · сектор 04",
-    "sheetIntro": "Полевой журнал комендатуры. Выберите состав партии и колоды, чтобы открыть первое донесение."
+    "deckLayout": "field-report"
   }
 }

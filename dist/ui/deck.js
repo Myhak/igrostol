@@ -1,4 +1,4 @@
-import {referenceDecks,referenceLayout,referenceTable} from './reference-deck.js'
+import {deckLinks,deckLayout,themedDeckTable} from './deck-table.js'
 import {mark,visualStyle,copy as themeCopy} from './design.js'
 import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession} from '../engine/decks.js'
 import {limit,setupRules,isPhysical} from '../engine/config.js'
@@ -100,13 +100,12 @@ function row(v,k){
  return `<button class="row" data-do="visit" data-k="${k}">${thumbnail(c)}<span><strong>${e(c.name)}</strong><small>${e(v.choice!=null?'Выбор · '+c.choices[v.choice].title:kind(c))}${v.discarded?'':' · На столе'}</small></span>${i('right',18)}</button>`
 }
 export function deckScreen(g){
- const ref=referenceLayout(g)
- if(ref){
+ if(deckLayout(g)){
   const s=session()
-  if(!s)return referenceTable(g,null,null,null,0,'')
+  if(!s)return themedDeckTable(g,null,null,null,0,'')
   const d=current(s),c=cardFor(s,d.open)
   const draws=s.history.filter(x=>x.deck===d.id&&x.events.some(v=>v.kind==='draw')).length
-  return referenceTable(g,s,d,c,draws,c?details(c,d.choice,s.players,true):'')
+  return themedDeckTable(g,s,d,c,draws,c?details(c,d.choice,s.players,true):'')
  }
  if(!session())return setupDeck(g)
  const s=session(),d=current(s),c=cardFor(s,d.open),recent=visits(s).map((v,k)=>({v,k})).filter(x=>x.v.discarded).slice(0,5)
@@ -144,11 +143,11 @@ on({
  count:()=>{const s=session();modal('Количество игроков',field('Участники','count',s.players,'number','required min="'+s.limits.min+'" max="'+s.limits.max+'"')+submit('Применить'),fd=>save(setPlayers(s,+fd.get('count'))))},
  deckMenu:()=>modal('Параметры партии',btn('visits','История партии','history')+btn('mix','Перемешать колоду','shuffle')+(document.fullscreenEnabled?btn('full','Полный экран','expand'):'')+btn('setup','Новая партия','plus')+btn('go','Редактор карт','edit','','admin/'+ctx.id)+btn('endDeck','Завершить партию')+'<p class="muted">Отмена доступна жестом вправо по карте или сочетанием Ctrl + Z (⌘ + Z). Изменения карт применяются в следующей партии.</p>'),
  setup:()=>{
-  if(referenceLayout(ctx.game))return modal('Настройка партии',setupDeckForm(ctx.game))
+  if(deckLayout(ctx.game))return modal('Настройка партии',setupDeckForm(ctx.game))
   dialog.close()
   table.innerHTML=setupDeck(ctx.game)
  },
- referenceDecks:()=>modal(themeCopy(ctx.game,'decks','Колоды'),referenceDecks(session())),
+ pickDeck:()=>modal(themeCopy(ctx.game,'decks','Колоды'),deckLinks(session())),
  endDeck:()=>confirmAction('Завершить партию?','Стопки и история отмены этой партии будут удалены. Карты в редакторе сохранятся.','Завершить',()=>change(db=>delete db.sessions[ctx.id],'')),
  visits:()=>history(),events:()=>history(true),visit:k=>{const v=visits(session())[k],c=cardFor(session(),v.key);const image=photo(c.photo)||(!visualStyle(ctx.game)?art(c):'');modal(c.name,(image?'<img class="scan" src="'+e(image)+'" alt="">':'')+details(c,v.choice,v.discarded?v.players:session().players)+btn('visits','Вся история'))}
 })
