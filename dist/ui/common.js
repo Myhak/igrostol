@@ -104,6 +104,10 @@ export function heading(g,sub,actions=''){
  const meta=[label!==g.name?g.name:'',sub].filter(Boolean).join(' · ')
  return `<header class="heading bg-header"><div><button class="crumb" data-do="go">Мои игры</button><h1 class="bg-header__title">${e(label)}</h1>${meta?'<p class="subtitle bg-header__meta">'+e(meta)+'</p>':''}</div><div class="inline">${actions}</div></header>`
 }
+export function gameBar(g,tabs,tools=''){
+ return `<header class="game-bar">${btn('go','Игростол','','game-brand','','aria-label="Игростол · Мои игры"')}
+ <nav aria-label="${e(g.name)}">${tabs.join('')}</nav>${tools?'<div class="game-tools">'+tools+'</div>':''}</header>`
+}
 export function banner(g){
  if(!visualStyle(g))return `<img class="banner" alt="" src="${src(g.cover)}">`
  return `<div class="banner artifact" aria-hidden="true">${mark(g,'banner-mark')}${g.visual.style==='archive'?'<span class="archive-stamp">'+e(themeCopy(g,'stamp','Секретно'))+'</span>':g.visual.style==='logbook'?'<span class="watch-entry">Вахта 03:15 · 48°N 31°W</span>':''}</div>`

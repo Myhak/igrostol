@@ -1,11 +1,11 @@
-import {themedTokens,visualStyle,themeId,mark} from './ui/design.js'
+import {themedTokens,visualStyle,themeId,mark,matchLayout,trackerLayout} from './ui/design.js'
 import {upgradeCatalog} from './data/upgrades.js'
 import {storage} from './storage/index.js'
 import {modules,parse} from './engine/config.js'
 import {ctx,$,table,close,refresh,go,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard} from './ui/common.js'
 import {deckLayout} from './ui/deck-table.js'
 import {deckScreen} from './ui/deck.js'
-import {journal,matchForm,updateMatch,comicLayout} from './ui/journal.js'
+import {journal,matchForm,updateMatch} from './ui/journal.js'
 import {tracker} from './ui/tracker.js'
 import {admin} from './ui/admin.js'
 
@@ -48,8 +48,10 @@ function render(){
  const [page,id]=location.hash.slice(1).split('/')
  ctx.page=page||'home';ctx.id=id||''
  const g=ctx.game, gameScreen=g&&['game',...Object.keys(modules)].includes(page)
- const comicTable=comicLayout(g) && (['match-log','journal','stats'].includes(page) || page==='game'&&g.modules.length===1)
- const themed=g&&(gameScreen||page==='admin'||comicTable)
+ const mode=page==='game'&&g?.modules.length===1?g.modules[0]:page
+ const recordTable=mode==='score-tracker'?trackerLayout(g):mode==='match-log'?matchLayout(g):
+  ['journal','stats'].includes(mode)?matchLayout(g)||trackerLayout(g):''
+ const themed=g&&(gameScreen||page==='admin'||recordTable)
  const style=themed?visualStyle(g):''
  const deckTable=gameScreen&&(page==='decks'||page==='game'&&g.modules.length===1&&g.modules[0]==='decks')?deckLayout(g):''
  const root=document.documentElement
@@ -58,8 +60,8 @@ function render(){
  document.body.className=style?'bg-app themed diegetic':themed?'bg-app themed':'bg-app neutral'
  if(deckTable)document.body.setAttribute('data-deck-table',deckTable)
  else document.body.removeAttribute('data-deck-table')
- if(comicTable)document.body.setAttribute('data-match-table','comic')
- else document.body.removeAttribute('data-match-table')
+ if(recordTable)document.body.setAttribute('data-record-table',recordTable)
+ else document.body.removeAttribute('data-record-table')
  if(style)document.body.setAttribute('data-theme',themeId(g))
  else document.body.removeAttribute('data-theme')
  document.title=(gameScreen?g.name:titles[ctx.page]||'Игры')+' · Игростол'

@@ -14,6 +14,15 @@ export function visualStyle(game) {
  return Object.hasOwn(themeIds,style) ? style : ''
 }
 
+export function matchLayout(game) {
+ const layout=game?.visual?.matchLayout
+ return game?.modules.includes('match-log') && ['comic','dossier','ledger'].includes(layout) ? layout : ''
+}
+
+export function trackerLayout(game) {
+ return game?.modules.includes('score-tracker') && game?.visual?.trackerLayout==='dungeon' ? 'dungeon' : ''
+}
+
 function luminance(hex) {
  const channels = hex.slice(1).match(/.{2}/g).map(value => parseInt(value,16)/255)
  return channels.map(value => value <= .04045 ? value/12.92 : ((value+.055)/1.055)**2.4)
@@ -120,6 +129,7 @@ export function themedTokens(game) {
   'table-bg-image':images(rules.table,{...tones,dots:palette.muted}), 'card-bg-image':images(rules.card,tones),
   'tex-heraldic-corner':texture('diamond',palette['paper-accent']),
   ...(style==='frost'?{'tex-icicles':texture('icicles',palette.paper)}:{}),
-  ...(style==='western'?{'tex-planks':texture('planks',palette.muted)}:{})
+  ...(style==='western'?{'tex-planks':texture('planks',palette.muted)}:{}),
+  ...(style==='cadastre'?{'tex-wood':texture('wood',palette.muted)}:{})
  }
 }

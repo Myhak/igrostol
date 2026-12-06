@@ -1,0 +1,367 @@
+.diegetic:not([data-record-table="comic"]) .game-bar {
+ background:var(--panel) var(--table-bg-image);
+ border-bottom:3px solid var(--ink);
+ padding-block:8px;
+}
+.diegetic:not([data-record-table="comic"]) .game-bar nav {
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:3px clamp(3px,1.45vw,20px);
+}
+.diegetic:not([data-record-table="comic"]) .game-bar nav button {
+ color:var(--paper);
+ background:transparent;
+ border:1px solid transparent;
+ padding:8px clamp(7px,1.1vw,17px);
+ font:700 clamp(.9rem,1.6vw,1.45rem)/1.15 var(--font-display);
+ text-transform:uppercase;
+ overflow-wrap:anywhere;
+}
+.diegetic:not([data-record-table="comic"]) .game-bar nav [aria-current=page] {
+ border-bottom:2px solid var(--muted);
+ background:var(--bg);
+}
+
+/* Case folder with photographic prints and typed forms. */
+.diegetic[data-record-table="dossier"] .game-bar nav button { font-family:var(--font-body); }
+.diegetic .dossier-match {
+ --folder:color-mix(in srgb,var(--paper) 64%,var(--panel));
+ --folder-edge:color-mix(in srgb,var(--paper) 52%,var(--panel));
+ position:relative;
+ margin:clamp(42px,5.8vw,82px) var(--comic-gutter) 0;
+ padding:clamp(16px,2.8vw,42px);
+ color:var(--ink);
+ background:var(--card-bg-image),linear-gradient(118deg,var(--folder),var(--folder-edge) 100%);
+ border:2px solid var(--folder-edge);
+ box-shadow:5px 5px 0 var(--ink),9px 9px 0 var(--folder-edge);
+}
+.dossier-tab {
+ position:absolute;
+ inset:auto auto 100% clamp(10px,3.2vw,47px);
+ padding:7px 22px 4px;
+ color:var(--ink);
+ background:var(--paper) var(--card-bg-image);
+ border:5px solid var(--folder);
+ border-bottom:0;
+ font-weight:700;
+ text-transform:uppercase;
+ clip-path:polygon(12px 0,calc(100% - 15px) 0,100% 100%,0 100%);
+}
+.diegetic .dossier-match .record-title {
+ flex:0 1 auto;
+ min-width:0;
+ color:var(--ink);
+ font:800 clamp(2.25rem,5.7vw,5.35rem)/.96 var(--font-display);
+ text-transform:uppercase;
+ overflow-wrap:anywhere;
+}
+.dossier-stamp {
+ display:inline-block;
+ margin:2px clamp(5px,1vw,14px) 8px 1px;
+ padding:.18em .34em;
+ color:var(--paper-accent);
+ background:var(--paper) var(--card-bg-image);
+ border:5px double currentColor;
+ font:800 clamp(1.25rem,3.35vw,3.3rem)/1 var(--font-display);
+ letter-spacing:.07em;
+ text-transform:uppercase;
+ transform:rotate(-6deg);
+}
+.diegetic .dossier-match :is(.record-meta,.record-actions,.record-sources) {
+ --text:var(--ink);
+ --surface:var(--paper);
+ --secondary:var(--ink);
+ --link-ink:var(--ink);
+ --edge:var(--ink);
+ color-scheme:light;
+}
+.dossier-match .record-panels { margin-top:4px; }
+.diegetic #match.dossier-match .participant {
+ position:relative;
+ padding:clamp(12px,1.8vw,24px);
+ border:1px solid var(--ink);
+ border-radius:0;
+ color-scheme:light;
+ background:var(--paper) var(--card-bg-image);
+ box-shadow:4px 4px 0 var(--folder-edge),5px 5px 0 var(--ink);
+}
+.dossier-match .participant::after {
+ position:absolute;
+ inset:-20px 12px auto auto;
+ content:"";
+ width:12px;
+ height:48px;
+ border:2px solid var(--muted);
+ border-radius:10px;
+ transform:rotate(13deg);
+ box-shadow:1px 1px 0 var(--ink);
+ pointer-events:none;
+}
+.diegetic .dossier-match .participant legend {
+ color:var(--paper);
+ background:var(--ink);
+ padding:.36em .6em;
+ font:800 clamp(1.35rem,2.45vw,2.3rem)/1 var(--font-display);
+ text-transform:uppercase;
+}
+.dossier-record { display:grid; align-items:start; gap:12px; min-width:0; }
+.dossier-record .stack { gap:11px; }
+.dossier-photo {
+ background:color-mix(in srgb,var(--paper) 89%,var(--muted));
+ border:1px solid var(--folder-edge);
+ padding:7px 7px 24px;
+ box-shadow:3px 3px 0 var(--folder-edge);
+}
+.dossier-photo img {
+ display:block;
+ width:100%;
+ height:clamp(95px,14vw,225px);
+ object-fit:cover;
+ object-position:38% 40%;
+ filter:grayscale(1);
+}
+.dossier-match .participant:nth-child(even) img { object-position:88% 50%; }
+.diegetic .dossier-record :is(input:not([type=checkbox]),select) {
+ border-width:0 0 2px;
+ border-radius:0;
+ padding-inline:4px;
+}
+.diegetic .dossier-match .record-actions > .primary {
+ min-height:clamp(54px,5vw,74px);
+ padding-inline:clamp(20px,3.5vw,51px);
+ border:4px double var(--paper);
+ box-shadow:3px 3px 0 var(--ink);
+ font:700 clamp(1.02rem,2.35vw,1.85rem)/1.15 var(--font-body);
+ text-transform:uppercase;
+}
+
+/* A carved title board above the scoring sheets. */
+.diegetic[data-record-table="ledger"] :is(.game-bar,.ledger-match .record-title) {
+ --wood:color-mix(in srgb,var(--panel) 74%,var(--accent));
+ background:var(--tex-wood),linear-gradient(174deg,var(--wood),var(--bg));
+ border:4px double var(--muted);
+ box-shadow:3px 4px 0 var(--ink);
+}
+.diegetic .ledger-match .record-title {
+ width:100%;
+ text-align:center;
+ padding:clamp(15px,2vw,28px);
+ color:var(--paper);
+ font:700 clamp(2.2rem,5.8vw,5.1rem)/1 var(--font-display);
+ letter-spacing:.045em;
+ text-shadow:2px 2px 0 var(--ink);
+ overflow-wrap:anywhere;
+}
+.ledger-match .record-meta { justify-content:space-between; }
+.ledger-match .record-meta details { flex:1 1 220px; min-width:0; }
+.ledger-match .record-panels { margin-top:0; }
+.diegetic #match.ledger-match .participant {
+ --paper-edge:color-mix(in srgb,var(--muted) 35%,var(--paper));
+ padding:clamp(14px,2.35vw,34px);
+ border:6px double var(--muted);
+ color-scheme:light;
+ background:radial-gradient(ellipse at 52% 40%,var(--paper) 48%,var(--paper-edge));
+ box-shadow:4px 4px 0 var(--ink);
+}
+.diegetic .ledger-match .participant legend {
+ color:var(--ink);
+ background:var(--paper);
+ border:3px double var(--muted);
+ padding:.16em .7em;
+ font:700 clamp(1.35rem,2.45vw,2.3rem)/1 var(--font-display);
+}
+.ledger-match .participant > label { font-weight:700; font-size:clamp(1rem,1.4vw,1.2rem); }
+.ledger-match .participant .fields {
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:0;
+ border:1px solid var(--ink);
+}
+.ledger-match .participant .fields label {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(86px,25%);
+ align-items:center;
+ gap:10px;
+ padding-inline-start:clamp(8px,1vw,16px);
+ color:var(--ink);
+ font:700 clamp(1.07rem,2.1vw,1.75rem)/1.1 var(--font-body);
+ overflow-wrap:anywhere;
+}
+.ledger-match .participant .fields label+label { border-top:1px solid var(--ink); }
+.diegetic .ledger-match .participant .fields input {
+ height:clamp(48px,4.45vw,65px);
+ border:0;
+ border-radius:0;
+ border-inline-start:1px solid var(--ink);
+ text-align:center;
+ font:italic 700 clamp(1.16rem,2.2vw,1.85rem)/1 var(--font-body);
+ font-variant-numeric:tabular-nums;
+}
+.ledger-match .score-total {
+ display:grid;
+ align-items:center;
+ justify-items:center;
+ grid-template-columns:minmax(0,1fr) minmax(86px,25%);
+ border-top:5px double var(--ink);
+ font:700 clamp(1.5rem,2.8vw,2.6rem)/1 var(--font-display);
+}
+.diegetic .ledger-match .score-total output {
+ border:0;
+ padding:.3em;
+ text-align:center;
+ background:none;
+ color:var(--ink);
+ font:inherit;
+ overflow-wrap:anywhere;
+}
+.ledger-match .score-total output::before { content:none; }
+.ledger-match .record-actions { justify-content:center; }
+.diegetic .ledger-match .record-actions > .primary {
+ min-height:clamp(54px,5.5vw,79px);
+ padding-inline:clamp(20px,4vw,62px);
+ border:5px double var(--paper);
+ box-shadow:4px 4px 0 var(--ink);
+ font:700 clamp(1.12rem,2.65vw,2.1rem)/1.1 var(--font-display);
+ text-transform:uppercase;
+}
+
+/* Stitched title strap, layered character sheets and shield counters. */
+.diegetic[data-record-table="dungeon"] .game-bar,
+.dungeon-title {
+ border:3px solid var(--ink);
+ outline:1px dashed var(--muted);
+ outline-offset:-8px;
+ box-shadow:0 5px 0 var(--ink);
+}
+.dungeon-title {
+ display:grid;
+ gap:4px;
+ text-align:center;
+ padding:clamp(14px,2vw,25px);
+ color:var(--paper);
+ background:var(--card-bg-image),linear-gradient(118deg,color-mix(in srgb,var(--accent) 34%,var(--panel)),var(--panel));
+}
+.diegetic .dungeon-title h1 {
+ font:400 clamp(2.1rem,5.7vw,5.1rem)/1 var(--font-display);
+ text-transform:uppercase;
+ text-shadow:2px 3px 0 var(--ink);
+}
+.dungeon-title p { font-size:clamp(.94rem,1.45vw,1.18rem); }
+.dungeon-table .people {
+ grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));
+ align-items:stretch;
+ gap:clamp(21px,3vw,44px);
+ padding:5px 7px 10px 0;
+}
+.diegetic .dungeon-table .people .panel {
+ position:relative;
+ background:var(--card-bg-image),radial-gradient(ellipse at 45% 40%,var(--paper) 58%,color-mix(in srgb,var(--muted) 45%,var(--paper)));
+ outline:none;
+ border:3px solid var(--ink);
+ clip-path:none;
+ box-shadow:3px 3px 0 var(--muted),4px 4px 0 var(--ink),7px 7px 0 var(--muted),8px 8px 0 var(--ink);
+ padding:clamp(10px,1.6vw,23px);
+}
+.dungeon-table .people .panel::after {
+ content:"";
+ position:absolute;
+ inset:-2px -2px auto auto;
+ width:clamp(22px,3vw,37px);
+ aspect-ratio:1;
+ background:linear-gradient(45deg,var(--paper) 0 44%,var(--ink) 46% 51%,var(--panel) 53%);
+ clip-path:polygon(0 0,100% 100%,0 100%);
+ pointer-events:none;
+}
+.dungeon-table .person {
+ padding:0 19px 8px 0;
+ border-bottom:3px double var(--ink);
+ background:none;
+ font-size:clamp(1.24rem,2.45vw,2.35rem);
+}
+.dungeon-table .person span {
+ background:color-mix(in srgb,var(--player) 29%,var(--paper));
+ border-color:var(--player);
+}
+.dungeon-table .counter {
+ grid-template-columns:minmax(0,1fr) 48px minmax(66px,.85fr) 48px;
+ gap:5px;
+}
+.dungeon-table .counter > span {
+ background:none;
+ font-size:clamp(.92rem,1.58vw,1.46rem);
+}
+.diegetic .dungeon-table .counter .icon {
+ border:3px double var(--ink);
+ border-radius:50%;
+ background:var(--accent);
+ color:var(--accent-ink);
+}
+.diegetic .dungeon-table .counter .bg-tracker__value {
+ --shield:polygon(2% 10%,50% 0,98% 10%,93% 67%,75% 88%,50% 100%,25% 88%,7% 67%);
+ isolation:isolate;
+ position:relative;
+ clip-path:none;
+ border:0;
+ min-height:clamp(55px,6vw,83px);
+ padding:6px 3px 10px;
+ background:none;
+ color:var(--accent-ink);
+ font:700 clamp(1.66rem,3.6vw,3.3rem)/1 var(--font-body);
+ font-variant-numeric:tabular-nums;
+}
+.diegetic .dungeon-table .counter .bg-tracker__value[data-wide-number] { font-size:clamp(.9rem,1.45vw,1.35rem); }
+.dungeon-table .bg-tracker__value::before,.dungeon-table .bg-tracker__value::after {
+ position:absolute;
+ content:"";
+ z-index:-1;
+ clip-path:var(--shield);
+}
+.dungeon-table .bg-tracker__value::before { inset:0; background:var(--ink); }
+.dungeon-table .bg-tracker__value::after {
+ inset:3px;
+ background:linear-gradient(143deg,color-mix(in srgb,var(--accent) 82%,var(--paper)),var(--accent));
+}
+.dungeon-actions,.fighter-actions {
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ justify-content:center;
+ gap:9px 12px;
+}
+.fighter-actions button { flex:1 1 auto; }
+.diegetic .dungeon-actions button {
+ border:2px solid var(--muted);
+ outline:1px dashed var(--muted);
+ outline-offset:-6px;
+}
+.diegetic .dungeon-actions > [data-do=pickFighter] {
+ min-height:clamp(55px,5.4vw,78px);
+ padding-inline:clamp(21px,4vw,65px);
+ border-color:var(--ink);
+ outline-color:var(--ink);
+ font:700 clamp(1.4rem,2.9vw,2.35rem)/1.1 var(--font-display);
+ text-transform:uppercase;
+}
+.diegetic .dungeon-actions button:focus-visible { outline:3px solid var(--paper); outline-offset:2px; }
+
+.diegetic:not([data-record-table="comic"]) .record-report .panel { border:2px solid var(--muted); }
+@media(min-width:1060px){
+ .dossier-record { grid-template-columns:minmax(0,.9fr) minmax(0,1fr); gap:17px; align-items:center; }
+ .dossier-record .dossier-photo img { height:clamp(168px,17vw,268px); }
+}
+@media(max-width:840px){
+ .diegetic[data-record-table="dungeon"] .game-bar { display:grid; grid-template-columns:minmax(0,1fr) auto; }
+ [data-record-table="dungeon"] .game-bar .game-tools { grid-area:1/2; }
+ [data-record-table="dungeon"] .game-bar nav { grid-column:1/-1; }
+}
+@media(max-width:720px){
+ .diegetic:not([data-record-table="comic"]) .game-bar nav { justify-content:flex-start; width:100%; }
+ .dossier-match .record-title-row { gap:8px; }
+ .dossier-stamp { transform:rotate(-3deg); }
+ .record-report .heading { flex-wrap:wrap; }
+}
+@media(max-width:355px){
+ .dungeon-table .counter { grid-template-columns:48px minmax(64px,1fr) 48px; }
+ .dungeon-table .counter > span { grid-column:1/-1; }
+}

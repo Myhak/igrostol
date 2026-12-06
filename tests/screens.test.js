@@ -29,7 +29,8 @@ test('Открываются все девять игр, редакторы, н�
  for(const g of ctx.games){
   const fresh=render('game/'+g.id)
   if(g.visual.deckLayout)assert.match(fresh,/class="deck-table"/)
-  else if(g.visual.matchLayout==='comic')assert.match(fresh,/class="comic-match stack"/)
+  else if(g.visual.matchLayout)assert.ok(fresh.includes('class="record-match '+g.visual.matchLayout+'-match stack"'))
+  else if(g.visual.trackerLayout)assert.match(fresh,/class="dungeon-table stack"/)
   else assert.match(fresh,/class="banner artifact"/)
   assert.match(render('admin/'+g.id),/Управление/)
   ctx.actions.section('config');assert.match(table.innerHTML,/Проверить конфиг/)
@@ -145,7 +146,7 @@ test('Тематические столы показывают текущие к
 })
 test('Комиксная форма сохраняет поля матча, а её вкладки показывают только выбранную игру',()=>{
  const match=render('game/unmatched')
- assert.match(match,/class="comic-bar"/)
+ assert.match(match,/class="game-bar"/)
  assert.match(match,/data-k="match-log\/unmatched" aria-current="page"/)
  assert.equal(match.match(/class="participant bg-card"/g).length,2)
  for(const name of ['date','p0','p1','a0','a1','w0','w1'])assert.ok(match.includes('name="'+name+'"'),name)
@@ -169,5 +170,60 @@ test('Комиксная форма сохраняет поля матча, а �
   assert.match(render('journal'),/Матч в другой игре/)
  }finally{
   ctx.db.matches=before
+ }
+})
+test('Досье показывает поля двух ролей и вкладки журнала игры',()=>{
+ const html=render('game/city')
+ assert.match(html,/class="dossier-stamp">Секретно/)
+ assert.equal(html.match(/class="dossier-photo"/g).length,2)
+ for(const name of ['p0','a0','w0','p1','a1','w1'])assert.ok(html.includes('name="'+name+'"'),name)
+ assert.doesNotMatch(html,/name="extras"|data-do="fan"|data-do="addSeat"/)
+ assert.match(render('journal/city'),/data-k="journal\/city" aria-current="page"/)
+ assert.match(render('stats/city'),/data-k="stats\/city" aria-current="page"/)
+})
+test('Листы Каркассона показывают категории, дополнения и итог текущего черновика',()=>{
+ const prev=ctx.db.drafts['carcassonne-match']
+ ctx.db.drafts['carcassonne-match']={
+  date:'2026-12-07',extras:[],players:[{name:'Мила',points:[2,8,4,0,-1]},{name:'Андрей',points:[4,6,3,0,0]}]
+ }
+ try{
+  const html=render('game/carcassonne')
+  assert.match(html,/class="record-match ledger-match stack"/)
+  assert.match(html,/name="extras"/)
+  for(const [k,label] of ['Дороги','Города','Монастыри','Поля','Бонусы'].entries()){
+   assert.ok(html.includes(label+'<input type="number" name="s0-'+k+'"'),label)
+  }
+  assert.equal(html.match(/data-score-total>13<\/output>/g).length,2)
+  assert.match(render('journal/carcassonne'),/Коробка или дополнение/)
+ }finally{
+  if(prev)ctx.db.drafts['carcassonne-match']=prev
+  else delete ctx.db.drafts['carcassonne-match']
+ }
+})
+test('Пергаментный трекер использует живую силу и открывает существующий расчёт боя',async()=>{
+ const prev=ctx.db.trackers.munchkin
+ delete ctx.db.trackers.munchkin
+ try{
+  const start=render('game/munchkin')
+  assert.match(start,/data-do="pickFighter" data-k="" disabled/)
+  assert.match(start,/data-do="addPlayer"/)
+  const players=[{name:'Мила',level:5,bonus:9,color:'#ed6655'},{name:'Андрей',level:1,bonus:0,color:'#3988d5'}]
+  ctx.db.trackers.munchkin={goal:10,players,boxes:[],battles:[]}
+  const html=render('game/munchkin')
+  assert.match(html,/data-k="0:level"[^>]*>5<\/button>/)
+  assert.match(html,/data-k="0:power"[^>]*>14<\/button>/)
+  await ctx.actions.adjust('0:power:1')
+  assert.equal(ctx.db.trackers.munchkin.players[0].bonus,10)
+  assert.match(table.innerHTML,/data-k="0:power"[^>]*>15<\/button>/)
+  ctx.actions.pickFighter()
+  assert.match(dialog.innerHTML,/Кто вступает в бой/)
+  ctx.actions.fight('0')
+  assert.match(dialog.innerHTML,/Сила игрока · 15/)
+  assert.match(dialog.innerHTML,/Подмога/)
+  dialog.close()
+  assert.match(render('journal/munchkin'),/data-k="stats\/munchkin"/)
+ }finally{
+  if(prev)ctx.db.trackers.munchkin=prev
+  else delete ctx.db.trackers.munchkin
  }
 })

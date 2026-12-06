@@ -83,14 +83,15 @@
   "showExpansions": false,
   "allowFanCharacters": false,
   "showCharacterSource": false,
-  "designVersion": 2,
+  "designVersion": 3,
   "visual": {
     "style": "archive",
+    "matchLayout": "dossier",
     "artifact": "Папка дела",
     "mark": "M12 43V26H54L65 36H140V95H12V43H126M35 53H93V82H35ZM45 62H82M45 73H75M104 49V71A8 8 0 0 0 120 71V49A4 4 0 0 0 112 49V68M20 91H62M130 42V87",
     "id": "intent-to-kill",
     "copy": {
-      "header": "Архивное дело № 64-B",
+      "header": "Городской убийца",
       "save": "Подшить протокол",
       "stamp": "Секретно"
     }

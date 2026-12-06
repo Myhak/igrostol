@@ -1,7 +1,7 @@
-import {copy as themeCopy} from './design.js'
+import {copy as themeCopy,trackerLayout} from './design.js'
 import {ctx,$,on,btn,ib,e,i,uid,today,modal,change,guard,heading,banner,extras,field,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,confirmAction} from './common.js'
 import {strength,combat} from '../engine/records.js'
-import {battleLine} from './journal.js'
+import {battleLine,recordBar} from './journal.js'
 const colors=['#ed6655','#3988d5','#379056','#e39b16','#9a59c8','#15a5a0','#de5998','#57586a']
 const seat=j=>({name:'',color:colors[j%colors.length]})
 const key=()=>ctx.id+'-start'
@@ -12,25 +12,39 @@ function read(form){
 }
 function start(g){
  const d=ctx.db.drafts[key()]||{extras:[],players:Array.from({length:g.players.min},(_,j)=>seat(j))}
- return heading(g,'Победа на уровне '+g.goal,btn('go','Настройки','settings','','admin/'+g.id))+`
- <form id="start" class="split"><div class="stack">${banner(g)}<section class="panel stack">${extras(g,d.extras)}${btn('trackerExtra','Своё дополнение','plus')}${sources(g)}</section></div>
+ const layout=trackerLayout(g)
+ const content=`<form id="start" class="split"><div class="stack">${layout?'':banner(g)}<section class="panel stack">${extras(g,d.extras)}${btn('trackerExtra','Своё дополнение','plus')}${sources(g)}</section></div>
  <section class="panel stack"><h2>Участники</h2>${namesList()}
  ${d.players.map((p,j)=>`<div class="seat">${field('Цвет','c'+j,p.color,'color')}${field('Игрок '+(j+1),'n'+j,p.name,'text','required list="names" maxlength="80"')}${d.players.length>g.players.min?ib('removePlayer','minus','Убрать игрока',j):''}</div>`).join('')}
  ${d.players.length<g.players.max?btn('addPlayer','Добавить игрока','plus'):''}${submit('Начать партию')}</section></form>`
+ const goal='Победа на уровне '+g.goal
+ return layout?dungeon(g,goal,content):heading(g,goal,btn('go','Настройки','settings','','admin/'+g.id))+content
 }
 function adjust(k,attr,label,value){
  return `<div class="counter bg-tracker counter-${attr}"><span class="bg-tracker__label">${label}</span>${ib('adjust','minus','Уменьшить · '+label,k+':'+attr+':-1',attr==='level'&&value<=1?'disabled':'')}
- <button class="bg-tracker__value" data-do="number" data-k="${k}:${attr}" title="Ввести вручную">${value}</button>${ib('adjust','plus','Увеличить · '+label,k+':'+attr+':1')}</div>`
+ <button class="bg-tracker__value" data-do="number" data-k="${k}:${attr}" ${String(value).length>3?'data-wide-number':''} aria-label="${e(label+' '+value+' · Ввести вручную')}" title="Ввести вручную">${value}</button>${ib('adjust','plus','Увеличить · '+label,k+':'+attr+':1')}</div>`
+}
+function dungeon(g,meta,content){
+ return recordBar(g,'score-tracker')+`<section class="dungeon-table stack">
+ <header class="dungeon-title"><h1>${e(themeCopy(g,'header',g.name))}</h1><p>${e(meta)}</p></header>${content}</section>`
 }
 export function tracker(g){
  const t=current()
  if(!t)return start(g)
+ const layout=trackerLayout(g)
  const winners=t.players.filter(p=>p.level>=t.goal)
- return heading(g,'Уровень '+Math.max(...t.players.map(p=>p.level))+' · Победа на уровне '+t.goal,btn('battles','Бои · '+t.battles.length,'book')+btn('finish','Конец партии','trophy','primary'))+`
+ const label=themeCopy(g,'battle','Бой')
+ const actions=btn('battles','Журнал боёв · '+t.battles.length,'book')+btn('finish','Конец партии','trophy',layout?'':'primary')
+ const content=`
  ${winners.length?'<div class="panel win">'+i('trophy')+' Достигли цели · '+e(winners.map(p=>p.name).join(', '))+' '+btn('finish','Сохранить итог')+'</div>':''}
  <div class="people">${t.players.map((p,k)=>`<section class="panel stack bg-card"><h2 class="person"><span style="--player:${/^#[\da-f]{6}$/i.test(p.color)?p.color:colors[0]}">${e(p.name.slice(0,1))}</span>${e(p.name)}</h2>
- ${adjust(k,'level','Уровень',p.level)}${adjust(k,'bonus','Бонусы',p.bonus)}${adjust(k,'power','Сила',strength(p))}
- ${btn('fight',themeCopy(g,'battle','Бой'),'star','primary',k,'title="Открыть расчёт боя"')}</section>`).join('')}</div>`
+ ${adjust(k,'level','Уровень',p.level)}${layout?'':adjust(k,'bonus','Бонусы',p.bonus)}${adjust(k,'power','Сила',strength(p))}
+ <div class="fighter-actions">${layout?btn('number','Бонусы · '+p.bonus,'','subtle',k+':bonus'):''}
+ ${btn('fight',label,'star','primary',k,'title="Открыть расчёт боя"')}</div></section>`).join('')}</div>`
+ const goal='Победа на уровне '+t.goal
+ return layout
+  ? dungeon(g,goal,content+`<footer class="dungeon-actions">${btn('pickFighter',label,'star','primary')}${actions}</footer>`)
+  : heading(g,'Уровень '+Math.max(...t.players.map(p=>p.level))+' · '+goal,actions)+content
 }
 function seats(index){
  const d=read($('#start'))
@@ -84,13 +98,17 @@ on({
  trackerExtra:()=>{draft(key(),read($('#start')));ctx.actions.extra()},addPlayer:()=>seats(),removePlayer:k=>seats(k),
  adjust:key=>{const [k,a,d]=key.split(':'),p=current().players[k];return set(k,a,(a==='power'?strength(p):p[a])+(+d))},
  number:key=>{const [k,a]=key.split(':'),p=current().players[k];modal(p.name,field({level:'Уровень',bonus:'Бонусы',power:'Итоговая сила'}[a],'value',a==='power'?strength(p):p[a],'number','required')+(a==='power'?'<p>Бонусы пересчитаются по введённой силе.</p>':'')+submit('Сохранить'),fd=>set(k,a,+fd.get('value')))},
+ pickFighter:()=>{
+  const t=current()
+  if(t)modal('Кто вступает в бой?',t.players.map((p,k)=>btn('fight',p.name,'star','',k)).join(''))
+ },
  fight,battles:()=>modal('Журнал боёв',current().battles.map(battleLine).join('')||'<p>Боев пока нет.</p>'),
  finish:()=>{
   const t=current(),g=ctx.game
   modal('Итог партии',field('Дата','date',today(),'date','required')+'<h3>Победители</h3>'+t.players.map((p,k)=>check(p.name+' · уровень '+p.level+' · сила '+strength(p),'win',k,p.level>=t.goal)).join('')+submit('Сохранить в журнал')+btn('abandon','Завершить без записи','','danger'),fd=>{
    const winners=fd.getAll('win');if(!winners.length)throw Error('Выберите победителя')
    const m={...t,id:uid(),game:g.id,title:g.name,date:fd.get('date'),players:t.players.map((p,j)=>({...p,power:strength(p),win:winners.includes(String(j))}))}
-   return change(db=>{db.matches.unshift(m);delete db.trackers[g.id]},'journal','Итог сохранён')
+   return change(db=>{db.matches.unshift(m);delete db.trackers[g.id]},trackerLayout(g)?'journal/'+g.id:'journal','Итог сохранён')
   })
  },
  abandon:()=>confirmAction('Удалить текущую партию?','Уровни и журнал боёв этой партии будут потеряны.','Завершить без записи',()=>change(db=>delete db.trackers[ctx.id],''))

@@ -1,48 +1,74 @@
-import {copy as themeCopy} from './design.js'
-import {ctx,$,on,btn,e,i,uid,today,fmt,modal,change,confirmAction,guard,heading,banner,extras,field,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft} from './common.js'
+import {copy as themeCopy,matchLayout,trackerLayout} from './design.js'
+import {ctx,$,on,btn,e,i,uid,today,fmt,modal,change,confirmAction,guard,heading,gameBar,banner,extras,field,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,src} from './common.js'
 import {total,scored,filterMatches,stats} from '../engine/records.js'
 import {limit} from '../engine/config.js'
 const empty=()=>({name:'',actor:'',points:[],win:false})
 const key=()=>ctx.id+'-match'
 const initial=g=>({date:today(),extras:[],players:Array.from({length:g.players.min},empty)})
 const scores=g=>!!g.scores.length
-export const comicLayout=g=>g?.visual?.matchLayout==='comic' && g.modules.includes('match-log')
-const journalScope=()=>['journal','stats'].includes(ctx.page) && comicLayout(ctx.game) ? ctx.game : null
+const journalScope=()=>['journal','stats'].includes(ctx.page) && (matchLayout(ctx.game)||trackerLayout(ctx.game)) ? ctx.game : null
 function read(form){
  const f=new FormData(form),g=ctx.game
  return {date:f.get('date'),extras:g.showExpansions===false?[]:f.getAll('extras'),players:[...form.querySelectorAll('.participant')].map((_,j)=>({
   name:f.get('p'+j),actor:f.get('a'+j)||'',win:f.has('w'+j),points:g.scores.map((_,k)=>f.get('s'+j+'-'+k)||'')
  }))}
 }
-function participants(g,d){
- return d.players.map((p,j)=>`<fieldset class="participant bg-card"><legend>${comicLayout(g)?'<span class="panel-index" aria-hidden="true">#'+String(j+1).padStart(2,'0')+'</span>':''}Игрок ${j+1}</legend>
- ${field('Имя или профиль','p'+j,p.name,'text','list="names" required maxlength="80"')}
- ${g.characters?select(g.showCharacterSource===false?'Роль':'Персонаж','a'+j,opt('',g.showCharacterSource===false?'Выберите роль':'Выберите персонажа')+g.roster.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru')).map(r=>opt(r.id,g.showCharacterSource===false?r.name:r.name+' · '+r.source,p.actor===r.id)).join(''),'required'):''}
- ${scores(g)?'<div class="fields">'+g.scores.map((n,k)=>field(n,'s'+j+'-'+k,p.points[k]??'','number','step="1" placeholder="0"')).join('')+'</div><strong class="total"></strong>':check('Победитель','w'+j,'1',p.win)}
- ${d.players.length>g.players.min?btn('removeSeat','Убрать игрока','minus','subtle',j):''}</fieldset>`).join('')
+function pointFields(g,p,j,layout){
+ const fields=g.scores.map((n,k)=>field(n,'s'+j+'-'+k,p.points[k]??'','number','step="1" placeholder="0"')).join('')
+ const result=layout==='ledger'
+  ? `<div class="score-total"><strong>Итого</strong><output class="total" aria-label="Итого" data-score-total>${total(p.points)}</output></div>`
+  : '<strong class="total"></strong>'
+ return '<div class="fields">'+fields+'</div>'+result
 }
-function comicNav(g,section){
- const tabs=[['match-log','Матч'],['journal','История'],['stats','Статистика']]
- return `<header class="comic-bar">${btn('go','Игростол','','comic-brand','','aria-label="Игростол · Мои игры"')}
- <nav aria-label="${e(g.name)}">${tabs.map(([page,label])=>btn('go',label,'','',page+'/'+g.id,page===section?'aria-current="page"':'')).join('')}</nav></header>`
+function participants(g,d,layout){
+ const showSource=g.showCharacterSource!==false
+ const roster=g.roster.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'))
+ return d.players.map((p,j)=>{
+  const index=layout==='comic'?'<span class="panel-index" aria-hidden="true">#'+String(j+1).padStart(2,'0')+'</span>':''
+  const name=field('Имя или профиль','p'+j,p.name,'text','list="names" required maxlength="80"')
+  const role=g.characters?select(showSource?'Персонаж':'Роль','a'+j,opt('',showSource?'Выберите персонажа':'Выберите роль')+
+   roster.map(r=>opt(r.id,showSource?r.name+' · '+r.source:r.name,p.actor===r.id)).join(''),'required'):''
+  const result=scores(g)?pointFields(g,p,j,layout):check('Победитель','w'+j,'1',p.win)
+  const remove=d.players.length>g.players.min?btn('removeSeat','Убрать игрока','minus','subtle',j):''
+  const fields=name+role+result+remove
+  const body=layout==='dossier'
+   ? `<div class="dossier-record"><div class="dossier-photo" aria-hidden="true"><img src="${src(g.cover)}" alt=""></div><div class="stack">${fields}</div></div>`
+   : fields
+  return `<fieldset class="participant bg-card"><legend>${index}Игрок ${j+1}</legend>${body}</fieldset>`
+ }).join('')
 }
-function comicForm(g,info,rows,controls,save){
- return comicNav(g,'match-log')+`
- <form id="match" class="comic-match stack"><div class="comic-title-row"><h1 class="comic-title">${e(themeCopy(g,'header',g.name))}</h1>
- <div class="comic-meta">${info}${btn('go','Настроить','settings','subtle','admin/'+g.id)}</div></div>
- ${namesList()}<div class="comic-panels">${rows}</div>
- <div class="comic-actions">${save}${controls}</div>
- <div class="comic-sources">${sources(g)}</div></form>`
+export function recordBar(g,section){
+ const tracker=section==='score-tracker'||!matchLayout(g)&&trackerLayout(g)
+ const tab=(page,label)=>btn('go',label,'','',page+'/'+g.id,page===section?'aria-current="page"':'')
+ const tabs=tracker
+  ? [tab('score-tracker','Трекер'),btn('pickFighter','Бой','','','',ctx.db.trackers[g.id]?'':'disabled'),tab('journal','История')]
+  : [tab('match-log','Матч'),tab('journal','История'),tab('stats','Статистика')]
+ const tools=tracker?btn('go','Настройки','settings','subtle','admin/'+g.id):''
+ return gameBar(g,tabs,tools)
+}
+function themedMatch(g,layout,info,rows,controls,save){
+ const stamp=layout==='dossier'?'<span class="dossier-stamp">'+e(themeCopy(g,'stamp','Секретно'))+'</span>':''
+ const folder=layout==='dossier'?'<span class="dossier-tab">'+e(g.visual.artifact)+'</span>':''
+ return recordBar(g,'match-log')+`
+ <form id="match" class="record-match ${layout}-match stack">${folder}
+ <div class="record-title-row"><h1 class="record-title">${e(themeCopy(g,'header',g.name))}</h1>${stamp}</div>
+ <div class="record-meta">${info}${btn('go','Настроить','settings','subtle','admin/'+g.id)}</div>
+ ${namesList()}<div class="record-panels">${rows}</div>
+ <div class="record-actions">${save}${controls}</div>
+ <div class="record-sources">${sources(g)}</div></form>`
 }
 export function matchForm(g){
  const d=ctx.db.drafts[key()]||initial(g)
  const info=field('Дата партии','date',d.date,'date','required')+extras(g,d.extras)+
   (g.allowFanCharacters===true?btn('fan','Фановый персонаж','plus'):'')
- const rows=participants(g,d)
- const controls=`<button type="button" data-do="addSeat" ${d.players.length>=limit(g,d.extras)?'disabled':''}>Добавить игрока</button>
+ const layout=matchLayout(g)
+ const rows=participants(g,d,layout)
+ const canAdd=g.players.max>g.players.min||g.showExpansions!==false&&g.expansions.some(x=>x.max>g.players.min)
+ const add=canAdd?`<button type="button" data-do="addSeat" ${d.players.length>=limit(g,d.extras)?'disabled':''}>Добавить игрока</button>`:''
+ const controls=`${add}
  <p class="muted">${scores(g)?'Пустое поле считается нулём. При равном лучшем счёте победят все лидеры.':'Отметьте одного или нескольких победителей.'}</p>`
  const save=submit(themeCopy(g,'save','Сохранить матч'))
- if(comicLayout(g))return comicForm(g,info,rows,controls,save)
+ if(layout)return themedMatch(g,layout,info,rows,controls,save)
  return heading(g,'Запись матча',btn('go','История','book','','journal')+btn('go','Настроить','settings','','admin/'+g.id))+`
  <form id="match" class="split"><div class="stack">${banner(g)}<section class="panel stack">
  ${info}${sources(g)}</section></div><section class="panel stack"><h2>Игроки и результат</h2>${namesList()}
@@ -51,9 +77,14 @@ export function matchForm(g){
 export function updateMatch(){
  const form=$('#match');if(!form)return
  const d=read(form),g=ctx.game
- form.querySelector('[data-do=addSeat]').disabled=d.players.length>=limit(g,d.extras)
+ const add=form.querySelector('[data-do=addSeat]')
+ if(add)add.disabled=d.players.length>=limit(g,d.extras)
  const rows=scored(d.players)
- form.querySelectorAll('.total').forEach((el,j)=>el.textContent='Итого · '+rows[j].total+(rows[j].win?' · Лидер':''))
+ form.querySelectorAll('.total').forEach((el,j)=>{
+  const row=rows[j]
+  const value=el.hasAttribute('data-score-total')?String(row.total):'Итого · '+row.total+(row.win?' · Лидер':'')
+  if(el.textContent!==value)el.textContent=value
+ })
 }
 document.addEventListener('input',ev=>{if(ev.target.closest('#match')){draft(key(),read($('#match')));updateMatch()}})
 document.addEventListener('submit',guard(ev=>{
@@ -70,7 +101,7 @@ document.addEventListener('submit',guard(ev=>{
  if(scores(g))rows=scored(rows)
  if(!rows.some(p=>p.win))throw Error('Отметьте победителя')
  const m={id:uid(),game:g.id,title:g.name,date:d.date,boxes:[...new Set([...boxNames(g,d.extras),...rows.map(p=>p.source).filter(Boolean)])],players:rows,labels:g.scores}
- return change(db=>{remember(db,rows);db.matches.unshift(m);delete db.drafts[key()]},comicLayout(g)?'journal/'+g.id:'journal','Матч сохранён')
+ return change(db=>{remember(db,rows);db.matches.unshift(m);delete db.drafts[key()]},matchLayout(g)?'journal/'+g.id:'journal','Матч сохранён')
 }))
 function seats(k){
  const d=read($('#match'))
@@ -119,10 +150,14 @@ export function journal(page){
  const scope=journalScope(),f=currentFilters(scope)
  const history=page==='journal',rows=filterMatches(ctx.db.matches,f).sort((a,b)=>b.date.localeCompare(a.date))
  const title=history?'История матчей':'Статистика'
- const add=scope?btn('go','Записать матч','plus','primary','match-log/'+scope.id):btn('newMatch','Записать матч','plus','primary')
- const content=`<div class="heading"><h1>${scope?e(scope.name)+' · ':''}${title}</h1>${add}</div><div class="stack">${filters(f,scope)}
+ let actions=btn('newMatch','Записать матч','plus','primary')
+ if(scope){
+  actions=matchLayout(scope)?btn('go','Записать матч','plus','primary','match-log/'+scope.id):
+   btn('go','К трекеру','trophy','primary','score-tracker/'+scope.id)+btn('go',history?'Статистика':'История','chart','', (history?'stats/':'journal/')+scope.id)
+ }
+ const content=`<div class="heading"><h1>${scope?e(scope.name)+' · ':''}${title}</h1><div class="inline">${actions}</div></div><div class="stack">${filters(f,scope)}
  ${!rows.length?'<section class="panel blank">'+i(history?'book':'chart',42)+'<h2>Нет подходящих партий</h2><p>Запишите матч или измените фильтры.</p></section>':history?'<section class="panel">'+rows.map(card).join('')+'</section>':[...new Set(rows.map(m=>m.game))].map(id=>report(rows.filter(m=>m.game===id),f)).join('')}</div>`
- return scope?comicNav(scope,page)+'<section class="comic-report">'+content+'</section>':content
+ return scope?recordBar(scope,page)+'<section class="record-report">'+content+'</section>':content
 }
 export const battleLine=b=>`<div class="log"><b>${e(b.name)} · ${e(b.result)}</b><div>Игрок ${e(b.hero)} · Монстр ${e(b.enemy)}</div><small>Подмога ${e(b.helper)} ${e(b.ally)} · Разовые эффекты ${e(b.extra)} · Модификатор монстра ${e(b.modifier)}</small></div>`
 on({
