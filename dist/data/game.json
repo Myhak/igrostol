@@ -16,7 +16,7 @@
     "muted": "#8A99A3",
     "accent": "#9E2A2B",
     "title-font": "'Oswald', 'Arial Narrow', 'Roboto Condensed', sans-serif",
-    "body-font": "'PT Sans', 'Helvetica Neue', Arial, sans-serif"
+    "body-font": "'PT Mono', 'Courier New', monospace"
   },
   "expansions": [
     {
@@ -291,7 +291,7 @@
     "spawn": "Появление",
     "choice": "Выбор"
   },
-  "designVersion": 4,
+  "designVersion": 5,
   "visual": {
     "style": "frost",
     "artifact": "Полевой журнал",
@@ -306,6 +306,9 @@
       "decks": "Карты угрозы",
       "entry": "Донесение"
     },
-    "deckLayout": "field-report"
+    "deckLayout": "field-report",
+    "tableTitle": "Зомбицид: Белая смерть",
+    "sheetLabel": "Полевая сводка",
+    "tableSeal": "Осада"
   }
 }

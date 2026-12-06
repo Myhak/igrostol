@@ -64,6 +64,10 @@ const textures = {
   '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch" result="g"/><feComposite in="SourceGraphic" in2="g" operator="in"/></filter><path fill="INK" opacity=".045" filter="url(#n)" d="M0 0h64v64H0z"/>'],
  frost:[64,16,
   '<path fill="INK" opacity=".28" d="M0 0h64v2l-8 5-6-4-10 10-8-6-9 7-7-7-8 5-8-7z"/>'],
+ icicles:[180,49,
+  '<path fill="INK" opacity=".8" d="M0 0h180v4l-12 2-7 15-5-14-11 2-8 37-6-35-12 5-5-8-12-4-7 18-4-14-16 2-6 9-6-13-16 3-7 34-7-36-12 6-9-7L8 32 5 7 0 10z"/>'],
+ planks:[108,168,
+  '<path fill="none" stroke="INK" opacity=".22" d="M2 0v168M7 0v168M36 0q-8 40 0 77t0 91M70 0q5 46-2 83t2 85M92 0q-4 43 0 89t0 79"/>'],
  snow:[120,120,
   '<path fill="none" stroke="INK" stroke-width="2" stroke-linecap="round" opacity=".24" d="M18 24h.1m60 28h.1m-34 44h.1m60-82h.1"/>'],
  wood:[128,72,
@@ -114,6 +118,8 @@ export function themedTokens(game) {
   'text-muted':palette['panel-muted'], 'accent-contrast':palette['accent-ink'],
   'border-subtle':palette.muted, 'font-display':palette['title-font'], 'font-body':palette['body-font'],
   'table-bg-image':images(rules.table,{...tones,dots:palette.muted}), 'card-bg-image':images(rules.card,tones),
-  'tex-heraldic-corner':texture('diamond',palette['paper-accent'])
+  'tex-heraldic-corner':texture('diamond',palette['paper-accent']),
+  ...(style==='frost'?{'tex-icicles':texture('icicles',palette.paper)}:{}),
+  ...(style==='western'?{'tex-planks':texture('planks',palette.muted)}:{})
  }
 }

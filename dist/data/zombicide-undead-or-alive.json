@@ -125,7 +125,7 @@
     "spawn": "Появление",
     "choice": "Выбор"
   },
-  "designVersion": 4,
+  "designVersion": 5,
   "visual": {
     "style": "western",
     "artifact": "Лист розыска",
@@ -141,6 +141,9 @@
       "entry": "Листовка",
       "stamp": "Живым или мёртвым"
     },
-    "deckLayout": "wanted"
+    "deckLayout": "wanted",
+    "tableTitle": "Зомбицид: Живыми или мёртвыми",
+    "sheetLabel": "Листовка шерифа",
+    "tableSeal": "Розыск"
   }
 }

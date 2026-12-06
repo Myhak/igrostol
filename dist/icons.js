@@ -1,4 +1,5 @@
 const paths = {
+  back:'<path d="m15 5-7 7 7 7"/>',
   grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
   book:'<path d="M12 6Q7 3 2 5v15q5-2 10 1 5-3 10-1V5q-5-2-10 1v15"/>',
   chart:'<path d="M4 20v-8h3v8zM10.5 20V4h3v16zM17 20V8h3v12z"/>',

@@ -285,7 +285,7 @@
       "description": "Если за Таргариенов играет участник, после колод I–III откройте одну карту «Вестероса IV»."
     }
   ],
-  "designVersion": 4,
+  "designVersion": 5,
   "visual": {
     "style": "citadel",
     "artifact": "Хроника Цитадели",
@@ -300,6 +300,8 @@
       "decks": "Свитки",
       "entry": "Свиток"
     },
-    "deckLayout": "chronicle"
+    "deckLayout": "chronicle",
+    "tableTitle": "Игра Престолов",
+    "sheetLabel": "Хроника Вестероса"
   }
 }

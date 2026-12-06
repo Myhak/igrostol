@@ -121,7 +121,7 @@ test('Девять data-theme используют компактные SVG и �
   const tokens=themedTokens(g)
   assert.ok(contrast(tokens['text-on-card'],tokens['bg-card'])>=9,id+' · карта')
   assert.ok(contrast(tokens['text-on-dark'],tokens['bg-table'])>=9,id+' · стол')
-  const textures=['table-bg-image','card-bg-image','tex-heraldic-corner'].flatMap(key=>[...tokens[key].matchAll(/data:image\/svg\+xml,[^"]+/g)])
+  const textures=['table-bg-image','card-bg-image','tex-heraldic-corner','tex-icicles','tex-planks'].flatMap(key=>[...(tokens[key]||'').matchAll(/data:image\/svg\+xml,[^"]+/g)])
   assert.ok(textures.length>=2,id)
   for(const [uri] of textures)assert.ok(Buffer.byteLength(uri)<600,id+' · '+Buffer.byteLength(uri))
  }
