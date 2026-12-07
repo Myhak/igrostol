@@ -2,7 +2,7 @@ import {themedTokens,visualStyle,themeId,mark,matchLayout,trackerLayout,gameName
 import {upgradeCatalog} from './data/upgrades.js'
 import {storage} from './storage/index.js'
 import {modules,parse} from './engine/config.js'
-import {ctx,$,table,close,refresh,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions} from './ui/common.js'
+import {ctx,$,table,close,refresh,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions,syncClocks} from './ui/common.js'
 import {deckLayout} from './ui/deck-table.js'
 import {deckScreen} from './ui/deck.js'
 import {journal,matchForm,updateMatch} from './ui/journal.js'
@@ -102,6 +102,7 @@ function render(){
  renderedRoute=location.hash
  updateMatch()
  table.querySelectorAll?.('.find-extra, [data-options-for]').forEach(filterOptions)
+ syncClocks()
 }
 ctx.render=render
 on({filter:k=>{filter=k;render()}})

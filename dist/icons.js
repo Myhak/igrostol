@@ -24,7 +24,7 @@ const paths = {
   expand:'<path d="M9 3H3v6m12-6h6v6M3 15v6h6m12-6v6h-6"/>',
   shrink:'<path d="M3 9h6V3m12 6h-6V3M3 15h6v6m12-6h-6v6"/>',
   users:'<circle cx="9" cy="8" r="3.3"/><path d="M2.5 20v-1.5a6.5 5 0 0 1 13 0V20M16 5a3.3 3.3 0 0 1 0 6.3M18 14q4 1 3.5 6"/>',
-  down:'<path d="m6 9 6 6 6-6"/>',right:'<path d="m9 6 6 6-6 6"/>',
+  down:'<path d="m6 9 6 6 6-6"/>',up:'<path d="m6 15 6-6 6 6"/>',right:'<path d="m9 6 6 6-6 6"/>',eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/>',
   undo:'<path d="m9 5-6 6 6 6M3 11h11q7 0 7 8"/>',
   discard:'<path d="M3 14v6h18v-6M12 3v12m-5-5 5 5 5-5"/>',
   draw:'<rect x="10" y="4" width="11" height="16" rx="2"/><path d="m7 5-4 1q-1.6.4-1.1 2l3.4 12q.4 1.6 2.2 1.1M15.5 9v6m-3-3h6"/>',

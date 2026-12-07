@@ -30,17 +30,6 @@
   ],
   "decks": [
     {
-      "id": "contact",
-      "name": "Контакты",
-      "symbol": "star",
-      "tone": "ice",
-      "timing": "Конец хода",
-      "scenario": {
-        "when": "turn-end",
-        "count": 1
-      }
-    },
-    {
       "id": "nav-encounter",
       "name": "Навигация (Космос)",
       "symbol": "star",
@@ -73,6 +62,85 @@
         "count": 1
       },
       "expansion": "x1"
+    },
+    {
+      "id": "contact-yellow",
+      "name": "Контакты · жёлтые",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Контакты · жёлтые",
+      "scenario": {
+        "when": "contact",
+        "count": 1
+      }
+    },
+    {
+      "id": "contact-orange",
+      "name": "Контакты · оранжевые",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Контакты · оранжевые",
+      "scenario": {
+        "when": "contact",
+        "count": 1
+      }
+    },
+    {
+      "id": "contact-green",
+      "name": "Контакты · зелёные",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Контакты · зелёные",
+      "scenario": {
+        "when": "contact",
+        "count": 1
+      }
+    },
+    {
+      "id": "contact-blue",
+      "name": "Контакты · синие",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Контакты · синие",
+      "scenario": {
+        "when": "contact",
+        "count": 1
+      }
+    },
+    {
+      "id": "market",
+      "name": "Рынок",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Рынок",
+      "scenario": {
+        "when": "market",
+        "count": 1
+      }
+    },
+    {
+      "id": "ai-deck",
+      "name": "Колода ИИ",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Колода ИИ",
+      "scenario": {
+        "when": "solo",
+        "count": 1
+      },
+      "maxPlayers": 1
+    },
+    {
+      "id": "core-worlds",
+      "name": "Встречи Ядра",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Встречи Ядра",
+      "scenario": {
+        "when": "core",
+        "count": 1
+      },
+      "expansion": "x1"
     }
   ],
   "cards": [
@@ -80,7 +148,7 @@
       "id": "outer-rim-1",
       "game": "outer-rim",
       "expansion": "base",
-      "deck": "contact",
+      "deck": "contact-blue",
       "name": "Сигнал с орбиты",
       "type": "choice",
       "effectText": "Выберите ответ.",
@@ -131,7 +199,10 @@
       "scaling": null,
       "count": 1,
       "art": "space",
-      "sample": true
+      "sample": true,
+      "tags": [
+        "Татуин"
+      ]
     },
     {
       "id": "nav-encounter-patrol",
@@ -142,7 +213,8 @@
       "type": "event",
       "effectText": "Остановитесь в текущем секторе. Решите, вступать ли в космический бой.",
       "count": 1,
-      "art": "space"
+      "art": "space",
+      "sample": true
     },
     {
       "id": "nav-encounter-breakdown",
@@ -153,7 +225,8 @@
       "type": "event",
       "effectText": "Остановитесь до следующего хода или потратьте 1 000 кредитов на ремонт.",
       "count": 1,
-      "art": "space"
+      "art": "space",
+      "sample": true
     },
     {
       "id": "nav-encounter-beacon",
@@ -164,7 +237,8 @@
       "type": "event",
       "effectText": "Если у вас есть свободный отсек, примите заказ на доставку.",
       "count": 1,
-      "art": "space"
+      "art": "space",
+      "sample": true
     },
     {
       "id": "nav-encounter-lane",
@@ -175,7 +249,8 @@
       "type": "event",
       "effectText": "Переместитесь на один соседний сектор без встречи.",
       "count": 1,
-      "art": "space"
+      "art": "space",
+      "sample": true
     },
     {
       "id": "planet-encounter-market",
@@ -186,7 +261,11 @@
       "type": "event",
       "effectText": "Посмотрите одну дополнительную карту верхней стопки рынка.",
       "count": 1,
-      "art": "space"
+      "art": "space",
+      "sample": true,
+      "tags": [
+        "Нал-Хатта"
+      ]
     },
     {
       "id": "planet-encounter-repair",
@@ -197,7 +276,11 @@
       "type": "event",
       "effectText": "Заплатите 1 000 кредитов, чтобы снять одно повреждение с корабля.",
       "count": 1,
-      "art": "space"
+      "art": "space",
+      "sample": true,
+      "tags": [
+        "Рилот"
+      ]
     },
     {
       "id": "planet-encounter-cargo",
@@ -208,13 +291,17 @@
       "type": "event",
       "effectText": "Если вы доставили сюда груз, получите 1 000 кредитов.",
       "count": 1,
-      "art": "space"
+      "art": "space",
+      "sample": true,
+      "tags": [
+        "Татуин"
+      ]
     },
     {
       "id": "contact-runner",
       "game": "outer-rim",
       "expansion": "base",
-      "deck": "contact",
+      "deck": "contact-yellow",
       "name": "Посредник в доках",
       "type": "event",
       "effectText": "Проверьте, можно ли нанять этого контакта в экипаж.",
@@ -223,13 +310,14 @@
       "tags": [
         "Экипаж",
         "Посредник"
-      ]
+      ],
+      "sample": true
     },
     {
       "id": "contact-fugitive",
       "game": "outer-rim",
       "expansion": "base",
-      "deck": "contact",
+      "deck": "contact-orange",
       "name": "Беглец на посадочной площадке",
       "type": "event",
       "effectText": "Если в ваших заказах есть награда за этого контакта, проверьте условия её выполнения.",
@@ -237,13 +325,14 @@
       "art": "space",
       "tags": [
         "Цель награды"
-      ]
+      ],
+      "sample": true
     },
     {
       "id": "contact-guide",
       "game": "outer-rim",
       "expansion": "x1",
-      "deck": "contact",
+      "deck": "contact-green",
       "name": "Проводник через Ядро",
       "type": "event",
       "effectText": "Наметьте путь через Миры Ядра.",
@@ -251,7 +340,8 @@
       "art": "space",
       "tags": [
         "Проводник"
-      ]
+      ],
+      "sample": true
     },
     {
       "id": "ambitions-broker",
@@ -262,7 +352,8 @@
       "type": "event",
       "effectText": "Доставьте два груза на разные планеты. Выполните ещё одну доставку после достижения 10 славы.",
       "count": 1,
-      "art": "space"
+      "art": "space",
+      "sample": true
     },
     {
       "id": "ambitions-hunter",
@@ -273,7 +364,8 @@
       "type": "event",
       "effectText": "Получите две разные награды. Разрешите финальную встречу после достижения 10 славы.",
       "count": 1,
-      "art": "space"
+      "art": "space",
+      "sample": true
     },
     {
       "id": "ambitions-crew",
@@ -284,7 +376,186 @@
       "type": "event",
       "effectText": "Наймите двух членов экипажа. Затем выполните заказ при 10 славы.",
       "count": 1,
-      "art": "space"
+      "art": "space",
+      "sample": true
+    },
+    {
+      "id": "contact-yellow-example",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "contact-yellow",
+      "name": "Запись о контакте",
+      "type": "event",
+      "count": 1,
+      "effectText": "Отметьте встречу и выберите, продолжать переговоры или вернуться к другим задачам.",
+      "sample": true
+    },
+    {
+      "id": "contact-orange-example",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "contact-orange",
+      "name": "Запись о контакте",
+      "type": "event",
+      "count": 1,
+      "effectText": "Отметьте встречу и выберите, продолжать переговоры или вернуться к другим задачам.",
+      "sample": true
+    },
+    {
+      "id": "contact-green-example",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "contact-green",
+      "name": "Запись о контакте",
+      "type": "event",
+      "count": 1,
+      "effectText": "Отметьте встречу и выберите, продолжать переговоры или вернуться к другим задачам.",
+      "sample": true
+    },
+    {
+      "id": "contact-blue-example",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "contact-blue",
+      "name": "Запись о контакте",
+      "type": "event",
+      "count": 1,
+      "effectText": "Отметьте встречу и выберите, продолжать переговоры или вернуться к другим задачам.",
+      "sample": true
+    },
+    {
+      "id": "planet-encounter-kessel",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "planet-encounter",
+      "name": "Сигнал на подлёте",
+      "type": "event",
+      "count": 1,
+      "effectText": "Проверьте груз и выберите, делать ли остановку перед следующим маршрутом.",
+      "sample": true,
+      "tags": [
+        "Кессель"
+      ]
+    },
+    {
+      "id": "market-sample-0",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "market",
+      "name": "Предложение · Корабли",
+      "type": "event",
+      "count": 1,
+      "effectText": "Сравните предложение с текущими ресурсами и решите, стоит ли остановить поиски.",
+      "sample": true,
+      "tags": [
+        "Корабли"
+      ]
+    },
+    {
+      "id": "market-sample-1",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "market",
+      "name": "Предложение · Грузы",
+      "type": "event",
+      "count": 1,
+      "effectText": "Сравните предложение с текущими ресурсами и решите, стоит ли остановить поиски.",
+      "sample": true,
+      "tags": [
+        "Грузы"
+      ]
+    },
+    {
+      "id": "market-sample-2",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "market",
+      "name": "Предложение · Заказы",
+      "type": "event",
+      "count": 1,
+      "effectText": "Сравните предложение с текущими ресурсами и решите, стоит ли остановить поиски.",
+      "sample": true,
+      "tags": [
+        "Заказы"
+      ]
+    },
+    {
+      "id": "market-sample-3",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "market",
+      "name": "Предложение · Награды",
+      "type": "event",
+      "count": 1,
+      "effectText": "Сравните предложение с текущими ресурсами и решите, стоит ли остановить поиски.",
+      "sample": true,
+      "tags": [
+        "Награды"
+      ]
+    },
+    {
+      "id": "market-sample-4",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "market",
+      "name": "Предложение · Снаряжение",
+      "type": "event",
+      "count": 1,
+      "effectText": "Сравните предложение с текущими ресурсами и решите, стоит ли остановить поиски.",
+      "sample": true,
+      "tags": [
+        "Снаряжение"
+      ]
+    },
+    {
+      "id": "market-sample-5",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "market",
+      "name": "Предложение · Модификации",
+      "type": "event",
+      "count": 1,
+      "effectText": "Сравните предложение с текущими ресурсами и решите, стоит ли остановить поиски.",
+      "sample": true,
+      "tags": [
+        "Модификации"
+      ]
+    },
+    {
+      "id": "market-sample-6",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "market",
+      "name": "Предложение · Экипаж",
+      "type": "event",
+      "count": 1,
+      "effectText": "Сравните предложение с текущими ресурсами и решите, стоит ли остановить поиски.",
+      "sample": true,
+      "tags": [
+        "Экипаж"
+      ]
+    },
+    {
+      "id": "ai-deck-example",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "ai-deck",
+      "name": "Ход ИИ · маршрут",
+      "type": "event",
+      "count": 1,
+      "effectText": "Если цель видна, продвиньте соперника на один шаг к ближайшей остановке.",
+      "sample": true
+    },
+    {
+      "id": "core-worlds-example",
+      "game": "outer-rim",
+      "expansion": "x1",
+      "deck": "core-worlds",
+      "name": "Встреча на транзите",
+      "type": "event",
+      "count": 1,
+      "effectText": "Отметьте посещение Ядра. Выберите, задержаться на остановке или продолжить путь.",
+      "sample": true
     }
   ],
   "roster": [],
@@ -313,14 +584,62 @@
       "entry": "Протокол"
     }
   },
-  "catalogVersion": 2,
-  "tableCounters": [
+  "catalogVersion": 5,
+  "tableCounters": [],
+  "resultMode": "outer-rim",
+  "customDice": [
     {
-      "id": "fame",
-      "name": "Слава",
-      "min": 0,
-      "max": 10,
-      "start": 0
+      "id": "outer-rim",
+      "name": "Кубики Внешнего кольца",
+      "max": 4,
+      "faces": [
+        {
+          "label": "Промах",
+          "symbol": "○"
+        },
+        {
+          "label": "Промах",
+          "symbol": "○"
+        },
+        {
+          "label": "Фокус",
+          "symbol": "◉"
+        },
+        {
+          "label": "Фокус",
+          "symbol": "◉"
+        },
+        {
+          "label": "Успех",
+          "symbol": "★",
+          "success": 1
+        },
+        {
+          "label": "Крит",
+          "symbol": "✶",
+          "success": 1
+        }
+      ]
+    }
+  ],
+  "turnReference": [
+    {
+      "title": "Планирование",
+      "steps": [
+        "Выберите перемещение, восстановление или получение кредитов."
+      ]
+    },
+    {
+      "title": "Действия",
+      "steps": [
+        "При необходимости купите карту рынка, доставьте груз или используйте доступное действие."
+      ]
+    },
+    {
+      "title": "Встреча",
+      "steps": [
+        "Разыграйте встречу на планете, контакт, патруль или встречу Ядра из дополнения."
+      ]
     }
   ]
 }

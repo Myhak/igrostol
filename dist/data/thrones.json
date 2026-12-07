@@ -106,6 +106,30 @@
         "count": 1
       },
       "requiresOption": "tides"
+    },
+    {
+      "id": "objectives",
+      "name": "Тайные цели",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Тайные цели",
+      "scenario": {
+        "when": "setup",
+        "count": 1
+      },
+      "expansion": "x3"
+    },
+    {
+      "id": "iron-bank",
+      "name": "Займы Железного банка",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Займы Железного банка",
+      "scenario": {
+        "when": "loan",
+        "count": 1
+      },
+      "expansion": "x1"
     }
   ],
   "cards": [
@@ -695,9 +719,92 @@
       "art": "throne",
       "modifier": 3,
       "icon": "skull"
+    },
+    {
+      "id": "objectives-sample",
+      "game": "thrones",
+      "expansion": "x3",
+      "deck": "objectives",
+      "name": "Учебная цель: торговые пути",
+      "type": "event",
+      "count": 1,
+      "effectText": "После раунда отметьте, удерживаете ли вы две соседние гавани.",
+      "sample": true
+    },
+    {
+      "id": "objectives-physical",
+      "game": "thrones",
+      "expansion": "x3",
+      "deck": "objectives",
+      "name": "Тайная цель № 1",
+      "type": "event",
+      "count": 1,
+      "physicalNumber": 1
+    },
+    {
+      "id": "iron-bank-sample",
+      "game": "thrones",
+      "expansion": "x1",
+      "deck": "iron-bank",
+      "name": "Пробный заём",
+      "type": "event",
+      "count": 1,
+      "effectText": "Отметьте обязательство. В начале следующего раунда проверьте, удалось ли его закрыть.",
+      "sample": true
+    },
+    {
+      "id": "iron-bank-physical",
+      "game": "thrones",
+      "expansion": "x1",
+      "deck": "iron-bank",
+      "name": "Заём № 1",
+      "type": "event",
+      "count": 1,
+      "physicalNumber": 1
     }
   ],
-  "roster": [],
+  "roster": [
+    {
+      "id": "stark",
+      "name": "Старк",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "lannister",
+      "name": "Ланнистер",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "baratheon",
+      "name": "Баратеон",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "greyjoy",
+      "name": "Грейджой",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "tyrell",
+      "name": "Тирелл",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "martell",
+      "name": "Мартелл",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "arryn",
+      "name": "Аррен",
+      "source": "Мать драконов"
+    },
+    {
+      "id": "targaryen",
+      "name": "Таргариен",
+      "source": "Мать драконов"
+    }
+  ],
   "sources": [
     "https://hobbygames.ru/download/rules/igra-prestolov-mat-drakonov-rules.pdf",
     "https://images-cdn.fantasyflightgames.com/filer_public/3d/92/3d92cef0-91d7-4d25-abdd-5e9e555d9f7c/va103_rulebook-compressed.pdf"
@@ -709,7 +816,7 @@
     "choice": "Выбор",
     "physical": "Карта Вестероса"
   },
-  "catalogVersion": 3,
+  "catalogVersion": 5,
   "setupOptions": [
     {
       "id": "targaryen",
@@ -761,6 +868,27 @@
       "max": 12,
       "start": 0,
       "step": 2
+    }
+  ],
+  "resultMode": "houses",
+  "turnReference": [
+    {
+      "title": "Вестерос",
+      "steps": [
+        "Со второго раунда разыграйте карты Вестероса по порядку. Обновите треки и проверьте угрозу Одичалых."
+      ]
+    },
+    {
+      "title": "Планирование",
+      "steps": [
+        "Разместите приказы скрытно, затем откройте их одновременно."
+      ]
+    },
+    {
+      "title": "Действия",
+      "steps": [
+        "Разрешите набеги, походы и усиление власти. При бое проверьте поддержку и выберите карты Домов."
+      ]
     }
   ]
 }

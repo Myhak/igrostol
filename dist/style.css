@@ -253,6 +253,30 @@ dialog .modal-body{grid-template-columns:minmax(0,1fr)}
 .modal-submit label{font-size:.9rem}
 .modal-submit .check{font-weight:400}
 [data-saving] :is([data-do],button[type=submit]){cursor:progress}
+.feature-card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.feature-card-list>*{min-width:0;margin:0}
+.feature-card-list .panel[data-goal]{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px}
+.fame-goal{color:var(--link-ink,var(--accent))}
+.seat-swatch{display:inline-block;width:20px;height:20px;border:2px solid currentColor;border-radius:50%;background:var(--seat-color);flex:none;vertical-align:middle}
+.feature-card-list fieldset,.monster-row,.health-tracker{border:1px solid var(--edge);padding:10px;border-radius:6px}
+.pick-option,.peek-row{min-width:0;overflow-wrap:anywhere}
+.pick-option{align-content:start}
+.influence-list{margin:0;padding-left:25px}
+.influence-list li{padding:3px 0;border-bottom:1px solid var(--edge)}
+.influence-list li span{display:inline-block;min-width:min(42%,9em)}
+.influence-list button{margin-inline:2px}
+.utility-clock{border-top:1px solid var(--edge);padding-block:10px}
+.utility-clock output{font:700 1.8rem/1.1 var(--title-font,inherit);font-variant-numeric:tabular-nums}
+.utility-clock output[data-expired]{color:var(--danger)}
+.utility-clock .fields{align-items:end}
+.card-transfer,.battle-options{display:grid;gap:8px}
+.photo-import-row{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center}
+.photo-import-row img{width:62px;height:66px;object-fit:contain}
+.match-note{white-space:pre-wrap;overflow-wrap:anywhere}
+.modal-body :is(button,input[type=file],select){min-height:48px}
+.modal-body button{min-width:48px}
+.modal-body label.check,.match-variants label.check{min-height:48px}
+@media(max-width:610px){.feature-card-list{grid-template-columns:minmax(0,1fr)}.utility-clock .fields{grid-template-columns:minmax(0,1fr)}}
 .escape-steps input[type=number]{appearance:textfield;-moz-appearance:textfield}
 .escape-steps input::-webkit-inner-spin-button,.escape-steps input::-webkit-outer-spin-button{appearance:none;margin:0}
 #first-player:empty,.escape-result:empty{display:none}

@@ -1,8 +1,8 @@
 import {visualStyle,mark,copy as themeCopy} from './design.js'
 import {icon} from '../icons.js'
 import {inspect,matchesExtraSearch} from '../engine/config.js'
-import {rollDice,uniform} from '../engine/decks.js'
-import {playerKey} from '../engine/records.js'
+import {rollDice,uniform,rollCustomDice} from '../engine/decks.js'
+import {playerKey,freshTimers,elapsedTime,changeTimer} from '../engine/records.js'
 export {icon as i}
 export const $=q=>document.querySelector(q), table=$('#table'),dialog=$('dialog')
 export const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -163,7 +163,7 @@ function setBusy(busy){
   else status.textContent=''
  }
 }
-export async function change(fn,route=null,message='',returnToForm=false){
+export async function change(fn,route=null,message='',returnToForm=false,keepDialog=false){
  if(ctx.busy)return
  setBusy(true)
  try{
@@ -172,7 +172,7 @@ export async function change(fn,route=null,message='',returnToForm=false){
   await write(next)
   ctx.db=next;refresh()
   if(returnToForm&&modalStack.length)returnDialog()
-  else close()
+  else if(!keepDialog)close()
   if(route!==null)go(route);else renderKeepingFocus(['primaryCard'])
   if(message)notify(message)
  }finally{setBusy(false)}
@@ -217,6 +217,77 @@ export function gameTools(labelled=false){
 }
 const diceTypes={'d6':[1,6],'2×d6':[2,6],'d10':[1,10],'d20':[1,20]}
 const utilityHistory=new Map()
+const timerDraft=id=>id+'-timers'
+const clockOwner=(db,id)=>db.sessions[id]||db.trackers[id]||db.drafts[timerDraft(id)]
+export const partyTimers=(db,id)=>clockOwner(db,id)?.timers||freshTimers()
+export const takeDraftTimers=(db,id)=>{
+ const timers=db.drafts[timerDraft(id)]?.timers
+ delete db.drafts[timerDraft(id)]
+ return timers
+}
+export const durationText=ms=>{
+ const seconds=Math.max(0,Math.floor(ms/1000)),hour=Math.floor(seconds/3600),min=Math.floor(seconds/60)%60
+ return (hour?hour+':':'')+String(min).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')
+}
+const finishedTurns=new Map()
+let timerTick,audio
+function pulse(){
+ navigator.vibrate?.(100)
+ if(!audio||audio.state!=='running')return
+ const tone=audio.createOscillator(),volume=audio.createGain(),t=audio.currentTime
+ tone.frequency.value=520;volume.gain.setValueAtTime(.08,t);volume.gain.exponentialRampToValueAtTime(.001,t+.35)
+ tone.connect(volume);volume.connect(audio.destination);tone.start(t);tone.stop(t+.36)
+}
+function paintClocks(){
+ const {game,turn}=partyTimers(ctx.db,ctx.id),now=Date.now(),left=Math.max(0,turn.duration-elapsedTime(turn,now))
+ const gameNode=$('#game-clock'),turnNode=$('#turn-clock')
+ const show=(node,value)=>{if(node&&node.textContent!==value)node.textContent=value}
+ show(gameNode,durationText(elapsedTime(game,now)))
+ show(turnNode,durationText(Math.ceil(left/1000)*1000))
+ turnNode?.toggleAttribute('data-expired',!left)
+ const expired=!left&&turn.startedAt!=null
+ if(expired&&finishedTurns.get(ctx.id)!==turn.startedAt){
+  finishedTurns.set(ctx.id,turn.startedAt)
+  notify('Время хода вышло')
+  if(turn.sound)pulse()
+ }
+ if(!gameNode&&(turn.startedAt==null||expired)){clearInterval(timerTick);timerTick=null}
+}
+export function syncClocks(){
+ if(!ctx.game||ctx.id==='city')return
+ const {turn}=partyTimers(ctx.db,ctx.id)
+ if($('#game-clock')||turn.startedAt!=null){
+  paintClocks()
+  if(!timerTick&&($('#game-clock')||finishedTurns.get(ctx.id)!==turn.startedAt))timerTick=setInterval(paintClocks,250)
+ }
+}
+function timerControls(){
+ const {turn}=partyTimers(ctx.db,ctx.id)
+ const control=(kind,action,label)=>btn('timerControl',label,'','',kind+':'+action)
+ return `<section class="stack utility-clock"><h3>Секундомер партии</h3><output id="game-clock" aria-live="off"></output>
+  <div class="inline">${control('game','start','Старт')}${control('game','pause','Пауза')}${control('game','reset','Сброс')}</div></section>
+  <section class="stack utility-clock"><h3>Таймер хода</h3><output id="turn-clock" aria-live="off"></output>
+  <div class="inline">${[1,2,3,5].map(min=>btn('timerControl',min+' мин','','','turn:duration:'+(min*60),'aria-pressed="'+(turn.duration===min*60000)+'"')).join('')}</div>
+  <div class="fields">${field('Своё время, секунды','turn-custom',turn.duration/1000,'number','min="5" max="3600" step="1"')}${control('turn','custom','Установить время')}</div>
+  <div class="inline">${control('turn','start','Старт')}${control('turn','pause','Пауза')}${control('turn','next','Следующий ход')}</div>
+  ${check('Звук и вибрация','turn-sound','yes',turn.sound)}</section>`
+}
+async function updateTimer(kind,action,value){
+ if(action==='sound'&&value){
+  const Audio=globalThis.AudioContext
+  if(Audio){audio??=new Audio();void audio.resume().catch(()=>{})}
+ }
+ const id=ctx.id,next=changeTimer(partyTimers(ctx.db,id),kind,action,Date.now(),value)
+ await change(db=>{
+  const owner=clockOwner(db,id)||(db.drafts[timerDraft(id)]={players:[],extras:[]})
+  owner.timers=next
+ },null,'',false,true)
+ if(action==='duration'){
+  $('[name="turn-custom"]').value=next.turn.duration/1000
+  dialog.querySelectorAll('[data-k^="turn:duration:"]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k==='turn:duration:'+next.turn.duration/1000)))
+ }
+ syncClocks()
+}
 function utilityPlayers(){
  const active=ctx.db.trackers[ctx.id]||ctx.db.sessions[ctx.id]
  const draft=ctx.db.drafts[ctx.id+'-match']||ctx.db.drafts[ctx.id+'-start']
@@ -241,11 +312,20 @@ on({
  gameUtilities:()=>{
   const names=utilityPlayers(),numbered=names.every(n=>!n)
   const count=numbered?field('Количество игроков','utilityPlayers',names.length,'number','min="1" max="100"'):''
-  modal('Утилиты',`<section class="stack"><h3>Кто ходит первым?</h3>${count}
+  const custom=ctx.game.customDice||[]
+  modal('Утилиты',`${ctx.game.turnReference?.length?btn('turnReference','Памятка','book'):''}<section class="stack"><h3>Кто ходит первым?</h3>${count}
    ${btn('firstPlayer','Выбрать первого','users')}<output id="first-player" aria-live="polite"></output></section>
    <section class="stack"><h3>Кубики</h3><div class="inline">${Object.keys(diceTypes).map(type=>btn('utilityDice',type,'','',type)).join('')}</div>
+   ${custom.map(def=>`<div class="fields">${field(def.name,'dice-'+def.id,2,'number','min="1" max="'+def.max+'"')}${btn('customDice','Бросить','dice','',def.id)}</div>`).join('')}
    <ol id="dice-history" aria-label="Последние пять бросков" aria-live="polite">${diceHistory()}</ol></section>
+   ${ctx.id!=='city'?timerControls():''}
    ${screenWake()?.request?btn('screenWake','Не гасить экран','screen','','','aria-pressed="'+wakeEnabled+'"'):''}`)
+  syncClocks()
+ },
+ turnReference:()=>modal('Памятка по ходу',ctx.game.turnReference.map(row=>`<section class="stack"><h3>${e(row.title)}</h3><ol>${row.steps.map(step=>'<li>'+e(step)+'</li>').join('')}</ol></section>`).join(''),null,{returnTo:true}),
+ timerControl:key=>{
+  const [kind,action,seconds]=key.split(':')
+  return action==='custom'?updateTimer('turn','duration',Number($('[name="turn-custom"]').value)*1000):updateTimer(kind,action,Number(seconds)*1000)
  },
  firstPlayer:()=>{
   const names=utilityPlayers(),count=$('[name="utilityPlayers"]')
@@ -254,14 +334,23 @@ on({
   const index=uniform(n)
   $('#first-player').textContent=names[index]||'Игрок '+(index+1)
  },
+ customDice:id=>{
+  const def=ctx.game.customDice.find(d=>d.id===id),count=Number($('[name="dice-'+id+'"]').value)
+  const {faces,successes}=rollCustomDice(def,count)
+  recordDice(faces.map(f=>f.symbol+' '+f.label).join(' · ')+' → '+successes+' успехов и критов')
+ },
  utilityDice:type=>{
   if(!Object.hasOwn(diceTypes,type))return
   const rolls=rollDice(...diceTypes[type])
   const text=type+' · '+rolls.join(' + ')+(rolls.length>1?' = '+rolls.reduce((a,b)=>a+b,0):'')
-  utilityHistory.set(ctx.id,[text,...(utilityHistory.get(ctx.id)||[])].slice(0,5))
-  $('#dice-history').innerHTML=diceHistory()
+  recordDice(text)
  }
 })
+function recordDice(text){
+ utilityHistory.set(ctx.id,[text,...(utilityHistory.get(ctx.id)||[])].slice(0,5))
+ $('#dice-history').innerHTML=diceHistory()
+}
+document.addEventListener('change',guard(ev=>{if(ev.target.name==='turn-sound')return updateTimer('turn','sound',ev.target.checked)}))
 export function extras(g,selected=[],{name='extras',label='Дополнения и коробки',before=''}={}){
  if(g.showExpansions===false)return ''
  const ex=g.expansions.filter(x=>x.id!=='base')

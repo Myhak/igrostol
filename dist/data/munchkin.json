@@ -820,8 +820,158 @@
       "group": "Классический Манчкин"
     }
   ],
-  "decks": [],
-  "cards": [],
+  "decks": [
+    {
+      "id": "dungeons",
+      "name": "Подземелья",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Подземелья",
+      "scenario": {
+        "when": "dungeon",
+        "count": 1
+      }
+    },
+    {
+      "id": "portals",
+      "name": "Порталы",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Порталы",
+      "scenario": {
+        "when": "portal",
+        "count": 1
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "dungeons-sample-x5",
+      "game": "munchkin",
+      "expansion": "x5",
+      "deck": "dungeons",
+      "name": "Тихие переходы",
+      "type": "event",
+      "count": 1,
+      "effectText": "Отметьте эту карту как текущее подземелье и примените правило своей коробки.",
+      "sample": true
+    },
+    {
+      "id": "dungeons-physical-x5",
+      "game": "munchkin",
+      "expansion": "x5",
+      "deck": "dungeons",
+      "name": "Подземелье № 1",
+      "type": "event",
+      "count": 1,
+      "physicalNumber": 1
+    },
+    {
+      "id": "portals-sample-x5",
+      "game": "munchkin",
+      "expansion": "x5",
+      "deck": "portals",
+      "name": "Дверь в туман",
+      "type": "event",
+      "count": 1,
+      "effectText": "Откройте новое подземелье, если это соответствует правилам вашего набора.",
+      "sample": true
+    },
+    {
+      "id": "portals-physical-x5",
+      "game": "munchkin",
+      "expansion": "x5",
+      "deck": "portals",
+      "name": "Портал № 1",
+      "type": "event",
+      "count": 1,
+      "physicalNumber": 1
+    },
+    {
+      "id": "dungeons-sample-x6",
+      "game": "munchkin",
+      "expansion": "x6",
+      "deck": "dungeons",
+      "name": "Неуютное эхо",
+      "type": "event",
+      "count": 1,
+      "effectText": "Отметьте эту карту как текущее подземелье и примените правило своей коробки.",
+      "sample": true
+    },
+    {
+      "id": "dungeons-physical-x6",
+      "game": "munchkin",
+      "expansion": "x6",
+      "deck": "dungeons",
+      "name": "Подземелье № 1",
+      "type": "event",
+      "count": 1,
+      "physicalNumber": 1
+    },
+    {
+      "id": "portals-sample-x6",
+      "game": "munchkin",
+      "expansion": "x6",
+      "deck": "portals",
+      "name": "Чужой коридор",
+      "type": "event",
+      "count": 1,
+      "effectText": "Откройте новое подземелье, если это соответствует правилам вашего набора.",
+      "sample": true
+    },
+    {
+      "id": "portals-physical-x6",
+      "game": "munchkin",
+      "expansion": "x6",
+      "deck": "portals",
+      "name": "Портал № 1",
+      "type": "event",
+      "count": 1,
+      "physicalNumber": 1
+    },
+    {
+      "id": "dungeons-sample-x19",
+      "game": "munchkin",
+      "expansion": "x19",
+      "deck": "dungeons",
+      "name": "Склеп без указателей",
+      "type": "event",
+      "count": 1,
+      "effectText": "Отметьте эту карту как текущее подземелье и примените правило своей коробки.",
+      "sample": true
+    },
+    {
+      "id": "dungeons-physical-x19",
+      "game": "munchkin",
+      "expansion": "x19",
+      "deck": "dungeons",
+      "name": "Подземелье № 1",
+      "type": "event",
+      "count": 1,
+      "physicalNumber": 1
+    },
+    {
+      "id": "portals-sample-x19",
+      "game": "munchkin",
+      "expansion": "x19",
+      "deck": "portals",
+      "name": "Выход за поворотом",
+      "type": "event",
+      "count": 1,
+      "effectText": "Откройте новое подземелье, если это соответствует правилам вашего набора.",
+      "sample": true
+    },
+    {
+      "id": "portals-physical-x19",
+      "game": "munchkin",
+      "expansion": "x19",
+      "deck": "portals",
+      "name": "Портал № 1",
+      "type": "event",
+      "count": 1,
+      "physicalNumber": 1
+    }
+  ],
   "roster": [],
   "sources": [
     "https://munchkin.game/gameplay/icons/",
@@ -877,7 +1027,7 @@
       "battle": "В бой!"
     }
   },
-  "catalogVersion": 3,
+  "catalogVersion": 5,
   "playerGender": true,
   "expansionGroups": [
     "Классический Манчкин",
@@ -887,5 +1037,25 @@
     "Ктулху",
     "Warhammer",
     "Прочие"
+  ],
+  "turnReference": [
+    {
+      "title": "Вышибить дверь",
+      "steps": [
+        "Откройте дверь. Если появился монстр, сравните силы, учтите помощь и разовые эффекты."
+      ]
+    },
+    {
+      "title": "Бой или поиск",
+      "steps": [
+        "После боя запишите фактический исход и примените последствия. Если боя не было, выберите доступное действие фазы."
+      ]
+    },
+    {
+      "title": "Конец хода",
+      "steps": [
+        "Проверьте лимит руки, передайте излишки по правилам и начните ход следующего игрока."
+      ]
+    }
   ]
 }

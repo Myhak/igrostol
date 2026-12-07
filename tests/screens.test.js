@@ -83,7 +83,7 @@ test('Настройка новой партии отражает сохранё
  const html=setupDeck(g)
  assert.match(html,/name="options" value="targaryen" checked/)
  assert.match(html,/name="active" value="w3" checked/)
- assert.match(html,/Карт без текста и фото · 10/)
+ assert.match(html,/Карт без текста и фото · 11/)
  delete ctx.db.sessions[g.id]
  assert.doesNotMatch(setupDeck(g),/value="targaryen"|Вестерос IV/)
  assert.match(setupDeck(g),/name="options" value="tides"/)

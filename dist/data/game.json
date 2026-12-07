@@ -212,8 +212,16 @@
       "name": "Ледяная орда",
       "type": "spawn",
       "effectText": "Разместите ходоков в ближайшей зоне появления.",
-      "levels": {"blue":2,"yellow":3,"orange":5,"red":7},
-      "legacySpawn": {"effectText":"В ближайшей зоне появления разместите по одному зомби на игрока.","scalingText":"{N} зомби"},
+      "levels": {
+        "blue": 2,
+        "yellow": 3,
+        "orange": 5,
+        "red": 7
+      },
+      "legacySpawn": {
+        "effectText": "В ближайшей зоне появления разместите по одному зомби на игрока.",
+        "scalingText": "{N} зомби"
+      },
       "count": 7,
       "art": "horde",
       "sample": true
@@ -226,8 +234,15 @@
       "name": "У ворот",
       "type": "spawn",
       "effectText": "Разместите ходоков у ближайших ворот.",
-      "levels": {"blue":2,"yellow":3,"orange":4,"red":6},
-      "legacySpawn": {"effectText":"Поместите двух зомби у ближайших ворот."},
+      "levels": {
+        "blue": 2,
+        "yellow": 3,
+        "orange": 4,
+        "red": 6
+      },
+      "legacySpawn": {
+        "effectText": "Поместите двух зомби у ближайших ворот."
+      },
       "count": 6,
       "art": "street",
       "sample": true
@@ -240,8 +255,16 @@
       "name": "Из метели",
       "type": "spawn",
       "effectText": "Разместите ходоков в текущей зоне появления на краю поля.",
-      "levels": {"blue":1,"yellow":3,"orange":4,"red":6},
-      "legacySpawn": {"effectText":"Каждый игрок размещает одного зомби на краю поля.","scalingText":"{N} зомби"},
+      "levels": {
+        "blue": 1,
+        "yellow": 3,
+        "orange": 4,
+        "red": 6
+      },
+      "legacySpawn": {
+        "effectText": "Каждый игрок размещает одного зомби на краю поля.",
+        "scalingText": "{N} зомби"
+      },
       "count": 6,
       "art": "storm",
       "sample": true
@@ -269,7 +292,8 @@
       "type": "event",
       "effectText": "Поставьте одно Отродье в текущую зону появления. Если фигурка уже на столе, примените правило дополнительной активации.",
       "count": 1,
-      "art": "storm"
+      "art": "storm",
+      "sample": true
     },
     {
       "id": "abominations-gate",
@@ -280,7 +304,8 @@
       "type": "event",
       "effectText": "Поставьте Отродье из дополнения в зону появления у ворот.",
       "count": 1,
-      "art": "storm"
+      "art": "storm",
+      "sample": true
     },
     {
       "id": "abominations-beast",
@@ -291,7 +316,8 @@
       "type": "event",
       "effectText": "Поставьте одну доступную фигуру из дополнения в текущую зону появления.",
       "count": 1,
-      "art": "storm"
+      "art": "storm",
+      "sample": true
     },
     {
       "id": "spawn-vanguard",
@@ -308,7 +334,8 @@
         "yellow": 3,
         "orange": 4,
         "red": 6
-      }
+      },
+      "sample": true
     },
     {
       "id": "spawn-ridge",
@@ -325,7 +352,8 @@
         "yellow": 1,
         "orange": 2,
         "red": 3
-      }
+      },
+      "sample": true
     },
     {
       "id": "spawn-imperial",
@@ -342,7 +370,8 @@
         "yellow": 2,
         "orange": 4,
         "red": 5
-      }
+      },
+      "sample": true
     }
   ],
   "roster": [],
@@ -404,6 +433,44 @@
     "sheetLabel": "Полевая сводка",
     "tableSeal": "Осада"
   },
-  "catalogVersion": 3,
-  "dangerTrack": true
+  "catalogVersion": 5,
+  "dangerTrack": true,
+  "resultMode": "cooperative",
+  "tableCounters": [
+    {
+      "id": "spawn-zones",
+      "name": "Зон появления",
+      "min": 1,
+      "max": 8,
+      "start": 3,
+      "setup": true
+    },
+    {
+      "id": "round",
+      "name": "Раунд",
+      "min": 1,
+      "max": 30,
+      "start": 1
+    }
+  ],
+  "turnReference": [
+    {
+      "title": "Фаза игроков",
+      "steps": [
+        "По очереди выполните действия выжившими. Когда требуется, обновите боезапас и опыт."
+      ]
+    },
+    {
+      "title": "Фаза зомби",
+      "steps": [
+        "Активируйте зомби на карте. Затем откройте карту на каждую действующую зону появления по порядку."
+      ]
+    },
+    {
+      "title": "Конец раунда",
+      "steps": [
+        "Проверьте цель миссии и передайте жетон первого игрока."
+      ]
+    }
+  ]
 }

@@ -40,10 +40,66 @@ export function upgradeCatalog(db,defaults){
    const corrected=fresh.expansions?.find(x=>x.id==='x18')
    if(box&&corrected)box.name=corrected.name
   }
+  if(version<5&&fresh.catalogVersion>=5&&fresh.id!=='city')upgradeFeatures(saved,fresh)
   saved.catalogVersion=fresh.catalogVersion
   changed=true
  }
  return changed
+}
+const featureDecks={
+ thrones:['objectives','iron-bank'],
+ 'outer-rim':['contact-yellow','contact-orange','contact-green','contact-blue','market','ai-deck','core-worlds'],
+ unfathomable:['items','allies','feats'],
+ munchkin:['dungeons','portals']
+}
+const sampleFixes={
+ 'white-death-demo':['abominations-citadel','abominations-gate','abominations-beast','spawn-vanguard','spawn-ridge','spawn-imperial'],
+ 'zombicide-undead-or-alive':['abominations-frontier','abominations-gears','abominations-rider','abominations-dust','spawn-canyon','spawn-rail','bounty-rifle','bounty-shotgun','bounty-steam'],
+ 'outer-rim':['nav-encounter-patrol','nav-encounter-breakdown','nav-encounter-beacon','nav-encounter-lane','planet-encounter-market','planet-encounter-repair','planet-encounter-cargo','contact-runner','contact-fugitive','contact-guide','ambitions-broker','ambitions-hunter','ambitions-crew'],
+ unfathomable:['waypoints-buoy','waypoints-current','waypoints-storm','waypoints-station','damage-hull','damage-engine','damage-hold','damage-bridge','spells-ward','spells-call','spells-banish','boons-banes-lamp','boons-banes-oath','boons-banes-flood','boons-banes-echo']
+}
+function sameValue(a,b){
+ if(a===b)return true
+ if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false
+ const keys=Object.keys(a)
+ return keys.length===Object.keys(b).length&&keys.every(key=>Object.hasOwn(b,key)&&sameValue(a[key],b[key]))
+}
+function upgradeFeatures(saved,fresh){
+ for(const key of ['turnReference','customDice','resultMode','baseTiles','adventure'])
+  if(fresh[key]!=null)saved[key]??=structuredClone(fresh[key])
+ if(!Array.isArray(saved.tableCounters))saved.tableCounters=[]
+ for(const def of fresh.tableCounters||[])if(!saved.tableCounters.some(c=>c.id===def.id))saved.tableCounters.push(structuredClone(def))
+ for(const key of sampleFixes[saved.id]||[]){
+  const target=fresh.cards.find(c=>c.id===key),installed=saved.cards?.find(c=>c.id===key)
+  if(!target?.sample||!installed)continue
+  const previous={...target};delete previous.sample
+  if(target.deck.startsWith('contact-'))previous.deck='contact'
+  if(target.deck==='planet-encounter')delete previous.tags
+  if(sameValue(installed,previous))Object.assign(installed,structuredClone(target))
+ }
+ if(saved.id==='outer-rim'){
+  const blue=fresh.cards.find(c=>c.id==='outer-rim-1'),installed=saved.cards?.find(c=>c.id==='outer-rim-1')
+  if(blue&&sameValue(installed,{...blue,deck:'contact'}))installed.deck=blue.deck
+  const fame={id:'fame',name:'Слава',min:0,max:10,start:0}
+  saved.tableCounters=saved.tableCounters.filter(c=>!sameValue(c,fame))
+  if(!saved.cards?.some(c=>c.deck==='contact'))saved.decks=saved.decks?.filter(d=>d.id!=='contact'||d.name!=='Контакты')
+ }
+ if(saved.id==='unfathomable'){
+  const deck=saved.decks?.find(d=>d.id==='waypoints'),def=fresh.decks.find(d=>d.id==='waypoints')
+  if(deck?.name===def.name&&deck.scenario?.when===def.scenario.when)deck.scenario.pick??=structuredClone(def.scenario.pick)
+ }
+ upgradeDeckCatalog(saved,fresh,featureDecks[saved.id]||[])
+ for(const def of fresh.expansions||[]){
+  const box=saved.expansions.find(x=>x.id===def.id&&x.name===def.name)
+  if(box&&def.tileCount!=null)box.tileCount??=def.tileCount
+ }
+ if(fresh.expansionScores)saved.expansionScores={...structuredClone(fresh.expansionScores),...saved.expansionScores}
+ saved.roster??=[]
+ for(const def of fresh.roster||[]){
+  const row=saved.roster.find(x=>x.id===def.id&&x.name===def.name&&x.source===def.source)
+  if(!row&&saved.id==='thrones')catalogEntry(saved.roster,def)
+  if(row)for(const key of ['hp','sidekicks','color'])if(def[key]!=null)row[key]??=structuredClone(def[key])
+ }
 }
 // Installed cards and session snapshots can contain the original sample text.
 // Only match untouched sample content, keeping edited and photographed cards.

@@ -3,6 +3,10 @@ const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x)
 const str=x=>typeof x==='string'&&!!x.trim()
 const id=x=>str(x)&&/^[\w.-]+$/.test(x)&&!['__proto__','prototype','constructor'].includes(x)
 const list=x=>Array.isArray(x)?x:[]
+const whole=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max
+const textList=x=>Array.isArray(x)&&x.every(str)
+const resultModes=['cooperative','factions','houses','outer-rim']
+export const validPick=p=>obj(p)&&whole(p.draw,2,100)&&p.keep===1&&['bottom','discard'].includes(p.restTo)
 export function matchesExtraSearch(name,group,query){
  const normalize=value=>(value||'').normalize('NFKC').trim().toLocaleLowerCase('ru')
  const term=normalize(query)
@@ -65,6 +69,27 @@ export function appendCardImport(game,deckId,expansion,rows,newId){
  game.cards.push(...additions)
  return additions
 }
+export function appendCatalogCards(game,deckId,expansion,rows,newId){
+ const deck=game.decks.find(d=>d.id===deckId)
+ const required=deck?.expansion||game.setupOptions?.find(o=>o.id===deck?.requiresOption)?.expansion
+ if(!deck||!game.expansions.some(box=>box.id===expansion)||required&&required!==expansion)throw Error('Выберите колоду и подходящее дополнение')
+ if(!rows.length||rows.length>250)throw Error('Добавьте от 1 до 250 карт за раз')
+ const numbers=new Set(game.cards.filter(c=>c.deck===deckId&&c.expansion===expansion).map(c=>c.physicalNumber))
+ const ids=new Set(game.cards.map(c=>c.id))
+ const cards=rows.map(row=>{
+  const name=String(row.name??'').trim(),key=newId()
+  if(!name||!id(key)||ids.has(key)||!row.photo&&!whole(row.physicalNumber,1,100000))throw Error('Проверьте названия, фотографии и номера карт')
+  if(row.physicalNumber!=null&&numbers.has(row.physicalNumber))throw Error('Номер '+row.physicalNumber+' уже есть в этой колоде и дополнении')
+  ids.add(key);numbers.add(row.physicalNumber)
+  return {...row,name,id:key,game:game.id,deck:deckId,expansion,count:1,type:'event'}
+ })
+ game.cards.push(...cards)
+ return cards
+}
+export function physicalCardRows(from,to,prefix){
+ if(!whole(from,1,100000)||!whole(to,from,100000)||to-from>=250||!str(prefix))throw Error('Укажите префикс и диапазон из 1–250 номеров от 1 до 100 000')
+ return Array.from({length:to-from+1},(_,index)=>({name:prefix.trim()+' '+(from+index),physicalNumber:from+index}))
+}
 export function validate(raw){
  const errors=[]
  if(!obj(raw)||!id(raw.id)||!str(raw.name))return {errors:['Нужны идентификатор игры и название'],game:null}
@@ -99,7 +124,10 @@ export function validate(raw){
    return !issues.length
   })
  }
- g.expansions=unique('expansions','Дополнение',e=>e.max!=null&&(!Number.isInteger(e.max)||e.max<1||e.max>100)?['неверный лимит игроков']:[])
+ g.expansions=unique('expansions','Дополнение',e=>[
+  ...(e.max!=null&&!whole(e.max,1,100)?['неверный лимит игроков']:[]),
+  ...(e.tileCount!=null&&!whole(e.tileCount,0,10000)?['неверное число тайлов']:[])
+ ])
  if(!g.expansions.some(e=>e.id==='base'))g.expansions.unshift({id:'base',name:'Базовая игра'})
  g.setupOptions=unique('setupOptions','Условие партии',o=>{
   if(!g.expansions.some(x=>x.id===o.expansion))return ['неизвестное дополнение']
@@ -109,11 +137,17 @@ export function validate(raw){
  g.decks=unique('decks','Колода',d=>{
   if(d.requiresOption&&!g.setupOptions.some(o=>o.id===d.requiresOption))return ['неизвестное условие партии']
   if(d.expansion&&!g.expansions.some(x=>x.id===d.expansion))return ['неизвестное дополнение']
-  return !str(d.scenario?.when)||!Number.isInteger(d.scenario?.count)||d.scenario.count<1||d.scenario.count>100?['задайте момент и число карт от 1 до 100']:[]
+  const {when,count,pick}=d.scenario||{}
+  return [
+   ...(!str(when)||!whole(count,1,100)?['задайте момент и число карт от 1 до 100']:[]),
+   ...(pick!=null&&!validPick(pick)?['для выбора укажите 2–100 карт, одну оставляемую карту и направление для остатка']:[]),
+   ...(d.maxPlayers!=null&&!whole(d.maxPlayers,1,100)?['неверный предел числа игроков']:[])
+  ]
  })
  g.tableCounters=unique('tableCounters','Счётчик',c=>{
   const {min,max,start,step=1,warning}=c
   return [min,max,start,step].every(Number.isSafeInteger)&&min>=0&&min<=start&&start<=max&&step>0&&
+   (c.warningHigh==null||typeof c.warningHigh==='boolean')&&
    (warning==null||Number.isSafeInteger(warning)&&warning>=min&&warning<=max)?[]:['неверный диапазон']
  })
  g.cards=unique('cards','Карта',c=>{
@@ -123,19 +157,38 @@ export function validate(raw){
   if(!g.expansions.some(e=>e.id===c.expansion))problems.push('неизвестное дополнение '+c.expansion)
   if(!Number.isSafeInteger(c.count)||c.count<0||c.count>10000)problems.push('число копий должно быть целым от 0 до 10 000')
   if(!str(c.type))problems.push('укажите тип')
+  if(c.physicalNumber!=null&&!whole(c.physicalNumber,1,100000))problems.push('неверный номер физической карты')
+  if(c.sample!=null&&typeof c.sample!=='boolean')problems.push('неверная отметка карты-примера')
   if(c.choices!=null&&(![2,3].includes(list(c.choices).length)||!c.choices.every(x=>str(x?.title)&&str(x?.text))))problems.push('нужно 2–3 заполненных варианта')
   if(!str(c.effectText)&&!c.choices&&!c.photo&&!isPhysical(c))problems.push('нужен текст, варианты или фотография')
   if(c.scaling!=null&&(c.scaling.type!=='per-player'||!str(c.scaling.text)||!c.scaling.text.includes('{N}')))problems.push('для пересчёта укажите {N}')
   if(c.levels!=null&&(!obj(c.levels)||!['blue','yellow','orange','red'].every(k=>Number.isSafeInteger(c.levels[k])&&c.levels[k]>=0)))problems.push('укажите число зомби для всех уровней опасности')
   return problems
  })
- g.roster=unique('roster','Персонаж',r=>str(r.source)?[]:['укажите источник'])
+ g.roster=unique('roster','Персонаж',r=>[
+  ...(!str(r.source)?['укажите источник']:[]),
+  ...(r.hp!=null&&!whole(r.hp,1,999)?['неверный запас здоровья']:[]),
+  ...(r.sidekicks!=null&&(!Array.isArray(r.sidekicks)||!r.sidekicks.every(s=>obj(s)&&str(s.name)&&whole(s.hp,1,999)&&whole(s.count,1,12)))?['неверные данные помощников']:[]),
+  ...(r.color!=null&&!/^#[\da-f]{6}$/i.test(r.color)?['неверный цвет']:[])
+ ])
  g.maps=unique('maps','Арена',r=>str(r.source)&&(!r.max||Number.isInteger(r.max)&&r.max>=2)?[]:['проверьте набор и вместимость'])
  g.expansionScores=Object.fromEntries(Object.entries(obj(raw.expansionScores)?raw.expansionScores:{})
   .filter(([key])=>g.expansions.some(x=>x.id===key)).map(([key,labels])=>[key,list(labels).filter(str)]))
  g.sources=list(g.sources).filter(s=>typeof s==='string'&&/^https:\/\//.test(s))
  g.scores=list(g.scores).filter(str)
  g.types=obj(g.types)?g.types:{}
+ if(raw.turnReference!=null){
+  g.turnReference=list(raw.turnReference).filter(r=>obj(r)&&str(r.title)&&textList(r.steps)&&r.steps.length>0)
+  if(!Array.isArray(raw.turnReference)||g.turnReference.length!==raw.turnReference.length)errors.push('Памятка · проверьте заголовки и шаги')
+ }
+ if(raw.customDice!=null)g.customDice=unique('customDice','Кубик',d=>
+  Array.isArray(d.faces)&&whole(d.faces.length,2,100)&&d.faces.every(f=>obj(f)&&str(f.label)&&str(f.symbol)&&whole(f.success??0,0,100))&&
+  whole(d.max,1,20)?[]:['проверьте грани и число кубиков'])
+ if(raw.resultMode!=null&&!resultModes.includes(raw.resultMode)){delete g.resultMode;errors.push('Неизвестный режим итогов партии')}
+ if(raw.baseTiles!=null&&!whole(raw.baseTiles,1,10000)){delete g.baseTiles;errors.push('Неверное базовое число тайлов')}
+ if(raw.adventure!=null&&(!obj(raw.adventure)||!textList(raw.adventure.villains)||!raw.adventure.villains.length||!textList(raw.adventure.minions))){
+  delete g.adventure;errors.push('Приключения · проверьте злодеев и приспешников')
+ }
  g.goal=Number.isInteger(g.goal)&&g.goal>1?g.goal:10
  return {game:g,errors}
 }
@@ -160,7 +213,7 @@ export function setupRules(g,players,expansions=[],selected=[]){
  })
  const enabled=options.filter(o=>o.enabled).map(o=>o.id)
  const decks=g.decks.filter(d=>(!d.expansion||d.expansion==='base'||expansions.includes(d.expansion))&&
-  (!d.requiresOption||enabled.includes(d.requiresOption)))
+  (!d.requiresOption||enabled.includes(d.requiresOption))&&(!d.maxPlayers||players<=d.maxPlayers))
  // Changing the player count mid-session must not silently add or drop a deck.
  const limits={min:g.players.min,max:limit(g,expansions)}
  for(const o of options){

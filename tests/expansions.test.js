@@ -2,7 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {validate,setupRules,isPhysical} from '../dist/engine/config.js'
-import {createSession,act,select,undo,schedule,setPlayers,adjustCounter,counterValue,setDanger,visits,nextRound,roundOptions,turnRoundPage,rollDice} from '../dist/engine/decks.js'
+import {createSession,act,select,undo,schedule,setPlayers,adjustCounter,counterValue,setDanger,visits,nextRound,roundOptions,turnRoundPage,rollDice,
+ outerSeats,setOuterSeat,rollCustomDice,influenceOrder,moveInfluence} from '../dist/engine/decks.js'
 import {upgradeCatalog,withSpawnLevels} from '../dist/data/upgrades.js'
 
 const file=name=>JSON.parse(readFileSync(new URL('../dist/data/'+name+'.json',import.meta.url)))
@@ -17,7 +18,7 @@ for(const [players,extras,choice,expected] of [
   const s=create(players,extras,choice)
   assert.equal(s.decks.some(d=>d.id==='w3'),expected)
   assert.deepEqual(schedule(s,'westeros').map(x=>x.deck),expected?['w0','w1','w2','w3']:['w0','w1','w2'])
-  assert.equal(s.cards.filter(isPhysical).length,expected?10:0)
+  assert.equal(s.cards.filter(c=>c.deck==='w3'&&isPhysical(c)).length,expected?10:0)
   assert.equal(s.decks.find(d=>d.id==='w3')?.pile.length||0,expected?10:0)
  })
 }
@@ -46,7 +47,7 @@ test('Десять разных номеров, возврат сброса и �
 test('Неизвестное условие не подключает зависимую колоду',()=>{
  const r=validate({...g,setupOptions:[]})
  assert.ok(r.errors.some(x=>x.includes('неизвестное условие')))
- assert.deepEqual(r.game.decks.map(d=>d.id),['w0','w1','w2','wildlings'])
+ assert.deepEqual(r.game.decks.map(d=>d.id),['w0','w1','w2','wildlings','objectives','iron-bank'])
 })
 test('Старая база получает новые настройки один раз, сохраняя фото, ростер, матчи и открытые партии',()=>{
  const old=structuredClone(g),u=file('unmatched'),c=file('city')
@@ -58,15 +59,15 @@ test('Старая база получает новые настройки од�
  const before=structuredClone(db),defaults=[g,file('unmatched'),file('city')]
  assert.ok(upgradeCatalog(db,defaults))
  assert.equal(old.cards[0].photo,'pic')
- assert.equal(old.cards.filter(isPhysical).length,10)
+ assert.equal(old.cards.filter(c=>c.deck==='w3'&&isPhysical(c)).length,10)
  assert.equal(u.allowFanCharacters,true);assert.equal(c.allowFanCharacters,false)
  assert.equal(c.showExpansions,false);assert.equal(u.showExpansions,false)
  assert.equal(u.roster.at(-1).id,'custom')
  assert.deepEqual(db.drafts['city-match'].extras,[])
  for(const k of ['matches','sessions','photos'])assert.deepEqual(db[k],before[k])
- old.cards.splice(old.cards.findIndex(isPhysical),1)
+ old.cards.splice(old.cards.findIndex(c=>c.deck==='w3'&&isPhysical(c)),1)
  assert.equal(upgradeCatalog(db,defaults),false)
- assert.equal(old.cards.filter(isPhysical).length,9)
+ assert.equal(old.cards.filter(c=>c.deck==='w3'&&isPhysical(c)).length,9)
 })
 test('Пользовательская четвёртая колода сохраняется без новых дубликатов',()=>{
  const old=structuredClone(g);delete old.catalogVersion
@@ -97,7 +98,7 @@ test('Дополнения открывают отдельные колоды, �
  }
  const game=file('unfathomable'),fuel=game.tableCounters.find(c=>c.id==='fuel')
  const session=createSession(game,{counterValues:{fuel:3}})
- assert.deepEqual(session.counterValues,{fuel:3,food:6,sanity:6,souls:6,distance:0,ritual:0})
+ assert.deepEqual(session.counterValues,{fuel:3,food:6,sanity:6,souls:6,distance:0,ritual:0,jump:0,hull:0})
  const s=adjustCounter(session,fuel,-1)
  assert.equal(counterValue(s,fuel),2)
  assert.deepEqual(undo(JSON.parse(JSON.stringify(s))),session)
@@ -116,6 +117,39 @@ test('Оба Зомбицида хранят уровень опасности �
   assert.deepEqual(visits(red),visits(state))
   assert.deepEqual(undo(JSON.parse(JSON.stringify(red))),state)
  }
+})
+test('Новые отметки примеров добавляются к штатным копиям, сохраняя пользовательские правки',()=>{
+ for(const [name,prefix] of [['game','abominations'],['zombicide-undead-or-alive','abominations'],['outer-rim','nav-encounter'],['unfathomable','waypoints']]){
+  const fresh=file(name),old=structuredClone(fresh)
+  old.catalogVersion=4
+  const cards=old.cards.filter(c=>c.id.startsWith(prefix+'-'))
+  const [stock,edited,photographed]=cards
+  for(const card of [stock,edited,photographed])delete card.sample
+  edited.effectText='Мой вариант';photographed.photo='Снимок'
+  const custom={...stock,id:'my-card',name:'Своя карта'}
+  old.cards.push(custom)
+  const active=createSession(old),db={games:[old],sessions:{[old.id]:active}}
+  assert.ok(upgradeCatalog(db,[fresh]));assert.equal(stock.sample,true)
+  assert.equal(edited.sample,undefined);assert.equal(photographed.sample,undefined);assert.equal(custom.sample,undefined)
+  assert.equal(db.sessions[old.id],active);assert.equal(upgradeCatalog(db,[fresh]),false)
+ }
+})
+test('У Внешнего кольца четыре колоды контактов, ИИ доступен в соло, трекеры игроков независимы',()=>{
+ const rim=file('outer-rim'),solo=createSession(rim),s=createSession(rim,{players:2,fameGoal:12,seats:[{name:'Ада',color:'#ccddee'}]})
+ assert.equal(s.decks.filter(d=>d.id.startsWith('contact-')).length,4)
+ assert.ok(solo.decks.some(d=>d.id==='ai-deck'));assert.ok(!s.decks.some(d=>d.id==='ai-deck'))
+ const increased=setOuterSeat(s,0,{fame:11}),rep=setOuterSeat(increased,1,{faction:'hutt',reputation:-1})
+ assert.deepEqual(outerSeats(rep).map(p=>p.fame),[11,0]);assert.equal(outerSeats(rep)[0].name,'Ада')
+ assert.equal(outerSeats(rep)[1].reputation.hutt,-1);assert.deepEqual(undo(rep),increased)
+ const faces=[0,5,4],roll=rollCustomDice(rim.customDice[0],3,()=>faces.shift())
+ assert.deepEqual(roll.faces.map(f=>f.label),['Промах','Крит','Успех']);assert.equal(roll.successes,2)
+})
+test('Перестановка домов на одном треке не меняет два других и точно отменяется',()=>{
+ const s=create(4,['x1'],opts),before=influenceOrder(g,s,'throne')
+ const next=moveInfluence(g,s,'throne',0,1)
+ assert.deepEqual(influenceOrder(g,next,'throne'),[before[1],before[0],...before.slice(2)])
+ assert.deepEqual(influenceOrder(g,next,'court'),before)
+ assert.deepEqual(undo(next),s)
 })
 test('Миграция появления зомби правит штатные образцы, сохраняя пользовательские карты и снимки партий',()=>{
  for(const name of ['game','zombicide-undead-or-alive']){

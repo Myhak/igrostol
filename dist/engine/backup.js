@@ -3,6 +3,13 @@ import {visits,current,cardFor} from './decks.js'
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x)
 const strings=x=>Array.isArray(x)&&x.every(n=>typeof n==='string')
 const require=(ok,label)=>{if(!ok)throw Error('Некорректная копия · '+label)}
+const nonnegative=n=>Number.isSafeInteger(n)&&n>=0
+const clock=t=>object(t)&&nonnegative(t.elapsed)&&(t.startedAt==null||nonnegative(t.startedAt))
+const validTimers=t=>t==null||object(t)&&clock(t.game)&&clock(t.turn)&&nonnegative(t.turn.duration)&&t.turn.duration>=5000&&t.turn.duration<=3600000&&typeof t.turn.sound==='boolean'
+const optionalText=value=>value==null||typeof value==='string'
+const optionalCount=value=>value==null||nonnegative(value)
+const validHealth=h=>h==null||object(h)&&optionalCount(h.hp)&&optionalCount(h.deck)&&optionalCount(h.tokens)&&
+ Array.isArray(h.sidekicks)&&h.sidekicks.every(s=>typeof s.name==='string'&&optionalCount(s.hp))
 export function verify(db){
  require(db?.version===3&&Array.isArray(db.games)&&db.games.length,'формат базы')
  const r=inspect(db.games)
@@ -15,25 +22,46 @@ export function verify(db){
   require(typeof m.id==='string'&&typeof m.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(m.date)&&strings(m.boxes)&&Array.isArray(m.players)&&m.players.length,'запись матча')
   require(m.players.every(p=>typeof p.name==='string'&&typeof p.win==='boolean'),'участники матча')
   require((!m.labels||strings(m.labels)&&m.players.every(p=>Array.isArray(p.points)))&&(!m.battles||Array.isArray(m.battles)),'детали матча')
+  require((m.note==null||typeof m.note==='string')&&(m.duration==null||nonnegative(m.duration))&&
+   (m.firstPlayer==null||nonnegative(m.firstPlayer)&&m.firstPlayer<m.players.length)&&
+   (m.summary==null||Array.isArray(m.summary)&&m.summary.every(r=>typeof r.label==='string'&&Number.isFinite(r.value)))&&
+   (m.outcome==null||['win','loss'].includes(m.outcome))&&[m.faction,m.mission,m.teamWinner].every(optionalText)&&optionalCount(m.tiles)&&
+   (m.adventure==null||object(m.adventure)&&typeof m.adventure.villain==='string'&&strings(m.adventure.minions))&&
+   m.players.every(p=>validHealth(p.health)&&optionalCount(p.fame)&&(p.survived==null||typeof p.survived==='boolean')),'итоги матча')
  }
- for(const t of Object.values(db.trackers))require(Array.isArray(t.battles)&&strings(t.boxes)&&Array.isArray(t.players)&&t.players.every(p=>typeof p.name==='string'&&Number.isFinite(p.level)&&Number.isFinite(p.bonus)),'счёт')
- for(const d of Object.values(db.drafts))require(Array.isArray(d.players)&&strings(d.extras)&&d.players.every(p=>typeof p.name==='string'&&(!d.date||Array.isArray(p.points))),'черновик')
- for(const [id,s] of Object.entries(db.sessions)){
+ for(const [id,t] of Object.entries(db.trackers)){
+  require(Array.isArray(t.battles)&&strings(t.boxes)&&Array.isArray(t.players)&&t.players.every(p=>typeof p.name==='string'&&Number.isFinite(p.level)&&Number.isFinite(p.bonus))&&validTimers(t.timers),'счёт')
+  if(t.dungeon)verifySession(id,t.dungeon)
+ }
+ for(const d of Object.values(db.drafts))require(Array.isArray(d.players)&&strings(d.extras)&&d.players.every(p=>typeof p.name==='string'&&(!d.date||Array.isArray(p.points)))&&validTimers(d.timers),'черновик')
+ for(const [id,s] of Object.entries(db.sessions))verifySession(id,s)
+ return r.errors
+}
+function verifySession(id,s){
   require(s.game===id&&Array.isArray(s.decks)&&current(s)&&Array.isArray(s.history)&&Array.isArray(s.copies)&&Array.isArray(s.cards)&&Number.isInteger(s.players)&&strings(s.expansions),'текущая партия')
-  require(s.decks.every(d=>Array.isArray(d.pile)&&Array.isArray(d.discard)&&Number.isInteger(d.scenario?.count)),'колоды партии')
+  require(s.decks.every(d=>Array.isArray(d.pile)&&Array.isArray(d.discard)&&(d.exiled==null||Array.isArray(d.exiled))&&Number.isInteger(d.scenario?.count))&&validTimers(s.timers),'колоды партии')
+  require((s.houses==null||strings(s.houses))&&(s.boxLabels==null||strings(s.boxLabels))&&
+   (s.seats==null||Array.isArray(s.seats)&&s.seats.every(p=>typeof p.name==='string'&&/^#[\da-f]{6}$/i.test(p.color)&&nonnegative(p.fame))), 'участники партии')
   const hasDeck=id=>s.decks.some(d=>d.id===id)
-  const piles=before=>Array.isArray(before?.pile)&&Array.isArray(before?.discard)
+  const piles=before=>Array.isArray(before?.pile)&&Array.isArray(before?.discard)&&(before.exiled==null||Array.isArray(before.exiled))
+  const cardKey=key=>Number.isInteger(key)&&cardFor(s,key)
+  const targets=['top','bottom','discard']
+  const eventData=e=>{
+   if(e.kind==='peek')return Array.isArray(e.cards)&&e.cards.length>=1&&e.cards.length<=5&&e.cards.every(row=>cardKey(row.key)&&targets.includes(row.destination))
+   if(e.kind==='pick')return Array.isArray(e.keys)&&e.keys.every(cardKey)&&e.keys.includes(e.key)&&['bottom','discard'].includes(e.destination)
+   if(e.kind==='restore')return cardKey(e.key)&&targets.includes(e.destination)
+   if(['put-top','put-bottom','exile'].includes(e.kind))return cardKey(e.key)
+   return true
+  }
   const sheet=value=>Array.isArray(value.cards)&&Number.isInteger(value.index)&&value.index>=0&&value.index<value.cards.length&&
    value.cards.every(c=>hasDeck(c.deck)&&Number.isInteger(c.key)&&cardFor(s,c.key)&&(c.choice==null||cardFor(s,c.key).choices?.[c.choice]))
   require(!s.roundSheet||sheet(s.roundSheet),'лист раунда')
-  require(s.history.every(x=>hasDeck(x.deck)&&Array.isArray(x.events)&&x.events.every(e=>!e.deck||hasDeck(e.deck))&&
+  require(s.history.every(x=>hasDeck(x.deck)&&(!x.previousSelected||hasDeck(x.previousSelected))&&Array.isArray(x.events)&&x.events.every(e=>e&&(!e.deck||hasDeck(e.deck))&&eventData(e))&&
    (x.beforeRound?Array.isArray(x.beforeRound.decks)&&x.beforeRound.decks.every(d=>hasDeck(d.deck)&&piles(d.before))&&
     (!x.beforeRound.roundSheet||sheet(x.beforeRound.roundSheet)):
-    x.beforeTable?['counterValues','danger'].includes(x.beforeTable.field):
+    x.beforeTable?['counterValues','danger','influence','seats','houses'].includes(x.beforeTable.field):
      x.beforeSheet?sheet(x.beforeSheet.sheet):piles(x.before))),'история действий')
-  const keys=s.decks.flatMap(d=>[...d.pile,...d.discard,...(d.open==null?[]:[d.open])])
+  const keys=s.decks.flatMap(d=>[...d.pile,...d.discard,...(d.exiled||[]),...(d.open==null?[]:[d.open])])
   require(keys.length===s.copies.length&&new Set(keys).size===keys.length&&keys.every(k=>Number.isInteger(k)&&cardFor(s,k)),'копии карт')
   require(visits(s).every(v=>cardFor(s,v.key)&& (v.choice==null||cardFor(s,v.key).choices?.[v.choice])),'история карт')
- }
- return r.errors
 }

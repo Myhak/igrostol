@@ -1,12 +1,12 @@
 import {deckLinks,deckLayout,themedDeckTable,roundButton,roundNavigation} from './deck-table.js'
 import {mark,visualStyle,copy as themeCopy} from './design.js'
-import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession,adjustCounter,dangerLevels,setDanger,roundOptions,nextRound,turnRoundPage,chooseRoundCard} from '../engine/decks.js'
+import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession,adjustCounter,dangerLevels,setDanger,roundOptions,nextRound,turnRoundPage,chooseRoundCard,outerSeats} from '../engine/decks.js'
 import {limit,setupRules,isPhysical} from '../engine/config.js'
 import {collectionFor} from '../storage/index.js'
 import {withSpawnLevels} from '../data/upgrades.js'
-import {ctx,$,table,dialog,change,modal,confirmAction,guard,notify,on,btn,ib,e,i,players,photo,art,thumbnail,heading,banner,extras,field,check,submit,siteMenuButton} from './common.js'
-const session=()=>ctx.db.sessions[ctx.id]
-const save=(s,msg)=>change(db=>db.sessions[ctx.id]=s,null,msg)
+import {ctx,$,table,dialog,change,modal,confirmAction,guard,notify,on,btn,ib,e,i,players,photo,art,thumbnail,heading,banner,extras,field,check,submit,siteMenuButton,select as dropdown,opt,namesList,takeDraftTimers} from './common.js'
+import {deckSession as session,saveDeck as save,deckFeatures,exileHistory} from './deck-actions.js'
+import './deck-results.js'
 const desc=d=>d.timing||({'turn-end':'Конец хода','round-end':'Конец раунда'}[d.scenario?.when]||d.scenario?.when)
 const kind=c=>ctx.game.types[c.type]||c.type
 const readyText=cards=>'Карт в выбранных колодах · '+cards.reduce((a,c)=>a+c.count,0)+'. Пустые колоды будут пропущены.'
@@ -48,6 +48,9 @@ function setupDeckForm(g){
  ${field('Количество игроков','players',n,'number','required min="'+g.players.min+'" max="'+limit(g,ex)+'"')}
  ${extras(g,ex)}
  ${(g.tableCounters||[]).filter(c=>c.setup).map(c=>field(c.name,'counter-'+c.id,c.start,'number',`required min="${c.min}" max="${c.max}"`)).join('')}
+ ${g.tableCounters?.some(c=>c.id==='spawn-zones')?check('Повышать счётчик после «Новый раунд»','autoRound','yes',s?.autoRound!==false):''}
+ ${g.resultMode==='outer-rim'?namesList()+dropdown('Цель славы','fameGoal',[8,10,12].map(goal=>opt(goal,goal,goal===(s?.fameGoal||10))).join(''))+
+  '<div id="outer-seats">'+setupSeats(s,n)+'</div>':''}
  <div id="conditions" class="stack" aria-live="polite">${optionFields(rules)}</div>
  <h3>Активные колоды</h3><div id="active-decks" aria-live="polite">${deckFields(rules,active)}</div>
  ${g.cards.some(c=>c.sample)?check('Включить карты-примеры','samples','yes',!mine):''}
@@ -55,6 +58,10 @@ function setupDeckForm(g){
  <p class="muted">Для каждого хода или раунда открывайте карты по очереди. Счётчик под колодой показывает позицию в серии.</p><p id="available" class="muted" role="status">${readyText(availableCards(g,ex,active,!mine,true))}</p>
  ${s?'<p>Начало новой партии очистит текущую историю этой игры.</p>':''}
  ${submit('Начать партию')}</form>`
+}
+function setupSeats(s,count){
+ const prior=s?outerSeats(s):[],seats=outerSeats({players:ctx.game.players.max,seats:prior})
+ return seats.map((p,i)=>`<div class="seat" ${i<count?'':'hidden'}>${field('Цвет','color'+i,p.color,'color')}${field('Имя игрока '+(i+1),'seat'+i,p.name,'text','list="names" maxlength="80"')}</div>`).join('')
 }
 const setupSelections=new WeakMap()
 function readSetup(form){
@@ -68,12 +75,14 @@ function readSetup(form){
  const active=rules.decks.filter(d=>preferences.active.get(d.id)??true).map(d=>d.id)
  const cards=availableCards(g,expansions,active,fd.has('samples'),fd.has('physical'))
  const counterValues=Object.fromEntries((g.tableCounters||[]).filter(c=>c.setup).map(c=>[c.id,Number(fd.get('counter-'+c.id))]))
- return {rules,expansions,players,active,cards,counterValues,samples:fd.has('samples')}
+ const seats=Array.from({length:Math.max(0,Math.min(g.players.max,players||0))},(_,i)=>({name:fd.get('seat'+i),color:fd.get('color'+i)}))
+ return {rules,expansions,players,active,cards,counterValues,samples:fd.has('samples'),fameGoal:Number(fd.get('fameGoal')),seats,autoRound:fd.has('autoRound')}
 }
 document.addEventListener('input',ev=>{
  const form=ev.target.closest('#deck-setup');if(!form)return
  const {rules,expansions,active,cards,samples}=readSetup(form),g=ctx.game
  form.elements.players.max=limit(g,expansions)
+ if(ev.target.name==='players')form.querySelectorAll('#outer-seats .seat').forEach((row,i)=>row.hidden=i>=Number(form.elements.players.value))
  if(['extras','players'].includes(ev.target.name))$('#conditions').innerHTML=optionFields(rules)
  if(['extras','players','options'].includes(ev.target.name))$('#active-decks').innerHTML=deckFields(rules,active)
  const hint=physicalHint(g,expansions,active,samples)
@@ -84,12 +93,15 @@ document.addEventListener('input',ev=>{
 document.addEventListener('submit',guard(ev=>{
  if(ev.target.id!=='deck-setup')return
  ev.preventDefault()
- const {rules,expansions,players,active,cards,counterValues}=readSetup(ev.target)
- const s=createSession({...ctx.game,cards},{players,expansions,active,setupOptions:rules.enabled,counterValues})
+ const {rules,expansions,players,active,cards,counterValues,fameGoal,seats,autoRound}=readSetup(ev.target),g=ctx.game
+ const s=createSession({...g,cards},{players,expansions,active,setupOptions:rules.enabled,counterValues,fameGoal,seats})
  s.decks=s.decks.filter(d=>d.pile.length)
  if(!s.decks.length)throw Error('В выбранных колодах нет карт. Включите примеры или добавьте свои карты.')
  s.selected=s.decks[0].id
- const start=()=>save(s,'Колоды перемешаны')
+ const start=()=>change(db=>{
+  const timers=takeDraftTimers(db,g.id)
+  db.sessions[g.id]={...s,boxLabels:g.expansions.filter(box=>expansions.includes(box.id)).map(box=>box.name),...(g.dangerTrack?{autoRound}:{}),...(timers?{timers}:{})}
+ },null,'Колоды перемешаны')
  return session()?confirmAction('Начать заново?','Текущая партия и история отмены будут удалены.','Начать',start):start()
 }))
 function details(c,choice,n,live=false,showChoices=false){
@@ -117,7 +129,7 @@ function face(d,c,draws,effect){
 }
 function row(v,k){
  const c=cardFor(session(),v.key)
- return `<button class="row" data-do="visit" data-k="${k}">${thumbnail(c)}<span><strong>${e(c.name)}</strong><small>${e(v.choice!=null?'Выбор · '+c.choices[v.choice].title:kind(c))}${v.discarded?'':' · На столе'}</small></span>${i('right',18)}</button>`
+ return `<button class="row" data-do="visit" data-k="${k}">${thumbnail(c)}<span><strong>${e(c.name)}</strong><small>${e(v.choice!=null?'Выбор · '+c.choices[v.choice].title:kind(c))}${v.discarded?'':' · '+e(v.destination?actionNames[v.destination]:'На столе')}</small></span>${i('right',18)}</button>`
 }
 export function deckScreen(g){
  const s=session(),layout=deckLayout(g)
@@ -138,7 +150,7 @@ export function deckScreen(g){
  <div class="layout"><section class="play"><div aria-live="polite">${face(d,c,draws,effect)}</div>
  ${sheet?roundNavigation(s):`<div class="actions">${btn(c?'next':'draw',c?nextLabel:drawLabel,'draw','primary','','data-focus="primaryCard" '+(c?'title="Сбросить карту и открыть следующую"':''))}${btn('discard','Только сбросить','discard','secondary','',c?'':'disabled')}${btn('undo','Отменить','undo','secondary','',s.history.length?'':'disabled')}</div>`}</section>
  <section class="panel decks bg-tracker"><div class="panel-head"><h2>${i('layers')}${e(themeCopy(g,'decks','Колоды'))}</h2>${ib('mix','shuffle','Перемешать')}</div>
- ${roundButton(g,s)}
+ ${roundButton(g,s)}${deckFeatures(g,s)}
  <div class="deck-list">${s.decks.map(x=>`<button class="deck" data-do="switch" data-k="${e(x.id)}" aria-pressed="${x.id===d.id}"><span class="back ${e(x.tone)}"><span>${i(x.symbol,30)}</span></span><span class="deck-info"><strong>${e(x.name)}</strong><span class="counts"><span>Колода <b class="bg-tracker__value">${x.pile.length}</b></span><em></em><span>Сброс <b class="bg-tracker__value">${x.discard.length}</b></span></span></span><span class="radio"></span></button>`).join('')}</div>
  <div class="timing">${i('info',17)}${e(desc(d))} · ${n===1?'1 карта':'Карта '+(draws?(draws-1)%n+1:0)+' из '+e(n)}</div></section>
  <section class="panel recent bg-log"><div class="panel-head"><h2 class="bg-log__title">${i('history')}${e(logLabel)}</h2>${btn('visits','Все','','link')}</div>${recent.map(({v,k})=>row(v,k)).join('')||'<p class="muted">'+e(blankLog)+'</p>'}</section></div>`
@@ -150,21 +162,25 @@ function move(type,index){
  const next=act(s,{type,index})
  return save(next,next.history.at(-1).events.some(x=>x.kind==='shuffle')?'Колода перемешана':'')
 }
-const actionNames={draw:'Открыта карта',discard:'Сброс',choose:'Выбор','choose-round':'Выбор в листе раунда',shuffle:'Колода перемешана',round:'Новый раунд',counter:'Счётчик',danger:'Опасность'}
+const actionNames={draw:'Открыта карта',discard:'Сброс',choose:'Выбор','choose-round':'Выбор в листе раунда',shuffle:'Колода перемешана',round:'Новый раунд',counter:'Счётчик',danger:'Опасность',
+ peek:'Подсмотрены карты','put-top':'Возврат наверх','put-bottom':'Возврат под низ',exile:'Изъята из партии',restore:'Возврат изъятой карты',pick:'Вытяжка на выбор'}
+const locations={top:'наверх',bottom:'под низ',discard:'в сброс'}
 function undoMessage(s){
  const last=s.history.at(-1),event=last.events.at(-1),card=cardFor(s,event?.key)
- const detail=last.command==='round'?'Новый раунд':event?.label||actionNames[last.command]||'Переход к следующей карте'
+ const detail=last.label||event?.label||actionNames[last.command]||'Переход к следующей карте'
  return 'Отмена · '+detail+(card&&last.command!=='round'?' · '+card.name:'')
 }
-function history(log=false){
+function history(log=false,exiles=false){
  const s=session()
  const deckName=id=>s.decks.find(d=>d.id===id).name
- const rows=log?s.history.slice().reverse().map(x=>'<div class="log"><b>'+e(x.command==='round'?'Новый раунд':deckName(x.deck))+'</b>'+x.events.map(v=>{
+ const rows=exiles?exileHistory(s):log?s.history.slice().reverse().map(x=>'<div class="log"><b>'+e(x.label||(x.command==='round'?'Новый раунд':deckName(x.deck)))+'</b>'+x.events.map(v=>{
   if(v.kind==='counter'||v.kind==='danger')return '<div>'+e((v.label||'Опасность')+' · '+v.value)+'</div>'
   const c=cardFor(s,v.key)
-  return '<div>'+(v.deck?e(deckName(v.deck))+' · ':'')+actionNames[v.kind]+(c?' · '+e(c.name):'')+(v.choice!=null&&c?.choices?.[v.choice]?' · '+e(c.choices[v.choice].title):'')+'</div>'
+  const extra=v.kind==='peek'?v.cards.map(row=>cardFor(s,row.key).name+' → '+locations[row.destination]).join(' · '):
+   v.kind==='pick'?v.keys.filter(k=>k!==v.key).map(k=>cardFor(s,k).name+' → '+locations[v.destination]).join(' · '):v.destination?locations[v.destination]:''
+  return '<div>'+(v.deck?e(deckName(v.deck))+' · ':'')+e(actionNames[v.kind]||v.kind)+(c?' · '+e(c.name):'')+(extra?' · '+e(extra):'')+(v.choice!=null&&c?.choices?.[v.choice]?' · '+e(c.choices[v.choice].title):'')+'</div>'
  }).join('')+'</div>').join(''):visits(s).map(row).join('')
- modal(themeCopy(ctx.game,'log','История партии'),'<div class="tabs">'+btn('visits','Карты','','','',!log?'aria-pressed="true"':'')+btn('events','Действия','','','',log?'aria-pressed="true"':'')+'</div>'+(rows||'Пока нет действий'))
+ modal(themeCopy(ctx.game,'log','История партии'),'<div class="tabs">'+btn('visits','Карты','','','',!log&&!exiles?'aria-pressed="true"':'')+btn('events','Действия','','','',log?'aria-pressed="true"':'')+btn('exiles','Изъятые','','','',exiles?'aria-pressed="true"':'')+'</div>'+(rows||'Пока нет действий'))
 }
 on({
  resume:()=>ctx.render(),switch:k=>{
@@ -210,8 +226,7 @@ on({
   const s=session(),next=setDanger(s,level)
   if(next!==s)return save(next).then(()=>$('[name="deck-danger"]')?.focus?.({preventScroll:true}))
  },
- endDeck:()=>confirmAction('Завершить партию?','Стопки и история отмены этой партии будут удалены. Карты в редакторе сохранятся.','Завершить',()=>change(db=>delete db.sessions[ctx.id],'')),
- visits:()=>history(),events:()=>history(true),visit:k=>{const v=visits(session())[k],c=cardFor(session(),v.key);const image=photo(c.photo)||(!visualStyle(ctx.game)?art(c):'');modal(c.name,(image?'<img class="scan" src="'+e(image)+'" alt="">':'')+details(c,v.choice,v.discarded?v.players:session().players)+btn('visits','Вся история'))}
+ visits:()=>history(),events:()=>history(true),exiles:()=>history(false,true),visit:k=>{const v=visits(session())[k],c=cardFor(session(),v.key);const image=photo(c.photo)||(!visualStyle(ctx.game)?art(c):'');modal(c.name,(image?'<img class="scan" src="'+e(image)+'" alt="">':'')+details(c,v.choice,v.discarded?v.players:session().players)+btn('visits','Вся история'))}
 })
 document.addEventListener('change',guard(ev=>{
  if(ev.target.name==='deck-danger')return ctx.actions.deckDanger(ev.target.value)
