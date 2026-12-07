@@ -1,0 +1,130 @@
+{
+  "id": "sobakistan",
+  "name": "Собакистан: Ищейки",
+  "cover": "noir",
+  "modules": [
+    "match-log"
+  ],
+  "players": {
+    "min": 3,
+    "max": 6
+  },
+  "theme": {
+    "bg": "#11171f",
+    "panel": "#202934",
+    "paper": "#f7f5ed",
+    "text": "#f7f5ed",
+    "muted": "#b8c7d7",
+    "accent": "#9de3cc",
+    "accent-ink": "#10211c",
+    "title-font": "'PT Sans', sans-serif",
+    "body-font": "'PT Sans', sans-serif"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    }
+  ],
+  "decks": [],
+  "cards": [],
+  "roster": [
+    {
+      "id": "hound",
+      "name": "Старшая Ищейка",
+      "source": "Базовая игра",
+      "faction": "Служебные Собаки",
+      "minSeats": 1,
+      "maxSeats": 1
+    },
+    {
+      "id": "liaison",
+      "name": "Связной",
+      "source": "Базовая игра",
+      "faction": "Волчье Сопротивление",
+      "minSeats": 1,
+      "maxSeats": 1
+    },
+    {
+      "id": "wolf",
+      "name": "Волк",
+      "source": "Базовая игра",
+      "faction": "Волчье Сопротивление",
+      "minSeats": 1
+    }
+  ],
+  "scores": [],
+  "types": {
+    "event": "Пример"
+  },
+  "sources": [
+    "https://hobbygames.ru/sobakistan-ishhejki/rules"
+  ],
+  "characters": true,
+  "counters": [
+    {
+      "id": "round",
+      "label": "Раунд",
+      "min": 1,
+      "initial": 1,
+      "max": 12,
+      "placement": "header"
+    }
+  ],
+  "matchFields": [
+    {
+      "id": "hound-evidence",
+      "label": "Ищейка · полученный компромат",
+      "type": "number",
+      "min": 0
+    },
+    {
+      "id": "hound-wolves",
+      "label": "Ищейка · пойманные волки",
+      "type": "number",
+      "min": 0
+    },
+    {
+      "id": "wolves-evidence",
+      "label": "Сопротивление · доставленный компромат",
+      "type": "number",
+      "min": 0
+    },
+    {
+      "id": "wolves-escaped",
+      "label": "Сопротивление · сбежавшие волки",
+      "type": "number",
+      "min": 0
+    }
+  ],
+  "matchResult": {
+    "type": "tokens",
+    "requireActor": true,
+    "tie": "hounds",
+    "sides": [
+      {
+        "id": "hounds",
+        "label": "Старшая Ищейка",
+        "fields": [
+          "hound-evidence",
+          "hound-wolves"
+        ],
+        "roles": [
+          "hound"
+        ]
+      },
+      {
+        "id": "wolves",
+        "label": "Волчье Сопротивление",
+        "fields": [
+          "wolves-evidence",
+          "wolves-escaped"
+        ],
+        "roles": [
+          "liaison",
+          "wolf"
+        ]
+      }
+    ]
+  }
+}

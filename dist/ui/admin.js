@@ -4,12 +4,13 @@ import {ctx,$,table,dialog,on,btn,ib,e,i,uid,modal,change,confirmAction,guard,go
 import {parse,validate,inspect,parseCardImport,appendCardImport,removeCatalogDeck,removeCatalogExpansion,appendCatalogCards,physicalCardRows} from '../engine/config.js'
 import {verify} from '../engine/backup.js'
 import {mergeProfiles} from '../engine/records.js'
+import {hasTableWidgets} from '../engine/widget-config.js'
 import {collectionBoxes,collectionFor,setCollection} from '../storage/index.js'
 let section='',last='',search=''
 const game=()=>ctx.game||ctx.games[0]
 const raw=(db,id)=>db.games.find(g=>g.id===id)
 const hasDecks=g=>g.decks.length||g.modules.includes('decks')
-const tabs=g=>[...(hasDecks(g)?[['cards','Карты']]:[]),...(g.modules.includes('match-log')?[['roster','Персонажи']]:[]),['config','Настройки игры']]
+const tabs=g=>[...(hasDecks(g)?[['cards','Карты']]:[]),...(g.modules.includes('match-log')||hasTableWidgets(g)&&g.roster.length?[['roster','Персонажи']]:[]),['config','Настройки игры']]
 const report=errors=>errors.length?'<ul class="errors">'+errors.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>':'<p>Ошибок не найдено.</p>'
 function download(file){
  const url=URL.createObjectURL(file),a=document.createElement('a')
@@ -26,7 +27,7 @@ export const dataPage=()=>`<div class="heading"><h1>Данные</h1>${btn('go',
  <a href="./architecture.html">Инструкции и источники</a><a href="./data/template.json" download>Шаблон новой игры</a><a href="./igrostol.zip" download>Код приложения и тесты</a></section></div>`
 function config(g){
  return `<div class="split"><section class="panel stack"><h2>Конфигурация</h2>${btn('validate','Проверить конфиг игры','check','primary')}${btn('editJSON','Редактировать JSON','edit')}${btn('exportGame','Скачать конфиг игры','download')}
- ${g.modules.includes('score-tracker')?btn('goal','Порог победы · '+g.goal,'trophy'):''}
+ ${g.modules.includes('score-tracker')&&!hasTableWidgets(g)?btn('goal','Порог победы · '+g.goal,'trophy'):''}
  ${hasDecks(g)?btn('newDeck','Добавить колоду','plus')+g.decks.map(d=>`<div class="catalog-row">${btn('newDeck',d.name+' · '+d.scenario.count,'edit','',d.id)}${ib('removeDeck','trash','Удалить колоду '+d.name,d.id,'data-danger')}</div>`).join(''):''}
  ${sources(g)}<p class="muted">Новые карты и правила применяются при запуске следующей партии. Для текущей сохраняется исходный состав.</p>
  ${ctx.errors.length?report(ctx.errors):''}</section>
@@ -254,7 +255,7 @@ on({
  profiles:()=>{
   const {profiles,matches,drafts,trackers,sessions}=ctx.db
   const rows=[...matches,...Object.values(drafts),...Object.values(trackers),...Object.values(sessions)]
-  const names=[...new Set([...profiles,...rows.flatMap(row=>(Array.isArray(row.players)?row.players:row.seats||[]).map(p=>p.name))].filter(n=>n.trim()))].sort((a,b)=>a.localeCompare(b,'ru'))
+  const names=[...new Set([...profiles,...rows.flatMap(row=>(row.widgets?.seats||(Array.isArray(row.players)?row.players:row.seats||[])).filter(p=>!p.bot).map(p=>p.name))].filter(n=>n.trim()))].sort((a,b)=>a.localeCompare(b,'ru'))
   const options=opt('','Выберите профиль')+names.map(n=>opt(n,n)).join('')
   modal('Профили игроков',names.length<2?'<p>Для объединения нужны два профиля.</p>':`<p>Имя целевого профиля будет использовано в журнале и черновиках.</p>
    ${select('Дубликат','source',options,'required')}${select('Целевой профиль','target',options,'required')}${submit('Объединить профили')}`,names.length<2?null:fd=>{

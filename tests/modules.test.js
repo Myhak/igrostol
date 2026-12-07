@@ -9,17 +9,16 @@ import {verify} from '../dist/engine/backup.js'
 import {contrast,designTokens} from '../dist/ui/design.js'
 const file=n=>JSON.parse(readFileSync(new URL('../dist/data/'+n+'.json',import.meta.url)))
 const games=file('index').map(file),game=games[0]
-test('Девять независимых тем, локальные обложки и корректные конфиги',()=>{
- assert.equal(games.length,9)
- assert.equal(new Set(games.map(g=>g.visual.style)).size,9)
+test('Игры имеют корректные конфиги, локальные обложки и девять существующих тем',()=>{
+ assert.equal(new Set(games.map(g=>g.visual?.style).filter(Boolean)).size,9)
  assert.deepEqual(inspect(games).errors,[])
  for(const g of games){
   assert.ok(existsSync(new URL('../dist/assets/'+g.cover+'.webp',import.meta.url)))
-  assert.ok((g.cards.length||g.templates.length)>=2)
+  if(g.modules.includes('decks'))assert.ok(g.cards.length>=2)
  }
 })
 test('У каждой темы читаемые акцент и цвет ошибки на обеих поверхностях',()=>{
- for(const {name,theme} of games){
+ for(const {name,theme} of games.filter(g=>g.visual?.style)){
   const tokens=designTokens(theme)
   for(const surface of ['panel','paper']){
    const accent=tokens[surface+'-accent'],danger=tokens['danger-on-'+surface]
@@ -344,7 +343,7 @@ test('Девять data-theme используют компактные SVG и �
  const {themeId,themedTokens,contrast}=await import('../dist/ui/design.js')
  const expected=['zombicide-white-death','zombicide-undead-or-alive','game-of-thrones','star-wars-outer-rim','unfathomable','unmatched','intent-to-kill','carcassonne','munchkin']
  const css=readFileSync(new URL('../dist/themes.css',import.meta.url),'utf8')
- for(const [index,g] of games.entries()){
+ for(const [index,g] of games.filter(g=>g.visual?.style).entries()){
   const id=themeId(g)
   assert.equal(id,expected[index])
   assert.ok(css.includes('[data-theme="'+id+'"]'),id)

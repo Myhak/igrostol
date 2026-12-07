@@ -8,7 +8,7 @@ export function mergeProfiles(db,source,target){
  const from=playerKey(source),to=playerKey(target),name=String(target).trim().replace(/\s+/gu,' ')
  if(!from||!to||source===target)throw Error('Выберите два профиля')
  const rows=[...db.matches,...Object.values(db.drafts),...Object.values(db.trackers),...Object.values(db.sessions)]
- const names=entry=>Array.isArray(entry.players)?entry.players:entry.seats||[]
+ const names=entry=>entry.widgets?.seats||(Array.isArray(entry.players)?entry.players:entry.seats||[])
  if(from!==to&&rows.some(entry=>{
   const keys=names(entry).map(p=>playerKey(p.name))
   return keys.includes(from)&&keys.includes(to)
@@ -147,7 +147,7 @@ export function filterMatches(rows,{game,box,from,to}={}){
  return rows.filter(m=>(!game||m.game===game)&&(!from||m.date>=from)&&(!to||m.date<=to)&&(!box||m.boxes.includes(box)||m.players.some(p=>p.source===box)))
 }
 export function stats(rows){
- const people=new Map(),actors=new Map(),pairs=new Map(),levels=[],byCount=new Map(),months=new Map(),factions=new Map(),streaks=new Map(),first=new Map(),health=new Map()
+ const people=new Map(),actors=new Map(),pairs=new Map(),levels=[],byCount=new Map(),months=new Map(),factions=new Map(),streaks=new Map(),first=new Map(),health=new Map(),actorScores=new Map(),sides=new Map()
  let cooperative=0,cooperativeWins=0
  const names=new Map()
  for(const m of rows)for(const p of m.players)if(!names.has(playerKey(p.name)))names.set(playerKey(p.name),p.name)
@@ -169,13 +169,20 @@ export function stats(rows){
   byCount.set(size,group)
   if(m.date){const month=m.date.slice(0,7);months.set(month,(months.get(month)||0)+1)}
   if(m.faction)factions.set(m.faction,(factions.get(m.faction)||0)+1)
+  if(m.tableSide)sides.set(m.tableSide,(sides.get(m.tableSide)||0)+1)
   const opener=m.players[m.firstPlayer]
   if(opener)add(first,playerKey(opener.name),opener.win,display(opener))
   for(const p of m.players){
    const key=playerKey(p.name),streak=streaks.get(key)||{current:0,best:0}
    add(people,key,p.win,display(p))
    streak.current=p.win?streak.current+1:0;streak.best=Math.max(streak.current,streak.best);streaks.set(key,streak)
-   if(p.actor){add(actors,p.actor,p.win);picks++}
+   if(p.actor){
+    add(actors,p.actor,p.win);picks++
+    if(Number.isFinite(p.total)){
+     const row=actorScores.get(p.actor)||{total:0,played:0}
+     row.total+=p.total;row.played++;actorScores.set(p.actor,row)
+    }
+   }
    if(p.win&&Number.isFinite(p.level))levels.push(p.level)
    if(Number.isFinite(p.health?.hp)){
     const entry=health.get(key)||{name:display(p),games:0,hp:0}
@@ -194,9 +201,10 @@ export function stats(rows){
  }
  const rank=map=>[...map.values()].map(r=>({...r,losses:r.games-r.wins,rate:Math.round(100*r.wins/r.games)})).sort((a,b)=>b.wins-a.wins||b.rate-a.rate||a.name.localeCompare(b.name,'ru'))
  return {count:rows.length,people:rank(people).map(p=>({...p,...streaks.get(playerKey(p.name))})),
-  actors:rank(actors).map(r=>({...r,frequency:Math.round(100*r.games/picks)})),pairs:[...pairs.values()],average:levels.length?total(levels)/levels.length:null,
+  actors:rank(actors).map(r=>({ ...r,frequency:Math.round(100*r.games/picks),
+   ...(actorScores.has(r.name)?{averageScore:actorScores.get(r.name).total/actorScores.get(r.name).played}:{})})),pairs:[...pairs.values()],average:levels.length?total(levels)/levels.length:null,
   byCount:[...byCount.values()].sort((a,b)=>a.size-b.size).map(r=>({...r,rate:Math.round(100*r.wins/r.decisions)})),
-  months:[...months].reverse(),factions:[...factions],first:rank(first),
+  months:[...months].reverse(),factions:[...factions],first:rank(first),sides:[...sides],
   cooperative:cooperative?{games:cooperative,wins:cooperativeWins,rate:Math.round(100*cooperativeWins/cooperative)}:null,
   health:[...health.values()].map(r=>({...r,average:r.hp/r.games}))}
 }

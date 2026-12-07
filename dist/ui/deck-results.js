@@ -2,15 +2,17 @@ import {ctx,e,on,btn,field,check,opt,select,submit,modal,change,confirmAction,re
 import {activeHouses,counterValue,outerSeats} from '../engine/decks.js'
 import {elapsedTime,teamResults} from '../engine/records.js'
 import {deckSession} from './deck-actions.js'
+import {widgetCounter} from '../engine/table-widgets.js'
 
 export const shipFactions=['Люди','Гибриды','Культисты']
 export const teamOutcomes={win:'Победа команды',loss:'Поражение'}
 const options=(values,chosen,hint)=>opt('',hint)+values.map(value=>opt(value,value,value===chosen)).join('')
 function resultForm(g,s){
  const mode=g.resultMode,coop=mode==='cooperative',ship=mode==='factions',houses=mode==='houses',rim=mode==='outer-rim'
- const saved=rim?outerSeats(s):Array.from({length:s.players},()=>({}))
+ const saved=rim?outerSeats(s):s.widgets?.seats||Array.from({length:s.players},()=>({}))
  const names=houses?activeHouses(g,s).map(h=>h.name):[]
- const summary=(g.tableCounters||[]).map(def=>({label:def.name,value:counterValue(s,def)}))
+ const summary=[...(g.tableCounters||[]).map(def=>({label:def.name,value:counterValue(s,def)})),
+  ...(s.widgets?(g.counters||[]).filter(def=>def.scope!=='player').map(def=>({label:def.label,value:widgetCounter(s,def).value})):[])]
  const boxes=s.boxLabels||s.expansions.filter(id=>id!=='base').map(id=>g.expansions.find(x=>x.id===id)?.name||id)
  const duration=elapsedTime(s.timers?.game,Date.now())
  const result=coop?select('Исход команды','outcome',opt('','Выберите исход')+Object.entries(teamOutcomes).map(([key,label])=>opt(key,label)).join(''),'required')+
@@ -20,7 +22,8 @@ function resultForm(g,s){
   const role=coop?check('Выжил','survived'+i,'yes',true):
    houses?select('Дом','actor'+i,options(names,names[i],'Выберите дом'),'required'):
    ship?field('Персонаж или роль','actor'+i)+select('Фракция игрока','side'+i,options(shipFactions,'','Не указана')):
-   rim?field('Персонаж','actor'+i)+field('Корабль','ship'+i)+field('Амбиция','ambition'+i)+field('Слава','fame'+i,p.fame,'number','required min="0" max="'+Math.max(10,s.fameGoal||10)+'"'):''
+   rim?field('Персонаж','actor'+i)+field('Корабль','ship'+i)+field('Амбиция','ambition'+i)+field('Слава','fame'+i,p.fame,'number','required min="0" max="'+Math.max(10,s.fameGoal||10)+'"'):
+   p.actor?field('Роль или персонаж','actor'+i,g.roster.find(row=>row.id===p.actor)?.name||p.actor):''
   const win=coop||ship?'':check('Победитель','win'+i,'yes',rim&&p.fame>=(s.fameGoal||10))
   return `<fieldset class="stack"><legend>Игрок ${i+1}</legend>${field('Имя','name'+i,p.name,'text','required list="names" maxlength="80"')}${role}${win}</fieldset>`
  }).join('')

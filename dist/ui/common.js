@@ -136,6 +136,17 @@ export function draft(key,value){
  ctx.db.drafts[key]=value
  write(ctx.db).catch(err=>notify('Черновик не сохранён. '+err.message))
 }
+export function persistTableInput(bucket,id,next){
+ const previous=ctx.db[bucket][id]
+ if(ctx.busy||next===previous)return Promise.resolve()
+ ctx.db[bucket][id]=next
+ const pending=write(ctx.db)
+ renderKeepingFocus()
+ return pending.catch(err=>{
+  if(ctx.db[bucket][id]===next){ctx.db[bucket][id]=previous;renderKeepingFocus()}
+  throw err
+ })
+}
 export function focusAction(action,key,alternative){
  const buttons=[...(document.querySelectorAll?.('[data-do]:not(:disabled)')||[])]
   .filter(button=>button.getClientRects().length)
@@ -290,13 +301,13 @@ async function updateTimer(kind,action,value){
 }
 function utilityPlayers(){
  const active=ctx.db.trackers[ctx.id]||ctx.db.sessions[ctx.id]
- const draft=ctx.db.drafts[ctx.id+'-match']||ctx.db.drafts[ctx.id+'-start']
+ const draft=ctx.db.drafts[ctx.id+'-match']||ctx.db.drafts[ctx.id+'-start']||ctx.db.drafts[ctx.id+'-table']
  const form=$('#match')||$('#start')
  if(form){
   const inputs=[...form.querySelectorAll('#match .participant input[name^="p"], #start .seat input[name^="n"]')]
   if(inputs.length)return inputs.map(input=>input.value.trim())
  }
- const players=active?.players??draft?.players??ctx.game.players.min
+ const players=active?.widgets?.seats??active?.players??draft?.players??ctx.game.players.min
  return Array.isArray(players)?players.map(p=>p.name.trim()):Array.from({length:players},()=> '')
 }
 const diceHistory=()=> (utilityHistory.get(ctx.id)||[]).map(row=>'<li>'+e(row)+'</li>').join('')

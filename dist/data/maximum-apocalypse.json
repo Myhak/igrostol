@@ -1,0 +1,234 @@
+{
+  "id": "maximum-apocalypse",
+  "name": "Максимум Апокалипсис",
+  "cover": "west",
+  "modules": [
+    "decks"
+  ],
+  "players": {
+    "min": 1,
+    "max": 6
+  },
+  "theme": {
+    "bg": "#11171f",
+    "panel": "#202934",
+    "paper": "#f7f5ed",
+    "text": "#f7f5ed",
+    "muted": "#b8c7d7",
+    "accent": "#9de3cc",
+    "accent-ink": "#10211c",
+    "title-font": "'PT Sans', sans-serif",
+    "body-font": "'PT Sans', sans-serif"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    },
+    {
+      "id": "x1",
+      "name": "Готические ужасы"
+    },
+    {
+      "id": "x2",
+      "name": "Кайдзю"
+    },
+    {
+      "id": "x3",
+      "name": "Юрский период"
+    }
+  ],
+  "decks": [
+    {
+      "id": "events",
+      "name": "Апокалипсис / События",
+      "timing": "Начало хода",
+      "symbol": "layers",
+      "tone": "neutral",
+      "scenario": {
+        "when": "turn-start",
+        "count": 1
+      }
+    },
+    {
+      "id": "monsters",
+      "name": "Монстры",
+      "timing": "Появление угрозы",
+      "symbol": "layers",
+      "tone": "neutral",
+      "scenario": {
+        "when": "threat",
+        "count": 1
+      }
+    },
+    {
+      "id": "scavenge",
+      "name": "Поиски / Добыча",
+      "timing": "Действие поиска",
+      "symbol": "layers",
+      "tone": "neutral",
+      "scenario": {
+        "when": "search",
+        "count": 1
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "events-1",
+      "game": "maximum-apocalypse",
+      "deck": "events",
+      "title": "Короткая гроза",
+      "effect": "Отметьте задержку и решите, продолжать ли путь.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "events-2",
+      "game": "maximum-apocalypse",
+      "deck": "events",
+      "title": "Погасшие фонари",
+      "effect": "Проверьте маршрут до следующей безопасной точки.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "events-3",
+      "game": "maximum-apocalypse",
+      "deck": "events",
+      "title": "Заброшенный блокпост",
+      "effect": "Обсудите, кто первым осмотрит преграду.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "events-4",
+      "game": "maximum-apocalypse",
+      "deck": "events",
+      "title": "Грохот за холмом",
+      "effect": "Сверьтесь со сценарием дополнительной угрозы.",
+      "copies": 1,
+      "expansion": "x2",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "monsters-1",
+      "game": "maximum-apocalypse",
+      "deck": "monsters",
+      "title": "Бродячая угроза",
+      "effect": "Проверьте ближайшую свободную зону появления.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "monsters-2",
+      "game": "maximum-apocalypse",
+      "deck": "monsters",
+      "title": "Силуэт из пыли",
+      "effect": "Отметьте направление новой угрозы.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "monsters-3",
+      "game": "maximum-apocalypse",
+      "deck": "monsters",
+      "title": "Ночной преследователь",
+      "effect": "Уточните, кто прикрывает отход.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "monsters-4",
+      "game": "maximum-apocalypse",
+      "deck": "monsters",
+      "title": "Следы когтей",
+      "effect": "Выберите безопасную позицию перед появлением.",
+      "copies": 1,
+      "expansion": "x3",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "scavenge-1",
+      "game": "maximum-apocalypse",
+      "deck": "scavenge",
+      "title": "Запечатанный ящик",
+      "effect": "Отметьте найденный запас по правилам сценария.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "scavenge-2",
+      "game": "maximum-apocalypse",
+      "deck": "scavenge",
+      "title": "Кладовая под лестницей",
+      "effect": "Проверьте, есть ли место для припасов.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "scavenge-3",
+      "game": "maximum-apocalypse",
+      "deck": "scavenge",
+      "title": "Оставленный фонарь",
+      "effect": "Решите, оставить ли находку на месте.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "scavenge-4",
+      "game": "maximum-apocalypse",
+      "deck": "scavenge",
+      "title": "Письмо на чердаке",
+      "effect": "Отметьте новую зацепку для следующего поиска.",
+      "copies": 1,
+      "expansion": "x1",
+      "type": "event",
+      "sample": true
+    }
+  ],
+  "roster": [],
+  "scores": [],
+  "types": {
+    "event": "Пример"
+  },
+  "sources": [],
+  "counters": [
+    {
+      "id": "day",
+      "label": "День",
+      "min": 1,
+      "initial": 1,
+      "placement": "ledger"
+    },
+    {
+      "id": "hunger",
+      "label": "Голод группы",
+      "min": 0,
+      "initial": 0,
+      "placement": "ledger",
+      "max": 10,
+      "warnAt": 7
+    }
+  ]
+}

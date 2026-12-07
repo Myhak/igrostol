@@ -1,0 +1,233 @@
+{
+  "id": "dungeon-saga-origins",
+  "name": "Dungeon Saga Origins",
+  "cover": "throne",
+  "modules": [
+    "decks"
+  ],
+  "players": {
+    "min": 1,
+    "max": 5
+  },
+  "theme": {
+    "bg": "#11171f",
+    "panel": "#202934",
+    "paper": "#f7f5ed",
+    "text": "#f7f5ed",
+    "muted": "#b8c7d7",
+    "accent": "#9de3cc",
+    "accent-ink": "#10211c",
+    "title-font": "'PT Sans', sans-serif",
+    "body-font": "'PT Sans', sans-serif"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая кампания"
+    },
+    {
+      "id": "x1",
+      "name": "Glimmer of Greed"
+    },
+    {
+      "id": "x2",
+      "name": "Daughters of Doom"
+    },
+    {
+      "id": "x3",
+      "name": "Mirror of Shadows"
+    }
+  ],
+  "decks": [
+    {
+      "id": "overlord",
+      "name": "Карты Властелина",
+      "timing": "Ход Властелина",
+      "symbol": "layers",
+      "tone": "neutral",
+      "scenario": {
+        "when": "turn-end",
+        "count": 1
+      }
+    },
+    {
+      "id": "traps",
+      "name": "Ловушки и события",
+      "timing": "Исследование",
+      "symbol": "layers",
+      "tone": "neutral",
+      "scenario": {
+        "when": "explore",
+        "count": 1
+      }
+    },
+    {
+      "id": "treasure",
+      "name": "Сокровища",
+      "timing": "Обыск сундука",
+      "symbol": "layers",
+      "tone": "neutral",
+      "scenario": {
+        "when": "search",
+        "count": 1
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "overlord-1",
+      "game": "dungeon-saga-origins",
+      "deck": "overlord",
+      "title": "Шаги за дверью",
+      "effect": "Проверьте, какие противники могут действовать в этом раунде.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "overlord-2",
+      "game": "dungeon-saga-origins",
+      "deck": "overlord",
+      "title": "Тень на лестнице",
+      "effect": "Выберите следующую точку для действий Властелина.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "overlord-3",
+      "game": "dungeon-saga-origins",
+      "deck": "overlord",
+      "title": "Короткая передышка",
+      "effect": "Отметьте начало нового хода.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "overlord-4",
+      "game": "dungeon-saga-origins",
+      "deck": "overlord",
+      "title": "Отголосок зеркала",
+      "effect": "Сверьтесь со сценарием зеркального зала.",
+      "copies": 1,
+      "expansion": "x3",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "traps-1",
+      "game": "dungeon-saga-origins",
+      "deck": "traps",
+      "title": "Хрупкая плита",
+      "effect": "Отметьте место ловушки на физическом поле.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "traps-2",
+      "game": "dungeon-saga-origins",
+      "deck": "traps",
+      "title": "Заевший механизм",
+      "effect": "Выберите героя для проверки прохода.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "traps-3",
+      "game": "dungeon-saga-origins",
+      "deck": "traps",
+      "title": "Тревожный скрип",
+      "effect": "Обсудите, продолжать разведку или вернуться.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "traps-4",
+      "game": "dungeon-saga-origins",
+      "deck": "traps",
+      "title": "Заколдованный порог",
+      "effect": "Проверьте особое правило текущего квеста.",
+      "copies": 1,
+      "expansion": "x2",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "treasure-1",
+      "game": "dungeon-saga-origins",
+      "deck": "treasure",
+      "title": "Тяжёлый мешочек",
+      "effect": "Отметьте находку в листе квеста.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "treasure-2",
+      "game": "dungeon-saga-origins",
+      "deck": "treasure",
+      "title": "Потёртая печать",
+      "effect": "Проверьте условия открытия следующего сундука.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "treasure-3",
+      "game": "dungeon-saga-origins",
+      "deck": "treasure",
+      "title": "Набор припасов",
+      "effect": "Решите, кто забирает находку.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "treasure-4",
+      "game": "dungeon-saga-origins",
+      "deck": "treasure",
+      "title": "Осколок блеска",
+      "effect": "Сверьтесь с условием находки из сценария.",
+      "copies": 1,
+      "expansion": "x1",
+      "type": "event",
+      "sample": true
+    }
+  ],
+  "roster": [],
+  "scores": [],
+  "types": {
+    "event": "Пример"
+  },
+  "sources": [],
+  "counters": [
+    {
+      "id": "round",
+      "label": "Раунд квеста",
+      "min": 1,
+      "initial": 1,
+      "placement": "ledger"
+    },
+    {
+      "id": "bossHp",
+      "label": "HP босса",
+      "min": 0,
+      "initial": 10,
+      "placement": "ledger",
+      "max": 20
+    }
+  ]
+}

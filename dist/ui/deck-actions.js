@@ -2,9 +2,13 @@ import {$,ctx,on,btn,ib,e,opt,select,field,submit,modal,change,guard,confirmActi
 import {act,cardFor,counterValue,current,drawSeries,peekKeys,preparePick,restoreExiled,select as selectDeck,setCounter,commitPick,
  activeHouses,availableHouses,setHouses,influenceTracks,influenceOrder,moveInfluence,outerFactions,outerSeats,reputationNames,setOuterSeat} from '../engine/decks.js'
 import {skillCheck} from '../engine/records.js'
+import {syncCardWidgets} from '../engine/table-widgets.js'
 
 export const deckSession=()=>ctx.db.sessions[ctx.id]
-export const saveDeck=(session,message='',keep=false)=>change(db=>db.sessions[ctx.id]=session,null,message,false,keep)
+export const saveDeck=(session,message='',keep=false)=>{
+ const id=ctx.id,next=syncCardWidgets(ctx.game,deckSession(),session)
+ return change(db=>db.sessions[id]=next,null,message,false,keep)
+}
 const counter=id=>ctx.game.tableCounters?.find(def=>def.id===id)
 const destinations={top:'Наверх колоды',bottom:'Под низ колоды',discard:'В сброс'}
 const destinationOptions=chosen=>Object.entries(destinations).map(([key,label])=>opt(key,label,key===chosen)).join('')

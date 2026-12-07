@@ -1,0 +1,190 @@
+{
+  "id": "defenders-of-the-wild",
+  "name": "Защитники Диких Земель",
+  "cover": "castle",
+  "modules": [
+    "decks"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "theme": {
+    "bg": "#11171f",
+    "panel": "#202934",
+    "paper": "#f7f5ed",
+    "text": "#f7f5ed",
+    "muted": "#b8c7d7",
+    "accent": "#9de3cc",
+    "accent-ink": "#10211c",
+    "title-font": "'PT Sans', sans-serif",
+    "body-font": "'PT Sans', sans-serif"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    }
+  ],
+  "decks": [
+    {
+      "id": "machines",
+      "name": "Действия Машин",
+      "timing": "После хода игрока",
+      "symbol": "layers",
+      "tone": "neutral",
+      "scenario": {
+        "when": "turn-end",
+        "count": 1
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "machines-1",
+      "game": "defenders-of-the-wild",
+      "deck": "machines",
+      "title": "Разведка Машин",
+      "effect": "Определите поражённый регион по физическим правилам.",
+      "copies": 3,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "machines-2",
+      "game": "defenders-of-the-wild",
+      "deck": "machines",
+      "title": "Сбор отходов",
+      "effect": "Проверьте, требуется ли добавить отходы.",
+      "copies": 3,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "machines-3",
+      "game": "defenders-of-the-wild",
+      "deck": "machines",
+      "title": "Подход подкрепления",
+      "effect": "Отметьте регион для следующей активации.",
+      "copies": 3,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "machines-4",
+      "game": "defenders-of-the-wild",
+      "deck": "machines",
+      "title": "Гул фабрики",
+      "effect": "Сверьте фабрики с состоянием игрового поля.",
+      "copies": 2,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "machines-5",
+      "game": "defenders-of-the-wild",
+      "deck": "machines",
+      "title": "Смена маршрута",
+      "effect": "Выберите следующий маршрут Машин по своей карте.",
+      "copies": 2,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    }
+  ],
+  "roster": [
+    {
+      "id": "order-1",
+      "name": "Скарвен · Skarwen",
+      "faction": "Орден",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "order-2",
+      "name": "Буррен · Burren",
+      "faction": "Орден",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "council-1",
+      "name": "Тексулия · Thexulia",
+      "faction": "Совет",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "council-2",
+      "name": "Незтор · Neztor",
+      "faction": "Совет",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "sect-1",
+      "name": "Гуспер · Guszper",
+      "faction": "Культ",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "sect-2",
+      "name": "Урзай · Urzai",
+      "faction": "Культ",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "coven-1",
+      "name": "Айлица · Aylitza",
+      "faction": "Ковен",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "coven-2",
+      "name": "Зиринн · Zyrinn",
+      "faction": "Ковен",
+      "source": "Базовая игра"
+    }
+  ],
+  "scores": [],
+  "types": {
+    "event": "Пример"
+  },
+  "sources": [
+    "https://outlandishgames.com/"
+  ],
+  "draft": {
+    "label": "Случайный драфт фракций",
+    "unique": true,
+    "uniqueBy": "faction",
+    "allowRerollOne": true
+  },
+  "counters": [
+    {
+      "id": "factories",
+      "label": "Фабрики",
+      "min": 0,
+      "initial": 0,
+      "placement": "ledger",
+      "max": 6,
+      "warnAt": 5
+    },
+    {
+      "id": "pollution",
+      "label": "Отходы",
+      "min": 0,
+      "initial": 0,
+      "placement": "ledger",
+      "max": 7,
+      "warnAt": 6
+    },
+    {
+      "id": "camps",
+      "label": "Лагеря",
+      "min": 0,
+      "initial": 0,
+      "placement": "ledger",
+      "max": 24
+    }
+  ]
+}

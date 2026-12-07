@@ -1,0 +1,316 @@
+{
+  "id": "hogwarts-battle",
+  "name": "Гарри Поттер: Битва за Хогвартс",
+  "cover": "storm",
+  "modules": [
+    "decks"
+  ],
+  "players": {
+    "min": 2,
+    "max": 4
+  },
+  "theme": {
+    "bg": "#11171f",
+    "panel": "#202934",
+    "paper": "#f7f5ed",
+    "text": "#f7f5ed",
+    "muted": "#b8c7d7",
+    "accent": "#9de3cc",
+    "accent-ink": "#10211c",
+    "title-font": "'PT Sans', sans-serif",
+    "body-font": "'PT Sans', sans-serif"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    },
+    {
+      "id": "y1",
+      "name": "Год 1"
+    },
+    {
+      "id": "y2",
+      "name": "Год 2"
+    },
+    {
+      "id": "y3",
+      "name": "Год 3"
+    },
+    {
+      "id": "y4",
+      "name": "Год 4"
+    },
+    {
+      "id": "y5",
+      "name": "Год 5"
+    },
+    {
+      "id": "y6",
+      "name": "Год 6"
+    },
+    {
+      "id": "y7",
+      "name": "Год 7"
+    },
+    {
+      "id": "x1",
+      "name": "Чудовищная книга чудовищ"
+    },
+    {
+      "id": "x2",
+      "name": "Чары и зелья"
+    }
+  ],
+  "decks": [
+    {
+      "id": "dark-arts",
+      "name": "Тёмные искусства",
+      "timing": "Начало хода",
+      "symbol": "layers",
+      "tone": "neutral",
+      "scenario": {
+        "when": "turn-start",
+        "count": 1
+      }
+    },
+    {
+      "id": "villains",
+      "name": "Злодеи",
+      "timing": "Пополнение рынка злодеев",
+      "symbol": "layers",
+      "tone": "neutral",
+      "scenario": {
+        "when": "refill",
+        "count": 1
+      }
+    },
+    {
+      "id": "locations",
+      "name": "Локации",
+      "timing": "Смена локации",
+      "symbol": "layers",
+      "tone": "neutral",
+      "scenario": {
+        "when": "location",
+        "count": 1
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "dark-arts-1",
+      "game": "hogwarts-battle",
+      "deck": "dark-arts",
+      "title": "Тревожный звон",
+      "effect": "Проверьте личные ресурсы активного игрока.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "dark-arts-2",
+      "game": "hogwarts-battle",
+      "deck": "dark-arts",
+      "title": "Шорох в коридоре",
+      "effect": "Отметьте следующую угрозу по сценарию.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "dark-arts-3",
+      "game": "hogwarts-battle",
+      "deck": "dark-arts",
+      "title": "Затишье перед уроком",
+      "effect": "Подготовьтесь к следующему событию.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "dark-arts-4",
+      "game": "hogwarts-battle",
+      "deck": "dark-arts",
+      "title": "Сбой заклинания",
+      "effect": "Уточните действие сценария после смены года.",
+      "copies": 1,
+      "expansion": "y3",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "dark-arts-5",
+      "game": "hogwarts-battle",
+      "deck": "dark-arts",
+      "title": "Туман над замком",
+      "effect": "Проверьте текущую локацию и доступные действия.",
+      "copies": 1,
+      "expansion": "y6",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "villains-1",
+      "game": "hogwarts-battle",
+      "deck": "villains",
+      "title": "Незваный гость",
+      "effect": "Отметьте появление учебного противника.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "villains-2",
+      "game": "hogwarts-battle",
+      "deck": "villains",
+      "title": "Ночной дозор",
+      "effect": "Проверьте, какие зоны доступны противнику.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "villains-3",
+      "game": "hogwarts-battle",
+      "deck": "villains",
+      "title": "Закрытый проход",
+      "effect": "Запишите, кому потребуется помощь.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "villains-4",
+      "game": "hogwarts-battle",
+      "deck": "villains",
+      "title": "Подкрепление в зале",
+      "effect": "После розыгрыша сверьтесь с правилами выбранного года.",
+      "copies": 1,
+      "expansion": "y4",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "locations-1",
+      "game": "hogwarts-battle",
+      "deck": "locations",
+      "title": "Зал собраний",
+      "effect": "Начните отсчёт контроля этой локации.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "controlLimit": 4
+    },
+    {
+      "id": "locations-2",
+      "game": "hogwarts-battle",
+      "deck": "locations",
+      "title": "Закрытый двор",
+      "effect": "Проверьте жетоны контроля при входе.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "controlLimit": 5
+    },
+    {
+      "id": "locations-3",
+      "game": "hogwarts-battle",
+      "deck": "locations",
+      "title": "Крытая галерея",
+      "effect": "Отметьте начало новой локации.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "controlLimit": 6
+    },
+    {
+      "id": "locations-4",
+      "game": "hogwarts-battle",
+      "deck": "locations",
+      "title": "Северная башня",
+      "effect": "Сверьте лимит контроля с выбранным годом.",
+      "copies": 1,
+      "expansion": "y7",
+      "type": "event",
+      "sample": true,
+      "controlLimit": 7
+    }
+  ],
+  "roster": [
+    {
+      "id": "harry",
+      "name": "Гарри",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "ron",
+      "name": "Рон",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "hermione",
+      "name": "Гермиона",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "neville",
+      "name": "Невилл",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "luna",
+      "name": "Полумна",
+      "source": "Чудовищная книга чудовищ",
+      "expansion": "x1"
+    },
+    {
+      "id": "ginny",
+      "name": "Джинни",
+      "source": "Чары и зелья",
+      "expansion": "x2"
+    }
+  ],
+  "scores": [],
+  "types": {
+    "event": "Пример"
+  },
+  "sources": [],
+  "progression": {
+    "label": "Год обучения",
+    "expansions": [
+      "y1",
+      "y2",
+      "y3",
+      "y4",
+      "y5",
+      "y6",
+      "y7"
+    ]
+  },
+  "counters": [
+    {
+      "id": "control",
+      "label": "Метки контроля локации",
+      "min": 0,
+      "initial": 0,
+      "placement": "ledger",
+      "max": 8,
+      "warnAt": 5,
+      "cardLimit": {
+        "deck": "locations",
+        "field": "controlLimit",
+        "reset": true
+      }
+    }
+  ]
+}

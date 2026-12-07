@@ -10,6 +10,19 @@ const optionalText=value=>value==null||typeof value==='string'
 const optionalCount=value=>value==null||nonnegative(value)
 const validHealth=h=>h==null||object(h)&&optionalCount(h.hp)&&optionalCount(h.deck)&&optionalCount(h.tokens)&&
  Array.isArray(h.sidekicks)&&h.sidekicks.every(s=>typeof s.name==='string'&&optionalCount(s.hp))
+const intValues=values=>object(values)&&Object.values(values).every(Number.isSafeInteger)
+const validSeats=s=>Array.isArray(s)&&s.every(p=>object(p)&&typeof p.name==='string'&&typeof p.actor==='string'&&
+ /^#[\da-f]{6}$/i.test(p.color)&&typeof p.bot==='boolean'&&intValues(p.counters)&&Array.isArray(p.scores)&&p.scores.every(Number.isSafeInteger))
+function validWidgets(w){
+ if(!object(w)||!validSeats(w.seats)||!intValues(w.counters)||!object(w.rules)||!object(w.fields))return false
+ if(!Object.values(w.rules).every(value=>typeof value==='string')||!Object.values(w.fields).every(value=>typeof value==='string'||Number.isSafeInteger(value)))return false
+ if(w.phase&&(!nonnegative(w.phase.round)||!nonnegative(w.phase.step)||typeof w.phase.done!=='boolean'))return false
+ if(w.auction&&(!nonnegative(w.auction.round)||!strings(w.auction.order)||!object(w.auction.bids)||
+  !Object.values(w.auction.bids).every(b=>nonnegative(b.seat)&&b.seat<w.seats.length&&nonnegative(b.value))))return false
+ if(w.roles&&(!strings(w.roles.assignments)||w.roles.assignments.length!==w.seats.filter(seat=>!seat.bot).length||!Array.isArray(w.roles.revealed)||
+  !w.roles.revealed.every(index=>nonnegative(index)&&index<w.seats.length)||!nonnegative(w.roles.next)||w.roles.next>w.seats.length))return false
+ return true
+}
 export function verify(db){
  require(db?.version===3&&Array.isArray(db.games)&&db.games.length,'формат базы')
  const r=inspect(db.games)
@@ -27,9 +40,15 @@ export function verify(db){
    (m.summary==null||Array.isArray(m.summary)&&m.summary.every(r=>typeof r.label==='string'&&Number.isFinite(r.value)))&&
    (m.outcome==null||['win','loss'].includes(m.outcome))&&[m.faction,m.mission,m.teamWinner].every(optionalText)&&optionalCount(m.tiles)&&
    (m.adventure==null||object(m.adventure)&&typeof m.adventure.villain==='string'&&strings(m.adventure.minions))&&
+   optionalText(m.tableSide)&&(m.tableFields==null||Array.isArray(m.tableFields)&&m.tableFields.every(f=>object(f)&&typeof f.id==='string'&&typeof f.label==='string'&&(typeof f.value==='string'||Number.isSafeInteger(f.value))))&&
    m.players.every(p=>validHealth(p.health)&&optionalCount(p.fame)&&(p.survived==null||typeof p.survived==='boolean')),'итоги матча')
  }
  for(const [id,t] of Object.entries(db.trackers)){
+  if(t.kind==='widgets'){
+   require(t.game===id&&Number.isInteger(t.players)&&strings(t.boxes)&&strings(t.expansions)&&validTimers(t.timers)&&validWidgets(t.widgets)&&
+    Array.isArray(t.history)&&t.history.every(x=>x.beforeTable?.field==='widgets'&&validWidgets(x.beforeTable.value)),'игровой стол')
+   continue
+  }
   require(Array.isArray(t.battles)&&strings(t.boxes)&&Array.isArray(t.players)&&t.players.every(p=>typeof p.name==='string'&&Number.isFinite(p.level)&&Number.isFinite(p.bonus))&&validTimers(t.timers),'счёт')
   if(t.dungeon)verifySession(id,t.dungeon)
  }
@@ -40,6 +59,7 @@ export function verify(db){
 function verifySession(id,s){
   require(s.game===id&&Array.isArray(s.decks)&&current(s)&&Array.isArray(s.history)&&Array.isArray(s.copies)&&Array.isArray(s.cards)&&Number.isInteger(s.players)&&strings(s.expansions),'текущая партия')
   require(s.decks.every(d=>Array.isArray(d.pile)&&Array.isArray(d.discard)&&(d.exiled==null||Array.isArray(d.exiled))&&Number.isInteger(d.scenario?.count))&&validTimers(s.timers),'колоды партии')
+  require(s.widgets==null||validWidgets(s.widgets),'виджеты партии')
   require((s.houses==null||strings(s.houses))&&(s.boxLabels==null||strings(s.boxLabels))&&
    (s.seats==null||Array.isArray(s.seats)&&s.seats.every(p=>typeof p.name==='string'&&/^#[\da-f]{6}$/i.test(p.color)&&nonnegative(p.fame))), 'участники партии')
   const hasDeck=id=>s.decks.some(d=>d.id===id)
@@ -56,10 +76,10 @@ function verifySession(id,s){
   const sheet=value=>Array.isArray(value.cards)&&Number.isInteger(value.index)&&value.index>=0&&value.index<value.cards.length&&
    value.cards.every(c=>hasDeck(c.deck)&&Number.isInteger(c.key)&&cardFor(s,c.key)&&(c.choice==null||cardFor(s,c.key).choices?.[c.choice]))
   require(!s.roundSheet||sheet(s.roundSheet),'лист раунда')
-  require(s.history.every(x=>hasDeck(x.deck)&&(!x.previousSelected||hasDeck(x.previousSelected))&&Array.isArray(x.events)&&x.events.every(e=>e&&(!e.deck||hasDeck(e.deck))&&eventData(e))&&
+  require(s.history.every(x=>hasDeck(x.deck)&&(!x.previousSelected||hasDeck(x.previousSelected))&&(!x.beforeWidgets||validWidgets(x.beforeWidgets))&&Array.isArray(x.events)&&x.events.every(e=>e&&(!e.deck||hasDeck(e.deck))&&eventData(e))&&
    (x.beforeRound?Array.isArray(x.beforeRound.decks)&&x.beforeRound.decks.every(d=>hasDeck(d.deck)&&piles(d.before))&&
     (!x.beforeRound.roundSheet||sheet(x.beforeRound.roundSheet)):
-    x.beforeTable?['counterValues','danger','influence','seats','houses'].includes(x.beforeTable.field):
+    x.beforeTable?(x.beforeTable.field==='widgets'?validWidgets(x.beforeTable.value):['counterValues','danger','influence','seats','houses'].includes(x.beforeTable.field)):
      x.beforeSheet?sheet(x.beforeSheet.sheet):piles(x.before))),'история действий')
   const keys=s.decks.flatMap(d=>[...d.pile,...d.discard,...(d.exiled||[]),...(d.open==null?[]:[d.open])])
   require(keys.length===s.copies.length&&new Set(keys).size===keys.length&&keys.every(k=>Number.isInteger(k)&&cardFor(s,k)),'копии карт')

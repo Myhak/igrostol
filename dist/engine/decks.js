@@ -1,4 +1,4 @@
-import {setupRules,limit,validPick} from './config.js'
+import {setupRules,limit,validPick,normalizeCard} from './config.js'
 // Pure session transitions. A physical copy has its own integer key.
 // The last array element is the top of the stack.
 const check = (ok, message) => { if (!ok) throw new Error(message) }
@@ -37,7 +37,8 @@ export function createSession(game, options = {}, random) {
   for (const def of rules.decks.filter(d => active.includes(d.id))) {
     check(!decks.some(d => d.id === def.id), 'Повтор колоды')
     const pile = []
-    for (const card of game.cards.filter(c => c.game === game.id && c.deck === def.id && enabled.has(c.expansion))) {
+    for (const source of game.cards.filter(c => c.game === game.id && c.deck === def.id && enabled.has(c.expansion))) {
+      const card=normalizeCard(source)
       check(Number.isSafeInteger(card.count) && card.count >= 0, 'Некорректное число копий')
       check(!cards.some(c => c.id === card.id), 'Повтор карты')
       const index = cards.push(structuredClone(card)) - 1
@@ -290,6 +291,7 @@ export function commitPick(s,plan,key,reset){
 export function undo(s) {
   const last = s.history.at(-1)
   if (!last) return s
+  if(last.beforeWidgets)s={...s,widgets:last.beforeWidgets}
   if(last.beforeTable){
     const {field,value}=last.beforeTable
     const restored={...s,selected:last.deck,history:s.history.slice(0,-1)}

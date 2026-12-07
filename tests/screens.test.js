@@ -4,6 +4,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createSession,act,current,cardFor} from '../dist/engine/decks.js'
+import {initialWidgets,makeWidgetSession} from '../dist/engine/table-widgets.js'
+import {hasTableWidgets} from '../dist/engine/widget-config.js'
 const stub=()=>({innerHTML:'',addEventListener(){},removeAttribute(){},setAttribute(){},style:{setProperty(){}},contains(){return false},append(){},showModal(){this.open=true},close(){this.open=false}})
 const nodes=Object.fromEntries(['#table','.bar','dialog','#warning','#toast'].map(n=>[n,stub()]))
 globalThis.document={...stub(),body:stub(),documentElement:stub(),querySelector:q=>nodes[q]||null}
@@ -18,15 +20,34 @@ function render(hash){
  const text=table.innerHTML
  assert.ok(!text.includes('undefined'),hash);return text
 }
-test('Главная выводит девять обложек и фильтрует три режима',()=>{
- assert.equal(render('').match(/class="cover(?: |")/g).length,9)
- for(const [m,n] of [['decks',5],['match-log',3],['score-tracker',1]]){
-  ctx.actions.filter(m);assert.equal(table.innerHTML.match(/class="cover(?: |")/g).length,n)
+test('Главная выводит каталог и фильтрует три режима',()=>{
+ assert.equal(ctx.games.length,21)
+ assert.equal(render('').match(/class="cover(?: |")/g).length,ctx.games.length)
+ for(const m of ['decks','match-log','score-tracker']){
+  ctx.actions.filter(m);assert.equal(table.innerHTML.match(/class="cover(?: |")/g).length,ctx.games.filter(g=>g.modules.includes(m)).length)
  }
  ctx.actions.filter('all')
 })
-test('Открываются все девять игр, редакторы, настройки, журнал и статистика',()=>{
+
+test('Двенадцать новых игр открывают настройку и действующий стол с виджетами',()=>{
+ const added=ctx.games.filter(hasTableWidgets)
+ assert.equal(added.length,12)
+ for(const g of added){
+  const setup=render('game/'+g.id),decks=g.modules.includes('decks')
+  assert.ok(setup.includes(decks?'id="deck-setup"':'id="widget-setup"'),g.id)
+  const count=g.players.min,rows=Array.from({length:count},(_,i)=>({name:'Игрок '+(i+1),actor:g.roster[i]?.id||''}))
+  if(decks)ctx.db.sessions[g.id]={...act(createSession(g),{type:'draw'}),widgets:initialWidgets(g,rows)}
+  else ctx.db.trackers[g.id]=makeWidgetSession(g,rows)
+  const playing=render('game/'+g.id)
+  assert.match(playing,/class="panel stack widget-panel"/)
+  assert.match(render('journal/'+g.id),/Журнал/)
+  assert.match(render('stats/'+g.id),/Статистика/)
+  delete ctx.db.sessions[g.id];delete ctx.db.trackers[g.id]
+ }
+})
+test('Открываются прежние девять игр, редакторы, настройки, журнал и статистика',()=>{
  for(const g of ctx.games){
+  if(!g.visual?.style)continue
   const fresh=render('game/'+g.id)
   if(g.visual.deckLayout)assert.match(fresh,/class="deck-table"/)
   else if(g.visual.matchLayout)assert.ok(fresh.includes('class="record-match '+g.visual.matchLayout+'-match stack"'))
@@ -90,7 +111,7 @@ test('Настройка новой партии отражает сохранё
 })
 
 test('Главный экран и основные команды берут тематические подписи из игры',()=>{
- for(const g of ctx.games){
+ for(const g of ctx.games.filter(g=>g.visual?.style)){
   if(g.modules.includes('decks')){
    const session=createSession(g)
    ctx.db.sessions[g.id]=act(session,{type:'draw'})

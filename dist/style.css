@@ -273,6 +273,21 @@ dialog .modal-body{grid-template-columns:minmax(0,1fr)}
 .photo-import-row{display:grid;grid-template-columns:62px minmax(0,1fr);gap:12px;align-items:center}
 .photo-import-row img{width:62px;height:66px;object-fit:contain}
 .match-note{white-space:pre-wrap;overflow-wrap:anywhere}
+.widget-panel,.widget-player,.widget-seat{min-width:0}
+.layout>.decks.deck-table__ledger{grid-area:decks}
+.widget-grid,[data-widget-seats]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.widget-seat{margin:0;border:1px solid var(--edge);padding:12px}
+.widget-counter{display:grid;gap:5px;padding:9px;border:1px solid var(--edge);align-content:start;overflow-wrap:anywhere}
+.widget-counter[data-alert="true"]{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
+.widget-counter[data-danger="true"],.widget-player[data-eliminated="true"]{border-color:var(--danger)}
+.widget-counter output,.widget-buttons output{font-weight:700;font-variant-numeric:tabular-nums}
+.widget-buttons button,[data-widget-seats] button,.widget-panel :is(button,input,select){min-height:48px}
+.widget-buttons button{min-width:48px}
+.phase-list{display:grid;gap:6px;margin:0;padding-inline-start:24px}
+.phase-list [aria-current="step"]{font-weight:700;color:var(--accent)}
+.auction-row{display:grid;align-items:end;grid-template-columns:minmax(90px,1fr) minmax(140px,1fr) auto;gap:8px;border-bottom:1px solid var(--edge);padding-block:6px}
+.auction-row strong,.auction-row small{align-self:center}
+@media(max-width:560px){.auction-row{grid-template-columns:minmax(0,1fr) auto}.auction-row strong{grid-column:1/-1}}
 .modal-body :is(button,input[type=file],select){min-height:48px}
 .modal-body button{min-width:48px}
 .modal-body label.check,.match-variants label.check{min-height:48px}

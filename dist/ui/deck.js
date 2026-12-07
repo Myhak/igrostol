@@ -6,6 +6,9 @@ import {collectionFor} from '../storage/index.js'
 import {withSpawnLevels} from '../data/upgrades.js'
 import {ctx,$,table,dialog,change,modal,confirmAction,guard,notify,on,btn,ib,e,i,players,photo,art,thumbnail,heading,banner,extras,field,check,submit,siteMenuButton,select as dropdown,opt,namesList,takeDraftTimers} from './common.js'
 import {deckSession as session,saveDeck as save,deckFeatures,exileHistory} from './deck-actions.js'
+import {hasTableWidgets} from '../engine/widget-config.js'
+import {widgetExpansions,readWidgetBoxes,deckWidgetSetup,syncWidgetSetup,newDeckWidgets,widgetPanels} from './table-widgets.js'
+import {progressionBoxes} from '../engine/table-widgets.js'
 import './deck-results.js'
 const desc=d=>d.timing||({'turn-end':'Конец хода','round-end':'Конец раунда'}[d.scenario?.when]||d.scenario?.when)
 const kind=c=>ctx.game.types[c.type]||c.type
@@ -38,7 +41,8 @@ export function setupDeck(g){
 function setupDeckForm(g){
  const s=session(),catalog=new Map((ctx.defaults?.find(x=>x.id===g.id)?.cards||[]).map(c=>[c.id,c]))
  const mine=g.cards.some(c=>!c.sample&&!isPhysical(c)&&(!catalog.has(c.id)||c.photo||c.effectText!==catalog.get(c.id).effectText))
- const ex=collectionFor(ctx.db,g)??s?.expansions?.filter(x=>x!=='base')??[]
+ const chosen=collectionFor(ctx.db,g)??s?.expansions?.filter(x=>x!=='base')??[]
+ const ex=[...new Set([...chosen,...progressionBoxes(g,g.progression?.expansions.findLast(id=>chosen.includes(id)))])]
  const n=Math.min(limit(g,ex),s?.players||Math.max(g.players.min,Math.min(4,g.players.max)))
  const rules=setupRules(g,n,ex,s?.setupOptions)
  const priorDecks=s?.availableDecks??s?.decks.map(d=>d.id)??[]
@@ -46,7 +50,8 @@ function setupDeckForm(g){
  const hint=physicalHint(g,ex,active,!mine)
  return ` <form id="deck-setup" class="panel stack"><h2>Новая партия</h2>
  ${field('Количество игроков','players',n,'number','required min="'+g.players.min+'" max="'+limit(g,ex)+'"')}
- ${extras(g,ex)}
+ ${g.progression?widgetExpansions(g,ex):extras(g,ex)}
+ ${deckWidgetSetup(g,n,ex,s?.widgets)}
  ${(g.tableCounters||[]).filter(c=>c.setup).map(c=>field(c.name,'counter-'+c.id,c.start,'number',`required min="${c.min}" max="${c.max}"`)).join('')}
  ${g.tableCounters?.some(c=>c.id==='spawn-zones')?check('Повышать счётчик после «Новый раунд»','autoRound','yes',s?.autoRound!==false):''}
  ${g.resultMode==='outer-rim'?namesList()+dropdown('Цель славы','fameGoal',[8,10,12].map(goal=>opt(goal,goal,goal===(s?.fameGoal||10))).join(''))+
@@ -65,7 +70,7 @@ function setupSeats(s,count){
 }
 const setupSelections=new WeakMap()
 function readSetup(form){
- const fd=new FormData(form),g=ctx.game,expansions=fd.getAll('extras'),players=Number(fd.get('players'))
+ const fd=new FormData(form),g=ctx.game,expansions=readWidgetBoxes(g,fd),players=Number(fd.get('players'))
  const preferences=setupSelections.get(form)||{options:new Map(),active:new Map()}
  for(const input of form.querySelectorAll('[name=options]:not(:disabled),[name=active]'))
   preferences[input.name].set(input.value,input.checked)
@@ -83,8 +88,9 @@ document.addEventListener('input',ev=>{
  const {rules,expansions,active,cards,samples}=readSetup(form),g=ctx.game
  form.elements.players.max=limit(g,expansions)
  if(ev.target.name==='players')form.querySelectorAll('#outer-seats .seat').forEach((row,i)=>row.hidden=i>=Number(form.elements.players.value))
- if(['extras','players'].includes(ev.target.name))$('#conditions').innerHTML=optionFields(rules)
- if(['extras','players','options'].includes(ev.target.name))$('#active-decks').innerHTML=deckFields(rules,active)
+ if(['extras','players','widget-level'].includes(ev.target.name))$('#conditions').innerHTML=optionFields(rules)
+ if(['extras','players','options','widget-level'].includes(ev.target.name))$('#active-decks').innerHTML=deckFields(rules,active)
+ if(hasTableWidgets(g))syncWidgetSetup(g,form,Number(form.elements.players.value),expansions)
  const hint=physicalHint(g,expansions,active,samples)
  $('#physical').hidden=!hint
  $('#physical-hint').innerHTML=hint
@@ -95,12 +101,13 @@ document.addEventListener('submit',guard(ev=>{
  ev.preventDefault()
  const {rules,expansions,players,active,cards,counterValues,fameGoal,seats,autoRound}=readSetup(ev.target),g=ctx.game
  const s=createSession({...g,cards},{players,expansions,active,setupOptions:rules.enabled,counterValues,fameGoal,seats})
+ const widgets=newDeckWidgets(g,ev.target,players,expansions)
  s.decks=s.decks.filter(d=>d.pile.length)
  if(!s.decks.length)throw Error('В выбранных колодах нет карт. Включите примеры или добавьте свои карты.')
  s.selected=s.decks[0].id
  const start=()=>change(db=>{
   const timers=takeDraftTimers(db,g.id)
-  db.sessions[g.id]={...s,boxLabels:g.expansions.filter(box=>expansions.includes(box.id)).map(box=>box.name),...(g.dangerTrack?{autoRound}:{}),...(timers?{timers}:{})}
+  db.sessions[g.id]={...s,boxLabels:g.expansions.filter(box=>expansions.includes(box.id)).map(box=>box.name),...(g.dangerTrack?{autoRound}:{}),...(timers?{timers}:{}),...(widgets?{widgets}:{})}
  },null,'Колоды перемешаны')
  return session()?confirmAction('Начать заново?','Текущая партия и история отмены будут удалены.','Начать',start):start()
 }))
@@ -146,14 +153,15 @@ export function deckScreen(g){
  const logLabel=themeCopy(g,'log','Последние карты')
  const blankLog=themeCopy(g,'emptyLog','Здесь появятся сброшенные карты.')
  const n=d.scenario?.count||1
- return heading(g,'',btn('count',players(s.players),'users')+ib('deckMenu','more','Параметры партии'))+`
+ return heading(g,s.widgets?players(s.players):'',(s.widgets?'':btn('count',players(s.players),'users'))+ib('deckMenu','more','Параметры партии'))+`
  <div class="layout"><section class="play"><div aria-live="polite">${face(d,c,draws,effect)}</div>
  ${sheet?roundNavigation(s):`<div class="actions">${btn(c?'next':'draw',c?nextLabel:drawLabel,'draw','primary','','data-focus="primaryCard" '+(c?'title="Сбросить карту и открыть следующую"':''))}${btn('discard','Только сбросить','discard','secondary','',c?'':'disabled')}${btn('undo','Отменить','undo','secondary','',s.history.length?'':'disabled')}</div>`}</section>
- <section class="panel decks bg-tracker"><div class="panel-head"><h2>${i('layers')}${e(themeCopy(g,'decks','Колоды'))}</h2>${ib('mix','shuffle','Перемешать')}</div>
+ <section class="panel decks bg-tracker${s.widgets?' deck-table__ledger':''}"><div class="panel-head"><h2>${i('layers')}${e(themeCopy(g,'decks','Колоды'))}</h2>${ib('mix','shuffle','Перемешать')}</div>
  ${roundButton(g,s)}${deckFeatures(g,s)}
  <div class="deck-list">${s.decks.map(x=>`<button class="deck" data-do="switch" data-k="${e(x.id)}" aria-pressed="${x.id===d.id}"><span class="back ${e(x.tone)}"><span>${i(x.symbol,30)}</span></span><span class="deck-info"><strong>${e(x.name)}</strong><span class="counts"><span>Колода <b class="bg-tracker__value">${x.pile.length}</b></span><em></em><span>Сброс <b class="bg-tracker__value">${x.discard.length}</b></span></span></span><span class="radio"></span></button>`).join('')}</div>
- <div class="timing">${i('info',17)}${e(desc(d))} · ${n===1?'1 карта':'Карта '+(draws?(draws-1)%n+1:0)+' из '+e(n)}</div></section>
- <section class="panel recent bg-log"><div class="panel-head"><h2 class="bg-log__title">${i('history')}${e(logLabel)}</h2>${btn('visits','Все','','link')}</div>${recent.map(({v,k})=>row(v,k)).join('')||'<p class="muted">'+e(blankLog)+'</p>'}</section></div>`
+ <div class="timing">${i('info',17)}${e(desc(d))} · ${n===1?'1 карта':'Карта '+(draws?(draws-1)%n+1:0)+' из '+e(n)}</div>${widgetPanels(g,s,'ledger')}</section>
+ <section class="panel recent bg-log"><div class="panel-head"><h2 class="bg-log__title">${i('history')}${e(logLabel)}</h2>${btn('visits','Все','','link')}</div>${recent.map(({v,k})=>row(v,k)).join('')||'<p class="muted">'+e(blankLog)+'</p>'}</section></div>
+ <div class="stack">${widgetPanels(g,s)}</div>`
 }
 function move(type,index){
  const s=session()

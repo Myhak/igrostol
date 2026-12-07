@@ -1,8 +1,14 @@
+import {validateWidgets} from './widget-config.js'
 export const modules={'decks':'Колоды','match-log':'Журнал','score-tracker':'Счёт'}
 const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x)
 const str=x=>typeof x==='string'&&!!x.trim()
 const id=x=>str(x)&&/^[\w.-]+$/.test(x)&&!['__proto__','prototype','constructor'].includes(x)
 const list=x=>Array.isArray(x)?x:[]
+export function normalizeCard(card){
+ if(!obj(card)||!['title','effect','copies'].some(key=>Object.hasOwn(card,key)))return card
+ const {title,effect,copies,...rest}=card
+ return {...rest,name:rest.name??title,effectText:rest.effectText??effect,count:rest.count??copies}
+}
 const whole=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max
 const textList=x=>Array.isArray(x)&&x.every(str)
 const resultModes=['cooperative','factions','houses','outer-rim']
@@ -15,6 +21,7 @@ export function matchesExtraSearch(name,group,query){
 export function removeCatalogDeck(game,id){
  game.decks=(game.decks||[]).filter(d=>d.id!==id)
  game.cards=(game.cards||[]).filter(c=>c.deck!==id)
+ for(const counter of game.counters||[])if(counter.cardLimit?.deck===id)delete counter.cardLimit
  const example=game.example
  if(example){
   example.actions=(example.actions||[]).filter(a=>a.deck!==id)
@@ -29,6 +36,11 @@ export function removeCatalogExpansion(game,id){
  game.expansions=game.expansions.filter(box=>box.id!==id)
  game.setupOptions=(game.setupOptions||[]).filter(o=>!removed.has(o.id))
  game.cards=(game.cards||[]).filter(card=>card.expansion!==id)
+ if(game.roster)game.roster=game.roster.filter(r=>r.expansion!==id)
+ if(game.progression){
+  game.progression.expansions=game.progression.expansions.filter(key=>key!==id)
+  if(!game.progression.expansions.length)delete game.progression
+ }
  if(game.expansionScores)delete game.expansionScores[id]
  const example=game.example
  if(example?.expansions)example.expansions=example.expansions.filter(box=>box!==id)
@@ -111,10 +123,10 @@ export function validate(raw){
  g.modules=[...new Set(list(raw.modules).filter(x=>Object.hasOwn(modules,x)))]
  if(!g.modules.length||g.modules.length!==list(raw.modules).length)errors.push('Проверьте список модулей')
  if(!Number.isInteger(g.players?.min)||g.players.min<1||!Number.isInteger(g.players?.max)||g.players.max<g.players.min||g.players.max>100){errors.push('Неверные границы числа игроков');g.players={min:1,max:6}}
- function unique(key,label,check){
+ function unique(key,label,check,normalize=value=>value){
   const seen=new Set()
   if(raw[key]!=null&&!Array.isArray(raw[key]))errors.push(label+' · нужен массив')
-  return list(raw[key]).filter((item,j)=>{
+  return list(raw[key]).map(normalize).filter((item,j)=>{
    const prefix=label+' '+(item?.name||j+1)+' · '
    if(!id(item?.id)||!str(item?.name)){errors.push(prefix+'нужны id и название');return false}
    if(seen.has(item.id)){errors.push(prefix+'повтор id '+item.id);return false}
@@ -159,17 +171,21 @@ export function validate(raw){
   if(!str(c.type))problems.push('укажите тип')
   if(c.physicalNumber!=null&&!whole(c.physicalNumber,1,100000))problems.push('неверный номер физической карты')
   if(c.sample!=null&&typeof c.sample!=='boolean')problems.push('неверная отметка карты-примера')
+  if(c.controlLimit!=null&&!whole(c.controlLimit,1,1000))problems.push('неверный лимит меток контроля')
   if(c.choices!=null&&(![2,3].includes(list(c.choices).length)||!c.choices.every(x=>str(x?.title)&&str(x?.text))))problems.push('нужно 2–3 заполненных варианта')
   if(!str(c.effectText)&&!c.choices&&!c.photo&&!isPhysical(c))problems.push('нужен текст, варианты или фотография')
   if(c.scaling!=null&&(c.scaling.type!=='per-player'||!str(c.scaling.text)||!c.scaling.text.includes('{N}')))problems.push('для пересчёта укажите {N}')
   if(c.levels!=null&&(!obj(c.levels)||!['blue','yellow','orange','red'].every(k=>Number.isSafeInteger(c.levels[k])&&c.levels[k]>=0)))problems.push('укажите число зомби для всех уровней опасности')
   return problems
- })
+ },normalizeCard)
  g.roster=unique('roster','Персонаж',r=>[
   ...(!str(r.source)?['укажите источник']:[]),
   ...(r.hp!=null&&!whole(r.hp,1,999)?['неверный запас здоровья']:[]),
   ...(r.sidekicks!=null&&(!Array.isArray(r.sidekicks)||!r.sidekicks.every(s=>obj(s)&&str(s.name)&&whole(s.hp,1,999)&&whole(s.count,1,12)))?['неверные данные помощников']:[]),
-  ...(r.color!=null&&!/^#[\da-f]{6}$/i.test(r.color)?['неверный цвет']:[])
+  ...(r.color!=null&&!/^#[\da-f]{6}$/i.test(r.color)?['неверный цвет']:[]),
+  ...(r.expansion!=null&&!g.expansions.some(box=>box.id===r.expansion)?['неизвестное дополнение']:[]),
+  ...(r.faction!=null&&!str(r.faction)||r.note!=null&&!str(r.note)?['неверная фракция или памятка']:[]),
+  ...(r.minSeats!=null&&!whole(r.minSeats,0,g.players.max)||r.maxSeats!=null&&!whole(r.maxSeats,r.minSeats||0,g.players.max)?['неверное число участников для роли']:[])
  ])
  g.maps=unique('maps','Арена',r=>str(r.source)&&(!r.max||Number.isInteger(r.max)&&r.max>=2)?[]:['проверьте набор и вместимость'])
  g.expansionScores=Object.fromEntries(Object.entries(obj(raw.expansionScores)?raw.expansionScores:{})
@@ -190,6 +206,7 @@ export function validate(raw){
   delete g.adventure;errors.push('Приключения · проверьте злодеев и приспешников')
  }
  g.goal=Number.isInteger(g.goal)&&g.goal>1?g.goal:10
+ validateWidgets(g,raw,errors,id)
  return {game:g,errors}
 }
 export function limit(g,extras=[]){return Math.max(g.players.max,...(g.expansions||[]).filter(e=>extras.includes(e.id)).map(e=>e.max||0))}
