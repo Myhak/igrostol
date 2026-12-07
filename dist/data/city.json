@@ -79,7 +79,7 @@
     }
   ],
   "note": "Выберите, кто играл за детектива, а кто за убийцу.",
-  "catalogVersion": 3,
+  "catalogVersion": 4,
   "showExpansions": false,
   "allowFanCharacters": false,
   "showCharacterSource": false,
@@ -113,6 +113,8 @@
       "Убийца выполнил цель",
       "Закончились раунды"
     ],
-    "maxRound": 12
+    "maxRound": 12,
+    "roles": {"r0":"Детектив","r1":"Убийца"},
+    "winnerByOutcome": {"Детектив арестовал убийцу":"r0","Убийца выполнил цель":"r1"}
   }
 }

@@ -3,6 +3,7 @@ import {shuffle,uniform} from './decks.js'
 export const strength=p=>Number(p.level)+Number(p.bonus)
 export const genderOf=p=>p.gender==='f'?'f':'m'
 export const toggleGender=p=>({...p,gender:genderOf(p)==='f'?'m':'f'})
+export const playerKey=name=>String(name??'').normalize('NFKC').trim().toLocaleLowerCase('ru')
 export function rollEscape(modifier=0,random){
  if(!Number.isSafeInteger(modifier)||Math.abs(modifier)>99)throw Error('Введите модификатор смывки от −99 до 99')
  const die=uniform(6,random)+1,total=die+modifier
@@ -11,6 +12,20 @@ export function rollEscape(modifier=0,random){
 export function scoreLabels(game,expansions=[]){
  return [...new Set([...(game.scores||[]),...Object.entries(game.expansionScores||{})
   .filter(([box])=>expansions.includes(box)).flatMap(([,labels])=>labels)])]
+}
+export const availableMaps=(game,count)=>(game.maps||[]).filter(m=>!m.max||m.max>=count)
+export function caseWinner(rules,outcome){
+ const winners=rules?.winnerByOutcome
+ return winners&&Object.hasOwn(winners,outcome)?winners[outcome]:null
+}
+export function caseIssue(rules,players,outcome){
+ const roles=Object.keys(rules?.roles||{})
+ if(!roles.length)return ''
+ if(players.length!==roles.length||!roles.every(role=>players.some(p=>p.role===role)))return 'Назначьте одного детектива и одного убийцу.'
+ const winners=players.filter(p=>p.win)
+ if(winners.length!==1)return 'Отметьте одного победителя.'
+ const required=caseWinner(rules,outcome)
+ return required&&winners[0].role!==required?'Победитель должен соответствовать исходу партии.':''
 }
 export function draftMatch(game,count,{sources,actors=[],previous=[],slot=null}={},random){
  const owns=item=>!sources||sources.includes(item.source)
@@ -28,7 +43,7 @@ export function draftMatch(game,count,{sources,actors=[],previous=[],slot=null}=
   return {actors:actors.map((id,index)=>index===slot?pool[0]:id)}
  }
  if(pool.length<count)throw Error('Слишком мало разных бойцов в выбранных коробках. Проверьте запрет повторов.')
- const maps=(game.maps||[]).filter(m=>owns(m)&&(!m.max||m.max>=count))
+ const maps=availableMaps(game,count).filter(owns)
  if(!maps.length)throw Error('В выбранных коробках нет арены для этого числа игроков')
  return {actors:pool.slice(0,count),map:maps[uniform(maps.length,random)].id}
 }
@@ -58,22 +73,25 @@ export function filterMatches(rows,{game,box,from,to}={}){
 }
 export function stats(rows){
  const people=new Map(),actors=new Map(),pairs=new Map(),levels=[]
- function add(map,id,win){
-  const r=map.get(id)||{name:id,games:0,wins:0}
+ const names=new Map()
+ for(const m of rows)for(const p of m.players)if(!names.has(playerKey(p.name)))names.set(playerKey(p.name),p.name)
+ const display=p=>names.get(playerKey(p.name))
+ function add(map,id,win,name=id){
+  const r=map.get(id)||{name,games:0,wins:0}
   r.games++;r.wins+=Number(win);map.set(id,r)
  }
  let picks=0
  for(const m of rows){
   for(const p of m.players){
-   add(people,p.name,p.win)
+   add(people,playerKey(p.name),p.win,display(p))
    if(p.actor){add(actors,p.actor,p.win);picks++}
    if(p.win&&Number.isFinite(p.level))levels.push(p.level)
   }
   for(let a=0;a<m.players.length;a++)for(let b=a+1;b<m.players.length;b++){
-   const label=p=>p.name+(p.actor?' · '+p.actor:'')
+   const label=p=>display(p)+(p.actor?' · '+p.actor:'')
    let [x,y]=[m.players[a],m.players[b]].sort((u,v)=>label(u).localeCompare(label(v),'ru'))
    const key=JSON.stringify([label(x),label(y)])
-   const r=pairs.get(key)||{a:label(x),b:label(y),nameA:x.name,nameB:y.name,left:0,right:0,shared:0,neither:0}
+   const r=pairs.get(key)||{a:label(x),b:label(y),nameA:display(x),nameB:display(y),left:0,right:0,shared:0,neither:0}
    if(x.win&&y.win)r.shared++;else if(x.win)r.left++;else if(y.win)r.right++;else r.neither++
    pairs.set(key,r)
   }

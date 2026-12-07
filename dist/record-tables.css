@@ -153,7 +153,7 @@
  text-shadow:2px 2px 0 var(--ink);
  overflow-wrap:anywhere;
 }
-.ledger-match .record-meta { justify-content:space-between; }
+.ledger-match .record-meta { justify-content:space-between;align-items:start; }
 .ledger-match .record-meta details { flex:1 1 220px; min-width:0; }
 .ledger-match .record-panels { margin-top:0; }
 .diegetic #match.ledger-match .participant {
@@ -188,7 +188,8 @@
  font:700 clamp(1.07rem,2.1vw,1.75rem)/1.1 var(--font-body);
  overflow-wrap:anywhere;
 }
-.ledger-match .participant .fields label+label { border-top:1px solid var(--ink); }
+.ledger-match .participant .fields :is(label+label,[data-extra-score] label) { border-top:1px solid var(--ink); }
+.ledger-match .participant .fields input:focus-visible {outline-offset:-4px}
 .diegetic .ledger-match .participant .fields input {
  height:clamp(48px,4.45vw,65px);
  border:0;
@@ -359,6 +360,9 @@
  .diegetic:not([data-record-table="comic"]) .game-bar nav { justify-content:flex-start; width:100%; }
  .dossier-match .record-title-row { gap:8px; }
  .dossier-stamp { transform:rotate(-3deg); }
+ .dossier-match .participant::after { display:none; }
+ .ledger-match .record-meta { display:grid;grid-template-columns:minmax(0,1fr) auto; }
+ .ledger-match .record-meta details { grid-column:1/-1; }
  .record-report .heading { flex-wrap:wrap; }
 }
 @media(max-width:355px){
@@ -369,11 +373,28 @@
  padding:12px;
  border-block:1px solid var(--muted);
  align-items:start;
+ grid-column:1/-1;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.match-details select { width:100%; }
+.case-status,.arena-notice { margin:0; line-height:1.4; }
+.case-status:empty { display:none; }
+.match-outcome .outcome-value { display:none; }
+@media(max-width:560px){
+ .match-details { grid-template-columns:minmax(0,1fr); }
+ .match-details .inline button { flex:1 1 120px; }
+}
+@media(max-width:560px){
+ .match-outcome .outcome-value:not([hidden]) { display:block; margin-top:5px; font-size:.9rem; overflow-wrap:anywhere; }
 }
 .match-details button, .player-gender { min-height:48px; min-width:48px; }
-.match-round { display:flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.match-round { display:flex; align-items:center; gap:3px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.match-round output { width:auto;font-size:1rem; }
 .match-round button, .escape-roll button { min-height:48px; min-width:48px; }
 .escape-roll { display:grid; gap:8px; }
 .escape-steps { display:flex; gap:8px; align-items:end; }
 .escape-steps input { width:100%; }
 .escape-result:not(:empty) { font-weight:700; }
+@media(max-width:445px){
+ .game-bar .game-tools { gap:3px; max-width:100%; flex-wrap:wrap; }
+}

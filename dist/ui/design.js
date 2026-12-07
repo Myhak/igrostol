@@ -13,6 +13,7 @@ export function visualStyle(game) {
  const style = game?.visual?.style
  return Object.hasOwn(themeIds,style) ? style : ''
 }
+export const gameName=game=>game.visual?.tableTitle||game.name
 
 export function matchLayout(game) {
  const layout=game?.visual?.matchLayout
@@ -37,13 +38,25 @@ export function designTokens(theme) {
  const {bg,panel,paper,muted,accent} = theme
  if (![bg,panel,paper,muted,accent].every(value => /^#[0-9a-f]{6}$/i.test(value))) return null
  const readable = (text,surface,fallback) => contrast(text,surface)>=4.5 ? text : fallback
+ const tint=(base,target,surface)=>{
+  if(contrast(base,surface)>=4.5)return base
+  const channels=color=>color.slice(1).match(/../g).map(x=>parseInt(x,16))
+  const a=channels(base),b=channels(target)
+  for(let i=1;i<=32;i++){
+   const hex='#'+a.map((n,j)=>Math.round(n+(b[j]-n)*i/32).toString(16).padStart(2,'0')).join('')
+   if(contrast(hex,surface)>=4.5)return hex
+  }
+  return target
+ }
  return {
   bg,panel,paper,muted,accent,
   'title-font':theme['title-font'] || 'Table, sans-serif',
   'body-font':theme['body-font'] || 'Table, sans-serif',
   'accent-ink':contrast(bg,accent)>=contrast(paper,accent) ? bg : paper,
-  'paper-accent':readable(accent,paper,bg),
-  'panel-accent':readable(accent,panel,paper),
+  'paper-accent':tint(accent,bg,paper),
+  'panel-accent':tint(accent,paper,panel),
+  'danger-on-panel':tint('#dc6c68',paper,panel),
+  'danger-on-paper':tint('#b33838',bg,paper),
   'panel-muted':readable(muted,panel,paper)
  }
 }

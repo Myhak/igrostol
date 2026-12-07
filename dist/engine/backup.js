@@ -24,12 +24,13 @@ export function verify(db){
   const hasDeck=id=>s.decks.some(d=>d.id===id)
   const piles=before=>Array.isArray(before?.pile)&&Array.isArray(before?.discard)
   const sheet=value=>Array.isArray(value.cards)&&Number.isInteger(value.index)&&value.index>=0&&value.index<value.cards.length&&
-   value.cards.every(c=>hasDeck(c.deck)&&Number.isInteger(c.key)&&cardFor(s,c.key))
+   value.cards.every(c=>hasDeck(c.deck)&&Number.isInteger(c.key)&&cardFor(s,c.key)&&(c.choice==null||cardFor(s,c.key).choices?.[c.choice]))
   require(!s.roundSheet||sheet(s.roundSheet),'лист раунда')
   require(s.history.every(x=>hasDeck(x.deck)&&Array.isArray(x.events)&&x.events.every(e=>!e.deck||hasDeck(e.deck))&&
    (x.beforeRound?Array.isArray(x.beforeRound.decks)&&x.beforeRound.decks.every(d=>hasDeck(d.deck)&&piles(d.before))&&
     (!x.beforeRound.roundSheet||sheet(x.beforeRound.roundSheet)):
-    x.beforeTable?['counterValues','danger'].includes(x.beforeTable.field):piles(x.before))),'история действий')
+    x.beforeTable?['counterValues','danger'].includes(x.beforeTable.field):
+     x.beforeSheet?sheet(x.beforeSheet.sheet):piles(x.before))),'история действий')
   const keys=s.decks.flatMap(d=>[...d.pile,...d.discard,...(d.open==null?[]:[d.open])])
   require(keys.length===s.copies.length&&new Set(keys).size===keys.length&&keys.every(k=>Number.isInteger(k)&&cardFor(s,k)),'копии карт')
   require(visits(s).every(v=>cardFor(s,v.key)&& (v.choice==null||cardFor(s,v.key).choices?.[v.choice])),'история карт')

@@ -1,7 +1,8 @@
 import {visualStyle,mark,copy as themeCopy} from './design.js'
 import {icon} from '../icons.js'
-import {inspect} from '../engine/config.js'
+import {inspect,matchesExtraSearch} from '../engine/config.js'
 import {rollDice,uniform} from '../engine/decks.js'
+import {playerKey} from '../engine/records.js'
 export {icon as i}
 export const $=q=>document.querySelector(q), table=$('#table'),dialog=$('dialog')
 export const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -23,32 +24,97 @@ export const art=(card,g=ctx.game)=>photo(card.photo)||src(card.art||g.cover)
 export const boxNames=(g,ids)=>g.expansions.filter(x=>ids.includes(x.id)).map(x=>x.name)
 export const sources=g=>(g.note?'<p class="muted">'+e(g.note)+'</p>':'')+(g.sources.length?`<details><summary>Источники данных</summary>${g.sources.map(s=>`<p><a target="_blank" rel="noopener" href="${e(s)}">${e(s.replace(/^https:\/\//,'').replace(/\/$/,''))}</a></p>`).join('')}</details>`:'')
 export const moduleIcon={'decks':'layers','match-log':'book','score-tracker':'trophy'}
-export const modeLabel={'decks':'Колоды','match-log':'Журнал матчей','score-tracker':'Трекер счёта'}
-export const namesList=()=>`<datalist id="names">${ctx.db.profiles.map(n=>opt(n,n)).join('')}</datalist>`
-export function remember(db,rows){for(const p of rows)if(!db.profiles.includes(p.name))db.profiles.push(p.name)}
+export const modeLabel={'decks':'Колоды','match-log':'Журнал','score-tracker':'Трекер счёта'}
+const siteSections=[['','Игры','grid'],['journal','Журнал','book'],['stats','Статистика','chart'],['admin','Управление','settings'],['data','Данные','download']]
+export const siteMenuButton=()=>btn('siteMenu','Разделы','grid','site-menu')
+export function namesList(){
+ const seen=new Set()
+ return `<datalist id="names">${ctx.db.profiles.filter(name=>{
+  const key=playerKey(name)
+  if(seen.has(key))return false
+  seen.add(key)
+  return true
+ }).map(n=>opt(n,n)).join('')}</datalist>`
+}
+export function remember(db,rows){
+ const names=new Set(db.profiles.map(playerKey))
+ for(const p of rows)if(!names.has(playerKey(p.name))){db.profiles.push(p.name);names.add(playerKey(p.name))}
+}
 export function requireNames(rows){
- const names=rows.map(p=>p.name.trim().toLowerCase())
+ const names=rows.map(p=>playerKey(p.name))
  if(names.some(n=>!n)||new Set(names).size!==names.length)throw Error('Укажите разные имена всех игроков')
 }
-let timer,callback
-export function notify(text){
+let timer,callback,noticeRoute,editGuard=false,dirty=false,opener
+const modalStack=[]
+const noticeNodes=new Map()
+function notice(id){
+ if(!noticeNodes.has(id)){const node=$('#'+id);if(node)noticeNodes.set(id,node)}
+ return noticeNodes.get(id)
+}
+function resetNotice(){
  clearTimeout(timer)
- const t=$('#toast');(dialog.open?dialog:document.body).append(t);t.textContent=text
- timer=setTimeout(()=>t.textContent='',4200)
+ for(const id of ['toast','action-error']){const node=notice(id);if(node)node.textContent=''}
+}
+export function notify(text,error=false){
+ resetNotice()
+ clearTimeout(timer)
+ noticeRoute=location.hash
+ const t=notice(error?'action-error':'toast')||notice('toast')
+ const place=dialog.open?(error&&dialog.querySelector?.('.modal-submit')||dialog.querySelector?.('.modal-issues')||dialog):$('#deck-feedback')||$('#notifications')||document.body
+ place.append(t);t.textContent=text
+ if(error&&!t.getClientRects?.().length)return
+ if(error)t.scrollIntoView?.({block:'nearest'})
+ else timer=setTimeout(()=>t.textContent='',4200)
+}
+export function clearStaleNotice(){
+ if(noticeRoute===location.hash)return
+ resetNotice()
 }
 export function close(){
- if(dialog.contains($('#toast')))document.body.append($('#toast'))
+ const container=$('#notifications')||document.body
+ for(const id of ['toast','action-error']){const node=notice(id);if(node&&dialog.contains(node)){node.textContent='';container.append(node)}}
  if(dialog.open)dialog.close()
+ modalStack.length=0;callback=null;editGuard=false;dirty=false
+ if(opener?.isConnected)opener.focus({preventScroll:true})
+ opener=null
 }
-export function modal(title,html,cb){
- if(dialog.contains($('#toast')))document.body.append($('#toast'))
- callback=cb
- dialog.innerHTML=`<div class="modal-head"><h2 id="dialog-title">${e(title)}</h2>${ib('close','close','Закрыть')}</div>`+(cb?`<form class="modal-body">${html}</form>`:`<div class="modal-body">${html}</div>`)
+export function modal(title,html,cb,{guardEdits=false,returnTo=false}={}){
+ if(!dialog.open)opener=document.activeElement
+ if(dialog.open&&returnTo&&dialog.replaceChildren){
+  modalStack.push({nodes:[...dialog.childNodes],callback,editGuard,dirty,active:document.activeElement,scroll:dialog.scrollTop})
+ }
+ callback=cb;editGuard=guardEdits;dirty=false
+ dialog.innerHTML=`<div class="modal-head"><h2 id="dialog-title" tabindex="-1">${e(title)}</h2>${ib('close','close','Закрыть')}</div><div class="modal-issues"></div>`+(cb?`<form class="modal-body">${html}</form>`:`<div class="modal-body">${html}</div>`)
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
+ const fields=dialog.querySelectorAll?.('.modal-body :is(input:not([type=hidden]), select, textarea):not(:disabled)')||[]
+ const first=dialog.querySelector?.('[data-dialog-focus]')||[...fields].find(node=>node.getClientRects().length)||dialog.querySelector?.('#dialog-title')
+ first?.focus({preventScroll:true})
 }
-export function confirmAction(title,body,label,cb){modal(title,'<p>'+e(body)+'</p>'+submit(label)+btn('close','Отмена'),cb)}
+export function markDialogDirty(){if(dialog.open&&editGuard)dirty=true}
+function returnDialog(){
+ const previous=modalStack.pop()
+ if(!previous)return close()
+ dialog.replaceChildren(...previous.nodes)
+ ;({callback,editGuard,dirty}=previous)
+ if(previous.active?.isConnected)previous.active.focus({preventScroll:true})
+ else dialog.querySelector('#dialog-title')?.focus({preventScroll:true})
+ dialog.scrollTop=previous.scroll
+}
+function requestClose(){
+ if(!editGuard||!dirty)return returnDialog()
+ return confirmAction('Закрыть без сохранения?','Изменения в этой форме будут потеряны.','Выйти без сохранения',()=>{
+  modalStack.pop()
+  returnDialog()
+ })
+}
+export function confirmAction(title,body,label,cb){modal(title,'<p>'+e(body)+'</p>'+submit(label)+btn('close','Отмена'),cb,{returnTo:true})}
+export function hasEdits(){return dialog.open&&(editGuard&&dirty||modalStack.some(previous=>previous.editGuard&&previous.dirty))}
+export function confirmLeave(leave){
+ return confirmAction('Перейти без сохранения?','Изменения в открытой форме будут потеряны.','Перейти',()=>{close();leave()})
+}
 export function go(hash=''){
+ if(hasEdits())return confirmLeave(()=>go(hash))
  close()
  if(location.hash.slice(1)===hash)ctx.render()
  else location.hash=hash
@@ -70,27 +136,59 @@ export function draft(key,value){
  ctx.db.drafts[key]=value
  write(ctx.db).catch(err=>notify('Черновик не сохранён. '+err.message))
 }
-export async function change(fn,route=null,message=''){
+export function focusAction(action,key,alternative){
+ const buttons=[...(document.querySelectorAll?.('[data-do]:not(:disabled)')||[])]
+  .filter(button=>button.getClientRects().length)
+ const match=(name,value)=>buttons.find(b=>
+  (b.dataset.focus||b.dataset.do)===name&&(value===undefined||(b.dataset.k||'')===value))
+ const button=match(action,key)||(alternative&&match(...alternative))
+ button?.focus({preventScroll:true})
+}
+export function renderKeepingFocus(alternative){
+ const active=document.activeElement?.closest?.('[data-do]')
+ const {scrollX,scrollY}=window
+ ctx.render()
+ if(active&&!active.isConnected)focusAction(active.dataset.focus||active.dataset.do,active.dataset.k||'',alternative)
+ if(window.scrollX!==scrollX||window.scrollY!==scrollY)window.scrollTo?.(scrollX,scrollY)
+}
+let busyTimer
+function setBusy(busy){
+ ctx.busy=busy
+ document.body.toggleAttribute?.('data-saving',busy)
+ for(const node of [table,dialog])node?.setAttribute?.('aria-busy',String(busy))
+ const status=$('#work-status')
+ clearTimeout(busyTimer)
+ if(status){
+  if(busy)busyTimer=setTimeout(()=>status.textContent='Сохраняем изменения…',120)
+  else status.textContent=''
+ }
+}
+export async function change(fn,route=null,message='',returnToForm=false){
  if(ctx.busy)return
- ctx.busy=true
+ setBusy(true)
  try{
   const next={...structuredClone({...ctx.db,photos:null}),photos:{...ctx.db.photos}}
   fn(next)
   await write(next)
-  ctx.db=next;refresh();close()
-  if(route!==null)go(route);else ctx.render()
+  ctx.db=next;refresh()
+  if(returnToForm&&modalStack.length)returnDialog()
+  else close()
+  if(route!==null)go(route);else renderKeepingFocus(['primaryCard'])
   if(message)notify(message)
- }finally{ctx.busy=false}
+ }finally{setBusy(false)}
 }
-export function guard(fn){return async (...args)=>{try{return await fn(...args)}catch(err){notify(err.message||'Не удалось выполнить действие')}}}
+export function guard(fn){return async (...args)=>{try{return await fn(...args)}catch(err){notify(err.message||'Не удалось выполнить действие',true)}}}
 document.addEventListener('click',guard(ev=>{
  const b=ev.target.closest('[data-do]')
  if(b&&!b.disabled&&!ctx.busy){ev.preventDefault();return ctx.actions[b.dataset.do]?.(b.dataset.k,b)}
- if(ev.target===dialog){const r=dialog.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)close()}
+ if(ev.target===dialog&&!ctx.busy){const r=dialog.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)requestClose()}
 }))
-dialog.addEventListener('submit',guard(ev=>{ev.preventDefault();return callback?.(new FormData(ev.target),ev.target,ev.submitter)}))
-dialog.addEventListener('cancel',ev=>{ev.preventDefault();close()})
-on({close,go,full:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(),zoom:key=>modal('Фотография карты',`<img class="scan" src="${e(photo(key))}" alt="Карта целиком">`)})
+dialog.addEventListener('submit',guard(ev=>{ev.preventDefault();if(!ctx.busy)return callback?.(new FormData(ev.target),ev.target,ev.submitter)}))
+dialog.addEventListener('cancel',ev=>{ev.preventDefault();if(!ctx.busy)requestClose()})
+dialog.addEventListener('input',markDialogDirty)
+dialog.addEventListener('change',markDialogDirty)
+window.addEventListener('beforeunload',ev=>{if(hasEdits()){ev.preventDefault();ev.returnValue=''}})
+on({close:requestClose,go,full:()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen(),zoom:key=>modal('Фотография карты',`<img class="scan" src="${e(photo(key))}" alt="Карта целиком">`)})
 
 const screenWake=()=>globalThis.navigator?.wakeLock
 let wakeEnabled=false,wakeLock,wakeRequest
@@ -113,9 +211,9 @@ async function keepScreenAwake(){
  }finally{wakeRequest=null;showWakeState()}
 }
 document.addEventListener('visibilitychange',keepScreenAwake)
-export function gameTools(){
- return (screenWake()?.request?ib('screenWake','screen','Не гасить экран','','aria-pressed="'+wakeEnabled+'"'):'')+
-  ib('gameUtilities','dice','Утилиты')
+export function gameTools(labelled=false){
+ const wake=screenWake()?.request?(labelled?btn('screenWake','Экран','screen','screen-shortcut','','aria-label="Не гасить экран" aria-pressed="'+wakeEnabled+'"'):ib('screenWake','screen','Не гасить экран','','aria-pressed="'+wakeEnabled+'"')):''
+ return wake+(labelled?btn('gameUtilities','Утилиты','dice'):ib('gameUtilities','dice','Утилиты'))
 }
 const diceTypes={'d6':[1,6],'2×d6':[2,6],'d10':[1,10],'d20':[1,20]}
 const utilityHistory=new Map()
@@ -132,6 +230,7 @@ function utilityPlayers(){
 }
 const diceHistory=()=> (utilityHistory.get(ctx.id)||[]).map(row=>'<li>'+e(row)+'</li>').join('')
 on({
+ siteMenu:()=>modal('Разделы Игростола',siteSections.map(([path,label,symbol])=>btn('go',label,symbol,'',path)).join(''),null,{returnTo:true}),
  screenWake:async()=>{
   wakeEnabled=!wakeEnabled
   showWakeState()
@@ -145,7 +244,8 @@ on({
   modal('Утилиты',`<section class="stack"><h3>Кто ходит первым?</h3>${count}
    ${btn('firstPlayer','Выбрать первого','users')}<output id="first-player" aria-live="polite"></output></section>
    <section class="stack"><h3>Кубики</h3><div class="inline">${Object.keys(diceTypes).map(type=>btn('utilityDice',type,'','',type)).join('')}</div>
-   <ol id="dice-history" aria-label="Последние пять бросков" aria-live="polite">${diceHistory()}</ol></section>`)
+   <ol id="dice-history" aria-label="Последние пять бросков" aria-live="polite">${diceHistory()}</ol></section>
+   ${screenWake()?.request?btn('screenWake','Не гасить экран','screen','','','aria-pressed="'+wakeEnabled+'"'):''}`)
  },
  firstPlayer:()=>{
   const names=utilityPlayers(),count=$('[name="utilityPlayers"]')
@@ -162,24 +262,46 @@ on({
   $('#dice-history').innerHTML=diceHistory()
  }
 })
-export function extras(g,selected=[]){
+export function extras(g,selected=[],{name='extras',label='Дополнения и коробки',before=''}={}){
  if(g.showExpansions===false)return ''
  const ex=g.expansions.filter(x=>x.id!=='base')
- const marks=rows=>rows.map(x=>check(x.name,'extras',x.id,selected.includes(x.id))).join('')
+ const marks=rows=>rows.map(x=>check(x.name,name,x.id,selected.includes(x.id))).join('')
  const groups=g.expansionGroups
  const list=groups?.length?[...new Set([...groups,'Прочие'])].map(name=>{
   const rows=ex.filter(x=>(groups.includes(x.group)?x.group:'Прочие')===name)
   return rows.length?`<section class="extra-group"><h3>${e(name)}</h3>${marks(rows)}</section>`:''
  }).join(''):marks(ex)
- return ex.length?`<details class="extras" ${ex.length<=5?'open':''}><summary>Дополнения и коробки <span class="picked">${selected.length||''}</span></summary>${ex.length>7?'<input type="search" class="find-extra" placeholder="Найти по названию" aria-label="Поиск дополнения">':''}<div class="extra-list">${list}</div></details>`:''
+ const search=groups?.length?'Найти коробку или линейку':'Найти по названию'
+ return ex.length?`<details class="extras" data-extra-name="${e(name)}" ${ex.length<=5?'open':''}><summary>${e(label)} <span class="picked">${selected.length||''}</span></summary>${before}${ex.length>7?'<input type="search" class="find-extra" placeholder="'+search+'" aria-label="'+search+'">':''}<div class="extra-list">${list}</div><p class="muted extra-empty" role="status" hidden>Ничего не найдено</p></details>`:''
+}
+export function optionSearch(label,name,options,prompt,attrs=''){
+ return `<div class="option-picker">${field(prompt,'search-'+name,'','search','data-options-for="'+e(name)+'"')}${select(label,name,options,attrs)}<p class="option-empty muted" role="status" hidden>Ничего не найдено</p></div>`
+}
+export function filterOptions(input){
+ if(input.dataset.optionsFor){
+  const picker=input.closest('.option-picker'),select=picker.querySelector('select')
+  let found=0
+  for(const option of select.options){
+   const match=matchesExtraSearch(option.textContent,'',input.value)
+   option.hidden=Boolean(option.value&&!option.selected&&!match)
+   if(match&&option.value)found++
+  }
+  picker.querySelector('.option-empty').hidden=found>0||!input.value.trim()
+ }
+ if(input.matches('.find-extra')){
+  const list=input.nextElementSibling,query=input.value
+  for(const el of list.querySelectorAll('.check')){
+   const group=el.closest('.extra-group')?.querySelector('h3')?.textContent
+   el.hidden=!matchesExtraSearch(el.textContent,group,query)
+  }
+  for(const el of list.querySelectorAll('.extra-group'))el.hidden=!el.querySelector('.check:not([hidden])')
+  list.nextElementSibling.hidden=Boolean(list.querySelector('.check:not([hidden])'))
+ }
 }
 document.addEventListener('input',ev=>{
- if(ev.target.matches('.find-extra')){
-  const list=ev.target.nextElementSibling,query=ev.target.value.trim().toLocaleLowerCase('ru')
-  for(const el of list.querySelectorAll('.check'))el.hidden=!el.textContent.toLocaleLowerCase('ru').includes(query)
-  for(const el of list.querySelectorAll('.extra-group'))el.hidden=!el.querySelector('.check:not([hidden])')
- }
- if(ev.target.name==='extras'){const d=ev.target.closest('details');d.querySelector('.picked').textContent=d.querySelectorAll(':checked').length||''}
+ if(ev.target.matches('.find-extra, [data-options-for]'))filterOptions(ev.target)
+ const list=ev.target.closest('.extras[data-extra-name]')
+ if(list&&ev.target.name===list.dataset.extraName)list.querySelector('.picked').textContent=list.querySelectorAll('.extra-list :checked').length||''
 })
 export function heading(g,sub,actions=''){
  const label=themeCopy(g,'header',g.visual?.caption || g.name)
@@ -188,7 +310,7 @@ export function heading(g,sub,actions=''){
  return `<header class="heading bg-header"><div><button class="crumb" data-do="go">Мои игры</button><h1 class="bg-header__title">${e(label)}</h1>${meta?'<p class="subtitle bg-header__meta">'+e(meta)+'</p>':''}</div><div class="inline">${actions}${tools}</div></header>`
 }
 export function gameBar(g,tabs,tools=''){
- return `<header class="game-bar">${btn('go','Игростол','','game-brand','','aria-label="Игростол · Мои игры"')}
+ return `<header class="game-bar"><div class="game-brand-links">${btn('go','Игростол','','game-brand','','aria-label="Игростол · Мои игры"')}${siteMenuButton()}</div>
  <nav aria-label="${e(g.name)}">${tabs.join('')}</nav>${tools?'<div class="game-tools">'+tools+'</div>':''}</header>`
 }
 export function banner(g){

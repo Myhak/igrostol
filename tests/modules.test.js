@@ -1,10 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
-import {validate,inspect,parse,limit,parseCardImport,appendCardImport} from '../dist/engine/config.js'
-import {scored,combat,strength,stats,filterMatches,scoreLabels,draftMatch,rollEscape,toggleGender,groupWins} from '../dist/engine/records.js'
-import {createSession,act,undo} from '../dist/engine/decks.js'
+import {validate,inspect,parse,limit,parseCardImport,appendCardImport,matchesExtraSearch,removeCatalogExpansion} from '../dist/engine/config.js'
+import {scored,combat,strength,stats,filterMatches,scoreLabels,draftMatch,rollEscape,toggleGender,groupWins,availableMaps,caseIssue,caseWinner} from '../dist/engine/records.js'
+import {createSession,act,undo,nextRound,turnRoundPage,chooseRoundCard,visits} from '../dist/engine/decks.js'
 import {verify} from '../dist/engine/backup.js'
+import {contrast,designTokens} from '../dist/ui/design.js'
 const file=n=>JSON.parse(readFileSync(new URL('../dist/data/'+n+'.json',import.meta.url)))
 const games=file('index').map(file),game=games[0]
 test('Девять независимых тем, локальные обложки и корректные конфиги',()=>{
@@ -15,6 +16,48 @@ test('Девять независимых тем, локальные облож�
   assert.ok(existsSync(new URL('../dist/assets/'+g.cover+'.webp',import.meta.url)))
   assert.ok((g.cards.length||g.templates.length)>=2)
  }
+})
+test('У каждой темы читаемые акцент и цвет ошибки на обеих поверхностях',()=>{
+ for(const {name,theme} of games){
+  const tokens=designTokens(theme)
+  for(const surface of ['panel','paper']){
+   const accent=tokens[surface+'-accent'],danger=tokens['danger-on-'+surface]
+   assert.notEqual(accent,danger,name)
+   assert.ok(contrast(accent,theme[surface])>=4.5,name)
+   assert.ok(contrast(danger,theme[surface])>=4.5,name)
+  }
+ }
+})
+test('Удаление дополнения удаляет связанные элементы каталога и сохраняет снимок партии',()=>{
+ const stock=games.find(g=>g.id==='thrones'),g=structuredClone(stock)
+ const session=createSession(g,{players:5,expansions:['x1'],setupOptions:['targaryen']})
+ removeCatalogExpansion(g,'x1')
+ assert.ok(!g.expansions.some(x=>x.id==='x1'))
+ assert.ok(!g.decks.some(d=>d.id==='w3'))
+ assert.ok(!g.cards.some(c=>c.expansion==='x1'||c.deck==='w3'))
+ assert.ok(session.decks.some(d=>d.id==='w3'))
+ assert.deepEqual(validate(g).errors,[])
+})
+test('Решения по повторным вытягиваниям одной копии независимы и сохраняются с отменой в копии базы',()=>{
+ const card={...game.cards.find(c=>c.choices),count:1}
+ const deck=game.decks.find(d=>d.id===card.deck)
+ let s=createSession({...game,cards:[card],decks:[{...deck,scenario:{when:'round-end',count:2}}]})
+ s=nextRound(act(s,{type:'draw'}),'round-end',null,()=>0)
+ assert.equal(s.roundSheet.cards[0].key,s.roundSheet.cards[1].key)
+ const first=chooseRoundCard(s,1),last=turnRoundPage(first,1),chosen=chooseRoundCard(last,0)
+ assert.deepEqual(visits(chosen).map(row=>row.choice),[0,1,null])
+ const db={version:3,games,profiles:[],photos:{},matches:[],trackers:{},drafts:{},sessions:{[game.id]:chosen}}
+ const restored=JSON.parse(JSON.stringify(db))
+ assert.deepEqual(verify(restored),[])
+ assert.deepEqual(undo(restored.sessions[game.id]),JSON.parse(JSON.stringify(last)))
+ assert.deepEqual(undo(turnRoundPage(last,-1)),s)
+})
+test('Рейтинг и личные встречи объединяют имена с разными регистром и пробелами',()=>{
+ const rows=[{players:[{name:'Алиса',win:true},{name:'Борис',win:false}]},
+  {players:[{name:' борис ',win:true},{name:'АЛИСА',win:false}]}]
+ const result=stats(rows)
+ assert.deepEqual(result.people.map(p=>[p.name,p.games,p.wins]),[['Алиса',2,1],['Борис',2,1]])
+ assert.deepEqual(result.pairs.map(p=>[p.left,p.right]),[[1,1]])
 })
 for(const [title,patch,expected] of [
  ['неизвестная колода',{deck:'lost'},/неизвестная колода/],
@@ -94,6 +137,26 @@ test('Дополнительная статистика оставляет ст�
  const [group]=groupWins(rows,m=>m.caseFile?.motive)
  assert.equal(group.games,2)
  assert.deepEqual([...group.wins],[['Детектив',1],['Убийца',1]])
+})
+test('Досье принимает только две разные роли и победителя, совпадающего с исходом',()=>{
+ const rules=file('city').caseOptions
+ const arrested='Детектив арестовал убийцу',escaped='Убийца выполнил цель'
+ const roles=[{role:'r0',win:true},{role:'r1',win:false}]
+ assert.equal(caseWinner(rules,arrested),'r0')
+ assert.equal(caseWinner(rules,'Закончились раунды'),null)
+ assert.equal(caseIssue(rules,roles,arrested),'')
+ assert.equal(caseIssue(rules,roles,''),'')
+ assert.match(caseIssue(rules,roles,escaped),/соответствовать исходу/)
+ assert.match(caseIssue(rules,[roles[0],{role:'r0',win:false}],arrested),/одного детектива/)
+ assert.match(caseIssue(rules,[roles[0],{...roles[1],win:true}],''),/одного победителя/)
+})
+test('Список арен и поиск по линейкам совпадают с правилами выбора в форме',()=>{
+ const game=file('unmatched')
+ assert.ok(availableMaps(game,2).some(m=>m.id==='heorot'))
+ assert.ok(!availableMaps(game,3).some(m=>m.id==='heorot'))
+ assert.equal(matchesExtraSearch('Cthulhu: Sanity Check','Ктулху','  КТУЛХУ '),true)
+ assert.equal(matchesExtraSearch('Cthulhu: Sanity Check','Ктулху','cthulhu'),true)
+ assert.equal(matchesExtraSearch('Cthulhu: Sanity Check','Ктулху','зомби'),false)
 })
 const matches=[{date:'2026-11-01',game:'a',boxes:['Доп'],players:[{name:'В',actor:'К',win:true,level:10},{name:'А',actor:'Л',win:false}]},{date:'2026-12-01',game:'a',boxes:[],players:[{name:'А',actor:'Л',win:true,level:8},{name:'В',actor:'К',win:true,level:9}]}]
 test('Рейтинг, частота, личные встречи и средний уровень победителей',()=>{

@@ -34,14 +34,16 @@ test('Открываются все девять игр, редакторы, н�
   else assert.match(fresh,/class="banner artifact"/)
   assert.match(render('admin/'+g.id),/Управление/)
   ctx.actions.section('config');assert.match(table.innerHTML,/Проверить конфиг/)
-  ctx.actions.section('data');assert.match(table.innerHTML,/Поделиться файлом/)
+  assert.match(table.innerHTML,/Данные и резервные копии/)
+  assert.match(render('data'),/Поделиться файлом/)
+  render('admin/'+g.id)
   if(g.modules.includes('decks')){
    ctx.actions.card('');assert.match(dialog.innerHTML,/capture="environment"/)
    const s=createSession(g);ctx.db.sessions[g.id]=act(s,{type:'draw'})
    assert.match(render('game/'+g.id),/Только сбросить/)
   }
  }
- assert.match(render('journal'),/История матчей/);assert.match(render('stats'),/Статистика/)
+ assert.match(render('journal'),/<h1>Журнал<\/h1>/);assert.match(render('stats'),/Статистика/)
 })
 test('Трекер показывает уровень, итог, бой и завершение',()=>{
  const g=ctx.games.find(g=>g.modules.includes('score-tracker'))
@@ -99,7 +101,7 @@ test('Главный экран и основные команды берут т
   assert.ok(html.includes(title),g.name)
   if(g.modules.includes('decks')){
    assert.ok(html.includes(g.visual.copy.next),g.name)
-   assert.ok(html.includes(g.visual.copy.log),g.name)
+   assert.ok(html.includes(g.visual.deckLayout?'Последние карты':g.visual.copy.log),g.name)
    assert.ok(html.includes('bg-card__footer'),g.name)
   }
   if(g.modules.includes('match-log'))assert.ok(html.includes(g.visual.copy.save),g.name)

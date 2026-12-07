@@ -81,7 +81,7 @@
     },
     {
       "id": "x18",
-      "name": "Munchkin 10 – Time Warp · Искривляние времени",
+      "name": "Munchkin 10 – Time Warp · Искривление времени",
       "group": "Классический Манчкин"
     },
     {
@@ -877,7 +877,7 @@
       "battle": "В бой!"
     }
   },
-  "catalogVersion": 2,
+  "catalogVersion": 3,
   "playerGender": true,
   "expansionGroups": [
     "Классический Манчкин",

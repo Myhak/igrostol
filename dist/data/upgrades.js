@@ -24,7 +24,8 @@ export function upgradeCatalog(db,defaults){
    if(!Array.isArray(saved.maps))saved.maps=[]
    for(const map of fresh.maps)catalogEntry(saved.maps,map)
   }
-  if(fresh.id==='city'&&version<3&&fresh.caseOptions)saved.caseOptions??=structuredClone(fresh.caseOptions)
+  if(fresh.id==='city'&&version<4&&fresh.caseOptions)saved.caseOptions={...structuredClone(fresh.caseOptions),...saved.caseOptions}
+  if(fresh.dangerTrack&&version<3&&Array.isArray(saved.cards))saved.cards=saved.cards.map(c=>withSpawnLevels(c,fresh.cards))
   if(fresh.id==='carcassonne'&&version<2&&fresh.expansionScores)saved.expansionScores={...fresh.expansionScores,...saved.expansionScores}
   if(fresh.id==='munchkin'&&version<2&&fresh.expansionGroups){
    saved.playerGender??=fresh.playerGender
@@ -34,10 +35,25 @@ export function upgradeCatalog(db,defaults){
     if(edition)box.group??=edition.group
    }
   }
+  if(fresh.id==='munchkin'&&version<3){
+   const box=saved.expansions?.find(x=>x.id==='x18'&&x.name==='Munchkin 10 – Time Warp · Искривляние времени')
+   const corrected=fresh.expansions?.find(x=>x.id==='x18')
+   if(box&&corrected)box.name=corrected.name
+  }
   saved.catalogVersion=fresh.catalogVersion
   changed=true
  }
  return changed
+}
+// Installed cards and session snapshots can contain the original sample text.
+// Only match untouched sample content, keeping edited and photographed cards.
+export function withSpawnLevels(card,catalog){
+ if(!card?.sample||card.levels||card.photo||card.choices?.length)return card
+ const fresh=catalog?.find(c=>c.id===card.id&&c.game===card.game&&c.deck===card.deck&&c.name===card.name&&c.legacySpawn)
+ const legacy=fresh?.legacySpawn
+ if(!legacy||card.effectText!==legacy.effectText||card.scaling?.text!==legacy.scalingText||
+  (card.scaling&&card.scaling.type!=='per-player'))return card
+ return {...card,effectText:fresh.effectText,levels:{...fresh.levels},scaling:null}
 }
 const addedDecks={
  thrones:['wildlings','tides'],
