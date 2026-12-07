@@ -56,8 +56,8 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
 .book-cover {
  --edge:var(--panel-muted);
  display:grid;
- align-content:end;
- aspect-ratio:1.53;
+ grid-template-rows:minmax(88px,1fr) auto;
+ aspect-ratio:auto;
  min-height:225px;
  background:var(--bg);
  border:1px solid var(--muted);
@@ -76,16 +76,17 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
 }
 .cover-mark {
  position:absolute;
- inline-size:clamp(7.5rem,15vw,12rem);
- block-size:auto;
+ inline-size:auto;
+ block-size:68px;
  right:8px;
  top:1px;
 }
 .book-cover .caption {
+ grid-row:2;
  overflow:hidden;
  z-index:1;
  padding:13px 15px 14px;
- margin:19px;
+ margin:0 19px 19px;
  width:auto;
  gap:7px;
  background:var(--panel);
@@ -145,7 +146,7 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  --link-ink:var(--panel-accent);
  --veil:var(--bg);
  --shadow:var(--bg);
- --danger:var(--panel-accent);
+ --danger:var(--danger-on-panel);
  color:var(--text-on-dark);
  background:var(--bg-table) var(--table-bg-image);
  font-family:var(--font-body);
@@ -189,7 +190,8 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
 .diegetic .brand svg { color:var(--paper); }
 .diegetic :focus-visible { outline:3px solid var(--text); outline-offset:3px; }
 .diegetic :is(.panel,dialog,.banner) { border-radius:var(--radius-panel); box-shadow:none; border:1px solid var(--edge); }
-.diegetic :is(input,textarea,select,output) { background:var(--surface); color:var(--text); border-color:var(--edge); border-radius:2px; }
+.diegetic :is(input,textarea,select) { background:var(--surface); color:var(--text); border-color:var(--edge); border-radius:2px; }
+.diegetic :is(.danger,[data-danger],.errors) { color:var(--danger); border-color:var(--danger); }
 .diegetic select { appearance:auto; background-image:none; padding-inline-end:12px; }
 .diegetic input[type="checkbox"] { accent-color:var(--accent); }
 .diegetic :is(button,.modal-body>a) { border-radius:var(--radius-panel); color:var(--text); background:var(--surface); filter:none; }
@@ -374,7 +376,8 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  .diegetic .face-mark { height:76px; }
 }
 @media (max-width:540px) {
- .book-cover { aspect-ratio:1.83; min-height:208px; }
+ .book-cover { min-height:208px; }
+ .book-cover .caption { margin-inline:13px; margin-bottom:13px; }
  .book-cover .caption strong { font-size:1.58rem; }
  .book-cover .cover-emblem { inset:7px; }
  .diegetic .decks { padding:11px; }
@@ -417,8 +420,6 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
 .diegetic[data-theme="carcassonne"] .participant { background-image:var(--card-bg-image); }
 [data-theme="unmatched"] .participant :is(input:not([type=checkbox]),select),
 [data-theme="carcassonne"] .participant :is(input:not([type=checkbox]),select) { background:var(--paper); }
-.diegetic[data-theme="munchkin"] .counter-level button:not(.icon),
-.diegetic[data-theme="munchkin"] .counter-power button:not(.icon) { background:var(--accent); color:var(--accent-ink); }
 
 
 .diegetic .bg-card__footer {

@@ -148,6 +148,11 @@ export function undo(s) {
     else restored.roundSheet=roundSheet
     return restored
   }
+  if(last.beforeSheet){
+    const {sheet,choice}=last.beforeSheet
+    return {...s,selected:last.deck,roundSheet:sheet,history:s.history.slice(0,-1),
+      decks:Object.hasOwn(last.beforeSheet,'choice')?s.decks.map(d=>d.id===last.deck?{...d,choice}:d):s.decks}
+  }
   return {...s,selected:last.deck,history:s.history.slice(0,-1),
     decks:s.decks.map(d => d.id === last.deck ? {...d,...last.before} : d)}
 }
@@ -161,6 +166,7 @@ export function visits(s) {
       list.push(row)
       active.set(deck,row)
     } else if (e.kind === 'choose') active.get(deck).choice = e.choice
+    else if (e.kind === 'choose-round'&&list[e.visit])list[e.visit].choice=e.choice
     else if (e.kind === 'discard') Object.assign(active.get(deck),{discarded:true,players:e.players})
   }
   return list.reverse()
@@ -173,7 +179,7 @@ export function schedule(s, when) {
 }
 export function roundOptions(s){
   const decks=s.decks.filter(d=>d.scenario?.when&&(d.pile.length||d.discard.length||d.open!=null))
-  if(decks.length<2)return []
+  if(!decks.length||decks.length===1&&decks[0].scenario.count<2)return []
   const phases=new Map()
   for(const d of decks){
     const phase=d.scenario.when
@@ -216,6 +222,21 @@ export function turnRoundPage(s,direction){
   check(sheet&&[1,-1].includes(direction),'Неверная страница раунда')
   const index=Math.max(0,Math.min(sheet.cards.length-1,sheet.index+direction))
   return {...s,selected:sheet.cards[index].deck,roundSheet:{...sheet,index}}
+}
+export function chooseRoundCard(s,choice){
+  const sheet=s.roundSheet,page=sheet?.cards[sheet.index],d=current(s)
+  check(page&&Number.isInteger(choice)&&!!cardFor(s,page.key)?.choices?.[choice],'Нет такого варианта')
+  const stillOpen=!sheet.cards.slice(sheet.index+1).some(c=>c.deck===d.id)&&d.open===page.key
+  const previous=page.choice??(stillOpen?d.choice:null)
+  if(previous===choice)return s
+  const roundIndex=s.history.findLastIndex(entry=>entry.command==='round')
+  check(roundIndex>=0,'Лист раунда не найден')
+  const drawCount=s.history.slice(0,roundIndex).reduce((n,entry)=>n+entry.events.filter(e=>e.kind==='draw').length,0)
+  const cards=sheet.cards.map((c,index)=>index===sheet.index?{...c,choice}:c)
+  return {...s,roundSheet:{...sheet,cards},
+    decks:stillOpen?s.decks.map(x=>x===d?{...x,choice}:x):s.decks,
+    history:[...s.history,{deck:d.id,command:'choose-round',beforeSheet:{sheet,...(stillOpen?{choice:d.choice}:{})},
+      events:[{kind:'choose-round',visit:drawCount+sheet.index,key:page.key,choice}]}]}
 }
 export function example(game) {
   const demo = game.example

@@ -1,5 +1,5 @@
-import {btn,e,i,ib,opt,photo,players,select,gameTools} from './common.js'
-import {copy as themeCopy,mark} from './design.js'
+import {btn,e,i,ib,opt,photo,players,gameTools} from './common.js'
+import {copy as themeCopy,mark,gameName} from './design.js'
 import {counterValue,dangerLevels,roundOptions} from '../engine/decks.js'
 
 const layouts = ['field-report','wanted','chronicle','terminal','logbook']
@@ -23,19 +23,20 @@ export function deckLinks(session,game) {
 
 function toolbar(game,state) {
  const ready = Boolean(state)
- const settings = ib(ready?'deckMenu':'setup','settings','Настройки партии')
+ const settings = btn(ready?'deckMenu':'setup',ready?'Партия':'Настройка','settings','deck-table__menu')
  const shortcuts = ready
-  ? ib('visits','history',themeCopy(game,'log','История партии'))+ib('pickDeck','layers',themeCopy(game,'decks','Колоды'))
-  : ib('go','cards','Редактор карт','admin/'+game.id)
+  ? btn('visits','История','history')+btn('pickDeck','Колоды','layers')
+  : btn('go','Карты','cards','','admin/'+game.id)
  const round=ready?roundButton(game,state):''
  const alert=ready&&state.decks.map(deck=>deckAlert(state,game,deck)).find(Boolean)
  return `<header class="deck-table__bar" aria-label="Управление партией">
-  ${ib('go','back','Мои игры')}
-  <div class="deck-table__game"><strong>${e(game.visual.tableTitle||game.name)}</strong></div>
-  ${ready?`<div class="deck-table__setup-info">${btn('count',players(state.players),'','deck-table__players')}${
-   game.dangerTrack?select('Опасность','deck-danger',Object.entries(dangerLevels).map(([key,label])=>opt(key,label,key===(state.danger||'blue'))).join('')):''}</div>`:''}
-  <div class="deck-table__tools">${shortcuts}${settings}${gameTools()}</div>
-  ${round||alert?`<div class="deck-table__status">${round}<span role="status" class="deck-table__notice" ${alert?'':'hidden'}>${alert?e(alert.name+' · '+alert.max):''}</span></div>`:''}
+  ${btn('go','Игры','back','deck-table__home')}
+  <div class="deck-table__game"><strong>${e(gameName(game))}</strong></div>
+  ${settings}
+  ${ready?`<div class="deck-table__setup-info" ${game.dangerTrack?'data-danger-track':''}>${btn('count',players(state.players),'','deck-table__players')}${
+   game.dangerTrack?`<label class="deck-table__danger"><span>Опасность</span><select name="deck-danger">${Object.entries(dangerLevels).map(([key,label])=>opt(key,label,key===state.danger||key==='blue'&&!state.danger)).join('')}</select></label>`:''}
+   ${round}<span role="status" class="deck-table__notice" ${alert?'':'hidden'}>${alert?e(alert.name+' · '+alert.max):''}</span></div>`:''}
+  <div class="deck-table__tools">${shortcuts}${gameTools(true)}</div>
  </header>`
 }
 
@@ -60,8 +61,8 @@ function ledger(game,state,deck) {
  return `<aside class="deck-table__ledger" aria-label="${e(label)}">
   <h2>${e(label)}</h2>
   ${deck?`<dl class="deck-table__counts"><div><dt>В колоде</dt><dd>${deck.pile.length}</dd></div><div><dt>В сбросе</dt><dd>${deck.discard.length}</dd></div></dl>`:''}
-  ${counterRows(game,state)}
   ${state?`<div class="deck-table__links">${list}</div>`:`<ul class="deck-table__links">${list}</ul>`}
+  ${counterRows(game,state)}
  </aside>`
 }
 export function roundButton(game,state){
@@ -92,7 +93,7 @@ function commands(game,state,card) {
  </footer>`
 }
 
-export function themedDeckTable(game,state,deck,card,draws,effect) {
+export function themedDeckTable(game,state,deck,card,draws,effect,recent='') {
  const layout = deckLayout(game)
  const artifact = game.visual.sheetLabel || game.visual.artifact
  const title = card?.name || deck?.name || themeCopy(game,'header',game.name)
@@ -122,9 +123,11 @@ export function themedDeckTable(game,state,deck,card,draws,effect) {
      </div>
      ${deck?`<div class="deck-table__folio bg-card__footer"><span>${e(typed && deck.timing ? deck.name+' · '+deck.timing : deck.timing || deck.name)}</span>${card?`<span>${typed?'':e(type)+' · '}${e(themeCopy(game,'entry','Карта'))} ${String(draws).padStart(2,'0')}</span>`:''}</div>`:''}
      ${commands(game,state,card)}
+     <div id="deck-feedback" data-live-slot></div>
     </div>
    </article>
    ${ledger(game,state,deck)}
   </div>
+  ${state?`<section class="deck-table__recent panel"><div class="panel-head"><h2>Последние карты</h2>${btn('visits','Вся история','history')}</div>${recent||'<p class="muted">Здесь появятся сброшенные карты.</p>'}</section>`:''}
  </section>`
 }

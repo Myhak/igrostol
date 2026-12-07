@@ -1,23 +1,23 @@
-import {themedTokens,visualStyle,themeId,mark,matchLayout,trackerLayout} from './ui/design.js'
+import {themedTokens,visualStyle,themeId,mark,matchLayout,trackerLayout,gameName} from './ui/design.js'
 import {upgradeCatalog} from './data/upgrades.js'
 import {storage} from './storage/index.js'
 import {modules,parse} from './engine/config.js'
-import {ctx,$,table,close,refresh,go,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice} from './ui/common.js'
+import {ctx,$,table,close,refresh,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions} from './ui/common.js'
 import {deckLayout} from './ui/deck-table.js'
 import {deckScreen} from './ui/deck.js'
 import {journal,matchForm,updateMatch} from './ui/journal.js'
 import {tracker} from './ui/tracker.js'
-import {admin} from './ui/admin.js'
+import {admin,dataPage} from './ui/admin.js'
 
 let filter='all'
-const titles={home:'Игры',journal:'История',stats:'Статистика',admin:'Управление'}
+const titles={home:'Игры',journal:'Журнал',stats:'Статистика',admin:'Управление',data:'Данные'}
 const icons={home:'grid',journal:'book',stats:'chart'}
 function bar(){
- const section=['journal','stats','admin'].includes(ctx.page)?ctx.page:'home'
- $('.bar').innerHTML=`<button class="brand" data-do="go"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5"/><path d="M10 10h1m10 0h1m-6 6h1m-7 6h1m10 0h1" stroke-width="3" stroke-linecap="round"/></svg>Игростол</button>
+ const section=['journal','stats','admin','data'].includes(ctx.page)?ctx.page:'home'
+ patchMarkup($('.bar'),`<button class="brand" data-do="go"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5"/><path d="M10 10h1m10 0h1m-6 6h1m-7 6h1m10 0h1" stroke-width="3" stroke-linecap="round"/></svg>Игростол</button>
  <nav aria-label="Разделы">${Object.keys(icons).map(k=>btn('go',titles[k],icons[k],'',k==='home'?'':k,section===k?'aria-current="page"':'')).join('')}</nav>
  <div class="tools">${document.fullscreenEnabled?ib('full',document.fullscreenElement?'shrink':'expand','Полный экран'):''}
- <button class="manage" data-do="go" data-k="admin" aria-label="Управление" ${section==='admin'?'aria-current="page"':''}>${i('settings',21)}<span>Управление</span></button></div>`
+ <button class="manage" data-do="go" data-k="admin" aria-label="Управление" ${section==='admin'||section==='data'?'aria-current="page"':''}>${i('settings',21)}<span>Управление</span></button></div>`)
  $('#warning').textContent=ctx.memory?'Хранилище недоступно. Изменения сохраняются только до закрытия страницы.':ctx.errors.length?'Ошибок в конфигурациях · '+ctx.errors.length+'. Подробности в разделе «Управление».':''
 }
 function home(){
@@ -30,7 +30,7 @@ function home(){
  return `<button class="cover ${style?'book-cover':''}" data-theme="${themeId(g)}" style="${e(tokens)}" data-do="go" data-k="game/${g.id}">
  ${style?`<span class="cover-emblem">${mark(g,'cover-mark')}</span>`:`<img src="${src(g.cover)}" alt="">`}
  ${active?'<span class="ongoing">В игре</span>':''}
- <span class="caption">${style?`<span class="artifact-label">${e(g.visual.artifact)}</span>`:''}<strong>${e(g.name)}</strong><span class="meta">${i('users',17)}${g.players.min===max?max:g.players.min+'–'+max}<em></em>${g.modules.map(m=>i(moduleIcon[m],17)+' '+modeLabel[m]).join(' · ')}</span></span></button>`
+ <span class="caption">${style?`<span class="artifact-label">${e(g.visual.artifact)}</span>`:''}<strong>${e(gameName(g))}</strong><span class="meta">${i('users',17)}${g.players.min===max?max:g.players.min+'–'+max}<em></em>${g.modules.map(m=>i(moduleIcon[m],17)+' '+modeLabel[m]).join(' · ')}</span></span></button>`
  }).join('')||'<p>В этой категории пока нет игр.</p>'}</section>`
 }
 function choose(g){
@@ -44,6 +44,36 @@ function modulePage(m,g){
  if(m==='score-tracker')return tracker(g)
  return '<p>Добавьте модуль в конфигурацию игры.</p>'
 }
+function sameElement(a,b){
+ return a.nodeType===b.nodeType&&a.nodeName===b.nodeName&&
+  (a.nodeType!==1||['id','data-do','data-k','name'].every(key=>a.getAttribute(key)===b.getAttribute(key)))
+}
+function patchChildren(parent,template){
+ const previous=[...parent.childNodes],next=[...template.childNodes]
+ for(const [index,desired] of next.entries()){
+  const existing=previous[index]
+  if(!existing){parent.append(desired.cloneNode(true));continue}
+  if(existing.isEqualNode(desired))continue
+  if(!sameElement(existing,desired)){existing.replaceWith(desired.cloneNode(true));continue}
+  if(desired.nodeType!==1){existing.nodeValue=desired.nodeValue;continue}
+  for(const {name} of [...existing.attributes]){
+   if(!desired.hasAttribute(name)&&!(name==='open'&&existing.tagName==='DETAILS'))existing.removeAttribute(name)
+  }
+  for(const {name,value} of desired.attributes){
+   if(existing.getAttribute(name)!==value&&!(name==='open'&&existing.tagName==='DETAILS'))existing.setAttribute(name,value)
+  }
+  if(!existing.hasAttribute('data-live-slot'))patchChildren(existing,desired)
+  if(desired.tagName==='SELECT')existing.value=desired.value
+ }
+ for(const excess of previous.slice(next.length))excess.remove()
+}
+function patchMarkup(target,markup){
+ const template=document.createElement?.('template')
+ if(!template?.content){target.innerHTML=markup;return}
+ template.innerHTML=markup
+ patchChildren(target,template.content)
+}
+let renderedRoute
 function render(){
  const [page,id]=location.hash.slice(1).split('/')
  ctx.page=page||'home';ctx.id=id||''
@@ -51,7 +81,7 @@ function render(){
  const mode=page==='game'&&g?.modules.length===1?g.modules[0]:page
  const recordTable=mode==='score-tracker'?trackerLayout(g):mode==='match-log'?matchLayout(g):
   ['journal','stats'].includes(mode)?matchLayout(g)||trackerLayout(g):''
- const themed=g&&(gameScreen||page==='admin'||recordTable)
+ const themed=g&&(gameScreen||recordTable)
  const style=themed?visualStyle(g):''
  const deckTable=gameScreen&&(page==='decks'||page==='game'&&g.modules.length===1&&g.modules[0]==='decks')?deckLayout(g):''
  const root=document.documentElement
@@ -64,17 +94,25 @@ function render(){
  else document.body.removeAttribute('data-record-table')
  if(style)document.body.setAttribute('data-theme',themeId(g))
  else document.body.removeAttribute('data-theme')
- document.title=(gameScreen?g.name:titles[ctx.page]||'Игры')+' · Игростол'
+ document.title=(gameScreen?gameName(g):titles[ctx.page]||'Игры')+' · Игростол'
  bar()
- if(page==='admin')table.innerHTML=admin()
- else if(page==='journal'||page==='stats')table.innerHTML=journal(page)
- else if(gameScreen)table.innerHTML=page==='game'?choose(g):modulePage(page,g)
- else table.innerHTML=home()
+ const body=page==='admin'?admin():page==='data'?dataPage():page==='journal'||page==='stats'?journal(page):
+  gameScreen?page==='game'?choose(g):modulePage(page,g):home()
+ if(renderedRoute===location.hash)patchMarkup(table,body);else table.innerHTML=body
+ renderedRoute=location.hash
  updateMatch()
+ table.querySelectorAll?.('.find-extra, [data-options-for]').forEach(filterOptions)
 }
 ctx.render=render
 on({filter:k=>{filter=k;render()}})
-window.addEventListener('hashchange',guard(()=>{close();clearStaleNotice();render();window.scrollTo(0,0)}))
+window.addEventListener('hashchange',guard(()=>{
+ if(hasEdits()){
+  const destination=location.hash
+  window.history.replaceState(null,'',renderedRoute||location.pathname+location.search)
+  return confirmLeave(()=>{location.hash=destination})
+ }
+ close();clearStaleNotice();render();window.scrollTo(0,0)
+}))
 document.addEventListener('fullscreenchange',bar)
 async function boot(){
  const get=async url=>{const r=await fetch(url);if(!r.ok)throw Error('Не удалось загрузить '+url);return r.text()}

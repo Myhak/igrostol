@@ -35,6 +35,11 @@ export function upgradeCatalog(db,defaults){
     if(edition)box.group??=edition.group
    }
   }
+  if(fresh.id==='munchkin'&&version<3){
+   const box=saved.expansions?.find(x=>x.id==='x18'&&x.name==='Munchkin 10 – Time Warp · Искривляние времени')
+   const corrected=fresh.expansions?.find(x=>x.id==='x18')
+   if(box&&corrected)box.name=corrected.name
+  }
   saved.catalogVersion=fresh.catalogVersion
   changed=true
  }

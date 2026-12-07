@@ -8,6 +8,28 @@ export function matchesExtraSearch(name,group,query){
  const term=normalize(query)
  return normalize(name).includes(term)||normalize(group).includes(term)
 }
+export function removeCatalogDeck(game,id){
+ game.decks=(game.decks||[]).filter(d=>d.id!==id)
+ game.cards=(game.cards||[]).filter(c=>c.deck!==id)
+ const example=game.example
+ if(example){
+  example.actions=(example.actions||[]).filter(a=>a.deck!==id)
+  if(example.active)example.active=example.active.filter(deck=>deck!==id)
+  if(!example.actions.length)delete game.example
+ }
+}
+export function removeCatalogExpansion(game,id){
+ if(id==='base')throw Error('Базовую игру нельзя удалить')
+ const removed=new Set((game.setupOptions||[]).filter(o=>o.expansion===id).map(o=>o.id))
+ for(const d of game.decks||[])if(d.expansion===id||removed.has(d.requiresOption))removeCatalogDeck(game,d.id)
+ game.expansions=game.expansions.filter(box=>box.id!==id)
+ game.setupOptions=(game.setupOptions||[]).filter(o=>!removed.has(o.id))
+ game.cards=(game.cards||[]).filter(card=>card.expansion!==id)
+ if(game.expansionScores)delete game.expansionScores[id]
+ const example=game.example
+ if(example?.expansions)example.expansions=example.expansions.filter(box=>box!==id)
+ if(example?.setupOptions)example.setupOptions=example.setupOptions.filter(o=>!removed.has(o))
+}
 export function parse(raw){
  try{return {value:JSON.parse(raw),errors:[]}}catch(e){return {value:null,errors:['Ошибка JSON · '+e.message]}}
 }
