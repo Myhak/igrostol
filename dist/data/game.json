@@ -211,11 +211,9 @@
       "deck": "spawn",
       "name": "Ледяная орда",
       "type": "spawn",
-      "effectText": "В ближайшей зоне появления разместите по одному зомби на игрока.",
-      "scaling": {
-        "type": "per-player",
-        "text": "{N} зомби"
-      },
+      "effectText": "Разместите ходоков в ближайшей зоне появления.",
+      "levels": {"blue":2,"yellow":3,"orange":5,"red":7},
+      "legacySpawn": {"effectText":"В ближайшей зоне появления разместите по одному зомби на игрока.","scalingText":"{N} зомби"},
       "count": 7,
       "art": "horde",
       "sample": true
@@ -227,7 +225,9 @@
       "deck": "spawn",
       "name": "У ворот",
       "type": "spawn",
-      "effectText": "Поместите двух зомби у ближайших ворот.",
+      "effectText": "Разместите ходоков у ближайших ворот.",
+      "levels": {"blue":2,"yellow":3,"orange":4,"red":6},
+      "legacySpawn": {"effectText":"Поместите двух зомби у ближайших ворот."},
       "count": 6,
       "art": "street",
       "sample": true
@@ -239,11 +239,9 @@
       "deck": "spawn",
       "name": "Из метели",
       "type": "spawn",
-      "effectText": "Каждый игрок размещает одного зомби на краю поля.",
-      "scaling": {
-        "type": "per-player",
-        "text": "{N} зомби"
-      },
+      "effectText": "Разместите ходоков в текущей зоне появления на краю поля.",
+      "levels": {"blue":1,"yellow":3,"orange":4,"red":6},
+      "legacySpawn": {"effectText":"Каждый игрок размещает одного зомби на краю поля.","scalingText":"{N} зомби"},
       "count": 6,
       "art": "storm",
       "sample": true
@@ -406,6 +404,6 @@
     "sheetLabel": "Полевая сводка",
     "tableSeal": "Осада"
   },
-  "catalogVersion": 2,
+  "catalogVersion": 3,
   "dangerTrack": true
 }

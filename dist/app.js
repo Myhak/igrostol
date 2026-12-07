@@ -2,7 +2,7 @@ import {themedTokens,visualStyle,themeId,mark,matchLayout,trackerLayout} from '.
 import {upgradeCatalog} from './data/upgrades.js'
 import {storage} from './storage/index.js'
 import {modules,parse} from './engine/config.js'
-import {ctx,$,table,close,refresh,go,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard} from './ui/common.js'
+import {ctx,$,table,close,refresh,go,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice} from './ui/common.js'
 import {deckLayout} from './ui/deck-table.js'
 import {deckScreen} from './ui/deck.js'
 import {journal,matchForm,updateMatch} from './ui/journal.js'
@@ -74,7 +74,7 @@ function render(){
 }
 ctx.render=render
 on({filter:k=>{filter=k;render()}})
-window.addEventListener('hashchange',guard(()=>{close();render();window.scrollTo(0,0)}))
+window.addEventListener('hashchange',guard(()=>{close();clearStaleNotice();render();window.scrollTo(0,0)}))
 document.addEventListener('fullscreenchange',bar)
 async function boot(){
  const get=async url=>{const r=await fetch(url);if(!r.ok)throw Error('Не удалось загрузить '+url);return r.text()}

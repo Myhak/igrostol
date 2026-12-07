@@ -299,8 +299,8 @@ dialog:has(.scan:only-child){width:min(920px,96vw)}
 /* The whole label is the hit area for a checkbox. */
 body button, body summary, body .check, body .modal-body>a,
 body :is(select,textarea,input:not([type=hidden],[type=radio],[type=checkbox])) {
- min-inline-size:48px;
- min-block-size:48px;
+ min-inline-size:48px!important;
+ min-block-size:48px!important;
 }
 body summary { align-content:center; }
 .counter { grid-template-columns:minmax(0,1fr) 48px minmax(52px,auto) 48px; }
@@ -308,4 +308,8 @@ body summary { align-content:center; }
 @media (max-width:540px) {
  .filters { flex-wrap:wrap; }
  .filters button { flex:1 1 auto; }
+}
+@media (max-width:360px) {
+ .bar nav button { gap:3px;padding-inline:4px;white-space:normal; }
+ .bar nav svg { width:15px; }
 }

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {validate,setupRules,isPhysical} from '../dist/engine/config.js'
 import {createSession,act,select,undo,schedule,setPlayers,adjustCounter,counterValue,setDanger,visits,nextRound,roundOptions,turnRoundPage,rollDice} from '../dist/engine/decks.js'
-import {upgradeCatalog} from '../dist/data/upgrades.js'
+import {upgradeCatalog,withSpawnLevels} from '../dist/data/upgrades.js'
 
 const file=name=>JSON.parse(readFileSync(new URL('../dist/data/'+name+'.json',import.meta.url)))
 const g=file('thrones'), opts=['targaryen']
@@ -115,6 +115,38 @@ test('Оба Зомбицида хранят уровень опасности �
   assert.equal(red.danger,'red')
   assert.deepEqual(visits(red),visits(state))
   assert.deepEqual(undo(JSON.parse(JSON.stringify(red))),state)
+ }
+})
+test('Миграция появления зомби правит штатные образцы, сохраняя пользовательские карты и снимки партий',()=>{
+ for(const name of ['game','zombicide-undead-or-alive']){
+  const fresh=file(name),saved=structuredClone(fresh)
+  saved.catalogVersion=2
+  const recreate=c=>{
+   if(!c.legacySpawn)return c
+   const {legacySpawn,levels,...card}=c
+   return {...card,effectText:legacySpawn.effectText,
+    ...(legacySpawn.scalingText?{scaling:{type:'per-player',text:legacySpawn.scalingText}}:{})}
+  }
+  saved.cards=saved.cards.map(recreate)
+  const legacy=saved.cards.find(c=>c.deck==='spawn'&&!c.levels)
+  const edited={...legacy,effectText:'Мой текст'}
+  const photographed={...legacy,photo:'мой-снимок'}
+  const custom={...legacy,id:'local'}
+  assert.equal(withSpawnLevels(edited,fresh.cards),edited)
+  assert.equal(withSpawnLevels(photographed,fresh.cards),photographed)
+  assert.equal(withSpawnLevels(custom,fresh.cards),custom)
+  saved.cards.push(custom)
+  const s=createSession(saved,{active:['spawn'],ordered:true})
+  const db={games:[saved],sessions:{[fresh.id]:s}},before=structuredClone(s)
+  assert.ok(upgradeCatalog(db,[fresh]))
+  const migrated=saved.cards.find(c=>c.id===legacy.id)
+  assert.ok(migrated.levels.red>migrated.levels.blue)
+  assert.equal(migrated.scaling,null)
+  assert.deepEqual(db.sessions[fresh.id],before)
+  assert.deepEqual(withSpawnLevels(s.cards.find(c=>c.id===legacy.id),fresh.cards).levels,migrated.levels)
+  assert.deepEqual(saved.cards.at(-1),custom)
+  assert.ok(fresh.cards.filter(c=>c.deck==='spawn').every(c=>c.levels))
+  assert.equal(upgradeCatalog(db,[fresh]),false)
  }
 })
 test('Разделение встреч переносит штатные карты, сохраняя пользовательскую колоду и снимки',()=>{

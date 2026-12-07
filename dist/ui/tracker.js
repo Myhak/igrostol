@@ -41,7 +41,7 @@ export function tracker(g){
  <div class="people">${t.players.map((p,k)=>`<section class="panel stack bg-card"><h2 class="person"><span style="--player:${/^#[\da-f]{6}$/i.test(p.color)?p.color:colors[0]}">${e(p.name.slice(0,1))}</span>${e(p.name)}</h2>
  ${adjust(k,'level','Уровень',p.level)}${layout?'':adjust(k,'bonus','Бонусы',p.bonus)}${adjust(k,'power','Сила',strength(p))}
  <div class="fighter-actions">${layout?btn('number','Бонусы · '+p.bonus,'','subtle',k+':bonus'):''}
- ${g.playerGender?btn('toggleGender','Пол '+(genderOf(p)==='f'?'Ж':'М'),'','subtle player-gender',k,'aria-pressed="'+(genderOf(p)==='f')+'" title="Сменить пол" aria-label="'+e('Сменить пол: '+p.name)+'"'):''}
+ ${g.playerGender?btn('toggleGender','Пол '+(genderOf(p)==='f'?'Ж':'М'),'','subtle player-gender',k,'aria-label="'+e(p.name+' · '+(genderOf(p)==='f'?'Пол Ж, женский':'Пол М, мужской')+' · Сменить пол')+'"'):''}
  ${btn('fight',label,'star','primary',k,'title="Открыть расчёт боя"')}</div></section>`).join('')}</div>`
  const goal='Победа на уровне '+t.goal
  return layout
@@ -73,6 +73,7 @@ function updateFight(){
 }
 document.addEventListener('input',ev=>{
  if(ev.target.closest('#start'))draft(key(),read($('#start')))
+ if(ev.target.name==='escapeModifier')ev.target.form.querySelector('.escape-result').textContent=''
  if(ev.target.closest('dialog')&&$('#fight-result'))updateFight()
 })
 function fight(k){
@@ -108,13 +109,14 @@ on({
  adjust:key=>{const [k,a,d]=key.split(':'),p=current().players[k];return set(k,a,(a==='power'?strength(p):p[a])+(+d))},
  toggleGender:k=>change(db=>{const players=db.trackers[ctx.id].players;players[k]=toggleGender(players[k])}),
  escapeModifier:(step,button)=>{
-  const input=button.closest('form').elements.escapeModifier
-  input.value=Math.max(-99,Math.min(99,(Number(input.value)||0)+Number(step)))
+  const form=button.closest('form'),input=form.elements.escapeModifier
+  const value=String(Math.max(-99,Math.min(99,(Number(input.value)||0)+Number(step))))
+  if(input.value!==value){input.value=value;form.querySelector('.escape-result').textContent=''}
  },
  rollEscape:(_,button)=>{
   const form=button.closest('form'),r=rollEscape(Number(form.elements.escapeModifier.value))
   const expression=r.modifier?(r.modifier<0?' − ':' + ')+Math.abs(r.modifier):''
-  form.querySelector('.escape-result').textContent=r.die+expression+' = '+r.total+' · '+(r.escaped?'Убежал':'Непотребство!')
+  form.querySelector('.escape-result').textContent='Последний бросок · '+r.die+expression+' = '+r.total+' · '+(r.escaped?'Убежал':'Непотребство!')
  },
  number:key=>{const [k,a]=key.split(':'),p=current().players[k];modal(p.name,field({level:'Уровень',bonus:'Бонусы',power:'Итоговая сила'}[a],'value',a==='power'?strength(p):p[a],'number','required')+(a==='power'?'<p>Бонусы пересчитаются по введённой силе.</p>':'')+submit('Сохранить'),fd=>set(k,a,+fd.get('value')))},
  pickFighter:()=>{

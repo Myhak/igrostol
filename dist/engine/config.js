@@ -3,6 +3,11 @@ const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x)
 const str=x=>typeof x==='string'&&!!x.trim()
 const id=x=>str(x)&&/^[\w.-]+$/.test(x)&&!['__proto__','prototype','constructor'].includes(x)
 const list=x=>Array.isArray(x)?x:[]
+export function matchesExtraSearch(name,group,query){
+ const normalize=value=>(value||'').normalize('NFKC').trim().toLocaleLowerCase('ru')
+ const term=normalize(query)
+ return normalize(name).includes(term)||normalize(group).includes(term)
+}
 export function parse(raw){
  try{return {value:JSON.parse(raw),errors:[]}}catch(e){return {value:null,errors:['Ошибка JSON · '+e.message]}}
 }

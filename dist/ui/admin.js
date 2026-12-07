@@ -104,6 +104,9 @@ function editCard(id){
 }
 function previewCardImport(form){
  const {cards,errors}=parseCardImport(form.elements.cardLines.value)
+ const required=deckBox(game(),game().decks.find(d=>d.id===form.elements.deck.value))
+ if(!form.elements.expansion.value||required&&form.elements.expansion.value!==required)
+  errors.push('Выберите дополнение для этой колоды.')
  const rows=cards.map(card=>`<li><strong>${e(card.name)} · × ${card.count}</strong><div>${e(card.effectText)}</div></li>`).join('')
  form.querySelector('#import-preview').innerHTML=(errors.length?report(errors):'')+(rows?'<ol>'+rows+'</ol>':'')
  form.querySelector('[type=submit]').disabled=!cards.length||!!errors.length
@@ -121,6 +124,14 @@ function bulkCards(id){
   if(errors.length||!cards.length)throw Error(errors.join('. ')||'Добавьте хотя бы одну карту')
   return change(db=>appendCardImport(raw(db,g.id),fd.get('deck'),fd.get('expansion'),cards,uid),null,'Карты добавлены · '+cards.length)
  })
+ updateImportExpansion(dialog.querySelector('form'),g)
+}
+function updateImportExpansion(form,g){
+ const input=form.elements.expansion
+ const required=deckBox(g,g.decks.find(d=>d.id===form.elements.deck.value))
+ for(const box of input.options)box.disabled=Boolean(required&&box.value!==required)
+ if(required)input.value=required
+ previewCardImport(form)
 }
 document.addEventListener('input',ev=>{
  if(ev.target.name==='cardLines')previewCardImport(ev.target.form)
@@ -137,8 +148,16 @@ document.addEventListener('change',guard(async ev=>{
  catch(err){if(task===imageTask){imageTask=null;node.textContent=err.message}}
 }))
 document.addEventListener('change',ev=>{
- if(ev.target.name!=='deck'||!ev.target.closest('dialog'))return
- const g=game(),deck=g.decks.find(d=>d.id===ev.target.value)
+ const {name,form}=ev.target
+ if(!['deck','expansion'].includes(name)||!form||!ev.target.closest('dialog'))return
+ const g=game()
+ if(form.elements.cardLines){
+  if(name==='deck')updateImportExpansion(form,g)
+  else previewCardImport(form)
+  return
+ }
+ if(name!=='deck')return
+ const deck=g.decks.find(d=>d.id===ev.target.value)
  const required=deckBox(g,deck)
  if(required)ev.target.form.elements.expansion.value=required
 })

@@ -1,6 +1,6 @@
 import {visualStyle,mark,copy as themeCopy} from './design.js'
 import {icon} from '../icons.js'
-import {inspect} from '../engine/config.js'
+import {inspect,matchesExtraSearch} from '../engine/config.js'
 import {rollDice,uniform} from '../engine/decks.js'
 export {icon as i}
 export const $=q=>document.querySelector(q), table=$('#table'),dialog=$('dialog')
@@ -30,11 +30,17 @@ export function requireNames(rows){
  const names=rows.map(p=>p.name.trim().toLowerCase())
  if(names.some(n=>!n)||new Set(names).size!==names.length)throw Error('Укажите разные имена всех игроков')
 }
-let timer,callback
+let timer,callback,noticeRoute
 export function notify(text){
  clearTimeout(timer)
+ noticeRoute=location.hash
  const t=$('#toast');(dialog.open?dialog:document.body).append(t);t.textContent=text
  timer=setTimeout(()=>t.textContent='',4200)
+}
+export function clearStaleNotice(){
+ if(noticeRoute===location.hash)return
+ clearTimeout(timer)
+ $('#toast').textContent=''
 }
 export function close(){
  if(dialog.contains($('#toast')))document.body.append($('#toast'))
@@ -70,6 +76,19 @@ export function draft(key,value){
  ctx.db.drafts[key]=value
  write(ctx.db).catch(err=>notify('Черновик не сохранён. '+err.message))
 }
+export function focusAction(action,key,alternative){
+ const buttons=[...(document.querySelectorAll?.('[data-do]:not(:disabled)')||[])]
+  .filter(button=>button.getClientRects().length)
+ const match=(name,value)=>buttons.find(b=>
+  (b.dataset.focus||b.dataset.do)===name&&(value===undefined||(b.dataset.k||'')===value))
+ const button=match(action,key)||(alternative&&match(...alternative))
+ button?.focus()
+}
+export function renderKeepingFocus(alternative){
+ const active=document.activeElement?.closest?.('[data-do]')
+ ctx.render()
+ if(active&&!active.isConnected)focusAction(active.dataset.focus||active.dataset.do,active.dataset.k||'',alternative)
+}
 export async function change(fn,route=null,message=''){
  if(ctx.busy)return
  ctx.busy=true
@@ -78,7 +97,7 @@ export async function change(fn,route=null,message=''){
   fn(next)
   await write(next)
   ctx.db=next;refresh();close()
-  if(route!==null)go(route);else ctx.render()
+  if(route!==null)go(route);else renderKeepingFocus(['primaryCard'])
   if(message)notify(message)
  }finally{ctx.busy=false}
 }
@@ -171,13 +190,18 @@ export function extras(g,selected=[]){
   const rows=ex.filter(x=>(groups.includes(x.group)?x.group:'Прочие')===name)
   return rows.length?`<section class="extra-group"><h3>${e(name)}</h3>${marks(rows)}</section>`:''
  }).join(''):marks(ex)
- return ex.length?`<details class="extras" ${ex.length<=5?'open':''}><summary>Дополнения и коробки <span class="picked">${selected.length||''}</span></summary>${ex.length>7?'<input type="search" class="find-extra" placeholder="Найти по названию" aria-label="Поиск дополнения">':''}<div class="extra-list">${list}</div></details>`:''
+ const search=groups?.length?'Найти коробку или линейку':'Найти по названию'
+ return ex.length?`<details class="extras" ${ex.length<=5?'open':''}><summary>Дополнения и коробки <span class="picked">${selected.length||''}</span></summary>${ex.length>7?'<input type="search" class="find-extra" placeholder="'+search+'" aria-label="'+search+'">':''}<div class="extra-list">${list}</div><p class="muted extra-empty" role="status" hidden>Ничего не найдено</p></details>`:''
 }
 document.addEventListener('input',ev=>{
  if(ev.target.matches('.find-extra')){
-  const list=ev.target.nextElementSibling,query=ev.target.value.trim().toLocaleLowerCase('ru')
-  for(const el of list.querySelectorAll('.check'))el.hidden=!el.textContent.toLocaleLowerCase('ru').includes(query)
+  const list=ev.target.nextElementSibling,query=ev.target.value
+  for(const el of list.querySelectorAll('.check')){
+   const group=el.closest('.extra-group')?.querySelector('h3')?.textContent
+   el.hidden=!matchesExtraSearch(el.textContent,group,query)
+  }
   for(const el of list.querySelectorAll('.extra-group'))el.hidden=!el.querySelector('.check:not([hidden])')
+  list.nextElementSibling.hidden=Boolean(list.querySelector('.check:not([hidden])'))
  }
  if(ev.target.name==='extras'){const d=ev.target.closest('details');d.querySelector('.picked').textContent=d.querySelectorAll(':checked').length||''}
 })

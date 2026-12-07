@@ -369,6 +369,19 @@
  padding:12px;
  border-block:1px solid var(--muted);
  align-items:start;
+ grid-column:1/-1;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.match-details select { width:100%; }
+.case-status,.arena-notice { margin:0; line-height:1.4; }
+.case-status:empty { display:none; }
+.match-outcome .outcome-value { display:none; }
+@media(max-width:560px){
+ .match-details { grid-template-columns:minmax(0,1fr); }
+ .match-details .inline button { flex:1 1 120px; }
+}
+@media(max-width:380px){
+ .match-outcome .outcome-value:not([hidden]) { display:block; margin-top:5px; font-size:.9rem; overflow-wrap:anywhere; }
 }
 .match-details button, .player-gender { min-height:48px; min-width:48px; }
 .match-round { display:flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums; white-space:nowrap; }

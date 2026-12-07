@@ -3,6 +3,7 @@ import {mark,visualStyle,copy as themeCopy} from './design.js'
 import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession,adjustCounter,dangerLevels,setDanger,roundOptions,nextRound,turnRoundPage} from '../engine/decks.js'
 import {limit,setupRules,isPhysical} from '../engine/config.js'
 import {collectionFor} from '../storage/index.js'
+import {withSpawnLevels} from '../data/upgrades.js'
 import {ctx,$,table,dialog,change,modal,confirmAction,guard,notify,on,btn,ib,e,i,players,photo,art,thumbnail,heading,banner,extras,field,check,submit} from './common.js'
 const session=()=>ctx.db.sessions[ctx.id]
 const save=(s,msg)=>change(db=>db.sessions[ctx.id]=s,null,msg)
@@ -54,12 +55,16 @@ function setupDeckForm(g){
  ${s?'<p>Начало новой партии очистит текущую историю этой игры.</p>':''}
  ${submit('Начать партию')}</form>`
 }
+const setupSelections=new WeakMap()
 function readSetup(form){
  const fd=new FormData(form),g=ctx.game,expansions=fd.getAll('extras'),players=Number(fd.get('players'))
- const selected=[...form.querySelectorAll('[name=options]:checked')].map(input=>input.value)
+ const preferences=setupSelections.get(form)||{options:new Map(),active:new Map()}
+ for(const input of form.querySelectorAll('[name=options]:not(:disabled),[name=active]'))
+  preferences[input.name].set(input.value,input.checked)
+ setupSelections.set(form,preferences)
+ const selected=[...preferences.options].filter(([,enabled])=>enabled).map(([id])=>id)
  const rules=setupRules(g,players,expansions,selected)
- const previous=new Map([...form.querySelectorAll('[name=active]')].map(input=>[input.value,input.checked]))
- const active=rules.decks.filter(d=>previous.get(d.id)??true).map(d=>d.id)
+ const active=rules.decks.filter(d=>preferences.active.get(d.id)??true).map(d=>d.id)
  const cards=availableCards(g,expansions,active,fd.has('samples'),fd.has('physical'))
  const counterValues=Object.fromEntries((g.tableCounters||[]).filter(c=>c.setup).map(c=>[c.id,Number(fd.get('counter-'+c.id))]))
  return {rules,expansions,players,active,cards,counterValues,samples:fd.has('samples')}
@@ -87,6 +92,8 @@ document.addEventListener('submit',guard(ev=>{
  return session()?confirmAction('Начать заново?','Текущая партия и история отмены будут удалены.','Начать',start):start()
 }))
 function details(c,choice,n,live=false,showChoices=false){
+ const game=ctx.game
+ if(game.dangerTrack)c=withSpawnLevels(c,ctx.defaults?.find(g=>g.id===game.id)?.cards||game.cards)
  if(isPhysical(c))return '<p class="effect">Разыграйте физическую карту № '+c.physicalNumber+'.</p>'
  const value=scale(c,n)
  const danger=session()?.danger||'blue'
@@ -95,7 +102,7 @@ function details(c,choice,n,live=false,showChoices=false){
  return `${c.effectText?'<p class="effect">'+e(c.effectText)+'</p>':''}${value?'<div class="scale">'+players(n)+' → '+e(value)+'</div>':''}
  ${c.icon?`<div class="deck-table__symbols">${i(c.icon)}<b>+${e(c.modifier)}</b></div>`:''}
  ${c.tags?.length?`<p class="deck-table__tags">${c.tags.map(e).join(' · ')}</p>`:''}
- ${levels||''}
+ ${levels||((game.dangerTrack&&c.deck==='spawn')?'<p class="deck-table__tags">Для этой карты количество зомби по уровням не задано.</p>':'')}
  ${c.choices?`<div class="choices">${c.choices.map((v,k)=>live?`<button data-do="choose" data-k="${k}" aria-pressed="${choice===k}"><strong>${choice===k?'✓ ':''}${e(v.title)}</strong><span>${e(v.text)}</span></button>`:choice===k||showChoices?'<p><b>'+e(v.title)+'</b><br>'+e(v.text)+'</p>':'').join('')}${!live&&!showChoices&&choice==null?'Вариант не выбран':''}</div>`:''}`
 }
 function face(d,c,draws,effect){
@@ -128,7 +135,7 @@ export function deckScreen(g){
  const n=d.scenario?.count||1
  return heading(g,'',btn('count',players(s.players),'users')+ib('deckMenu','more','Параметры партии'))+`
  <div class="layout"><section class="play"><div aria-live="polite">${face(d,c,draws,effect)}</div>
- ${sheet?roundNavigation(s):`<div class="actions">${btn(c?'next':'draw',c?nextLabel:drawLabel,'draw','primary','',c?'title="Сбросить карту и открыть следующую"':'')}${btn('discard','Только сбросить','discard','secondary','',c?'':'disabled')}${btn('undo','Отменить','undo','secondary','',s.history.length?'':'disabled')}</div>`}</section>
+ ${sheet?roundNavigation(s):`<div class="actions">${btn(c?'next':'draw',c?nextLabel:drawLabel,'draw','primary','','data-focus="primaryCard" '+(c?'title="Сбросить карту и открыть следующую"':''))}${btn('discard','Только сбросить','discard','secondary','',c?'':'disabled')}${btn('undo','Отменить','undo','secondary','',s.history.length?'':'disabled')}</div>`}</section>
  <section class="panel decks bg-tracker"><div class="panel-head"><h2>${i('layers')}${e(themeCopy(g,'decks','Колоды'))}</h2>${ib('mix','shuffle','Перемешать')}</div>
  ${roundButton(g,s)}
  <div class="deck-list">${s.decks.map(x=>`<button class="deck" data-do="switch" data-k="${e(x.id)}" aria-pressed="${x.id===d.id}"><span class="back ${e(x.tone)}"><span>${i(x.symbol,30)}</span></span><span class="deck-info"><strong>${e(x.name)}</strong><span class="counts"><span>Колода <b class="bg-tracker__value">${x.pile.length}</b></span><em></em><span>Сброс <b class="bg-tracker__value">${x.discard.length}</b></span></span></span><span class="radio"></span></button>`).join('')}</div>

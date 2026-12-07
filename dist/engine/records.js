@@ -12,6 +12,20 @@ export function scoreLabels(game,expansions=[]){
  return [...new Set([...(game.scores||[]),...Object.entries(game.expansionScores||{})
   .filter(([box])=>expansions.includes(box)).flatMap(([,labels])=>labels)])]
 }
+export const availableMaps=(game,count)=>(game.maps||[]).filter(m=>!m.max||m.max>=count)
+export function caseWinner(rules,outcome){
+ const winners=rules?.winnerByOutcome
+ return winners&&Object.hasOwn(winners,outcome)?winners[outcome]:null
+}
+export function caseIssue(rules,players,outcome){
+ const roles=Object.keys(rules?.roles||{})
+ if(!roles.length)return ''
+ if(players.length!==roles.length||!roles.every(role=>players.some(p=>p.role===role)))return 'Назначьте одного детектива и одного убийцу.'
+ const winners=players.filter(p=>p.win)
+ if(winners.length!==1)return 'Отметьте одного победителя.'
+ const required=caseWinner(rules,outcome)
+ return required&&winners[0].role!==required?'Победитель должен соответствовать исходу партии.':''
+}
 export function draftMatch(game,count,{sources,actors=[],previous=[],slot=null}={},random){
  const owns=item=>!sources||sources.includes(item.source)
  const fighterNames=new Map(game.roster.map(r=>[r.id,r.name.trim().toLocaleLowerCase('ru')]))
@@ -28,7 +42,7 @@ export function draftMatch(game,count,{sources,actors=[],previous=[],slot=null}=
   return {actors:actors.map((id,index)=>index===slot?pool[0]:id)}
  }
  if(pool.length<count)throw Error('Слишком мало разных бойцов в выбранных коробках. Проверьте запрет повторов.')
- const maps=(game.maps||[]).filter(m=>owns(m)&&(!m.max||m.max>=count))
+ const maps=availableMaps(game,count).filter(owns)
  if(!maps.length)throw Error('В выбранных коробках нет арены для этого числа игроков')
  return {actors:pool.slice(0,count),map:maps[uniform(maps.length,random)].id}
 }

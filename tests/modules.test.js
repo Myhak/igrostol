@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
-import {validate,inspect,parse,limit,parseCardImport,appendCardImport} from '../dist/engine/config.js'
-import {scored,combat,strength,stats,filterMatches,scoreLabels,draftMatch,rollEscape,toggleGender,groupWins} from '../dist/engine/records.js'
+import {validate,inspect,parse,limit,parseCardImport,appendCardImport,matchesExtraSearch} from '../dist/engine/config.js'
+import {scored,combat,strength,stats,filterMatches,scoreLabels,draftMatch,rollEscape,toggleGender,groupWins,availableMaps,caseIssue,caseWinner} from '../dist/engine/records.js'
 import {createSession,act,undo} from '../dist/engine/decks.js'
 import {verify} from '../dist/engine/backup.js'
 const file=n=>JSON.parse(readFileSync(new URL('../dist/data/'+n+'.json',import.meta.url)))
@@ -94,6 +94,26 @@ test('Дополнительная статистика оставляет ст�
  const [group]=groupWins(rows,m=>m.caseFile?.motive)
  assert.equal(group.games,2)
  assert.deepEqual([...group.wins],[['Детектив',1],['Убийца',1]])
+})
+test('Досье принимает только две разные роли и победителя, совпадающего с исходом',()=>{
+ const rules=file('city').caseOptions
+ const arrested='Детектив арестовал убийцу',escaped='Убийца выполнил цель'
+ const roles=[{role:'r0',win:true},{role:'r1',win:false}]
+ assert.equal(caseWinner(rules,arrested),'r0')
+ assert.equal(caseWinner(rules,'Закончились раунды'),null)
+ assert.equal(caseIssue(rules,roles,arrested),'')
+ assert.equal(caseIssue(rules,roles,''),'')
+ assert.match(caseIssue(rules,roles,escaped),/соответствовать исходу/)
+ assert.match(caseIssue(rules,[roles[0],{role:'r0',win:false}],arrested),/одного детектива/)
+ assert.match(caseIssue(rules,[roles[0],{...roles[1],win:true}],''),/одного победителя/)
+})
+test('Список арен и поиск по линейкам совпадают с правилами выбора в форме',()=>{
+ const game=file('unmatched')
+ assert.ok(availableMaps(game,2).some(m=>m.id==='heorot'))
+ assert.ok(!availableMaps(game,3).some(m=>m.id==='heorot'))
+ assert.equal(matchesExtraSearch('Cthulhu: Sanity Check','Ктулху','  КТУЛХУ '),true)
+ assert.equal(matchesExtraSearch('Cthulhu: Sanity Check','Ктулху','cthulhu'),true)
+ assert.equal(matchesExtraSearch('Cthulhu: Sanity Check','Ктулху','зомби'),false)
 })
 const matches=[{date:'2026-11-01',game:'a',boxes:['Доп'],players:[{name:'В',actor:'К',win:true,level:10},{name:'А',actor:'Л',win:false}]},{date:'2026-12-01',game:'a',boxes:[],players:[{name:'А',actor:'Л',win:true,level:8},{name:'В',actor:'К',win:true,level:9}]}]
 test('Рейтинг, частота, личные встречи и средний уровень победителей',()=>{
