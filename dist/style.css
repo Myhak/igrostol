@@ -205,6 +205,12 @@ summary{cursor:pointer;font-weight:600;padding:11px 0;color:var(--accent)}
 details label+label,details p+p{margin-top:6px}
 .extra-list,.long-list{max-height:330px;overflow:auto;overscroll-behavior:contain;padding:5px 3px}
 .extra-list .check{font-weight:400}
+.extra-group h3{margin:12px 0 4px;font-size:1rem;font-family:var(--font-body,inherit)}
+.extra-group+.extra-group{border-top:1px solid var(--edge)}
+[data-do="screenWake"],[data-do="gameUtilities"]{min-width:48px;min-height:48px}
+[data-do="screenWake"][aria-pressed=true]{outline:2px solid var(--panel-accent,var(--accent));outline-offset:-3px}
+#dice-history{margin:0;padding-inline-start:1.5em}
+#dice-history:empty{display:none}
 .long-list p{padding:10px 0;border-bottom:1px solid var(--edge)}
 .picked{padding-left:7px}
 a{color:var(--accent);text-underline-offset:3px}

@@ -1,4 +1,49 @@
+import {shuffle,uniform} from './decks.js'
+
 export const strength=p=>Number(p.level)+Number(p.bonus)
+export const genderOf=p=>p.gender==='f'?'f':'m'
+export const toggleGender=p=>({...p,gender:genderOf(p)==='f'?'m':'f'})
+export function rollEscape(modifier=0,random){
+ if(!Number.isSafeInteger(modifier)||Math.abs(modifier)>99)throw Error('Введите модификатор смывки от −99 до 99')
+ const die=uniform(6,random)+1,total=die+modifier
+ return {die,modifier,total,escaped:total>=5}
+}
+export function scoreLabels(game,expansions=[]){
+ return [...new Set([...(game.scores||[]),...Object.entries(game.expansionScores||{})
+  .filter(([box])=>expansions.includes(box)).flatMap(([,labels])=>labels)])]
+}
+export function draftMatch(game,count,{sources,actors=[],previous=[],slot=null}={},random){
+ const owns=item=>!sources||sources.includes(item.source)
+ const fighterNames=new Map(game.roster.map(r=>[r.id,r.name.trim().toLocaleLowerCase('ru')]))
+ const excluded=new Set([...(slot==null?previous:[...actors,...previous])].map(id=>fighterNames.get(id)))
+ const variants=new Map()
+ for(const row of game.roster.filter(owns)){
+  const name=fighterNames.get(row.id)
+  if(!excluded.has(name))variants.set(name,[...(variants.get(name)||[]),row.id])
+ }
+ const pool=shuffle([...variants.values()],random).map(ids=>ids.length===1?ids[0]:ids[uniform(ids.length,random)])
+ if(slot!=null){
+  if(!Number.isInteger(slot)||slot<0||slot>=count)throw Error('Выберите игрока для переброса')
+  if(!pool.length)throw Error('В выбранных коробках нет другого бойца для переброса')
+  return {actors:actors.map((id,index)=>index===slot?pool[0]:id)}
+ }
+ if(pool.length<count)throw Error('Слишком мало разных бойцов в выбранных коробках. Проверьте запрет повторов.')
+ const maps=(game.maps||[]).filter(m=>owns(m)&&(!m.max||m.max>=count))
+ if(!maps.length)throw Error('В выбранных коробках нет арены для этого числа игроков')
+ return {actors:pool.slice(0,count),map:maps[uniform(maps.length,random)].id}
+}
+export function groupWins(rows,label){
+ const groups=new Map()
+ for(const row of rows){
+  const name=label(row)
+  if(!name)continue
+  const group=groups.get(name)||{name,games:0,wins:new Map()}
+  group.games++
+  for(const p of row.players)if(p.win&&p.actor)group.wins.set(p.actor,(group.wins.get(p.actor)||0)+1)
+  groups.set(name,group)
+ }
+ return [...groups.values()].sort((a,b)=>b.games-a.games||a.name.localeCompare(b.name,'ru'))
+}
 export function combat(p,{monster=0,modifier=0,helper=0,extra=0,tie=false}={}){
  const hero=strength(p)+Number(helper)+Number(extra),enemy=Number(monster)+Number(modifier),delta=hero-enemy
  return {hero,enemy,delta,win:tie?delta>=0:delta>0,need:Math.max(0,(tie?0:1)-delta)}

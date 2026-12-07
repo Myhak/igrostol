@@ -58,6 +58,28 @@
         "when": "turn-end",
         "count": 1
       }
+    },
+    {
+      "id": "abominations",
+      "name": "Отродья",
+      "symbol": "skull",
+      "tone": "ice",
+      "timing": "Появление Отродья",
+      "scenario": {
+        "when": "abomination",
+        "count": 1
+      }
+    },
+    {
+      "id": "bounty",
+      "name": "Наградное оружие",
+      "symbol": "star",
+      "tone": "ice",
+      "timing": "Награда",
+      "scenario": {
+        "when": "bounty",
+        "count": 1
+      }
     }
   ],
   "cards": [
@@ -114,6 +136,117 @@
       "count": 1,
       "art": "west",
       "sample": true
+    },
+    {
+      "id": "abominations-frontier",
+      "game": "zombicide-undead-or-alive",
+      "expansion": "base",
+      "deck": "abominations",
+      "name": "Громила с пустоши",
+      "type": "event",
+      "effectText": "Поставьте одно Отродье в текущую зону появления. Если фигурка уже на столе, примените правило дополнительной активации.",
+      "count": 1,
+      "art": "west"
+    },
+    {
+      "id": "abominations-gears",
+      "game": "zombicide-undead-or-alive",
+      "expansion": "x1",
+      "deck": "abominations",
+      "name": "Дым над рельсами",
+      "type": "event",
+      "effectText": "Поставьте одно Отродье из выбранного дополнения в зону появления у станции.",
+      "count": 1,
+      "art": "west"
+    },
+    {
+      "id": "abominations-rider",
+      "game": "zombicide-undead-or-alive",
+      "expansion": "x2",
+      "deck": "abominations",
+      "name": "Топот на равнине",
+      "type": "event",
+      "effectText": "Поставьте Отродье из дополнения в текущую зону появления.",
+      "count": 1,
+      "art": "west"
+    },
+    {
+      "id": "abominations-dust",
+      "game": "zombicide-undead-or-alive",
+      "expansion": "x3",
+      "deck": "abominations",
+      "name": "Тень из Дикого Запада",
+      "type": "event",
+      "effectText": "Поставьте Отродье из дополнения в текущую зону появления.",
+      "count": 1,
+      "art": "west"
+    },
+    {
+      "id": "spawn-canyon",
+      "game": "zombicide-undead-or-alive",
+      "expansion": "base",
+      "deck": "spawn",
+      "name": "Колонна в ущелье",
+      "type": "spawn",
+      "effectText": "Разместите ходоков в текущей зоне появления.",
+      "count": 1,
+      "art": "west",
+      "levels": {
+        "blue": 1,
+        "yellow": 2,
+        "orange": 4,
+        "red": 6
+      }
+    },
+    {
+      "id": "spawn-rail",
+      "game": "zombicide-undead-or-alive",
+      "expansion": "x1",
+      "deck": "spawn",
+      "name": "Шаги на рельсах",
+      "type": "spawn",
+      "effectText": "Разместите бегунов в текущей зоне появления.",
+      "count": 1,
+      "art": "west",
+      "levels": {
+        "blue": 0,
+        "yellow": 1,
+        "orange": 2,
+        "red": 3
+      }
+    },
+    {
+      "id": "bounty-rifle",
+      "game": "zombicide-undead-or-alive",
+      "expansion": "base",
+      "deck": "bounty",
+      "name": "Винтовка из арсенала",
+      "type": "event",
+      "effectText": "После получения награды возьмите подходящую карту дальнобойного оружия из резерва.",
+      "count": 1,
+      "art": "west"
+    },
+    {
+      "id": "bounty-shotgun",
+      "game": "zombicide-undead-or-alive",
+      "expansion": "base",
+      "deck": "bounty",
+      "name": "Двустволка шерифа",
+      "type": "event",
+      "effectText": "После получения награды возьмите подходящее оружие ближней дистанции из резерва.",
+      "count": 1,
+      "art": "west"
+    },
+    {
+      "id": "bounty-steam",
+      "game": "zombicide-undead-or-alive",
+      "expansion": "x1",
+      "deck": "bounty",
+      "name": "Паровой карабин",
+      "type": "event",
+      "effectText": "После получения награды возьмите подходящее паровое оружие из резерва.",
+      "count": 1,
+      "art": "west"
     }
   ],
   "roster": [],
@@ -145,5 +278,7 @@
     "tableTitle": "Зомбицид: Живыми или мёртвыми",
     "sheetLabel": "Листовка шерифа",
     "tableSeal": "Розыск"
-  }
+  },
+  "catalogVersion": 2,
+  "dangerTrack": true
 }

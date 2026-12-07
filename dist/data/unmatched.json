@@ -467,7 +467,7 @@
     }
   ],
   "note": "78 бойцов из 27 наборов. Брюс Ли доступен в двух коробках. В статистике обе версии объединены. Тандемы выбираются одной строкой.",
-  "catalogVersion": 2,
+  "catalogVersion": 3,
   "showExpansions": false,
   "allowFanCharacters": true,
   "showCharacterSource": true,
@@ -482,5 +482,223 @@
       "header": "Unmatched",
       "save": "Сохранить партию"
     }
-  }
+  },
+  "maps": [
+    {
+      "id": "sarpedon",
+      "name": "Sarpedon",
+      "source": "Battle of Legends Vol. 1",
+      "max": 4
+    },
+    {
+      "id": "marmoreal",
+      "name": "Marmoreal",
+      "source": "Battle of Legends Vol. 1",
+      "max": 4
+    },
+    {
+      "id": "hanging-gardens",
+      "name": "Hanging Gardens",
+      "source": "Battle of Legends Vol. 2",
+      "max": 4
+    },
+    {
+      "id": "venice",
+      "name": "Venice",
+      "source": "Battle of Legends Vol. 3",
+      "max": 4
+    },
+    {
+      "id": "santas-workshop",
+      "name": "Santa’s Workshop",
+      "source": "Battle of Legends Vol. 3",
+      "max": 4
+    },
+    {
+      "id": "sherwood",
+      "name": "Sherwood Forest",
+      "source": "Robin Hood vs. Bigfoot",
+      "max": 2
+    },
+    {
+      "id": "yukon",
+      "name": "Yukon",
+      "source": "Robin Hood vs. Bigfoot",
+      "max": 2
+    },
+    {
+      "id": "baskerville",
+      "name": "Baskerville Manor",
+      "source": "Cobble & Fog",
+      "max": 4
+    },
+    {
+      "id": "soho",
+      "name": "Soho",
+      "source": "Cobble & Fog",
+      "max": 4
+    },
+    {
+      "id": "raptor-paddock",
+      "name": "Raptor Paddock",
+      "source": "Jurassic Park · InGen vs. Raptors",
+      "max": 2
+    },
+    {
+      "id": "trex-paddock",
+      "name": "T. Rex Paddock",
+      "source": "Jurassic Park · Dr. Sattler vs. T. Rex",
+      "max": 2
+    },
+    {
+      "id": "sunnydale",
+      "name": "Sunnydale High",
+      "source": "Buffy the Vampire Slayer",
+      "max": 4
+    },
+    {
+      "id": "the-bronze",
+      "name": "The Bronze",
+      "source": "Buffy the Vampire Slayer",
+      "max": 4
+    },
+    {
+      "id": "heorot",
+      "name": "Heorot",
+      "source": "Little Red Riding Hood vs. Beowulf",
+      "max": 2
+    },
+    {
+      "id": "hells-kitchen",
+      "name": "Hell’s Kitchen",
+      "source": "Marvel · Hell’s Kitchen",
+      "max": 4
+    },
+    {
+      "id": "the-raft",
+      "name": "The Raft",
+      "source": "Marvel · Redemption Row",
+      "max": 4
+    },
+    {
+      "id": "navy-pier",
+      "name": "Navy Pier",
+      "source": "Marvel · Teen Spirit",
+      "max": 4
+    },
+    {
+      "id": "helicarrier",
+      "name": "Helicarrier",
+      "source": "Marvel · For King and Country",
+      "max": 4
+    },
+    {
+      "id": "sanctum",
+      "name": "Sanctum Sanctorum",
+      "source": "Marvel · Brains and Brawn",
+      "max": 4
+    },
+    {
+      "id": "solomon-mine",
+      "name": "King Solomon’s Mine",
+      "source": "Houdini vs. The Genie",
+      "max": 2
+    },
+    {
+      "id": "point-pleasant",
+      "name": "Point Pleasant",
+      "source": "Adventures · Tales to Amaze",
+      "max": 5
+    },
+    {
+      "id": "mcminnville",
+      "name": "McMinnville",
+      "source": "Adventures · Tales to Amaze",
+      "max": 5
+    },
+    {
+      "id": "azuchi",
+      "name": "Azuchi Castle",
+      "source": "Sun’s Origin",
+      "max": 2
+    },
+    {
+      "id": "globe",
+      "name": "Globe Theatre",
+      "source": "Slings and Arrows",
+      "max": 4
+    },
+    {
+      "id": "kaer-morhen",
+      "name": "Kaer Morhen",
+      "source": "The Witcher · Steel and Silver",
+      "max": 4
+    },
+    {
+      "id": "fayrlund",
+      "name": "Fayrlund Forest",
+      "source": "The Witcher · Steel and Silver",
+      "max": 4
+    },
+    {
+      "id": "naglfar",
+      "name": "Naglfar",
+      "source": "The Witcher · Realms Fall",
+      "max": 4
+    },
+    {
+      "id": "novigrad",
+      "name": "Streets of Novigrad",
+      "source": "The Witcher · Realms Fall",
+      "max": 4
+    },
+    {
+      "id": "tsing-shan",
+      "name": "Tsing Shan Monastery",
+      "source": "Muhammad Ali vs. Bruce Lee",
+      "max": 2
+    },
+    {
+      "id": "manila",
+      "name": "Thrilla in Manila",
+      "source": "Muhammad Ali vs. Bruce Lee",
+      "max": 2
+    },
+    {
+      "id": "new-york",
+      "name": "New York City",
+      "source": "Adventures · Teenage Mutant Ninja Turtles",
+      "max": 5
+    },
+    {
+      "id": "technodrome",
+      "name": "Technodrome",
+      "source": "Adventures · Teenage Mutant Ninja Turtles",
+      "max": 5
+    },
+    {
+      "id": "alamo",
+      "name": "The Alamo",
+      "source": "Stars and Stripes",
+      "max": 4
+    },
+    {
+      "id": "white-house",
+      "name": "The White House",
+      "source": "Stars and Stripes",
+      "max": 4
+    },
+    {
+      "id": "bprd",
+      "name": "B.P.R.D. HQ",
+      "source": "Hellboy",
+      "max": 4
+    },
+    {
+      "id": "pandemonium",
+      "name": "Pandemonium",
+      "source": "Hellboy",
+      "max": 4
+    }
+  ]
 }

@@ -11,6 +11,8 @@ const paths = {
   share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 11 6-4M9 13l6 4"/>',
   crown:'<path d="m2 6 5 4 5-7 5 7 5-4-3 12H5zM6 21h12"/>',
   star:'<path d="m12 2 3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1z"/>',
+  sword:'<path d="m4 20 6-6m-3-3 6 6m-4-4L19 3h2v2L11 15M3 21l3-3"/>',
+  tower:'<path d="M5 21h14M6 21l1-11-2-2V3h3v3h3V3h3v3h2V3h3v5l-2 2 1 11M11 21v-5h2v5M7 10h10"/>',
   sun:'<circle cx="12" cy="12" r="5"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/>',
   wave:'<path d="M2 8q3-3 6 0t6 0 8 0M2 13q3-3 6 0t6 0 8 0M2 18q3-3 6 0t6 0 8 0"/>',
   search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
@@ -34,6 +36,8 @@ const paths = {
   info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.3"/>',
   download:'<path d="M12 2v13m-5-5 5 5 5-5M4 16v5h16v-5"/>',
   cards:'<rect x="7" y="5" width="13" height="17" rx="2"/><path d="M4 18H3V2h13"/>',
+  dice:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7.5 7.5h.1M12 12h.1m4.4 4.5h.1" stroke-width="2.5"/>',
+  screen:'<rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-2-10 1.5 1.5 3-3"/>',
   more:'<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
 }
 export function icon(name,size=22) {

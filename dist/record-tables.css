@@ -365,3 +365,15 @@
  .dungeon-table .counter { grid-template-columns:48px minmax(64px,1fr) 48px; }
  .dungeon-table .counter > span { grid-column:1/-1; }
 }
+.match-details {
+ padding:12px;
+ border-block:1px solid var(--muted);
+ align-items:start;
+}
+.match-details button, .player-gender { min-height:48px; min-width:48px; }
+.match-round { display:flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums; white-space:nowrap; }
+.match-round button, .escape-roll button { min-height:48px; min-width:48px; }
+.escape-roll { display:grid; gap:8px; }
+.escape-steps { display:flex; gap:8px; align-items:end; }
+.escape-steps input { width:100%; }
+.escape-result:not(:empty) { font-weight:700; }

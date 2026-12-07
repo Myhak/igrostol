@@ -79,7 +79,7 @@
     }
   ],
   "note": "Выберите, кто играл за детектива, а кто за убийцу.",
-  "catalogVersion": 2,
+  "catalogVersion": 3,
   "showExpansions": false,
   "allowFanCharacters": false,
   "showCharacterSource": false,
@@ -95,5 +95,24 @@
       "save": "Подшить протокол",
       "stamp": "Секретно"
     }
+  },
+  "caseOptions": {
+    "motives": [
+      "Месть",
+      "Корысть",
+      "Ревность",
+      "Сокрытие улик",
+      "Власть"
+    ],
+    "scenarios": [
+      "Базовый",
+      "Сложный"
+    ],
+    "outcomes": [
+      "Детектив арестовал убийцу",
+      "Убийца выполнил цель",
+      "Закончились раунды"
+    ],
+    "maxRound": 12
   }
 }

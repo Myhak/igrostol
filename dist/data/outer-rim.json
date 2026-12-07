@@ -41,15 +41,38 @@
       }
     },
     {
-      "id": "encounter",
-      "name": "Встречи",
+      "id": "nav-encounter",
+      "name": "Навигация (Космос)",
       "symbol": "star",
       "tone": "ice",
-      "timing": "Конец хода",
+      "timing": "Встреча в космосе",
       "scenario": {
-        "when": "turn-end",
+        "when": "space-encounter",
         "count": 1
       }
+    },
+    {
+      "id": "planet-encounter",
+      "name": "Планетные встречи",
+      "symbol": "sun",
+      "tone": "ice",
+      "timing": "Встреча на планете",
+      "scenario": {
+        "when": "planet-encounter",
+        "count": 1
+      }
+    },
+    {
+      "id": "ambitions",
+      "name": "Амбиции",
+      "symbol": "crown",
+      "tone": "ice",
+      "timing": "Подготовка",
+      "scenario": {
+        "when": "setup",
+        "count": 1
+      },
+      "expansion": "x1"
     }
   ],
   "cards": [
@@ -74,13 +97,16 @@
       "scaling": null,
       "count": 2,
       "art": "space",
-      "sample": true
+      "sample": true,
+      "tags": [
+        "Информатор"
+      ]
     },
     {
       "id": "outer-rim-2",
       "game": "outer-rim",
       "expansion": "base",
-      "deck": "encounter",
+      "deck": "nav-encounter",
       "name": "Затерянный груз",
       "type": "event",
       "effectText": "Разместите по контейнеру на игрока.",
@@ -97,7 +123,7 @@
       "id": "outer-rim-3",
       "game": "outer-rim",
       "expansion": "x1",
-      "deck": "encounter",
+      "deck": "planet-encounter",
       "name": "Новый заказ",
       "type": "event",
       "effectText": "Посетите ближайший порт.",
@@ -106,6 +132,159 @@
       "count": 1,
       "art": "space",
       "sample": true
+    },
+    {
+      "id": "nav-encounter-patrol",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "nav-encounter",
+      "name": "Патруль на маршруте",
+      "type": "event",
+      "effectText": "Остановитесь в текущем секторе. Решите, вступать ли в космический бой.",
+      "count": 1,
+      "art": "space"
+    },
+    {
+      "id": "nav-encounter-breakdown",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "nav-encounter",
+      "name": "Перегрев гиперпривода",
+      "type": "event",
+      "effectText": "Остановитесь до следующего хода или потратьте 1 000 кредитов на ремонт.",
+      "count": 1,
+      "art": "space"
+    },
+    {
+      "id": "nav-encounter-beacon",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "nav-encounter",
+      "name": "Незнакомый маяк",
+      "type": "event",
+      "effectText": "Если у вас есть свободный отсек, примите заказ на доставку.",
+      "count": 1,
+      "art": "space"
+    },
+    {
+      "id": "nav-encounter-lane",
+      "game": "outer-rim",
+      "expansion": "x1",
+      "deck": "nav-encounter",
+      "name": "Окно в гиперполосе",
+      "type": "event",
+      "effectText": "Переместитесь на один соседний сектор без встречи.",
+      "count": 1,
+      "art": "space"
+    },
+    {
+      "id": "planet-encounter-market",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "planet-encounter",
+      "name": "Ночной рынок",
+      "type": "event",
+      "effectText": "Посмотрите одну дополнительную карту верхней стопки рынка.",
+      "count": 1,
+      "art": "space"
+    },
+    {
+      "id": "planet-encounter-repair",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "planet-encounter",
+      "name": "Док под прикрытием",
+      "type": "event",
+      "effectText": "Заплатите 1 000 кредитов, чтобы снять одно повреждение с корабля.",
+      "count": 1,
+      "art": "space"
+    },
+    {
+      "id": "planet-encounter-cargo",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "planet-encounter",
+      "name": "Приёмщик контрабанды",
+      "type": "event",
+      "effectText": "Если вы доставили сюда груз, получите 1 000 кредитов.",
+      "count": 1,
+      "art": "space"
+    },
+    {
+      "id": "contact-runner",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "contact",
+      "name": "Посредник в доках",
+      "type": "event",
+      "effectText": "Проверьте, можно ли нанять этого контакта в экипаж.",
+      "count": 1,
+      "art": "space",
+      "tags": [
+        "Экипаж",
+        "Посредник"
+      ]
+    },
+    {
+      "id": "contact-fugitive",
+      "game": "outer-rim",
+      "expansion": "base",
+      "deck": "contact",
+      "name": "Беглец на посадочной площадке",
+      "type": "event",
+      "effectText": "Если в ваших заказах есть награда за этого контакта, проверьте условия её выполнения.",
+      "count": 1,
+      "art": "space",
+      "tags": [
+        "Цель награды"
+      ]
+    },
+    {
+      "id": "contact-guide",
+      "game": "outer-rim",
+      "expansion": "x1",
+      "deck": "contact",
+      "name": "Проводник через Ядро",
+      "type": "event",
+      "effectText": "Наметьте путь через Миры Ядра.",
+      "count": 1,
+      "art": "space",
+      "tags": [
+        "Проводник"
+      ]
+    },
+    {
+      "id": "ambitions-broker",
+      "game": "outer-rim",
+      "expansion": "x1",
+      "deck": "ambitions",
+      "name": "Независимый посредник",
+      "type": "event",
+      "effectText": "Доставьте два груза на разные планеты. Выполните ещё одну доставку после достижения 10 славы.",
+      "count": 1,
+      "art": "space"
+    },
+    {
+      "id": "ambitions-hunter",
+      "game": "outer-rim",
+      "expansion": "x1",
+      "deck": "ambitions",
+      "name": "Охотник на окраине",
+      "type": "event",
+      "effectText": "Получите две разные награды. Разрешите финальную встречу после достижения 10 славы.",
+      "count": 1,
+      "art": "space"
+    },
+    {
+      "id": "ambitions-crew",
+      "game": "outer-rim",
+      "expansion": "x1",
+      "deck": "ambitions",
+      "name": "Собрать команду",
+      "type": "event",
+      "effectText": "Наймите двух членов экипажа. Затем выполните заказ при 10 славы.",
+      "count": 1,
+      "art": "space"
     }
   ],
   "roster": [],
@@ -133,5 +312,15 @@
       "decks": "Каналы",
       "entry": "Протокол"
     }
-  }
+  },
+  "catalogVersion": 2,
+  "tableCounters": [
+    {
+      "id": "fame",
+      "name": "Слава",
+      "min": 0,
+      "max": 10,
+      "start": 0
+    }
+  ]
 }

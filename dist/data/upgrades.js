@@ -10,29 +10,92 @@ export function upgradeCatalog(db,defaults){
    changed=true
   }
   if(!(fresh.catalogVersion>1) || (saved.catalogVersion||1)>=fresh.catalogVersion)continue
-  if(fresh.showExpansions===false){
+  const version=saved.catalogVersion||1
+  if(version<2&&fresh.showExpansions===false){
    for(const key of ['showExpansions','allowFanCharacters','showCharacterSource','note'])saved[key]=fresh[key]
    // Keep local source metadata for old matches. Drop only obsolete draft selections.
    const draft=db.drafts?.[fresh.id+'-match']
    if(draft)draft.extras=[]
   }
-  if(fresh.id==='thrones')upgradeWesteros(saved,fresh)
+  if(fresh.id==='thrones'&&version<2)upgradeWesteros(saved,fresh)
+  const decks=addedDecks[fresh.id]
+  if(decks&&version<(fresh.id==='thrones'?3:2))upgradeDeckCatalog(saved,fresh,decks)
+  if(fresh.id==='unmatched'&&version<3&&fresh.maps){
+   if(!Array.isArray(saved.maps))saved.maps=[]
+   for(const map of fresh.maps)catalogEntry(saved.maps,map)
+  }
+  if(fresh.id==='city'&&version<3&&fresh.caseOptions)saved.caseOptions??=structuredClone(fresh.caseOptions)
+  if(fresh.id==='carcassonne'&&version<2&&fresh.expansionScores)saved.expansionScores={...fresh.expansionScores,...saved.expansionScores}
+  if(fresh.id==='munchkin'&&version<2&&fresh.expansionGroups){
+   saved.playerGender??=fresh.playerGender
+   saved.expansionGroups??=[...fresh.expansionGroups]
+   for(const box of saved.expansions||[]){
+    const edition=fresh.expansions.find(x=>x.id===box.id&&x.name===box.name)
+    if(edition)box.group??=edition.group
+   }
+  }
   saved.catalogVersion=fresh.catalogVersion
   changed=true
  }
  return changed
 }
+const addedDecks={
+ thrones:['wildlings','tides'],
+ unfathomable:['waypoints','damage','spells','boons-banes'],
+ 'outer-rim':['nav-encounter','planet-encounter','contact','ambitions'],
+ 'white-death-demo':['abominations','spawn'],
+ 'zombicide-undead-or-alive':['abominations','spawn','bounty']
+}
+const free=(rows,id)=>{let key=id,n=1;while(rows.some(x=>x?.id===key))key=id+'-'+n++;return key}
+function catalogEntry(rows,def){
+ let entry=rows.find(x=>x?.id===def.id&&x.name===def.name)
+ if(!entry){entry={...structuredClone(def),id:free(rows,def.id)};rows.push(entry)}
+ return entry
+}
+function upgradeDeckCatalog(saved,fresh,ids){
+ for(const key of ['expansions','setupOptions','decks','cards'])if(!Array.isArray(saved[key]))saved[key]=[]
+ saved.tableCounters=Array.isArray(saved.tableCounters)?saved.tableCounters:[]
+ for(const def of fresh.tableCounters||[])if(!saved.tableCounters.some(c=>c.id===def.id))saved.tableCounters.push(structuredClone(def))
+ if(fresh.dangerTrack)saved.dangerTrack=true
+ const box=id=>{
+  const def=fresh.expansions.find(x=>x.id===id)
+  if(id==='base'&&saved.expansions.some(x=>x.id==='base'))return 'base'
+  return (saved.expansions.find(x=>x.name===def.name)||catalogEntry(saved.expansions,def)).id
+ }
+ const legacy=saved.id==='outer-rim'&&saved.decks.find(d=>d.id==='encounter'&&d.name==='Встречи')
+ for(const id of ids){
+  const def=fresh.decks.find(d=>d.id===id)
+  if(!def)continue
+  const entry=catalogEntry(saved.decks,def)
+  if(def.trackerAlert)entry.trackerAlert=def.trackerAlert
+  if(def.expansion)entry.expansion=box(def.expansion)
+  if(def.requiresOption){
+   const option=fresh.setupOptions.find(o=>o.id===def.requiresOption)
+   const installed=catalogEntry(saved.setupOptions,{...option,expansion:box(option.expansion)})
+   entry.requiresOption=installed.id
+  }
+  for(const card of fresh.cards.filter(c=>c.deck===id)){
+   const existing=saved.cards.find(c=>c.id===card.id)
+   if(legacy&&existing?.deck===legacy.id&&existing.name===card.name)existing.deck=entry.id
+   if(existing?.deck===entry.id){
+    if(card.tags&&!existing.tags)existing.tags=[...card.tags]
+   }else if(card.id.startsWith(id+'-')||!existing){
+    saved.cards.push({...structuredClone(card),id:free(saved.cards,card.id),deck:entry.id,expansion:box(card.expansion)})
+   }
+  }
+ }
+ if(legacy&&!saved.cards.some(c=>c.deck===legacy.id))saved.decks=saved.decks.filter(d=>d!==legacy)
+}
 function upgradeWesteros(g,fresh){
  for(const k of ['expansions','decks','cards','setupOptions','sources'])if(!Array.isArray(g[k]))g[k]=[]
- const free=(rows,id)=>{let key=id,n=1;while(rows.some(x=>x?.id===key))key=id+'-'+n++;return key}
  let expansion=g.expansions.find(x=>x?.name?.toLowerCase()==='мать драконов')||g.expansions.find(x=>x?.id==='x1')
  if(!expansion){expansion={...fresh.expansions.find(x=>x.id==='x1')};g.expansions.push(expansion)}
- const option={...fresh.setupOptions[0],expansion:expansion.id}
+ const option={...fresh.setupOptions.find(x=>x.id==='targaryen'),expansion:expansion.id}
  const existing=g.setupOptions.find(x=>x?.id===option.id)
  if(existing)Object.assign(existing,option);else g.setupOptions.push(option)
- for(const def of fresh.decks.filter(d=>!d.requiresOption)){
+ for(const def of fresh.decks.filter(d=>!d.requiresOption&&d.scenario?.when==='westeros')){
   const old=g.decks.find(d=>d?.id===def.id && d.name===def.name)
-  if(old?.scenario?.when==='round-end' && old.timing==='Конец раунда'){
+  if(old?.scenario?.when==='round-end' && old.timing==='Конец раунда'&&def.scenario){
    old.scenario.when=def.scenario.when;old.timing=def.timing
   }
  }

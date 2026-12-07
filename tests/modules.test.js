@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
-import {validate,inspect,parse,limit} from '../dist/engine/config.js'
-import {scored,combat,strength,stats,filterMatches} from '../dist/engine/records.js'
+import {validate,inspect,parse,limit,parseCardImport,appendCardImport} from '../dist/engine/config.js'
+import {scored,combat,strength,stats,filterMatches,scoreLabels,draftMatch,rollEscape,toggleGender,groupWins} from '../dist/engine/records.js'
 import {createSession,act,undo} from '../dist/engine/decks.js'
 import {verify} from '../dist/engine/backup.js'
 const file=n=>JSON.parse(readFileSync(new URL('../dist/data/'+n+'.json',import.meta.url)))
@@ -57,6 +57,44 @@ test('Каркассон · пустые категории, отрицател�
  const r=scored([{points:[4,3,0,'',-1]},{points:[0,0,6,0,0]},{points:[5]}])
  assert.deepEqual(r.map(p=>p.total),[6,6,5]);assert.deepEqual(r.map(p=>p.win),[true,true,false])
 })
+test('Каркассон добавляет только категории выбранных коробок, сохраняя порядок базовых',()=>{
+ const g=file('carcassonne'),base=['Дороги','Города','Монастыри','Поля','Бонусы']
+ assert.deepEqual(scoreLabels(g),base)
+ assert.deepEqual(scoreLabels(g,['x5','x2','x9']),[...base,'Товары','Овцы','Аббатства'])
+ assert.deepEqual(scoreLabels(g,['x1','x9']),[...base,'Овцы'])
+})
+test('Unmatched выбирает арену нужной вместимости и не повторяет бойцов при драфте и перебросе',()=>{
+ const g=file('unmatched'),source='Battle of Legends Vol. 1',random=()=>0
+ const {actors,map}=draftMatch(g,2,{sources:[source]},random)
+ assert.equal(new Set(actors).size,2)
+ assert.equal(g.maps.find(m=>m.id===map).source,source)
+ assert.ok(actors.every(id=>g.roster.find(r=>r.id===id).source===source))
+ const next=draftMatch(g,2,{sources:[source],previous:actors},random)
+ assert.ok(next.actors.every(id=>!actors.includes(id)))
+ const reroll=draftMatch(g,2,{sources:[source],actors,slot:0},random)
+ assert.equal(reroll.actors[1],actors[1]);assert.ok(!actors.includes(reroll.actors[0]))
+ assert.throws(()=>draftMatch(g,2,{sources:[]},random),/мало/)
+ assert.throws(()=>draftMatch(g,2,{sources:['Muhammad Ali vs. Bruce Lee'],previous:actors,actors:['r','s'],slot:4},random),/игрока/)
+ const full=draftMatch(g,4,{sources:[source,'Robin Hood vs. Bigfoot']},random)
+ assert.ok(g.maps.find(m=>m.id===full.map).max>=4)
+})
+test('Манчкин сохраняет переключение пола и проверяет порог 5 после модификатора смывки',()=>{
+ const old={name:'Игрок',level:2,bonus:7},changed=toggleGender(old)
+ assert.deepEqual(changed,{...old,gender:'f'})
+ assert.deepEqual(toggleGender(JSON.parse(JSON.stringify(changed))),{...old,gender:'m'})
+ assert.deepEqual(rollEscape(1,()=>3),{die:4,modifier:1,total:5,escaped:true})
+ assert.equal(rollEscape(-2,()=>5).escaped,false)
+ assert.equal(rollEscape(0,()=>4).escaped,true)
+ assert.throws(()=>rollEscape(1.5),/модификатор/)
+})
+test('Дополнительная статистика оставляет старые записи пригодными для подсчёта',()=>{
+ const rows=[{players:[{actor:'Детектив',win:true}]},
+  {caseFile:{motive:'Месть'},players:[{actor:'Детектив',win:true},{actor:'Убийца',win:false}]},
+  {caseFile:{motive:'Месть'},players:[{actor:'Убийца',win:true}]}]
+ const [group]=groupWins(rows,m=>m.caseFile?.motive)
+ assert.equal(group.games,2)
+ assert.deepEqual([...group.wins],[['Детектив',1],['Убийца',1]])
+})
 const matches=[{date:'2026-11-01',game:'a',boxes:['Доп'],players:[{name:'В',actor:'К',win:true,level:10},{name:'А',actor:'Л',win:false}]},{date:'2026-12-01',game:'a',boxes:[],players:[{name:'А',actor:'Л',win:true,level:8},{name:'В',actor:'К',win:true,level:9}]}]
 test('Рейтинг, частота, личные встречи и средний уровень победителей',()=>{
  const r=stats(matches);assert.equal(r.average,9);assert.equal(r.people[0].wins,2);assert.equal(r.people[1].losses,1)
@@ -89,6 +127,79 @@ test('Локальное хранение выбирается по умолча
  const {local}=await import('../dist/storage/local.js')
  assert.equal(await storage(),local)
  await assert.rejects(storage('data:text/javascript,export function connect(){return {}}'),/модуль хранения/)
+})
+test('Массовый импорт проверяет строки и дописывает уникальные id, сохраняя колоду',()=>{
+ const parsed=parseCardImport('Перехват | 2 | Заберите жетон.\n\nРезерв | | Получите жетон.\nВыступление | Возьмите карту.')
+ assert.deepEqual(parsed.errors,[])
+ assert.deepEqual(parsed.cards.map(c=>c.count),[2,1,1])
+ const invalid=parseCardImport(' | 2 | Текст\nБрак | 1.5 | Текст\nНеполная | 2\nБрак | 10001 | Текст')
+ assert.equal(invalid.errors.length,4)
+ const copy=structuredClone(game),before=structuredClone(copy.cards)
+ const imported=appendCardImport(copy,'events','base',parsed.cards,()=>before[0].id)
+ assert.deepEqual(copy.cards.slice(0,before.length),before)
+ assert.deepEqual(imported.map(c=>c.id),[1,2,3].map(n=>before[0].id+'-'+n))
+ assert.deepEqual(validate(copy).errors,[])
+ assert.throws(()=>appendCardImport(copy,'missing','base',parsed.cards,()=>''),/колоду/)
+ assert.equal(copy.cards.length,before.length+3)
+})
+test('Коллекция различает ненастроенный и пустой набор и отфильтровывает удалённые коробки',async()=>{
+ const {collectionFor,setCollection}=await import('../dist/storage/index.js')
+ const db={},g=file('carcassonne')
+ assert.equal(collectionFor(db,g),undefined)
+ setCollection(db,g,['x2','x2','missing'])
+ assert.deepEqual(collectionFor(db,g),['x2'])
+ setCollection(db,g,[])
+ assert.deepEqual(collectionFor(JSON.parse(JSON.stringify(db)),g),[])
+ const u=file('unmatched')
+ setCollection(db,u,['Cobble & Fog'])
+ assert.deepEqual(collectionFor(db,u),['Cobble & Fog'])
+})
+test('Старая IndexedDB с одним хранилищем переносит фото отдельно и сохраняет активную партию',async t=>{
+ const {local}=await import('../dist/storage/local.js')
+ const {upgradeCatalog}=await import('../dist/data/upgrades.js')
+ const fresh=file('unmatched'),older=structuredClone(fresh)
+ older.catalogVersion=2;delete older.maps
+ older.roster.push({id:'mine',name:'Мой герой',source:'Моя коробка'})
+ const match={id:'old',date:'2026-12-06',game:'unmatched',title:'Игра',boxes:[],players:[{name:'Игрок',win:true}]}
+ const active=act(createSession(game),{type:'draw'})
+ delete active.availableDecks;delete active.danger
+ const photo='data:image/jpeg;base64,AA=='
+ const old={version:3,games:[older,game],sessions:{[game.id]:active},matches:[match],profiles:['Игрок'],photos:{scan:photo},drafts:{},trackers:{}}
+ const stores=new Map([['sessions',new Map([['table-v3',{state:old,revision:7}]])]])
+ const key=k=>JSON.stringify(k)
+ const database={
+  objectStoreNames:{contains:name=>stores.has(name)},createObjectStore:name=>stores.set(name,new Map()),
+  transaction(){
+   const tx={objectStore(name){
+    const values=stores.get(name)
+    return {
+     get(id){const result={result:structuredClone(values.get(name==='sessions'?id:key(id)))};queueMicrotask(()=>result.onsuccess?.());return result},
+     put(value,id){values.set(name==='sessions'?id:key(id),structuredClone(value))},
+     delete(id){values.delete(key(id))}
+    }
+   }}
+   setImmediate(()=>tx.oncomplete())
+   return tx
+  }
+ }
+ globalThis.indexedDB={open(name,version){
+  assert.equal(name,'igrostol');assert.equal(version,2)
+  const request={result:database}
+  queueMicrotask(()=>{request.onupgradeneeded();request.onsuccess()})
+  return request
+ }}
+ t.after(()=>delete globalThis.indexedDB)
+ const loaded=await local.load('table-v3')
+ assert.equal(loaded.revision,7)
+ assert.ok(upgradeCatalog(loaded.state,[fresh,game]))
+ assert.equal(await local.save('table-v3',loaded.state,7),8)
+ const saved=await local.load('table-v3')
+ assert.equal(saved.state.photos.scan,photo)
+ assert.equal(stores.get('photos').get(key(['table-v3','scan'])),photo)
+ assert.deepEqual(saved.state.sessions[game.id],active)
+ assert.deepEqual(saved.state.matches,[match])
+ assert.ok(saved.state.games[0].roster.some(r=>r.id==='mine'))
+ assert.ok(saved.state.games[0].maps.length)
 })
 
 test('Пять цветов каждой темы покрывают контраст текста, панелей и кнопок',async()=>{
