@@ -1,0 +1,99 @@
+{
+  "id": "cyclades",
+  "name": "Киклады",
+  "cover": "sea",
+  "modules": [
+    "match-log"
+  ],
+  "players": {
+    "min": 2,
+    "max": 5
+  },
+  "theme": {
+    "bg": "#11171f",
+    "panel": "#202934",
+    "paper": "#f7f5ed",
+    "text": "#f7f5ed",
+    "muted": "#b8c7d7",
+    "accent": "#9de3cc",
+    "accent-ink": "#10211c",
+    "title-font": "'PT Sans', sans-serif",
+    "body-font": "'PT Sans', sans-serif"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    },
+    {
+      "id": "x1",
+      "name": "Аид"
+    },
+    {
+      "id": "x2",
+      "name": "Титаны"
+    },
+    {
+      "id": "x3",
+      "name": "Монументы"
+    },
+    {
+      "id": "x4",
+      "name": "Гекатомба"
+    }
+  ],
+  "decks": [],
+  "cards": [],
+  "roster": [],
+  "scores": [],
+  "types": {
+    "event": "Пример"
+  },
+  "sources": [],
+  "auction": {
+    "gods": [
+      {
+        "id": "ares",
+        "name": "Арес"
+      },
+      {
+        "id": "poseidon",
+        "name": "Посейдон"
+      },
+      {
+        "id": "zeus",
+        "name": "Зевс"
+      },
+      {
+        "id": "athena",
+        "name": "Афина"
+      },
+      {
+        "id": "apollo",
+        "name": "Аполлон",
+        "fixedLast": true
+      }
+    ]
+  },
+  "counters": [
+    {
+      "id": "metropolises",
+      "label": "Метрополии",
+      "min": 0,
+      "initial": 0,
+      "max": 3,
+      "scope": "player",
+      "goalByPlayers": {
+        "2": 3,
+        "3": 2,
+        "4": 2,
+        "5": 2
+      }
+    }
+  ],
+  "matchResult": {
+    "type": "counter",
+    "counter": "metropolises",
+    "chooseWinner": true
+  }
+}

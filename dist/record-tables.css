@@ -188,7 +188,21 @@
  font:700 clamp(1.07rem,2.1vw,1.75rem)/1.1 var(--font-body);
  overflow-wrap:anywhere;
 }
-.ledger-match .participant .fields :is(label+label,[data-extra-score] label) { border-top:1px solid var(--ink); }
+.ledger-match .participant .fields > :not(:first-child) { border-top:1px solid var(--ink); }
+.score-row {display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center}
+.ledger-match .participant .fields .score-row label {grid-template-columns:minmax(0,1fr) minmax(62px,30%);min-width:0}
+.score-row .icon {min-width:48px;min-height:48px;justify-self:center}
+.meeple-field {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:8px}
+.meeple-field .seat-swatch {margin-bottom:14px}
+.live-number {display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:6px;align-items:end;min-width:0}
+.live-number button,.live-number input,#tile-controls button {min-height:48px}
+.live-number .icon {min-width:48px}
+.health-tracker summary {min-height:48px;align-content:center}
+.match-variants .fields > * {min-width:0}
+.draft-fighter {min-height:48px;padding:8px;border:1px solid var(--edge);border-radius:4px}
+#tile-controls {align-items:end}
+.monster-row {min-inline-size:0}
+.monster-row .fields {margin-bottom:6px}
 .ledger-match .participant .fields input:focus-visible {outline-offset:-4px}
 .diegetic .ledger-match .participant .fields input {
  height:clamp(48px,4.45vw,65px);

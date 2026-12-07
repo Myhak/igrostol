@@ -1,0 +1,107 @@
+{
+  "id": "geroi-3",
+  "name": "Герои III (Hobby World)",
+  "cover": "castle",
+  "modules": [
+    "match-log",
+    "score-tracker"
+  ],
+  "players": {
+    "min": 2,
+    "max": 4
+  },
+  "theme": {
+    "bg": "#11171f",
+    "panel": "#202934",
+    "paper": "#f7f5ed",
+    "text": "#f7f5ed",
+    "muted": "#b8c7d7",
+    "accent": "#9de3cc",
+    "accent-ink": "#10211c",
+    "title-font": "'PT Sans', sans-serif",
+    "body-font": "'PT Sans', sans-serif"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Герои III"
+    },
+    {
+      "id": "x1",
+      "name": "Совместимость: Герои"
+    },
+    {
+      "id": "x2",
+      "name": "Совместимость: Герои 2"
+    }
+  ],
+  "decks": [],
+  "cards": [],
+  "roster": [
+    {
+      "id": "mushroom",
+      "name": "Гриболюды",
+      "source": "Герои III",
+      "note": "Распространяйте грибницу, чтобы заражать регионы."
+    },
+    {
+      "id": "werewolves",
+      "name": "Оборотни",
+      "source": "Герои III",
+      "note": "Используйте усиление и скорость в волчью ночь."
+    },
+    {
+      "id": "archons",
+      "name": "Архонты",
+      "source": "Герои III",
+      "note": "Начинают с готовыми зданиями, которые могут разрушаться."
+    },
+    {
+      "id": "lizards",
+      "name": "Ящеры",
+      "source": "Герои III",
+      "note": "Можно договориться с чудовищами и крепостями вместо боя."
+    },
+    {
+      "id": "dark-elves",
+      "name": "Тёмные эльфы",
+      "source": "Герои III",
+      "note": "Оплетайте здания паутиной и выращивайте воинов из коконов."
+    },
+    {
+      "id": "cyclops",
+      "name": "Циклопы",
+      "source": "Герои III",
+      "note": "Прокладывайте тропы, чтобы облегчать стройку и ослаблять чудовищ."
+    }
+  ],
+  "scores": [
+    "Очки"
+  ],
+  "types": {
+    "event": "Пример"
+  },
+  "sources": [],
+  "characters": true,
+  "actorStatsLabel": "Фракции",
+  "draft": {
+    "label": "Случайный драфт фракций",
+    "unique": true,
+    "allowRerollOne": true
+  },
+  "counters": [
+    {
+      "id": "round",
+      "label": "Раунд",
+      "min": 1,
+      "initial": 1,
+      "max": 16,
+      "warnAt": 14,
+      "placement": "header"
+    }
+  ],
+  "matchResult": {
+    "type": "points",
+    "requireActor": true
+  }
+}

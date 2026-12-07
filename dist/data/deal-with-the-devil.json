@@ -1,0 +1,83 @@
+{
+  "id": "deal-with-the-devil",
+  "name": "Deal with the Devil (Сделка с дьяволом)",
+  "cover": "throne",
+  "modules": [
+    "match-log",
+    "score-tracker"
+  ],
+  "players": {
+    "min": 4,
+    "max": 4
+  },
+  "theme": {
+    "bg": "#11171f",
+    "panel": "#202934",
+    "paper": "#f7f5ed",
+    "text": "#f7f5ed",
+    "muted": "#b8c7d7",
+    "accent": "#9de3cc",
+    "accent-ink": "#10211c",
+    "title-font": "'PT Sans', sans-serif",
+    "body-font": "'PT Sans', sans-serif"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    }
+  ],
+  "decks": [],
+  "cards": [],
+  "roster": [
+    {
+      "id": "mortal",
+      "name": "Смертный",
+      "source": "Базовая игра",
+      "minSeats": 2,
+      "maxSeats": 2
+    },
+    {
+      "id": "cultist",
+      "name": "Культист",
+      "source": "Базовая игра",
+      "minSeats": 1,
+      "maxSeats": 1
+    },
+    {
+      "id": "devil",
+      "name": "Дьявол",
+      "source": "Базовая игра",
+      "minSeats": 1,
+      "maxSeats": 1
+    }
+  ],
+  "scores": [
+    "Постройки",
+    "Репутация",
+    "Инквизиция",
+    "Долги / Ссуды",
+    "Бонусы роли"
+  ],
+  "types": {
+    "event": "Пример"
+  },
+  "sources": [],
+  "characters": true,
+  "actorStatsLabel": "Роли",
+  "phases": {
+    "roundLabel": "Эпоха",
+    "rounds": 4,
+    "steps": [
+      "Производство",
+      "Слепой обмен",
+      "Инквизиция",
+      "Строительство",
+      "Доход"
+    ]
+  },
+  "matchResult": {
+    "type": "points",
+    "requireActor": true
+  }
+}

@@ -1,6 +1,7 @@
 import {btn,e,i,ib,opt,photo,players,gameTools} from './common.js'
 import {copy as themeCopy,mark,gameName} from './design.js'
 import {counterValue,dangerLevels,roundOptions} from '../engine/decks.js'
+import {deckFeatures,deckStatuses,deckCounterExtras} from './deck-actions.js'
 
 const layouts = ['field-report','wanted','chronicle','terminal','logbook']
 export function deckLayout(game) {
@@ -45,12 +46,12 @@ function counterRows(game,state){
  if(!state||!counters.length)return ''
  return `<div class="deck-table__counters" aria-label="Счётчики партии">${counters.map(def=>{
   const value=counterValue(state,def)
-  return `<div class="deck-table__counter" ${value<=def.warning?'data-low':''}>
+  return `<div class="deck-table__counter" ${(def.warningHigh?value>=def.warning:value<=def.warning)?'data-low':''}>
    <span>${e(def.name)}</span>
    ${ib('tableCounter','minus','Уменьшить: '+def.name,def.id+':-1',value<=def.min?'disabled':'')}
    <output aria-label="${e(def.name)}">${value}</output>
    ${ib('tableCounter','plus','Увеличить: '+def.name,def.id+':1',value>=def.max?'disabled':'')}
-  </div>`
+  </div>${deckCounterExtras(game,def)}`
  }).join('')}</div>`
 }
 
@@ -67,15 +68,16 @@ function ledger(game,state,deck) {
 }
 export function roundButton(game,state){
  const phases=roundOptions(state),round=game.tableCounters?.find(c=>c.id==='round')
+ if(game.tableCounters?.some(c=>c.id==='spawn-zones')&&state.decks.some(d=>d.id==='spawn'))return btn('spawnRound','Новый раунд','draw','secondary round-start')
  const disabled=phases.length===1&&phases[0].phase==='westeros'&&round&&counterValue(state,round)>=round.max
  return phases.length?btn('newRound','Новый раунд','draw','secondary round-start','',disabled?'disabled':''):''
 }
 export function roundNavigation(state){
- const {cards,index}=state.roundSheet
- return `<footer class="deck-table__round" aria-label="Лист раунда">
+ const {cards,index,label}=state.roundSheet
+ return `<footer class="deck-table__round" aria-label="${e(label||'Лист раунда')}">
   <div class="round-pages">
    ${ib('roundPage','back','Предыдущая карта раунда','-1',index===0?'disabled':'')}
-   <output aria-live="polite">Карта ${index+1} из ${cards.length}</output>
+   <output aria-live="polite">${e(cards[index].page||'Карта '+(index+1)+' из '+cards.length)}</output>
    ${ib('roundPage','right','Следующая карта раунда','1',index===cards.length-1?'disabled':'')}
   </div><div class="inline">${btn('endRoundSheet','К столу','','','','data-focus="primaryCard"')}${btn('undo','Отменить действие','undo','secondary')}</div></footer>`
 }
@@ -106,6 +108,7 @@ export function themedDeckTable(game,state,deck,card,draws,effect,recent='') {
   : !card ? mark(game,'deck-table__emblem') : ''
  return `<section class="deck-table" data-layout="${layout}">
   ${toolbar(game,state)}
+  ${state?deckStatuses(game,state):''}
   <div class="deck-table__layout">
    <article class="deck-table__sheet face" aria-label="Игровая карта">
     <div class="deck-table__inner">
@@ -123,6 +126,7 @@ export function themedDeckTable(game,state,deck,card,draws,effect,recent='') {
      </div>
      ${deck?`<div class="deck-table__folio bg-card__footer"><span>${e(typed && deck.timing ? deck.name+' · '+deck.timing : deck.timing || deck.name)}</span>${card?`<span>${typed?'':e(type)+' · '}${e(themeCopy(game,'entry','Карта'))} ${String(draws).padStart(2,'0')}</span>`:''}</div>`:''}
      ${commands(game,state,card)}
+     ${state?deckFeatures(game,state):''}
      <div id="deck-feedback" data-live-slot></div>
     </div>
    </article>

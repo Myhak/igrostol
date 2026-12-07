@@ -1,4 +1,4 @@
-const cacheName='igrostol-9530aad082ea18f8'
+const cacheName='igrostol-3234bd6e18d8cd70'
 const files=[
   "./",
   "./app.js",
@@ -136,12 +136,24 @@ const files=[
   "./assets/throne.webp",
   "./assets/west.webp",
   "./comic-match.css",
+  "./data/bang-star-wars.json",
   "./data/carcassonne.json",
   "./data/city.json",
+  "./data/cyclades.json",
+  "./data/deal-with-the-devil.json",
+  "./data/defenders-of-the-wild.json",
+  "./data/dungeon-saga-origins.json",
+  "./data/fluxx-alice.json",
   "./data/game.json",
+  "./data/geroi-3.json",
+  "./data/hogwarts-battle.json",
   "./data/index.json",
+  "./data/maximum-apocalypse.json",
   "./data/munchkin.json",
   "./data/outer-rim.json",
+  "./data/pathologic.json",
+  "./data/sobakistan.json",
+  "./data/spooktacular.json",
   "./data/template.json",
   "./data/thrones.json",
   "./data/unfathomable.json",
@@ -153,6 +165,8 @@ const files=[
   "./engine/config.js",
   "./engine/decks.js",
   "./engine/records.js",
+  "./engine/table-widgets.js",
+  "./engine/widget-config.js",
   "./fonts.css",
   "./icons.js",
   "./index.html",
@@ -164,10 +178,13 @@ const files=[
   "./themes.css",
   "./ui/admin.js",
   "./ui/common.js",
+  "./ui/deck-actions.js",
+  "./ui/deck-results.js",
   "./ui/deck-table.js",
   "./ui/deck.js",
   "./ui/design.js",
   "./ui/journal.js",
+  "./ui/table-widgets.js",
   "./ui/tracker.js"
 ]
 // Runtime

@@ -1,0 +1,220 @@
+{
+  "id": "pathologic",
+  "name": "Мор: Утопия",
+  "cover": "noir",
+  "modules": [
+    "decks"
+  ],
+  "players": {
+    "min": 2,
+    "max": 4
+  },
+  "theme": {
+    "bg": "#11171f",
+    "panel": "#202934",
+    "paper": "#f7f5ed",
+    "text": "#f7f5ed",
+    "muted": "#b8c7d7",
+    "accent": "#9de3cc",
+    "accent-ink": "#10211c",
+    "title-font": "'PT Sans', sans-serif",
+    "body-font": "'PT Sans', sans-serif"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    }
+  ],
+  "decks": [
+    {
+      "id": "day-events",
+      "name": "События дня",
+      "timing": "Начало дня",
+      "symbol": "layers",
+      "tone": "neutral",
+      "scenario": {
+        "when": "turn-start",
+        "count": 1
+      }
+    },
+    {
+      "id": "plague",
+      "name": "Чума / Инфекции",
+      "timing": "Ход Чумы",
+      "symbol": "layers",
+      "tone": "neutral",
+      "scenario": {
+        "when": "plague",
+        "count": 1
+      }
+    },
+    {
+      "id": "missions",
+      "name": "Миссии приближённых",
+      "timing": "Цель дня",
+      "symbol": "layers",
+      "tone": "neutral",
+      "scenario": {
+        "when": "mission",
+        "count": 1
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "day-events-1",
+      "game": "pathologic",
+      "deck": "day-events",
+      "title": "Пустая площадь",
+      "effect": "Проверьте состояние отмеченных районов.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "day-events-2",
+      "game": "pathologic",
+      "deck": "day-events",
+      "title": "Слухи к рассвету",
+      "effect": "Уточните, что меняется в начале дня.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "day-events-3",
+      "game": "pathologic",
+      "deck": "day-events",
+      "title": "Окна закрываются",
+      "effect": "Выберите район для следующей проверки.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "plague-1",
+      "game": "pathologic",
+      "deck": "plague",
+      "title": "Линия карантина",
+      "effect": "Сверьте границы заражения с физическим полем.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "plague-2",
+      "game": "pathologic",
+      "deck": "plague",
+      "title": "Пути меняются",
+      "effect": "Отметьте район, который нужно проверить.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "plague-3",
+      "game": "pathologic",
+      "deck": "plague",
+      "title": "Тревога у ворот",
+      "effect": "Проверьте изменение числа заражённых районов.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "missions-1",
+      "game": "pathologic",
+      "deck": "missions",
+      "title": "Послание без подписи",
+      "effect": "Запишите, кому передать послание в рамках сценария.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "missions-2",
+      "game": "pathologic",
+      "deck": "missions",
+      "title": "Поиски свидетеля",
+      "effect": "Выберите участника, который займётся поиском.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    },
+    {
+      "id": "missions-3",
+      "game": "pathologic",
+      "deck": "missions",
+      "title": "Просьба о помощи",
+      "effect": "Проверьте цель и оставшееся время.",
+      "copies": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true
+    }
+  ],
+  "roster": [
+    {
+      "id": "bachelor",
+      "name": "Бакалавр",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "haruspex",
+      "name": "Гаруспик",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "changeling",
+      "name": "Самозванка",
+      "source": "Базовая игра"
+    },
+    {
+      "id": "plague",
+      "name": "Чума",
+      "source": "Базовая игра"
+    }
+  ],
+  "scores": [],
+  "types": {
+    "event": "Пример"
+  },
+  "sources": [],
+  "counters": [
+    {
+      "id": "day",
+      "label": "День",
+      "min": 1,
+      "initial": 1,
+      "placement": "ledger",
+      "max": 12,
+      "warnAt": 10
+    },
+    {
+      "id": "infected",
+      "label": "Заражено районов",
+      "min": 0,
+      "initial": 1,
+      "placement": "ledger",
+      "max": 12,
+      "warnAt": 8
+    },
+    {
+      "id": "saved",
+      "label": "Спасено районов",
+      "min": 0,
+      "initial": 0,
+      "placement": "ledger",
+      "max": 12
+    }
+  ]
+}

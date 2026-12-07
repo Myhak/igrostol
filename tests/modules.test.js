@@ -1,24 +1,24 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,existsSync} from 'node:fs'
-import {validate,inspect,parse,limit,parseCardImport,appendCardImport,matchesExtraSearch,removeCatalogExpansion} from '../dist/engine/config.js'
-import {scored,combat,strength,stats,filterMatches,scoreLabels,draftMatch,rollEscape,toggleGender,groupWins,availableMaps,caseIssue,caseWinner} from '../dist/engine/records.js'
+import {validate,inspect,parse,limit,parseCardImport,appendCardImport,matchesExtraSearch,removeCatalogExpansion,appendCatalogCards,physicalCardRows} from '../dist/engine/config.js'
+import {scored,combat,strength,stats,filterMatches,scoreLabels,draftMatch,rollEscape,toggleGender,groupWins,availableMaps,caseIssue,caseWinner,
+ mergeProfiles,teamResults,freshTimers,changeTimer,elapsedTime,healthFor,tournamentPools,tileTotal,battleConsequences,skillCheck} from '../dist/engine/records.js'
 import {createSession,act,undo,nextRound,turnRoundPage,chooseRoundCard,visits} from '../dist/engine/decks.js'
 import {verify} from '../dist/engine/backup.js'
 import {contrast,designTokens} from '../dist/ui/design.js'
 const file=n=>JSON.parse(readFileSync(new URL('../dist/data/'+n+'.json',import.meta.url)))
 const games=file('index').map(file),game=games[0]
-test('Девять независимых тем, локальные обложки и корректные конфиги',()=>{
- assert.equal(games.length,9)
- assert.equal(new Set(games.map(g=>g.visual.style)).size,9)
+test('Игры имеют корректные конфиги, локальные обложки и девять существующих тем',()=>{
+ assert.equal(new Set(games.map(g=>g.visual?.style).filter(Boolean)).size,9)
  assert.deepEqual(inspect(games).errors,[])
  for(const g of games){
   assert.ok(existsSync(new URL('../dist/assets/'+g.cover+'.webp',import.meta.url)))
-  assert.ok((g.cards.length||g.templates.length)>=2)
+  if(g.modules.includes('decks'))assert.ok(g.cards.length>=2)
  }
 })
 test('У каждой темы читаемые акцент и цвет ошибки на обеих поверхностях',()=>{
- for(const {name,theme} of games){
+ for(const {name,theme} of games.filter(g=>g.visual?.style)){
   const tokens=designTokens(theme)
   for(const surface of ['panel','paper']){
    const accent=tokens[surface+'-accent'],danger=tokens['danger-on-'+surface]
@@ -58,6 +58,61 @@ test('Рейтинг и личные встречи объединяют име�
  const result=stats(rows)
  assert.deepEqual(result.people.map(p=>[p.name,p.games,p.wins]),[['Алиса',2,1],['Борис',2,1]])
  assert.deepEqual(result.pairs.map(p=>[p.left,p.right]),[[1,1]])
+})
+test('Кооперативное поражение, команды, месяцы и первый ход участвуют в расчётах',()=>{
+ const players=[{name:'Алиса',team:'A'},{name:'Борис',team:'B'},{name:'Вера',team:'A'},{name:'Глеб',team:'B'}]
+ const paired=teamResults(players,{mode:'teams',teamWinner:'A'})
+ assert.deepEqual(paired.map(p=>p.win),[true,false,true,false])
+ const rows=[{date:'2026-12-03',outcome:'loss',players:teamResults(paired,{mode:'cooperative',outcome:'loss'}),firstPlayer:0},
+  {date:'2026-11-30',players:paired,firstPlayer:0},{date:'2026-11-29',players:paired,firstPlayer:1}]
+ const r=stats(rows)
+ assert.deepEqual(r.cooperative,{games:1,wins:0,rate:0})
+ assert.deepEqual(r.months,[['2026-12',1],['2026-11',2]])
+ assert.equal(r.byCount[0].games,3)
+ assert.deepEqual(r.people.find(p=>p.name==='Алиса'),{name:'Алиса',games:3,wins:2,losses:1,rate:67,current:0,best:2})
+ assert.equal(r.first.find(p=>p.name==='Алиса').rate,50)
+})
+test('Объединение профилей меняет историю и черновики, сохраняя составы',()=>{
+ const db={profiles:['Алиса','Сова'],matches:[{players:[{name:' сова ',win:true}]}],drafts:{recent:{players:[{name:'сова'}]}},trackers:{},sessions:{}}
+ mergeProfiles(db,'Сова','Алиса')
+ assert.deepEqual(db.profiles,['Алиса']);assert.deepEqual(db.matches[0].players,[{name:'Алиса',win:true}])
+ assert.equal(db.drafts.recent.players[0].name,'Алиса')
+ db.drafts.recent.players.push({name:'Сова'})
+ assert.throws(()=>mergeProfiles(db,'Сова','Алиса'),/встречаются вместе/)
+})
+test('Таймеры используют сохранённые отметки, старт нового хода сбрасывает накопление',()=>{
+ let clocks=changeTimer(freshTimers(),'game','start',1000)
+ clocks=changeTimer(clocks,'game','pause',3500)
+ assert.equal(elapsedTime(JSON.parse(JSON.stringify(clocks)).game,6500),2500)
+ clocks=changeTimer(clocks,'turn','duration',6500,60000)
+ clocks=changeTimer(clocks,'turn','start',6500)
+ clocks=changeTimer(clocks,'turn','next',7000)
+ assert.deepEqual(clocks.turn,{elapsed:0,startedAt:7000,duration:60000,sound:false})
+})
+test('Драфт раздаёт непересекающиеся пулы, справочник подставляет HP, счётчик учитывает тайлы коробок',()=>{
+ const unmatched=file('unmatched'),pools=tournamentPools(unmatched,4,3,{},()=>0)
+ assert.equal(new Set(pools.flat()).size,12);assert.ok(pools.every(pool=>pool.length===3))
+ const health=healthFor(unmatched.roster[2])
+ assert.equal(health.hp,16);assert.deepEqual(health.sidekicks.map(row=>row.hp),[1,1,1])
+ const carcassonne=file('carcassonne')
+ assert.equal(tileTotal(carcassonne,['x4','x8']),102)
+ assert.ok(scoreLabels(carcassonne,['x4']).includes('Пленные (Башня)'))
+})
+test('Несколько монстров складываются, последствия боя применяются к нужным игрокам',()=>{
+ const session={players:[{level:4,bonus:2},{level:2,bonus:0}],battles:[]}
+ assert.equal(combat(session.players[0],{monsters:[{monster:3,modifier:1},{monster:5,modifier:-2}]}).enemy,7)
+ const won=battleConsequences(session,0,{result:'Победа'},{levels:3,elf:1})
+ assert.deepEqual(won.players.map(p=>p.level),[7,3]);assert.equal(session.players[0].level,4)
+ assert.equal(battleConsequences(won,0,{result:'Смерть'},{clearBonus:true}).players[0].bonus,0)
+ assert.equal(skillCheck(5,[4,2,-2],1).result,'Частичный провал')
+})
+test('Генератор физических карт проверяет весь диапазон до записи',()=>{
+ const config=structuredClone(game),deck=config.decks[0].id,ids=(()=>{let i=0;return ()=> 'test-'+(++i)})()
+ const cards=appendCatalogCards(config,deck,'base',physicalCardRows(1,3,'Карта №'),ids)
+ assert.deepEqual(cards.map(card=>card.physicalNumber),[1,2,3]);assert.deepEqual(validate(config).errors,[])
+ const count=config.cards.length
+ assert.throws(()=>appendCatalogCards(config,deck,'base',physicalCardRows(3,5,'Карта №'),ids),/уже есть/)
+ assert.equal(config.cards.length,count)
 })
 for(const [title,patch,expected] of [
  ['неизвестная колода',{deck:'lost'},/неизвестная колода/],
@@ -288,7 +343,7 @@ test('Девять data-theme используют компактные SVG и �
  const {themeId,themedTokens,contrast}=await import('../dist/ui/design.js')
  const expected=['zombicide-white-death','zombicide-undead-or-alive','game-of-thrones','star-wars-outer-rim','unfathomable','unmatched','intent-to-kill','carcassonne','munchkin']
  const css=readFileSync(new URL('../dist/themes.css',import.meta.url),'utf8')
- for(const [index,g] of games.entries()){
+ for(const [index,g] of games.filter(g=>g.visual?.style).entries()){
   const id=themeId(g)
   assert.equal(id,expected[index])
   assert.ok(css.includes('[data-theme="'+id+'"]'),id)

@@ -1,0 +1,131 @@
+{
+  "id": "bang-star-wars",
+  "name": "Бэнг! Звёздные войны",
+  "cover": "space",
+  "modules": [
+    "score-tracker",
+    "match-log"
+  ],
+  "players": {
+    "min": 4,
+    "max": 7
+  },
+  "theme": {
+    "bg": "#11171f",
+    "panel": "#202934",
+    "paper": "#f7f5ed",
+    "text": "#f7f5ed",
+    "muted": "#b8c7d7",
+    "accent": "#9de3cc",
+    "accent-ink": "#10211c",
+    "title-font": "'PT Sans', sans-serif",
+    "body-font": "'PT Sans', sans-serif"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    }
+  ],
+  "decks": [],
+  "cards": [],
+  "roster": [],
+  "scores": [],
+  "types": {
+    "event": "Пример"
+  },
+  "sources": [],
+  "roleDeal": {
+    "roles": [
+      {
+        "id": "sheriff",
+        "name": "Шериф",
+        "public": true
+      },
+      {
+        "id": "deputy",
+        "name": "Помощник"
+      },
+      {
+        "id": "outlaw",
+        "name": "Бандит"
+      },
+      {
+        "id": "renegade",
+        "name": "Ренегат"
+      }
+    ],
+    "counts": {
+      "4": {
+        "sheriff": 1,
+        "outlaw": 2,
+        "renegade": 1
+      },
+      "5": {
+        "sheriff": 1,
+        "deputy": 1,
+        "outlaw": 2,
+        "renegade": 1
+      },
+      "6": {
+        "sheriff": 1,
+        "deputy": 1,
+        "outlaw": 3,
+        "renegade": 1
+      },
+      "7": {
+        "sheriff": 1,
+        "deputy": 2,
+        "outlaw": 3,
+        "renegade": 1
+      }
+    },
+    "healthCounter": "lives"
+  },
+  "counters": [
+    {
+      "id": "lives",
+      "label": "Жизни (щиты)",
+      "min": 0,
+      "initial": 4,
+      "max": 5,
+      "scope": "player",
+      "eliminateAt": 0
+    },
+    {
+      "id": "range",
+      "label": "Модификатор дальности",
+      "min": -1,
+      "initial": 0,
+      "max": 1,
+      "scope": "player"
+    }
+  ],
+  "matchResult": {
+    "type": "side",
+    "sides": [
+      {
+        "id": "law",
+        "label": "Шериф и помощники",
+        "roles": [
+          "sheriff",
+          "deputy"
+        ]
+      },
+      {
+        "id": "outlaws",
+        "label": "Бандиты",
+        "roles": [
+          "outlaw"
+        ]
+      },
+      {
+        "id": "renegade",
+        "label": "Ренегат",
+        "roles": [
+          "renegade"
+        ]
+      }
+    ]
+  }
+}

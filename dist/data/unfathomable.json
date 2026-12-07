@@ -59,7 +59,12 @@
       "timing": "Прыжок корабля",
       "scenario": {
         "when": "waypoint",
-        "count": 1
+        "count": 1,
+        "pick": {
+          "draw": 2,
+          "keep": 1,
+          "restTo": "bottom"
+        }
       }
     },
     {
@@ -92,6 +97,41 @@
       "timing": "Из бездны",
       "scenario": {
         "when": "boons-banes",
+        "count": 1
+      },
+      "expansion": "x1"
+    },
+    {
+      "id": "items",
+      "name": "Предметы",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Предметы",
+      "scenario": {
+        "when": "items",
+        "count": 1
+      }
+    },
+    {
+      "id": "allies",
+      "name": "Союзники",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Союзники",
+      "scenario": {
+        "when": "allies",
+        "count": 1
+      },
+      "expansion": "x1"
+    },
+    {
+      "id": "feats",
+      "name": "Подвиги",
+      "symbol": "layers",
+      "tone": "",
+      "timing": "Подвиги",
+      "scenario": {
+        "when": "feats",
         "count": 1
       },
       "expansion": "x1"
@@ -158,7 +198,8 @@
       "type": "event",
       "effectText": "Пройдите 2 единицы пути и потратьте 1 топливо.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "waypoints-current",
@@ -169,7 +210,8 @@
       "type": "event",
       "effectText": "Пройдите 3 единицы пути и потратьте 2 топлива.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "waypoints-storm",
@@ -180,7 +222,8 @@
       "type": "event",
       "effectText": "Пройдите 4 единицы пути. Потратьте 2 топлива и 1 рассудок.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "waypoints-station",
@@ -191,7 +234,8 @@
       "type": "event",
       "effectText": "Пройдите 2 единицы пути и потратьте 1 пищу.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "damage-hull",
@@ -202,7 +246,8 @@
       "type": "event",
       "effectText": "Отметьте повреждение в доступном помещении рядом с трюмом.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "damage-engine",
@@ -213,7 +258,8 @@
       "type": "event",
       "effectText": "Потратьте 1 топливо.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "damage-hold",
@@ -224,7 +270,8 @@
       "type": "event",
       "effectText": "Потратьте 1 пищу.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "damage-bridge",
@@ -235,7 +282,8 @@
       "type": "event",
       "effectText": "Отметьте мостик повреждённым. Если он уже повреждён, откройте следующую карту повреждения.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "spells-ward",
@@ -246,7 +294,8 @@
       "type": "event",
       "effectText": "Продвиньте ритуал на один шаг, если на вашей палубе нет врагов.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "spells-call",
@@ -257,7 +306,8 @@
       "type": "event",
       "effectText": "Потратьте 1 рассудок, чтобы продвинуть ритуал на два шага.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "spells-banish",
@@ -268,7 +318,8 @@
       "type": "event",
       "effectText": "Уберите одного глубоководного из вашей зоны. Сдвиньте ритуал на шаг назад.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "boons-banes-lamp",
@@ -279,7 +330,8 @@
       "type": "event",
       "effectText": "Увеличьте рассудок на 1.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "boons-banes-oath",
@@ -290,7 +342,8 @@
       "type": "event",
       "effectText": "До конца хода один союзник может бесплатно переместиться на одну зону.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "boons-banes-flood",
@@ -301,7 +354,8 @@
       "type": "event",
       "effectText": "Потратьте 1 пищу или 1 топливо.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
     },
     {
       "id": "boons-banes-echo",
@@ -312,7 +366,41 @@
       "type": "event",
       "effectText": "Потратьте 1 рассудок или сдвиньте ритуал на шаг назад.",
       "count": 1,
-      "art": "sea"
+      "art": "sea",
+      "sample": true
+    },
+    {
+      "id": "items-example",
+      "game": "unfathomable",
+      "expansion": "base",
+      "deck": "items",
+      "name": "Сухой фонарь",
+      "type": "event",
+      "count": 1,
+      "effectText": "Выберите отсек, который стоит осмотреть после текущей проверки.",
+      "sample": true
+    },
+    {
+      "id": "allies-example",
+      "game": "unfathomable",
+      "expansion": "x1",
+      "deck": "allies",
+      "name": "Дежурный у трапа",
+      "type": "event",
+      "count": 1,
+      "effectText": "Выберите пассажира, которому вы поможете добраться до безопасного отсека.",
+      "sample": true
+    },
+    {
+      "id": "feats-example",
+      "game": "unfathomable",
+      "expansion": "x1",
+      "deck": "feats",
+      "name": "Решительный шаг",
+      "type": "event",
+      "count": 1,
+      "effectText": "Отметьте свой вклад после успешной общей проверки.",
+      "sample": true
     }
   ],
   "roster": [],
@@ -341,7 +429,7 @@
       "entry": "Запись"
     }
   },
-  "catalogVersion": 2,
+  "catalogVersion": 5,
   "tableCounters": [
     {
       "id": "fuel",
@@ -392,6 +480,43 @@
       "min": 0,
       "max": 5,
       "start": 0
+    },
+    {
+      "id": "jump",
+      "name": "Продвижение к прыжку",
+      "min": 0,
+      "max": 3,
+      "start": 0
+    },
+    {
+      "id": "hull",
+      "name": "Пробоины корпуса",
+      "min": 0,
+      "max": 6,
+      "start": 0,
+      "warning": 5,
+      "warningHigh": true
+    }
+  ],
+  "resultMode": "factions",
+  "turnReference": [
+    {
+      "title": "Начало хода",
+      "steps": [
+        "Возьмите карты навыков по персонажу и проверьте состояние отсека."
+      ]
+    },
+    {
+      "title": "Действия",
+      "steps": [
+        "Потратьте действия на перемещение, помощь или взаимодействие. Затем разрешите карту мифа и проверку."
+      ]
+    },
+    {
+      "title": "Переход",
+      "steps": [
+        "При готовности к прыжку капитан смотрит две путевые карты и выбирает одну. Обновите путь и проверьте ресурсы."
+      ]
     }
   ]
 }

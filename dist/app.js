@@ -2,12 +2,14 @@ import {themedTokens,visualStyle,themeId,mark,matchLayout,trackerLayout,gameName
 import {upgradeCatalog} from './data/upgrades.js'
 import {storage} from './storage/index.js'
 import {modules,parse} from './engine/config.js'
-import {ctx,$,table,close,refresh,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions} from './ui/common.js'
+import {ctx,$,table,close,refresh,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions,syncClocks} from './ui/common.js'
 import {deckLayout} from './ui/deck-table.js'
 import {deckScreen} from './ui/deck.js'
 import {journal,matchForm,updateMatch} from './ui/journal.js'
 import {tracker} from './ui/tracker.js'
 import {admin,dataPage} from './ui/admin.js'
+import {hasTableWidgets} from './engine/widget-config.js'
+import {widgetTable} from './ui/table-widgets.js'
 
 let filter='all'
 const titles={home:'Игры',journal:'Журнал',stats:'Статистика',admin:'Управление',data:'Данные'}
@@ -34,12 +36,14 @@ function home(){
  }).join('')||'<p>В этой категории пока нет игр.</p>'}</section>`
 }
 function choose(g){
+ if(!g.modules.includes('decks')&&hasTableWidgets(g))return widgetTable(g)
  if(g.modules.length===1)return modulePage(g.modules[0],g)
  return heading(g,g.edition)+`<section class="panel stack narrow">${banner(g)}${g.modules.map(m=>btn('go',modeLabel[m],moduleIcon[m],'',m+'/'+g.id)).join('')}</section>`
 }
 function modulePage(m,g){
  if(!g.modules.includes(m))return choose(g)
  if(m==='decks')return deckScreen(g)
+ if(hasTableWidgets(g))return widgetTable(g)
  if(m==='match-log')return matchForm(g)
  if(m==='score-tracker')return tracker(g)
  return '<p>Добавьте модуль в конфигурацию игры.</p>'
@@ -102,6 +106,7 @@ function render(){
  renderedRoute=location.hash
  updateMatch()
  table.querySelectorAll?.('.find-extra, [data-options-for]').forEach(filterOptions)
+ syncClocks()
 }
 ctx.render=render
 on({filter:k=>{filter=k;render()}})

@@ -1,0 +1,194 @@
+{
+  "id": "spooktacular",
+  "name": "Ужастики (Spooktacular)",
+  "cover": "loot",
+  "modules": [
+    "match-log",
+    "score-tracker"
+  ],
+  "players": {
+    "min": 1,
+    "max": 5
+  },
+  "theme": {
+    "bg": "#11171f",
+    "panel": "#202934",
+    "paper": "#f7f5ed",
+    "text": "#f7f5ed",
+    "muted": "#b8c7d7",
+    "accent": "#9de3cc",
+    "accent-ink": "#10211c",
+    "title-font": "'PT Sans', sans-serif",
+    "body-font": "'PT Sans', sans-serif"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    }
+  ],
+  "decks": [],
+  "cards": [],
+  "roster": [
+    {
+      "id": "angler",
+      "name": "Сияние глубин · Angler",
+      "source": "Базовая игра",
+      "note": "Планируйте путь через выставленные двери."
+    },
+    {
+      "id": "beasts",
+      "name": "Скотный жор · Beasts of Business",
+      "source": "Базовая игра",
+      "note": "Размещайте фьючерсы с учётом положения на треке очков."
+    },
+    {
+      "id": "charles",
+      "name": "Хохочущий Чарльз · Chortlin’ Charles",
+      "source": "Базовая игра",
+      "note": "Сверяйте особые действия клоуна перед розыгрышем."
+    },
+    {
+      "id": "deadline",
+      "name": "Мёртвая линия · The Deadline",
+      "source": "Базовая игра",
+      "note": "Телефоны позволяют воздействовать на отдалённые комнаты."
+    },
+    {
+      "id": "devils-game",
+      "name": "Devil’s Game",
+      "source": "Базовая игра",
+      "note": "Следите за выбором участников и последствиями сделки на планшете."
+    },
+    {
+      "id": "doctor",
+      "name": "Рик из Морга · Doctor Terror",
+      "source": "Базовая игра",
+      "note": "Амбиции учёного зависят от размещения ловушек."
+    },
+    {
+      "id": "doombox",
+      "name": "Мертвофон · Doombox",
+      "source": "Базовая игра",
+      "note": "Выбирайте подходящую кассету для следующего действия."
+    },
+    {
+      "id": "grimhive",
+      "name": "Пчужой · Grimhive",
+      "source": "Базовая игра",
+      "note": "Расставляйте гнёзда, чтобы развивать влияние в кинотеатре."
+    },
+    {
+      "id": "hell-chef",
+      "name": "Мясная нарезка · Hell Chef",
+      "source": "Базовая игра",
+      "note": "Следите, в какие комнаты можно подать приготовленные блюда."
+    },
+    {
+      "id": "host",
+      "name": "The Host of Horror",
+      "source": "Базовая игра",
+      "note": "Сверяйтесь с шагами монстра, когда активируется его очередная роль."
+    },
+    {
+      "id": "car",
+      "name": "Killer Car",
+      "source": "Базовая игра",
+      "note": "Подвозите зрителей и учитывайте специальные действия пассажиров."
+    },
+    {
+      "id": "killtron",
+      "name": "Электрон · Killtron",
+      "source": "Базовая игра",
+      "note": "Выстраивайте последовательность доступных действий."
+    },
+    {
+      "id": "outlander",
+      "name": "Mask of the Outlander",
+      "source": "Базовая игра",
+      "note": "Выбирайте маршрут преследования по планшету монстра."
+    },
+    {
+      "id": "mummygator",
+      "name": "Мумидил · Mummygator",
+      "source": "Базовая игра",
+      "note": "Следите за урнами и положением гробницы."
+    },
+    {
+      "id": "nightslayerr",
+      "name": "Nightslayerr",
+      "source": "Базовая игра",
+      "note": "Выбирайте комнаты, где музыкальные эффекты принесут больше очков."
+    },
+    {
+      "id": "regoo",
+      "name": "ReGoo",
+      "source": "Базовая игра",
+      "note": "Учитывайте несколько фигур и их раздельное положение."
+    },
+    {
+      "id": "remover",
+      "name": "Бесталия · Remover",
+      "source": "Базовая игра",
+      "note": "Проверяйте, какое упражнение доступно в этом ходу."
+    },
+    {
+      "id": "eagle",
+      "name": "Ночь орущих орлов · Screamin’ Eagle",
+      "source": "Базовая игра",
+      "note": "Учитывайте членов команды отдельно от обычных зрителей."
+    },
+    {
+      "id": "lurks",
+      "name": "What Lurks Below",
+      "source": "Базовая игра",
+      "note": "Соблюдайте короткую последовательность действий своего планшета."
+    },
+    {
+      "id": "wolfpack",
+      "name": "Wolfpack",
+      "source": "Базовая игра",
+      "note": "Распределяйте действия между несколькими фигурами стаи."
+    }
+  ],
+  "scores": [],
+  "types": {
+    "event": "Пример"
+  },
+  "sources": [
+    "https://hobbygames.ru/uzhastiki",
+    "https://www.kicktraq.com/projects/level99games/spooktacular/",
+    "https://littleboardgamers.com/spooktacular/"
+  ],
+  "characters": true,
+  "actorStatsLabel": "Монстры",
+  "draft": {
+    "label": "Случайный драфт монстров",
+    "unique": true,
+    "allowRerollOne": true,
+    "soloBot": {
+      "id": "electron",
+      "name": "Электрон",
+      "exclude": "killtron"
+    }
+  },
+  "counters": [
+    {
+      "id": "fear",
+      "label": "Очки страха",
+      "min": 0,
+      "initial": 0,
+      "scope": "player",
+      "steps": [
+        -1,
+        1,
+        5
+      ]
+    }
+  ],
+  "matchResult": {
+    "type": "counter",
+    "counter": "fear",
+    "requireActor": true
+  }
+}

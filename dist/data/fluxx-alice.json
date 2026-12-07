@@ -1,0 +1,103 @@
+{
+  "id": "fluxx-alice",
+  "name": "Fluxx: Алиса в Стране чудес",
+  "cover": "duel",
+  "modules": [
+    "match-log"
+  ],
+  "players": {
+    "min": 2,
+    "max": 6
+  },
+  "theme": {
+    "bg": "#11171f",
+    "panel": "#202934",
+    "paper": "#f7f5ed",
+    "text": "#f7f5ed",
+    "muted": "#b8c7d7",
+    "accent": "#9de3cc",
+    "accent-ink": "#10211c",
+    "title-font": "'PT Sans', sans-serif",
+    "body-font": "'PT Sans', sans-serif"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Базовая игра"
+    }
+  ],
+  "decks": [],
+  "cards": [],
+  "roster": [],
+  "scores": [],
+  "types": {
+    "event": "Пример"
+  },
+  "sources": [],
+  "liveRules": [
+    {
+      "id": "draw",
+      "label": "Взять",
+      "values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "default": "1"
+    },
+    {
+      "id": "play",
+      "label": "Сыграть",
+      "values": [
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "Все"
+      ],
+      "default": "1"
+    },
+    {
+      "id": "hand",
+      "label": "Лимит руки",
+      "values": [
+        "∞",
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "default": "∞"
+    },
+    {
+      "id": "keepers",
+      "label": "Лимит тем",
+      "values": [
+        "∞",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "default": "∞"
+    }
+  ],
+  "matchFields": [
+    {
+      "id": "goal",
+      "label": "Выигравшая цель",
+      "type": "text",
+      "required": true,
+      "suggest": true
+    }
+  ],
+  "matchResult": {
+    "type": "manual"
+  }
+}
