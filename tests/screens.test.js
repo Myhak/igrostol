@@ -83,7 +83,8 @@ test('Настройка новой партии отражает сохранё
  assert.match(html,/name="active" value="w3" checked/)
  assert.match(html,/Карт без текста и фото · 10/)
  delete ctx.db.sessions[g.id]
- assert.doesNotMatch(setupDeck(g),/name="options"|Вестерос IV/)
+ assert.doesNotMatch(setupDeck(g),/value="targaryen"|Вестерос IV/)
+ assert.match(setupDeck(g),/name="options" value="tides"/)
 })
 
 test('Главный экран и основные команды берут тематические подписи из игры',()=>{
@@ -152,6 +153,8 @@ test('Комиксная форма сохраняет поля матча, а �
  for(const name of ['date','p0','p1','a0','a1','w0','w1'])assert.ok(match.includes('name="'+name+'"'),name)
  assert.match(match,/list="names"/)
  assert.match(match,/Сохранить партию/)
+ assert.match(match,/name="map"/)
+ assert.match(match,/Случайный драфт/)
  const before=ctx.db.matches
  const players=[{name:'Профиль',actor:'Персонаж',source:'Коробка',win:true}]
  ctx.db.matches=[
@@ -178,13 +181,17 @@ test('Досье показывает поля двух ролей и вклад
  assert.equal(html.match(/class="dossier-photo"/g).length,2)
  for(const name of ['p0','a0','w0','p1','a1','w1'])assert.ok(html.includes('name="'+name+'"'),name)
  assert.doesNotMatch(html,/name="extras"|data-do="fan"|data-do="addSeat"/)
+ for(const name of ['motive','scenario','outcome'])assert.ok(html.includes('name="'+name+'"'))
+ for(let n=0;n<15;n++)ctx.actions.cityRound('1')
+ assert.match(table.innerHTML,/Раунд 12\/12/)
+ delete ctx.db.drafts['city-match']
  assert.match(render('journal/city'),/data-k="journal\/city" aria-current="page"/)
  assert.match(render('stats/city'),/data-k="stats\/city" aria-current="page"/)
 })
 test('Листы Каркассона показывают категории, дополнения и итог текущего черновика',()=>{
  const prev=ctx.db.drafts['carcassonne-match']
  ctx.db.drafts['carcassonne-match']={
-  date:'2026-12-07',extras:[],players:[{name:'Мила',points:[2,8,4,0,-1]},{name:'Андрей',points:[4,6,3,0,0]}]
+  date:'2026-12-07',extras:['x2'],players:[{name:'Мила',points:[2,8,4,0,-1],extraPoints:{Товары:3,Овцы:4}},{name:'Андрей',points:[4,6,3,0,0]}]
  }
  try{
   const html=render('game/carcassonne')
@@ -193,7 +200,10 @@ test('Листы Каркассона показывают категории, �
   for(const [k,label] of ['Дороги','Города','Монастыри','Поля','Бонусы'].entries()){
    assert.ok(html.includes(label+'<input type="number" name="s0-'+k+'"'),label)
   }
-  assert.equal(html.match(/data-score-total>13<\/output>/g).length,2)
+  assert.match(html,/data-extra-score="Товары" >/)
+  assert.match(html,/data-extra-score="Овцы" hidden>/)
+  assert.match(html,/data-score-total>16<\/output>/)
+  assert.match(html,/data-score-total>13<\/output>/)
   assert.match(render('journal/carcassonne'),/Коробка или дополнение/)
  }finally{
   if(prev)ctx.db.drafts['carcassonne-match']=prev
@@ -220,7 +230,10 @@ test('Пергаментный трекер использует живую си
   ctx.actions.fight('0')
   assert.match(dialog.innerHTML,/Сила игрока · 15/)
   assert.match(dialog.innerHTML,/Подмога/)
+  assert.match(dialog.innerHTML,/Смывка d6/)
   dialog.close()
+  await ctx.actions.toggleGender('0')
+  assert.equal(ctx.db.trackers.munchkin.players[0].gender,'f')
   assert.match(render('journal/munchkin'),/data-k="stats\/munchkin"/)
  }finally{
   if(prev)ctx.db.trackers.munchkin=prev

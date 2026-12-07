@@ -50,6 +50,51 @@
         "when": "round-end",
         "count": 1
       }
+    },
+    {
+      "id": "waypoints",
+      "name": "Путевые карты",
+      "symbol": "wave",
+      "tone": "ice",
+      "timing": "Прыжок корабля",
+      "scenario": {
+        "when": "waypoint",
+        "count": 1
+      }
+    },
+    {
+      "id": "damage",
+      "name": "Повреждения корабля",
+      "symbol": "skull",
+      "tone": "ice",
+      "timing": "Пробоина",
+      "scenario": {
+        "when": "ship-damage",
+        "count": 1
+      }
+    },
+    {
+      "id": "spells",
+      "name": "Заклинания",
+      "symbol": "star",
+      "tone": "ice",
+      "timing": "Ритуал",
+      "scenario": {
+        "when": "ritual",
+        "count": 1
+      }
+    },
+    {
+      "id": "boons-banes",
+      "name": "Благословения и проклятия",
+      "symbol": "sun",
+      "tone": "ice",
+      "timing": "Из бездны",
+      "scenario": {
+        "when": "boons-banes",
+        "count": 1
+      },
+      "expansion": "x1"
     }
   ],
   "cards": [
@@ -103,6 +148,171 @@
       "count": 1,
       "art": "sea",
       "sample": true
+    },
+    {
+      "id": "waypoints-buoy",
+      "game": "unfathomable",
+      "expansion": "base",
+      "deck": "waypoints",
+      "name": "Потерянный бакен",
+      "type": "event",
+      "effectText": "Пройдите 2 единицы пути и потратьте 1 топливо.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "waypoints-current",
+      "game": "unfathomable",
+      "expansion": "base",
+      "deck": "waypoints",
+      "name": "Тёплое течение",
+      "type": "event",
+      "effectText": "Пройдите 3 единицы пути и потратьте 2 топлива.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "waypoints-storm",
+      "game": "unfathomable",
+      "expansion": "base",
+      "deck": "waypoints",
+      "name": "Сквозь шквал",
+      "type": "event",
+      "effectText": "Пройдите 4 единицы пути. Потратьте 2 топлива и 1 рассудок.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "waypoints-station",
+      "game": "unfathomable",
+      "expansion": "base",
+      "deck": "waypoints",
+      "name": "Заброшенная станция",
+      "type": "event",
+      "effectText": "Пройдите 2 единицы пути и потратьте 1 пищу.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "damage-hull",
+      "game": "unfathomable",
+      "expansion": "base",
+      "deck": "damage",
+      "name": "Течь корпуса",
+      "type": "event",
+      "effectText": "Отметьте повреждение в доступном помещении рядом с трюмом.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "damage-engine",
+      "game": "unfathomable",
+      "expansion": "base",
+      "deck": "damage",
+      "name": "Повреждённая подача",
+      "type": "event",
+      "effectText": "Потратьте 1 топливо.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "damage-hold",
+      "game": "unfathomable",
+      "expansion": "base",
+      "deck": "damage",
+      "name": "Затопленный провиант",
+      "type": "event",
+      "effectText": "Потратьте 1 пищу.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "damage-bridge",
+      "game": "unfathomable",
+      "expansion": "base",
+      "deck": "damage",
+      "name": "Разбитые приборы",
+      "type": "event",
+      "effectText": "Отметьте мостик повреждённым. Если он уже повреждён, откройте следующую карту повреждения.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "spells-ward",
+      "game": "unfathomable",
+      "expansion": "base",
+      "deck": "spells",
+      "name": "Охранный круг",
+      "type": "event",
+      "effectText": "Продвиньте ритуал на один шаг, если на вашей палубе нет врагов.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "spells-call",
+      "game": "unfathomable",
+      "expansion": "base",
+      "deck": "spells",
+      "name": "Голос из глубины",
+      "type": "event",
+      "effectText": "Потратьте 1 рассудок, чтобы продвинуть ритуал на два шага.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "spells-banish",
+      "game": "unfathomable",
+      "expansion": "base",
+      "deck": "spells",
+      "name": "Соль на пороге",
+      "type": "event",
+      "effectText": "Уберите одного глубоководного из вашей зоны. Сдвиньте ритуал на шаг назад.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "boons-banes-lamp",
+      "game": "unfathomable",
+      "expansion": "x1",
+      "deck": "boons-banes",
+      "name": "Благословение маяка",
+      "type": "event",
+      "effectText": "Увеличьте рассудок на 1.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "boons-banes-oath",
+      "game": "unfathomable",
+      "expansion": "x1",
+      "deck": "boons-banes",
+      "name": "Благословение вахты",
+      "type": "event",
+      "effectText": "До конца хода один союзник может бесплатно переместиться на одну зону.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "boons-banes-flood",
+      "game": "unfathomable",
+      "expansion": "x1",
+      "deck": "boons-banes",
+      "name": "Проклятие чёрной воды",
+      "type": "event",
+      "effectText": "Потратьте 1 пищу или 1 топливо.",
+      "count": 1,
+      "art": "sea"
+    },
+    {
+      "id": "boons-banes-echo",
+      "game": "unfathomable",
+      "expansion": "x1",
+      "deck": "boons-banes",
+      "name": "Проклятие эха",
+      "type": "event",
+      "effectText": "Потратьте 1 рассудок или сдвиньте ритуал на шаг назад.",
+      "count": 1,
+      "art": "sea"
     }
   ],
   "roster": [],
@@ -130,5 +340,58 @@
       "decks": "Судовые сводки",
       "entry": "Запись"
     }
-  }
+  },
+  "catalogVersion": 2,
+  "tableCounters": [
+    {
+      "id": "fuel",
+      "name": "Топливо",
+      "min": 0,
+      "max": 10,
+      "start": 6,
+      "setup": true,
+      "warning": 2
+    },
+    {
+      "id": "food",
+      "name": "Пища",
+      "min": 0,
+      "max": 10,
+      "start": 6,
+      "setup": true,
+      "warning": 2
+    },
+    {
+      "id": "sanity",
+      "name": "Рассудок",
+      "min": 0,
+      "max": 10,
+      "start": 6,
+      "setup": true,
+      "warning": 2
+    },
+    {
+      "id": "souls",
+      "name": "Души",
+      "min": 0,
+      "max": 10,
+      "start": 6,
+      "setup": true,
+      "warning": 2
+    },
+    {
+      "id": "distance",
+      "name": "Пройденный путь",
+      "min": 0,
+      "max": 12,
+      "start": 0
+    },
+    {
+      "id": "ritual",
+      "name": "Ритуал",
+      "min": 0,
+      "max": 5,
+      "start": 0
+    }
+  ]
 }

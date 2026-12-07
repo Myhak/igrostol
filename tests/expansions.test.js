@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {validate,setupRules,isPhysical} from '../dist/engine/config.js'
-import {createSession,act,select,undo,schedule,setPlayers} from '../dist/engine/decks.js'
+import {createSession,act,select,undo,schedule,setPlayers,adjustCounter,counterValue,setDanger,visits,nextRound,roundOptions,turnRoundPage,rollDice} from '../dist/engine/decks.js'
 import {upgradeCatalog} from '../dist/data/upgrades.js'
 
 const file=name=>JSON.parse(readFileSync(new URL('../dist/data/'+name+'.json',import.meta.url)))
@@ -26,7 +26,7 @@ test('Смена состава в партии не обходит ограни
  assert.throws(()=>setPlayers(create(4,['x1'],opts),3))
  assert.throws(()=>setPlayers(create(7,['x1'],[]),8))
  assert.equal(setPlayers(create(8,['x1'],[]),4).players,4)
- assert.equal(setupRules(g,4,[],opts).options.length,0)
+ assert.ok(!setupRules(g,4,[],opts).options.some(o=>o.id==='targaryen'))
  assert.equal(setupRules(g,3,['x1'],opts).options[0].available,false)
  assert.equal(setupRules(g,8,['x1']).options[0].required,true)
 })
@@ -41,17 +41,17 @@ test('Десять разных номеров, возврат сброса и �
  const next=act(s,{type:'next'})
  assert.deepEqual(undo(next),s)
  assert.deepEqual(next.decks.slice(0,3),initial)
- assert.equal(isPhysical({...s.cards.at(-1),photo:'my-photo'}),false)
+ assert.equal(isPhysical({...s.cards.find(isPhysical),photo:'my-photo'}),false)
 })
 test('Неизвестное условие не подключает зависимую колоду',()=>{
  const r=validate({...g,setupOptions:[]})
  assert.ok(r.errors.some(x=>x.includes('неизвестное условие')))
- assert.equal(r.game.decks.length,3)
+ assert.deepEqual(r.game.decks.map(d=>d.id),['w0','w1','w2','wildlings'])
 })
 test('Старая база получает новые настройки один раз, сохраняя фото, ростер, матчи и открытые партии',()=>{
  const old=structuredClone(g),u=file('unmatched'),c=file('city')
  for(const x of [old,u,c]){delete x.catalogVersion;delete x.allowFanCharacters;delete x.showExpansions}
- old.decks.pop();old.cards=old.cards.slice(0,4);delete old.setupOptions
+ old.decks=old.decks.slice(0,3);old.cards=old.cards.slice(0,4);delete old.setupOptions
  old.cards[0].photo='pic'
  u.roster.push({id:'custom',name:'Мой боец',source:'Моя коробка'})
  const db={games:[old,u,c],sessions:{thrones:create(4,[],[])},matches:[{boxes:['Старая коробка']}],photos:{pic:'data'},drafts:{'city-match':{extras:['x1']}}}
@@ -64,7 +64,7 @@ test('Старая база получает новые настройки од�
  assert.equal(u.roster.at(-1).id,'custom')
  assert.deepEqual(db.drafts['city-match'].extras,[])
  for(const k of ['matches','sessions','photos'])assert.deepEqual(db[k],before[k])
- old.cards.pop()
+ old.cards.splice(old.cards.findIndex(isPhysical),1)
  assert.equal(upgradeCatalog(db,defaults),false)
  assert.equal(old.cards.filter(isPhysical).length,9)
 })
@@ -73,8 +73,98 @@ test('Пользовательская четвёртая колода сохр�
  old.decks[3]={...old.decks[3],id:'custom',name:'Вестерос 4',requiresOption:null}
  old.cards=[...old.cards.slice(0,4),{...old.cards[0],id:'local',deck:'custom'}]
  upgradeCatalog({games:[old]},[g])
- assert.equal(old.decks.length,4);assert.equal(old.decks[3].requiresOption,'targaryen')
- assert.equal(old.cards.length,5)
+ assert.equal(old.decks.filter(d=>/^Вестерос/.test(d.name)).length,4);assert.equal(old.decks[3].requiresOption,'targaryen')
+ assert.equal(old.cards.filter(c=>c.deck==='custom').length,1)
+ assert.ok(old.cards.some(c=>c.id==='local'&&c.deck==='custom'))
+})
+test('Одичалые и опциональный Перевес получают 9 и 24 независимых копии',()=>{
+ const plain=create(4,[],[]),tides=create(4,[],['tides'])
+ assert.equal(plain.decks.find(d=>d.id==='wildlings').pile.length,9)
+ assert.ok(!plain.decks.some(d=>d.id==='tides'))
+ assert.equal(tides.decks.find(d=>d.id==='tides').pile.length,24)
+ assert.deepEqual([...new Set(tides.cards.filter(c=>c.deck==='tides').map(c=>c.modifier))],[0,1,2,3])
+ const [round,threat]=g.tableCounters
+ let s=plain
+ for(let i=0;i<12;i++){s=adjustCounter(s,round,1);s=adjustCounter(s,threat,1)}
+ assert.deepEqual(s.counterValues,{round:10,'wildling-threat':12})
+ assert.equal(adjustCounter(s,threat,1),s)
+})
+test('Дополнения открывают отдельные колоды, а счётчики сохраняются и отменяются',()=>{
+ for(const [name,id] of [['unfathomable','boons-banes'],['outer-rim','ambitions']]){
+  const game=file(name)
+  assert.ok(!createSession(game).decks.some(d=>d.id===id))
+  assert.ok(createSession(game,{expansions:['x1']}).decks.find(d=>d.id===id).pile.length)
+ }
+ const game=file('unfathomable'),fuel=game.tableCounters.find(c=>c.id==='fuel')
+ const session=createSession(game,{counterValues:{fuel:3}})
+ assert.deepEqual(session.counterValues,{fuel:3,food:6,sanity:6,souls:6,distance:0,ritual:0})
+ const s=adjustCounter(session,fuel,-1)
+ assert.equal(counterValue(s,fuel),2)
+ assert.deepEqual(undo(JSON.parse(JSON.stringify(s))),session)
+ const old={...session};delete old.counterValues
+ assert.equal(counterValue(old,fuel),6)
+ assert.deepEqual(undo(JSON.parse(JSON.stringify(adjustCounter(old,fuel,-1)))),old)
+})
+test('Оба Зомбицида хранят уровень опасности вместе с прежней историей карт',()=>{
+ for(const name of ['game','zombicide-undead-or-alive']){
+  const game=file(name)
+  assert.equal(createSession(game,{expansions:['x1']}).cards.some(c=>c.deck==='abominations'&&c.expansion==='x1'),true)
+  assert.ok(game.cards.some(c=>c.deck==='spawn'&&c.levels?.red>c.levels?.blue))
+  const state=act(createSession(game),{type:'draw'})
+  const red=setDanger(state,'red')
+  assert.equal(red.danger,'red')
+  assert.deepEqual(visits(red),visits(state))
+  assert.deepEqual(undo(JSON.parse(JSON.stringify(red))),state)
+ }
+})
+test('Разделение встреч переносит штатные карты, сохраняя пользовательскую колоду и снимки',()=>{
+ const fresh=file('outer-rim'),saved=structuredClone(fresh)
+ delete saved.catalogVersion
+ saved.decks=saved.decks.filter(d=>d.id==='contact')
+ saved.decks.push({...saved.decks[0],id:'encounter',name:'Встречи'})
+ saved.cards=saved.cards.filter(c=>/^outer-rim-\d+$/.test(c.id))
+ for(const c of saved.cards.slice(1))c.deck='encounter'
+ saved.cards[1].photo='ship'
+ saved.cards.push({...saved.cards[1],id:'local',name:'Мой маршрут'})
+ const db={games:[saved],sessions:{'outer-rim':createSession(saved)},photos:{ship:'scan'}}
+ const active=structuredClone(db.sessions)
+ assert.ok(upgradeCatalog(db,[fresh]))
+ assert.equal(saved.cards.find(c=>c.id==='outer-rim-2').deck,'nav-encounter')
+ assert.equal(saved.cards.find(c=>c.id==='outer-rim-2').photo,'ship')
+ assert.equal(saved.cards.find(c=>c.id==='local').deck,'encounter')
+ assert.deepEqual(db.sessions,active)
+ assert.equal(upgradeCatalog(db,[fresh]),false)
+})
+test('Новый раунд открывает Вестерос в порядке колод и отменяется одной транзакцией',()=>{
+ for(const [extras,options,expected] of [[[],[],['w0','w1','w2']],[['x1'],opts,['w0','w1','w2','w3']]]){
+  const s=act(create(4,extras,options),{type:'draw'})
+  const round=g.tableCounters.find(c=>c.id==='round')
+  assert.deepEqual(roundOptions(s).map(p=>p.phase),['westeros'])
+  const next=nextRound(s,'westeros',round,()=>0)
+  assert.equal(next.history.length,s.history.length+1)
+  assert.deepEqual(next.roundSheet.cards.map(c=>c.deck),expected)
+  assert.equal(counterValue(next,round),2)
+  assert.equal(next.selected,'w0')
+  const flipped=turnRoundPage(next,1)
+  assert.equal(flipped.selected,'w1')
+  assert.deepEqual(visits(flipped).slice(0,expected.length).map(v=>v.deck),[...expected].reverse())
+  assert.deepEqual(undo(JSON.parse(JSON.stringify(flipped))),s)
+ }
+ const legacy=create(4,[],[]);delete legacy.counterValues;delete legacy.availableDecks
+ const next=nextRound(legacy,'westeros',g.tableCounters[0],()=>0)
+ assert.deepEqual(undo(JSON.parse(JSON.stringify(next))),legacy)
+ assert.equal(roundOptions(createSession(g,{active:['w1']})).length,0)
+})
+test('Сценарий соблюдает число карт из каждой колоды, а утилита не выходит за границы кубика',()=>{
+ const game=structuredClone(g)
+ game.decks[0].scenario.count=2
+ const s=createSession(game,{ordered:true})
+ const next=nextRound(s,'westeros',undefined,()=>0)
+ assert.deepEqual(next.roundSheet.cards.map(c=>c.deck),['w0','w0','w1','w2'])
+ assert.ok(visits(next).filter(v=>v.deck==='w0').some(v=>v.discarded))
+ assert.deepEqual(undo(next),s)
+ const results=[0,19]
+ assert.deepEqual(rollDice(2,20,()=>results.shift()),[1,20])
 })
 
 test('Новое оформление обновляет установленную тему без замены её колод и карт',()=>{

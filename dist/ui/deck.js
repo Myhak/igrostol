@@ -1,7 +1,8 @@
-import {deckLinks,deckLayout,themedDeckTable} from './deck-table.js'
+import {deckLinks,deckLayout,themedDeckTable,roundButton,roundNavigation} from './deck-table.js'
 import {mark,visualStyle,copy as themeCopy} from './design.js'
-import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession} from '../engine/decks.js'
+import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession,adjustCounter,dangerLevels,setDanger,roundOptions,nextRound,turnRoundPage} from '../engine/decks.js'
 import {limit,setupRules,isPhysical} from '../engine/config.js'
+import {collectionFor} from '../storage/index.js'
 import {ctx,$,table,dialog,change,modal,confirmAction,guard,notify,on,btn,ib,e,i,players,photo,art,thumbnail,heading,banner,extras,field,check,submit} from './common.js'
 const session=()=>ctx.db.sessions[ctx.id]
 const save=(s,msg)=>change(db=>db.sessions[ctx.id]=s,null,msg)
@@ -33,14 +34,18 @@ export function setupDeck(g){
 }
 
 function setupDeckForm(g){
- const s=session(),mine=g.cards.some(c=>!c.sample&&!c.physicalNumber)
- const n=s?.players||Math.max(g.players.min,Math.min(4,g.players.max)),ex=s?.expansions?.filter(x=>x!=='base')||[]
+ const s=session(),catalog=new Map((ctx.defaults?.find(x=>x.id===g.id)?.cards||[]).map(c=>[c.id,c]))
+ const mine=g.cards.some(c=>!c.sample&&!isPhysical(c)&&(!catalog.has(c.id)||c.photo||c.effectText!==catalog.get(c.id).effectText))
+ const ex=collectionFor(ctx.db,g)??s?.expansions?.filter(x=>x!=='base')??[]
+ const n=Math.min(limit(g,ex),s?.players||Math.max(g.players.min,Math.min(4,g.players.max)))
  const rules=setupRules(g,n,ex,s?.setupOptions)
- const active=rules.decks.filter(d=>!s||s.decks.some(x=>x.id===d.id)||d.requiresOption&&!s.setupOptions?.includes(d.requiresOption)).map(d=>d.id)
+ const priorDecks=s?.availableDecks??s?.decks.map(d=>d.id)??[]
+ const active=rules.decks.filter(d=>!priorDecks.includes(d.id)||s.decks.some(x=>x.id===d.id)).map(d=>d.id)
  const hint=physicalHint(g,ex,active,!mine)
  return ` <form id="deck-setup" class="panel stack"><h2>Новая партия</h2>
  ${field('Количество игроков','players',n,'number','required min="'+g.players.min+'" max="'+limit(g,ex)+'"')}
  ${extras(g,ex)}
+ ${(g.tableCounters||[]).filter(c=>c.setup).map(c=>field(c.name,'counter-'+c.id,c.start,'number',`required min="${c.min}" max="${c.max}"`)).join('')}
  <div id="conditions" class="stack" aria-live="polite">${optionFields(rules)}</div>
  <h3>Активные колоды</h3><div id="active-decks" aria-live="polite">${deckFields(rules,active)}</div>
  ${g.cards.some(c=>c.sample)?check('Включить карты-примеры','samples','yes',!mine):''}
@@ -56,7 +61,8 @@ function readSetup(form){
  const previous=new Map([...form.querySelectorAll('[name=active]')].map(input=>[input.value,input.checked]))
  const active=rules.decks.filter(d=>previous.get(d.id)??true).map(d=>d.id)
  const cards=availableCards(g,expansions,active,fd.has('samples'),fd.has('physical'))
- return {rules,expansions,players,active,cards,samples:fd.has('samples')}
+ const counterValues=Object.fromEntries((g.tableCounters||[]).filter(c=>c.setup).map(c=>[c.id,Number(fd.get('counter-'+c.id))]))
+ return {rules,expansions,players,active,cards,counterValues,samples:fd.has('samples')}
 }
 document.addEventListener('input',ev=>{
  const form=ev.target.closest('#deck-setup');if(!form)return
@@ -72,26 +78,32 @@ document.addEventListener('input',ev=>{
 document.addEventListener('submit',guard(ev=>{
  if(ev.target.id!=='deck-setup')return
  ev.preventDefault()
- const {rules,expansions,players,active,cards}=readSetup(ev.target)
- const s=createSession({...ctx.game,cards},{players,expansions,active,setupOptions:rules.enabled})
+ const {rules,expansions,players,active,cards,counterValues}=readSetup(ev.target)
+ const s=createSession({...ctx.game,cards},{players,expansions,active,setupOptions:rules.enabled,counterValues})
  s.decks=s.decks.filter(d=>d.pile.length)
  if(!s.decks.length)throw Error('В выбранных колодах нет карт. Включите примеры или добавьте свои карты.')
  s.selected=s.decks[0].id
  const start=()=>save(s,'Колоды перемешаны')
  return session()?confirmAction('Начать заново?','Текущая партия и история отмены будут удалены.','Начать',start):start()
 }))
-function details(c,choice,n,live=false){
+function details(c,choice,n,live=false,showChoices=false){
  if(isPhysical(c))return '<p class="effect">Разыграйте физическую карту № '+c.physicalNumber+'.</p>'
  const value=scale(c,n)
+ const danger=session()?.danger||'blue'
+ const levels=c.levels&&`<dl class="deck-table__levels" aria-label="Зомби по уровням опасности">${Object.entries(dangerLevels).map(([key,label])=>
+  `<div ${key===danger?'aria-current="true"':''}><dt>${label}</dt><dd>${c.levels[key]}</dd></div>`).join('')}</dl>`
  return `${c.effectText?'<p class="effect">'+e(c.effectText)+'</p>':''}${value?'<div class="scale">'+players(n)+' → '+e(value)+'</div>':''}
- ${c.choices?`<div class="choices">${c.choices.map((v,k)=>live?`<button data-do="choose" data-k="${k}" aria-pressed="${choice===k}"><strong>${choice===k?'✓ ':''}${e(v.title)}</strong><span>${e(v.text)}</span></button>`:choice===k?'<p><b>'+e(v.title)+'</b><br>'+e(v.text)+'</p>':'').join('')}${!live&&choice==null?'Вариант не выбран':''}</div>`:''}`
+ ${c.icon?`<div class="deck-table__symbols">${i(c.icon)}<b>+${e(c.modifier)}</b></div>`:''}
+ ${c.tags?.length?`<p class="deck-table__tags">${c.tags.map(e).join(' · ')}</p>`:''}
+ ${levels||''}
+ ${c.choices?`<div class="choices">${c.choices.map((v,k)=>live?`<button data-do="choose" data-k="${k}" aria-pressed="${choice===k}"><strong>${choice===k?'✓ ':''}${e(v.title)}</strong><span>${e(v.text)}</span></button>`:choice===k||showChoices?'<p><b>'+e(v.title)+'</b><br>'+e(v.text)+'</p>':'').join('')}${!live&&!showChoices&&choice==null?'Вариант не выбран':''}</div>`:''}`
 }
-function face(d,c,draws){
+function face(d,c,draws,effect){
  if(!c)return `<article class="face bg-card empty"><div class="ornament"></div>${mark(ctx.game,'empty-mark')||i(d.symbol,68)}<h2 class="bg-card__title">${e(d.name)}</h2></article>`
  const scan=photo(c.photo)
  return `<article class="face bg-card ${scan?'has-scan':''}" data-card-type="${e(c.type)}">${scan?`<button class="photo-button" data-do="zoom" data-k="${e(c.photo)}" aria-label="Увеличить фото"><img src="${e(scan)}" alt="Фото карты">${i('expand')}</button>`:visualStyle(ctx.game)?mark(ctx.game,'face-mark'):`<img class="art" src="${art(c)}" alt="">`}<div class="ornament"></div>
  <div class="badge bg-card__stamp">${i(d.symbol,18)}${e(themeCopy(ctx.game,'stamp',kind(c)))}${c.sample?' · Пример':''}</div>
- <div class="copy bg-card__body"><h2 class="bg-card__title">${e(c.name)}</h2><div class="divider"><b></b></div>${details(c,d.choice,session().players,true)}</div>
+ <div class="copy bg-card__body"><h2 class="bg-card__title">${e(c.name)}</h2><div class="divider"><b></b></div>${effect}</div>
  <footer class="bg-card__footer"><span>${e(d.name)}</span><span>${e(themeCopy(ctx.game,'entry','Карта'))} ${String(draws).padStart(2,'0')}</span></footer></article>`
 
 }
@@ -100,24 +112,25 @@ function row(v,k){
  return `<button class="row" data-do="visit" data-k="${k}">${thumbnail(c)}<span><strong>${e(c.name)}</strong><small>${e(v.choice!=null?'Выбор · '+c.choices[v.choice].title:kind(c))}${v.discarded?'':' · На столе'}</small></span>${i('right',18)}</button>`
 }
 export function deckScreen(g){
- if(deckLayout(g)){
-  const s=session()
-  if(!s)return themedDeckTable(g,null,null,null,0,'')
-  const d=current(s),c=cardFor(s,d.open)
-  const draws=s.history.filter(x=>x.deck===d.id&&x.events.some(v=>v.kind==='draw')).length
-  return themedDeckTable(g,s,d,c,draws,c?details(c,d.choice,s.players,true):'')
- }
- if(!session())return setupDeck(g)
- const s=session(),d=current(s),c=cardFor(s,d.open),recent=visits(s).map((v,k)=>({v,k})).filter(x=>x.v.discarded).slice(0,5)
+ const s=session(),layout=deckLayout(g)
+ if(!s)return layout?themedDeckTable(g,null,null,null,0,''):setupDeck(g)
+ const d=current(s),sheet=s.roundSheet
+ const c=cardFor(s,sheet?sheet.cards[sheet.index].key:d.open)
+ const live=!sheet||!sheet.cards.slice(sheet.index+1).some(page=>page.deck===d.id)
+ const log=visits(s),draws=log.filter(v=>v.deck===d.id).length
+ const effect=c?details(c,live?d.choice:null,s.players,live,Boolean(sheet)):''
+ if(layout)return themedDeckTable(g,s,d,c,draws,effect)
+ const recent=log.map((v,k)=>({v,k})).filter(x=>x.v.discarded).slice(0,5)
  const drawLabel=themeCopy(g,'draw',g.visual?.draw||'Открыть карту')
  const nextLabel=themeCopy(g,'next','Сбросить и открыть следующую')
  const logLabel=themeCopy(g,'log','Последние карты')
  const blankLog=themeCopy(g,'emptyLog','Здесь появятся сброшенные карты.')
- const n=d.scenario?.count||1,draws=s.history.filter(x=>x.deck===d.id&&x.events.some(v=>v.kind==='draw')).length
+ const n=d.scenario?.count||1
  return heading(g,'',btn('count',players(s.players),'users')+ib('deckMenu','more','Параметры партии'))+`
- <div class="layout"><section class="play"><div aria-live="polite">${face(d,c,draws)}</div>
- <div class="actions">${btn(c?'next':'draw',c?nextLabel:drawLabel,'draw','primary','',c?'title="Сбросить карту и открыть следующую"':'')}${btn('discard','Только сбросить','discard','secondary','',c?'':'disabled')}${btn('undo','Отменить','undo','secondary','',s.history.length?'':'disabled')}</div></section>
+ <div class="layout"><section class="play"><div aria-live="polite">${face(d,c,draws,effect)}</div>
+ ${sheet?roundNavigation(s):`<div class="actions">${btn(c?'next':'draw',c?nextLabel:drawLabel,'draw','primary','',c?'title="Сбросить карту и открыть следующую"':'')}${btn('discard','Только сбросить','discard','secondary','',c?'':'disabled')}${btn('undo','Отменить','undo','secondary','',s.history.length?'':'disabled')}</div>`}</section>
  <section class="panel decks bg-tracker"><div class="panel-head"><h2>${i('layers')}${e(themeCopy(g,'decks','Колоды'))}</h2>${ib('mix','shuffle','Перемешать')}</div>
+ ${roundButton(g,s)}
  <div class="deck-list">${s.decks.map(x=>`<button class="deck" data-do="switch" data-k="${e(x.id)}" aria-pressed="${x.id===d.id}"><span class="back ${e(x.tone)}"><span>${i(x.symbol,30)}</span></span><span class="deck-info"><strong>${e(x.name)}</strong><span class="counts"><span>Колода <b class="bg-tracker__value">${x.pile.length}</b></span><em></em><span>Сброс <b class="bg-tracker__value">${x.discard.length}</b></span></span></span><span class="radio"></span></button>`).join('')}</div>
  <div class="timing">${i('info',17)}${e(desc(d))} · ${n===1?'1 карта':'Карта '+(draws?(draws-1)%n+1:0)+' из '+e(n)}</div></section>
  <section class="panel recent bg-log"><div class="panel-head"><h2 class="bg-log__title">${i('history')}${e(logLabel)}</h2>${btn('visits','Все','','link')}</div>${recent.map(({v,k})=>row(v,k)).join('')||'<p class="muted">'+e(blankLog)+'</p>'}</section></div>`
@@ -130,9 +143,11 @@ function move(type,index){
 }
 function history(log=false){
  const s=session(),names={draw:'Открыта карта',discard:'Сброс',choose:'Выбор',shuffle:'Колода перемешана'}
- const rows=log?s.history.slice().reverse().map(x=>'<div class="log"><b>'+e(s.decks.find(d=>d.id===x.deck).name)+'</b>'+x.events.map(v=>{
+ const deckName=id=>s.decks.find(d=>d.id===id).name
+ const rows=log?s.history.slice().reverse().map(x=>'<div class="log"><b>'+e(x.command==='round'?'Новый раунд':deckName(x.deck))+'</b>'+x.events.map(v=>{
+  if(v.kind==='counter'||v.kind==='danger')return '<div>'+e((v.label||'Опасность')+' · '+v.value)+'</div>'
   const c=cardFor(s,v.key)
-  return '<div>'+names[v.kind]+(c?' · '+e(c.name):'')+(v.kind==='choose'?' · '+e(c.choices[v.choice].title):'')+'</div>'
+  return '<div>'+(v.deck?e(deckName(v.deck))+' · ':'')+names[v.kind]+(c?' · '+e(c.name):'')+(v.kind==='choose'?' · '+e(c.choices[v.choice].title):'')+'</div>'
  }).join('')+'</div>').join(''):visits(s).map(row).join('')
  modal(themeCopy(ctx.game,'log','История партии'),'<div class="tabs">'+btn('visits','Карты','','','',!log?'aria-pressed="true"':'')+btn('events','Действия','','','',log?'aria-pressed="true"':'')+'</div>'+(rows||'Пока нет действий'))
 }
@@ -147,10 +162,41 @@ on({
   dialog.close()
   table.innerHTML=setupDeck(ctx.game)
  },
- pickDeck:()=>modal(themeCopy(ctx.game,'decks','Колоды'),deckLinks(session())),
+ pickDeck:()=>modal(themeCopy(ctx.game,'decks','Колоды'),deckLinks(session(),ctx.game)),
+ newRound:()=>{
+  const phases=roundOptions(session())
+  if(phases.length===1)return ctx.actions.startRound(phases[0].phase)
+  if(phases.length)return modal('Новый раунд',phases.map(({phase,label,decks})=>
+   `<div class="log">${btn('startRound',label,'draw','',phase)}<small>${e(decks.join(' · '))}</small></div>`).join(''))
+ },
+ startRound:phase=>{
+  const round=phase==='westeros'?ctx.game.tableCounters?.find(c=>c.id==='round'):undefined
+  return save(nextRound(session(),phase,round))
+ },
+ roundPage:async direction=>{
+  await save(turnRoundPage(session(),Number(direction)))
+  ;($('[data-do="roundPage"][data-k="'+direction+'"]:not(:disabled)')||$('[data-do="endRoundSheet"]'))?.focus?.()
+ },
+ endRoundSheet:()=>save(select(session(),session().selected)),
+ tableCounter:async key=>{
+  const [id,direction]=key.split(':'),def=ctx.game.tableCounters.find(c=>c.id===id)
+  if(!def)return
+  const s=session(),next=adjustCounter(s,def,Number(direction))
+  if(next===s)return
+  await save(next)
+  const previous=$('[data-do="tableCounter"][data-k="'+id+':'+direction+'"]:not(:disabled)')
+  ;(previous||$('[data-do="tableCounter"][data-k="'+id+':'+(-direction)+'"]:not(:disabled)'))?.focus?.()
+ },
+ deckDanger:level=>{
+  const s=session(),next=setDanger(s,level)
+  if(next!==s)return save(next).then(()=>$('[name="deck-danger"]')?.focus?.())
+ },
  endDeck:()=>confirmAction('Завершить партию?','Стопки и история отмены этой партии будут удалены. Карты в редакторе сохранятся.','Завершить',()=>change(db=>delete db.sessions[ctx.id],'')),
  visits:()=>history(),events:()=>history(true),visit:k=>{const v=visits(session())[k],c=cardFor(session(),v.key);const image=photo(c.photo)||(!visualStyle(ctx.game)?art(c):'');modal(c.name,(image?'<img class="scan" src="'+e(image)+'" alt="">':'')+details(c,v.choice,v.discarded?v.players:session().players)+btn('visits','Вся история'))}
 })
+document.addEventListener('change',guard(ev=>{
+ if(ev.target.name==='deck-danger')return ctx.actions.deckDanger(ev.target.value)
+}))
 let start
 table.addEventListener('touchstart',ev=>{start=ev.touches.length===1&&ev.target.closest('.face')&&!ev.target.closest('button')?ev.touches[0]:null},{passive:true})
 table.addEventListener('touchend',guard(ev=>{const t=ev.changedTouches[0],a=start;start=null;if(a&&t.clientX-a.clientX>95&&Math.abs(t.clientY-a.clientY)<48)return ctx.actions.undo()}),{passive:true})

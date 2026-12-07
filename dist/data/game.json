@@ -66,6 +66,17 @@
         "when": "turn-end",
         "count": 1
       }
+    },
+    {
+      "id": "abominations",
+      "name": "Отродья",
+      "symbol": "skull",
+      "tone": "ice",
+      "timing": "Появление Отродья",
+      "scenario": {
+        "when": "abomination",
+        "count": 1
+      }
     }
   ],
   "cards": [
@@ -250,6 +261,90 @@
       "count": 1,
       "art": "storm",
       "sample": true
+    },
+    {
+      "id": "abominations-citadel",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "abominations",
+      "name": "Тяжёлые шаги у стены",
+      "type": "event",
+      "effectText": "Поставьте одно Отродье в текущую зону появления. Если фигурка уже на столе, примените правило дополнительной активации.",
+      "count": 1,
+      "art": "storm"
+    },
+    {
+      "id": "abominations-gate",
+      "game": "white-death-demo",
+      "expansion": "x1",
+      "deck": "abominations",
+      "name": "Осада империи",
+      "type": "event",
+      "effectText": "Поставьте Отродье из дополнения в зону появления у ворот.",
+      "count": 1,
+      "art": "storm"
+    },
+    {
+      "id": "abominations-beast",
+      "game": "white-death-demo",
+      "expansion": "x2",
+      "deck": "abominations",
+      "name": "След в снегу",
+      "type": "event",
+      "effectText": "Поставьте одну доступную фигуру из дополнения в текущую зону появления.",
+      "count": 1,
+      "art": "storm"
+    },
+    {
+      "id": "spawn-vanguard",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "spawn",
+      "name": "Авангард из метели",
+      "type": "spawn",
+      "effectText": "Разместите ходоков в текущей зоне появления.",
+      "count": 1,
+      "art": "storm",
+      "levels": {
+        "blue": 1,
+        "yellow": 3,
+        "orange": 4,
+        "red": 6
+      }
+    },
+    {
+      "id": "spawn-ridge",
+      "game": "white-death-demo",
+      "expansion": "base",
+      "deck": "spawn",
+      "name": "Следы на снегу",
+      "type": "spawn",
+      "effectText": "Разместите бегунов в текущей зоне появления.",
+      "count": 1,
+      "art": "storm",
+      "levels": {
+        "blue": 0,
+        "yellow": 1,
+        "orange": 2,
+        "red": 3
+      }
+    },
+    {
+      "id": "spawn-imperial",
+      "game": "white-death-demo",
+      "expansion": "x1",
+      "deck": "spawn",
+      "name": "За имперскими воротами",
+      "type": "spawn",
+      "effectText": "Разместите ходоков в текущей зоне появления.",
+      "count": 1,
+      "art": "storm",
+      "levels": {
+        "blue": 1,
+        "yellow": 2,
+        "orange": 4,
+        "red": 5
+      }
     }
   ],
   "roster": [],
@@ -310,5 +405,7 @@
     "tableTitle": "Зомбицид: Белая смерть",
     "sheetLabel": "Полевая сводка",
     "tableSeal": "Осада"
-  }
+  },
+  "catalogVersion": 2,
+  "dangerTrack": true
 }

@@ -1,7 +1,8 @@
 import {copy as themeCopy,trackerLayout} from './design.js'
 import {ctx,$,on,btn,ib,e,i,uid,today,modal,change,guard,heading,banner,extras,field,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,confirmAction} from './common.js'
-import {strength,combat} from '../engine/records.js'
+import {strength,combat,genderOf,toggleGender,rollEscape} from '../engine/records.js'
 import {battleLine,recordBar} from './journal.js'
+import {collectionFor} from '../storage/index.js'
 const colors=['#ed6655','#3988d5','#379056','#e39b16','#9a59c8','#15a5a0','#de5998','#57586a']
 const seat=j=>({name:'',color:colors[j%colors.length]})
 const key=()=>ctx.id+'-start'
@@ -11,7 +12,7 @@ function read(form){
  return {extras:fd.getAll('extras'),players:[...form.querySelectorAll('.seat')].map((_,j)=>({name:fd.get('n'+j),color:fd.get('c'+j)}))}
 }
 function start(g){
- const d=ctx.db.drafts[key()]||{extras:[],players:Array.from({length:g.players.min},(_,j)=>seat(j))}
+ const d=ctx.db.drafts[key()]||{extras:collectionFor(ctx.db,g)||[],players:Array.from({length:g.players.min},(_,j)=>seat(j))}
  const layout=trackerLayout(g)
  const content=`<form id="start" class="split"><div class="stack">${layout?'':banner(g)}<section class="panel stack">${extras(g,d.extras)}${btn('trackerExtra','Своё дополнение','plus')}${sources(g)}</section></div>
  <section class="panel stack"><h2>Участники</h2>${namesList()}
@@ -40,6 +41,7 @@ export function tracker(g){
  <div class="people">${t.players.map((p,k)=>`<section class="panel stack bg-card"><h2 class="person"><span style="--player:${/^#[\da-f]{6}$/i.test(p.color)?p.color:colors[0]}">${e(p.name.slice(0,1))}</span>${e(p.name)}</h2>
  ${adjust(k,'level','Уровень',p.level)}${layout?'':adjust(k,'bonus','Бонусы',p.bonus)}${adjust(k,'power','Сила',strength(p))}
  <div class="fighter-actions">${layout?btn('number','Бонусы · '+p.bonus,'','subtle',k+':bonus'):''}
+ ${g.playerGender?btn('toggleGender','Пол '+(genderOf(p)==='f'?'Ж':'М'),'','subtle player-gender',k,'aria-pressed="'+(genderOf(p)==='f')+'" title="Сменить пол" aria-label="'+e('Сменить пол: '+p.name)+'"'):''}
  ${btn('fight',label,'star','primary',k,'title="Открыть расчёт боя"')}</div></section>`).join('')}</div>`
  const goal='Победа на уровне '+t.goal
  return layout
@@ -55,7 +57,7 @@ document.addEventListener('submit',guard(ev=>{
  if(ev.target.id!=='start')return
  ev.preventDefault()
  const d=read(ev.target),g=ctx.game
- const rows=d.players.map(p=>({...p,name:p.name.trim(),level:1,bonus:0}))
+ const rows=d.players.map(p=>({...p,name:p.name.trim(),level:1,bonus:0,...(g.playerGender?{gender:genderOf(p)}:{})}))
  requireNames(rows)
  return change(db=>{remember(db,rows);db.trackers[g.id]={players:rows,goal:g.goal,boxes:boxNames(g,d.extras),battles:[]};delete db.drafts[key()]})
 }))
@@ -74,7 +76,13 @@ document.addEventListener('input',ev=>{
  if(ev.target.closest('dialog')&&$('#fight-result'))updateFight()
 })
 function fight(k){
- const t=current(),p=t.players[k]
+ const t=current(),p=t.players[k],escape=ctx.game.playerGender
+  ? `<fieldset class="escape-roll"><legend>Смывка d6</legend>
+    <div class="escape-steps">${ib('escapeModifier','minus','Уменьшить модификатор смывки','-1')}
+    ${field('Модификатор','escapeModifier',0,'number','min="-99" max="99" required')}
+    ${ib('escapeModifier','plus','Увеличить модификатор смывки','1')}</div>
+    ${btn('rollEscape','Бросить d6','dice','secondary')}<output class="escape-result" aria-live="polite"></output>
+   </fieldset>`:''
  modal('Бой · '+p.name,`
  <p>Сила игрока · ${strength(p)}</p>
  <div class="fields">${field('Сила монстра','monster',1,'number','min="0" required')}${field('Модификатор','modifier',0,'number')}</div>
@@ -82,6 +90,7 @@ function fight(k){
  <details><summary>+ Разовые бонусы и проклятия</summary>${field('Поправка к силе игрока','extra',0,'number')}</details>
  ${check('Победа при равной силе','tie','yes')}
  <output id="fight-result" data-k="${k}"></output>
+ ${escape}
  ${select('Фактический исход','result',opt('','Выберите исход')+['Победа','Бегство','Смерть'].map(n=>opt(n,n)).join(''),'required')}
  <p class="muted">После боя измените уровень и постоянные бонусы на столе по результату партии.</p>${submit('Записать бой')}`,fd=>{
   const values=readBattle(fd),entry={...values,...combat(p,values),name:p.name,result:fd.get('result'),ally:t.players[+fd.get('ally')]&&fd.get('ally')!==''?t.players[+fd.get('ally')].name:''}
@@ -97,6 +106,16 @@ document.addEventListener('change',ev=>{
 on({
  trackerExtra:()=>{draft(key(),read($('#start')));ctx.actions.extra()},addPlayer:()=>seats(),removePlayer:k=>seats(k),
  adjust:key=>{const [k,a,d]=key.split(':'),p=current().players[k];return set(k,a,(a==='power'?strength(p):p[a])+(+d))},
+ toggleGender:k=>change(db=>{const players=db.trackers[ctx.id].players;players[k]=toggleGender(players[k])}),
+ escapeModifier:(step,button)=>{
+  const input=button.closest('form').elements.escapeModifier
+  input.value=Math.max(-99,Math.min(99,(Number(input.value)||0)+Number(step)))
+ },
+ rollEscape:(_,button)=>{
+  const form=button.closest('form'),r=rollEscape(Number(form.elements.escapeModifier.value))
+  const expression=r.modifier?(r.modifier<0?' − ':' + ')+Math.abs(r.modifier):''
+  form.querySelector('.escape-result').textContent=r.die+expression+' = '+r.total+' · '+(r.escaped?'Убежал':'Непотребство!')
+ },
  number:key=>{const [k,a]=key.split(':'),p=current().players[k];modal(p.name,field({level:'Уровень',bonus:'Бонусы',power:'Итоговая сила'}[a],'value',a==='power'?strength(p):p[a],'number','required')+(a==='power'?'<p>Бонусы пересчитаются по введённой силе.</p>':'')+submit('Сохранить'),fd=>set(k,a,+fd.get('value')))},
  pickFighter:()=>{
   const t=current()

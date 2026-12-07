@@ -1,5 +1,6 @@
-import {btn,e,i,ib,photo,players} from './common.js'
+import {btn,e,i,ib,opt,photo,players,select,gameTools} from './common.js'
 import {copy as themeCopy,mark} from './design.js'
+import {counterValue,dangerLevels,roundOptions} from '../engine/decks.js'
 
 const layouts = ['field-report','wanted','chronicle','terminal','logbook']
 export function deckLayout(game) {
@@ -7,10 +8,14 @@ export function deckLayout(game) {
  return layouts.includes(layout) ? layout : ''
 }
 
-export function deckLinks(session) {
- return session.decks.map(deck => `<button type="button" class="deck-table__deck" data-do="switch" data-k="${e(deck.id)}" aria-pressed="${deck.id===session.selected}">
-  ${i(deck.symbol,24)}<span><strong>${e(deck.name)}</strong><small>Колода ${deck.pile.length} · Сброс ${deck.discard.length}</small></span>
- </button>`).join('')
+export function deckLinks(session,game) {
+ return session.decks.map(deck => {
+  const def=game?.tableCounters?.find(c=>c.id===deck.trackerAlert)
+  const alert=def&&counterValue(session,def)===def.max
+  return `<button type="button" class="deck-table__deck" data-do="switch" data-k="${e(deck.id)}" aria-pressed="${deck.id===session.selected}" ${alert?'data-deck-alert':''}>
+   ${i(deck.symbol,24)}<span><strong>${e(deck.name)}</strong><small>Колода ${deck.pile.length} · Сброс ${deck.discard.length}</small>${alert?'<small class="deck-table__alert">Максимальная угроза</small>':''}</span>
+  </button>`
+ }).join('')
 }
 
 function toolbar(game,state) {
@@ -22,24 +27,56 @@ function toolbar(game,state) {
  return `<header class="deck-table__bar" aria-label="Управление партией">
   ${ib('go','back','Мои игры')}
   <div class="deck-table__game"><strong>${e(game.visual.tableTitle||game.name)}</strong></div>
-  ${ready?btn('count',players(state.players),'','deck-table__players'):''}
-  <div class="deck-table__tools">${shortcuts}${settings}</div>
+  ${ready?`<div class="deck-table__setup-info">${btn('count',players(state.players),'','deck-table__players')}${
+   game.dangerTrack?select('Опасность','deck-danger',Object.entries(dangerLevels).map(([key,label])=>opt(key,label,key===(state.danger||'blue'))).join('')):''}</div>`:''}
+  <div class="deck-table__tools">${shortcuts}${settings}${gameTools()}</div>
  </header>`
+}
+
+function counterRows(game,state){
+ const counters=game.tableCounters||[]
+ if(!state||!counters.length)return ''
+ return `<div class="deck-table__counters" aria-label="Счётчики партии">${counters.map(def=>{
+  const value=counterValue(state,def)
+  return `<div class="deck-table__counter" ${value<=def.warning?'data-low':''}>
+   <span>${e(def.name)}</span>
+   ${ib('tableCounter','minus','Уменьшить: '+def.name,def.id+':-1',value<=def.min?'disabled':'')}
+   <output aria-label="${e(def.name)}">${value}</output>
+   ${ib('tableCounter','plus','Увеличить: '+def.name,def.id+':1',value>=def.max?'disabled':'')}
+  </div>`
+ }).join('')}</div>`
 }
 
 function ledger(game,state,deck) {
  const label = 'Колоды'
- const list = state ? deckLinks(state) : game.decks.filter(d=>!d.requiresOption)
+ const list = state ? deckLinks(state,game) : game.decks.filter(d=>!d.requiresOption&&!d.expansion)
   .map(d=>`<li>${i(d.symbol,20)}${e(d.name)}</li>`).join('')
  return `<aside class="deck-table__ledger" aria-label="${e(label)}">
   <h2>${e(label)}</h2>
   ${deck?`<dl class="deck-table__counts"><div><dt>В колоде</dt><dd>${deck.pile.length}</dd></div><div><dt>В сбросе</dt><dd>${deck.discard.length}</dd></div></dl>`:''}
+  ${counterRows(game,state)}
+  ${state?roundButton(game,state):''}
   ${state?`<div class="deck-table__links">${list}</div>`:`<ul class="deck-table__links">${list}</ul>`}
  </aside>`
+}
+export function roundButton(game,state){
+ const phases=roundOptions(state),round=game.tableCounters?.find(c=>c.id==='round')
+ const disabled=phases.length===1&&phases[0].phase==='westeros'&&round&&counterValue(state,round)>=round.max
+ return phases.length?btn('newRound','Новый раунд','draw','secondary round-start','',disabled?'disabled':''):''
+}
+export function roundNavigation(state){
+ const {cards,index}=state.roundSheet
+ return `<footer class="deck-table__round" aria-label="Лист раунда">
+  <div class="round-pages">
+   ${ib('roundPage','back','Предыдущая карта раунда','-1',index===0?'disabled':'')}
+   <output aria-live="polite">Карта ${index+1} из ${cards.length}</output>
+   ${ib('roundPage','right','Следующая карта раунда','1',index===cards.length-1?'disabled':'')}
+  </div><div class="inline">${btn('endRoundSheet','К столу')}${btn('undo','Отменить действие','undo','secondary')}</div></footer>`
 }
 
 function commands(game,state,card) {
  if(!state)return `<div class="deck-table__actions">${btn('setup','Настроить партию','','primary')}</div>`
+ if(state.roundSheet)return roundNavigation(state)
  const label=card?themeCopy(game,'next','Сбросить и открыть следующую'):themeCopy(game,'draw','Открыть карту')
  return `<footer class="deck-table__actions">
   ${btn(card?'next':'draw',label,'','primary','',card?'title="Сбросить и открыть следующую"':'')}

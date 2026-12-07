@@ -18,6 +18,7 @@ export function shuffle(items, random) {
   }
   return result
 }
+export const rollDice=(count,sides,random)=>Array.from({length:count},()=>uniform(sides,random)+1)
 export function scale(card, players) {
   return card.scaling?.type === 'per-player' ? card.scaling.text.replaceAll('{N}', String(players)) : null
 }
@@ -40,17 +41,41 @@ export function createSession(game, options = {}, random) {
     decks.push({...structuredClone(def), pile:ordered ? pile.reverse() : shuffle(pile,random), discard:[], open:null, choice:null})
   }
   check(decks.length, 'Выберите хотя бы одну колоду')
-  return {version:1,game:game.id,limits:rules.limits,setupOptions:rules.enabled,players,expansions:[...enabled],cards,copies,decks,selected:decks[0].id,history:[]}
+  const session={version:1,game:game.id,limits:rules.limits,setupOptions:rules.enabled,availableDecks:rules.decks.map(d=>d.id),players,expansions:[...enabled],cards,copies,decks,selected:decks[0].id,history:[]}
+  if(game.tableCounters?.length)session.counterValues=Object.fromEntries(game.tableCounters.map(def=>[
+    def.id,def.setup?counterValue({counterValues:options.counterValues},def):def.start
+  ]))
+  if(game.dangerTrack)session.danger='blue'
+  return session
 }
 export const cardFor = (s, key) => key == null ? null : s.cards[s.copies[key]]
 export const current = s => s.decks.find(d => d.id === s.selected)
 export function select(s, id) {
   check(s.decks.some(d => d.id === id), 'Нет такой колоды')
-  return {...s,selected:id}
+  const {roundSheet,...state}=s
+  return {...state,selected:id}
 }
 export function setPlayers(s,n) {
   check(Number.isInteger(n) && n >= s.limits.min && n <= s.limits.max,'Проверьте число игроков')
   return {...s,players:n}
+}
+export const dangerLevels={blue:'Синий',yellow:'Жёлтый',orange:'Оранжевый',red:'Красный'}
+export function counterValue(s,def){
+  const value=s?.counterValues?.[def.id]
+  return Number.isSafeInteger(value)&&value>=def.min&&value<=def.max?value:def.start
+}
+function tableChange(s,field,value,event){
+  return {...s,[field]:value,history:[...s.history,{deck:s.selected,command:event.kind,beforeTable:{field,value:s[field]},events:[event]}]}
+}
+export function adjustCounter(s,def,direction){
+  check(direction===1||direction===-1,'Неверное изменение счётчика')
+  const old=counterValue(s,def)
+  const value=Math.max(def.min,Math.min(def.max,old+direction*(def.step||1)))
+  return value===old?s:tableChange(s,'counterValues',{...s.counterValues,[def.id]:value},{kind:'counter',label:def.name,value})
+}
+export function setDanger(s,level){
+  check(Object.hasOwn(dangerLevels,level),'Неизвестный уровень опасности')
+  return (s.danger||'blue')===level?s:tableChange(s,'danger',level,{kind:'danger',value:dangerLevels[level]})
 }
 // One press = one undo transaction. Sub-events remain visible in order.
 // The pre-image only stores mutable fields of the affected deck, never card texts.
@@ -105,6 +130,24 @@ export function act(s, command, random) {
 export function undo(s) {
   const last = s.history.at(-1)
   if (!last) return s
+  if(last.beforeTable){
+    const {field,value}=last.beforeTable
+    const restored={...s,selected:last.deck,history:s.history.slice(0,-1)}
+    if(value==null)delete restored[field]
+    else restored[field]=value
+    return restored
+  }
+  if(last.beforeRound){
+    const {decks,counterValues,roundSheet}=last.beforeRound
+    const saved=new Map(decks.map(d=>[d.deck,d.before]))
+    const restored={...s,selected:last.deck,history:s.history.slice(0,-1),
+      decks:s.decks.map(d=>saved.has(d.id)?{...d,...saved.get(d.id)}:d)}
+    if(counterValues==null)delete restored.counterValues
+    else restored.counterValues=counterValues
+    if(roundSheet==null)delete restored.roundSheet
+    else restored.roundSheet=roundSheet
+    return restored
+  }
   return {...s,selected:last.deck,history:s.history.slice(0,-1),
     decks:s.decks.map(d => d.id === last.deck ? {...d,...last.before} : d)}
 }
@@ -112,12 +155,13 @@ export function undo(s) {
 export function visits(s) {
   const list = [], active = new Map()
   for (const entry of s.history) for (const e of entry.events) {
+    const deck=e.deck||entry.deck
     if (e.kind === 'draw') {
-      const row = {deck:entry.deck,key:e.key,players:e.players,choice:null,discarded:false}
+      const row = {deck,key:e.key,players:e.players,choice:null,discarded:false}
       list.push(row)
-      active.set(entry.deck,row)
-    } else if (e.kind === 'choose') active.get(entry.deck).choice = e.choice
-    else if (e.kind === 'discard') Object.assign(active.get(entry.deck),{discarded:true,players:e.players})
+      active.set(deck,row)
+    } else if (e.kind === 'choose') active.get(deck).choice = e.choice
+    else if (e.kind === 'discard') Object.assign(active.get(deck),{discarded:true,players:e.players})
   }
   return list.reverse()
 }
@@ -126,6 +170,52 @@ export function visits(s) {
 export function schedule(s, when) {
   return s.decks.flatMap(d => d.scenario?.when === when
     ? Array.from({length:d.scenario.count ?? 1},(_,i)=>({deck:d.id,ordinal:i+1})) : [])
+}
+export function roundOptions(s){
+  const decks=s.decks.filter(d=>d.scenario?.when&&(d.pile.length||d.discard.length||d.open!=null))
+  if(decks.length<2)return []
+  const phases=new Map()
+  for(const d of decks){
+    const phase=d.scenario.when
+    if(!phases.has(phase))phases.set(phase,{phase,label:d.timing||d.name,decks:[]})
+    phases.get(phase).decks.push(d.name)
+  }
+  const available=[...phases.values()]
+  const round=available.filter(p=>['westeros','round-start','round-end'].includes(p.phase))
+  if(round.length)return round
+  const multiple=available.filter(p=>p.decks.length>1)
+  return multiple.length?multiple:available
+}
+export function nextRound(s,when,roundDef,random){
+  check(roundOptions(s).some(p=>p.phase===when),'Нет активных колод для этого этапа')
+  const before=new Map(),events=[],cards=[]
+  let working=s
+  let counterValues=s.counterValues
+  if(roundDef){
+    const value=counterValue(s,roundDef)
+    check(value<roundDef.max,'Достигнут последний раунд')
+    counterValues={...counterValues,[roundDef.id]:Math.min(roundDef.max,value+(roundDef.step||1))}
+    events.push({kind:'counter',label:roundDef.name,value:counterValues[roundDef.id]})
+  }
+  for(const {deck} of schedule(s,when)){
+    const selected=select(working,deck),d=current(selected)
+    if(!d.pile.length&&!d.discard.length&&d.open==null)continue
+    const next=act(selected,{type:d.open==null?'draw':'next'},random),entry=next.history.at(-1)
+    if(!before.has(deck))before.set(deck,entry.before)
+    events.push(...entry.events.map(e=>({...e,deck})))
+    cards.push({deck,key:current(next).open})
+    working={...next,history:s.history}
+  }
+  check(cards.length,'Для этого этапа нет карт')
+  const beforeRound={decks:[...before].map(([deck,before])=>({deck,before})),counterValues:s.counterValues,roundSheet:s.roundSheet}
+  return {...working,...(counterValues?{counterValues}:{}),selected:cards[0].deck,roundSheet:{cards,index:0},
+    history:[...s.history,{deck:s.selected,command:'round',beforeRound,events}]}
+}
+export function turnRoundPage(s,direction){
+  const sheet=s.roundSheet
+  check(sheet&&[1,-1].includes(direction),'Неверная страница раунда')
+  const index=Math.max(0,Math.min(sheet.cards.length-1,sheet.index+direction))
+  return {...s,selected:sheet.cards[index].deck,roundSheet:{...sheet,index}}
 }
 export function example(game) {
   const demo = game.example

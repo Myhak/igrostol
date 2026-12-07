@@ -82,6 +82,30 @@
         "when": "westeros",
         "count": 1
       }
+    },
+    {
+      "id": "wildlings",
+      "name": "Одичалые",
+      "symbol": "snow",
+      "tone": "ice",
+      "timing": "Угроза Одичалых",
+      "scenario": {
+        "when": "wildling-attack",
+        "count": 1
+      },
+      "trackerAlert": "wildling-threat"
+    },
+    {
+      "id": "tides",
+      "name": "Перевес в бою",
+      "symbol": "sword",
+      "tone": "ice",
+      "timing": "Бой",
+      "scenario": {
+        "when": "combat",
+        "count": 1
+      },
+      "requiresOption": "tides"
     }
   ],
   "cards": [
@@ -260,6 +284,417 @@
       "physicalNumber": 10,
       "count": 1,
       "art": "throne"
+    },
+    {
+      "id": "wildlings-deserters",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "wildlings",
+      "name": "Перебежчики у Стены",
+      "type": "event",
+      "effectText": "Победа Ночного Дозора (ставок не меньше угрозы): Дом с наибольшей ставкой возвращает одну сброшенную карту Дома. Победа Одичалых (ставок меньше угрозы): Дом с наименьшей ставкой сбрасывает две доступные карты Дома. Остальные сбрасывают по одной.",
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "wildlings-raid",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "wildlings",
+      "name": "Набег на обоз",
+      "type": "event",
+      "effectText": "Победа Ночного Дозора (ставок не меньше угрозы): Дом с наибольшей ставкой получает 3 жетона власти из запаса. Победа Одичалых (ставок меньше угрозы): Дом с наименьшей ставкой теряет 3 доступных жетона власти. Остальные теряют по одному.",
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "wildlings-first-strike",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "wildlings",
+      "name": "Превентивный удар",
+      "type": "event",
+      "effectText": "Победа Ночного Дозора (ставок не меньше угрозы): Дом с наибольшей ставкой проводит сбор на 1 очко в своей крепости или замке. Победа Одичалых (ставок меньше угрозы): Дом с наименьшей ставкой убирает 2 пеших отряда. Остальные убирают по одному пешему отряду.",
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "wildlings-king",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "wildlings",
+      "name": "Король за Стеной",
+      "type": "event",
+      "effectText": "Победа Ночного Дозора (ставок не меньше угрозы): Дом с наибольшей ставкой поднимается на 2 места на одном треке влияния. Победа Одичалых (ставок меньше угрозы): Дом с наименьшей ставкой уходит в конец одного трека влияния. Остальные опускаются на одно место на этом треке по очереди.",
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "wildlings-mammoths",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "wildlings",
+      "name": "Мамонты у ворот",
+      "type": "event",
+      "effectText": "Победа Ночного Дозора (ставок не меньше угрозы): Дом с наибольшей ставкой может повысить один свой пеший отряд до рыцаря. Победа Одичалых (ставок меньше угрозы): Дом с наименьшей ставкой убирает рыцаря. Остальные убирают по одному пешему отряду.",
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "wildlings-herd",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "wildlings",
+      "name": "Сожжённые стойла",
+      "type": "event",
+      "effectText": "Победа Ночного Дозора (ставок не меньше угрозы): Дом с наибольшей ставкой повышает снабжение на 1. Победа Одичалых (ставок меньше угрозы): Дом с наименьшей ставкой снижает снабжение на 2, остальные — на 1. Сразу приведите армии к новым пределам.",
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "wildlings-climbers",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "wildlings",
+      "name": "Вылазка по льду",
+      "type": "event",
+      "effectText": "Победа Ночного Дозора (ставок не меньше угрозы): Дом с наибольшей ставкой может снять один свой ещё не исполненный приказ. Победа Одичалых (ставок меньше угрозы): Дом с наименьшей ставкой снимает два своих ещё не исполненных приказа. Остальные снимают по одному.",
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "wildlings-spies",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "wildlings",
+      "name": "Лазутчики в дозоре",
+      "type": "event",
+      "effectText": "Победа Ночного Дозора (ставок не меньше угрозы): Дом с наибольшей ставкой смотрит верхнюю карту Одичалых и оставляет её сверху или кладёт вниз. Победа Одичалых (ставок меньше угрозы): Дом с наименьшей ставкой опускается на два места на треке Посыльного ворона. Остальные теряют по одному жетону власти.",
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "wildlings-ambush",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "wildlings",
+      "name": "Засада на перевале",
+      "type": "event",
+      "effectText": "Победа Ночного Дозора (ставок не меньше угрозы): Дом с наибольшей ставкой получает 2 жетона власти из запаса. Победа Одичалых (ставок меньше угрозы): Дом с наименьшей ставкой убирает один свой отряд из самой крупной армии. Остальные теряют по одному жетону власти.",
+      "count": 1,
+      "art": "throne"
+    },
+    {
+      "id": "tides-1",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Меч · +0",
+      "type": "event",
+      "effectText": "Добавьте 0 к боевой силе. Добавьте один меч при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 0,
+      "icon": "sword"
+    },
+    {
+      "id": "tides-2",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Башня · +0",
+      "type": "event",
+      "effectText": "Добавьте 0 к боевой силе. Добавьте одну башню при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 0,
+      "icon": "tower"
+    },
+    {
+      "id": "tides-3",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Череп · +0",
+      "type": "event",
+      "effectText": "Добавьте 0 к боевой силе. Примените потерю от черепа по правилам боя.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 0,
+      "icon": "skull"
+    },
+    {
+      "id": "tides-4",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Меч · +0",
+      "type": "event",
+      "effectText": "Добавьте 0 к боевой силе. Добавьте один меч при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 0,
+      "icon": "sword"
+    },
+    {
+      "id": "tides-5",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Башня · +0",
+      "type": "event",
+      "effectText": "Добавьте 0 к боевой силе. Добавьте одну башню при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 0,
+      "icon": "tower"
+    },
+    {
+      "id": "tides-6",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Череп · +0",
+      "type": "event",
+      "effectText": "Добавьте 0 к боевой силе. Примените потерю от черепа по правилам боя.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 0,
+      "icon": "skull"
+    },
+    {
+      "id": "tides-7",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Меч · +1",
+      "type": "event",
+      "effectText": "Добавьте 1 к боевой силе. Добавьте один меч при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 1,
+      "icon": "sword"
+    },
+    {
+      "id": "tides-8",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Башня · +1",
+      "type": "event",
+      "effectText": "Добавьте 1 к боевой силе. Добавьте одну башню при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 1,
+      "icon": "tower"
+    },
+    {
+      "id": "tides-9",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Череп · +1",
+      "type": "event",
+      "effectText": "Добавьте 1 к боевой силе. Примените потерю от черепа по правилам боя.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 1,
+      "icon": "skull"
+    },
+    {
+      "id": "tides-10",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Меч · +1",
+      "type": "event",
+      "effectText": "Добавьте 1 к боевой силе. Добавьте один меч при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 1,
+      "icon": "sword"
+    },
+    {
+      "id": "tides-11",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Башня · +1",
+      "type": "event",
+      "effectText": "Добавьте 1 к боевой силе. Добавьте одну башню при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 1,
+      "icon": "tower"
+    },
+    {
+      "id": "tides-12",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Череп · +1",
+      "type": "event",
+      "effectText": "Добавьте 1 к боевой силе. Примените потерю от черепа по правилам боя.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 1,
+      "icon": "skull"
+    },
+    {
+      "id": "tides-13",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Меч · +2",
+      "type": "event",
+      "effectText": "Добавьте 2 к боевой силе. Добавьте один меч при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 2,
+      "icon": "sword"
+    },
+    {
+      "id": "tides-14",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Башня · +2",
+      "type": "event",
+      "effectText": "Добавьте 2 к боевой силе. Добавьте одну башню при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 2,
+      "icon": "tower"
+    },
+    {
+      "id": "tides-15",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Череп · +2",
+      "type": "event",
+      "effectText": "Добавьте 2 к боевой силе. Примените потерю от черепа по правилам боя.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 2,
+      "icon": "skull"
+    },
+    {
+      "id": "tides-16",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Меч · +2",
+      "type": "event",
+      "effectText": "Добавьте 2 к боевой силе. Добавьте один меч при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 2,
+      "icon": "sword"
+    },
+    {
+      "id": "tides-17",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Башня · +2",
+      "type": "event",
+      "effectText": "Добавьте 2 к боевой силе. Добавьте одну башню при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 2,
+      "icon": "tower"
+    },
+    {
+      "id": "tides-18",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Череп · +2",
+      "type": "event",
+      "effectText": "Добавьте 2 к боевой силе. Примените потерю от черепа по правилам боя.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 2,
+      "icon": "skull"
+    },
+    {
+      "id": "tides-19",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Меч · +3",
+      "type": "event",
+      "effectText": "Добавьте 3 к боевой силе. Добавьте один меч при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 3,
+      "icon": "sword"
+    },
+    {
+      "id": "tides-20",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Башня · +3",
+      "type": "event",
+      "effectText": "Добавьте 3 к боевой силе. Добавьте одну башню при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 3,
+      "icon": "tower"
+    },
+    {
+      "id": "tides-21",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Череп · +3",
+      "type": "event",
+      "effectText": "Добавьте 3 к боевой силе. Примените потерю от черепа по правилам боя.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 3,
+      "icon": "skull"
+    },
+    {
+      "id": "tides-22",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Меч · +3",
+      "type": "event",
+      "effectText": "Добавьте 3 к боевой силе. Добавьте один меч при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 3,
+      "icon": "sword"
+    },
+    {
+      "id": "tides-23",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Башня · +3",
+      "type": "event",
+      "effectText": "Добавьте 3 к боевой силе. Добавьте одну башню при определении потерь.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 3,
+      "icon": "tower"
+    },
+    {
+      "id": "tides-24",
+      "game": "thrones",
+      "expansion": "base",
+      "deck": "tides",
+      "name": "Череп · +3",
+      "type": "event",
+      "effectText": "Добавьте 3 к боевой силе. Примените потерю от черепа по правилам боя.",
+      "count": 1,
+      "art": "throne",
+      "modifier": 3,
+      "icon": "skull"
     }
   ],
   "roster": [],
@@ -274,7 +709,7 @@
     "choice": "Выбор",
     "physical": "Карта Вестероса"
   },
-  "catalogVersion": 2,
+  "catalogVersion": 3,
   "setupOptions": [
     {
       "id": "targaryen",
@@ -283,6 +718,13 @@
       "minPlayers": 4,
       "requiredFrom": 8,
       "description": "Если за Таргариенов играет участник, после колод I–III откройте одну карту «Вестероса IV»."
+    },
+    {
+      "id": "tides",
+      "name": "Использовать карты Перевеса в бою",
+      "expansion": "base",
+      "minPlayers": 3,
+      "description": "Откройте по одной карте для атакующего и защитника."
     }
   ],
   "designVersion": 5,
@@ -303,5 +745,22 @@
     "deckLayout": "chronicle",
     "tableTitle": "Игра Престолов",
     "sheetLabel": "Хроника Вестероса"
-  }
+  },
+  "tableCounters": [
+    {
+      "id": "round",
+      "name": "Раунд",
+      "min": 1,
+      "max": 10,
+      "start": 1
+    },
+    {
+      "id": "wildling-threat",
+      "name": "Угроза Одичалых",
+      "min": 0,
+      "max": 12,
+      "start": 0,
+      "step": 2
+    }
+  ]
 }

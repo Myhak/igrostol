@@ -1,24 +1,49 @@
 import {copy as themeCopy,matchLayout,trackerLayout} from './design.js'
-import {ctx,$,on,btn,e,i,uid,today,fmt,modal,change,confirmAction,guard,heading,gameBar,banner,extras,field,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,src} from './common.js'
-import {total,scored,filterMatches,stats} from '../engine/records.js'
+import {ctx,$,on,btn,ib,e,i,uid,today,fmt,modal,change,confirmAction,guard,heading,gameBar,gameTools,banner,extras,field,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,src} from './common.js'
+import {total,scored,filterMatches,stats,scoreLabels,draftMatch,groupWins} from '../engine/records.js'
 import {limit} from '../engine/config.js'
+import {collectionBoxes,collectionFor} from '../storage/index.js'
 const empty=()=>({name:'',actor:'',points:[],win:false})
 const key=()=>ctx.id+'-match'
-const initial=g=>({date:today(),extras:[],players:Array.from({length:g.players.min},empty)})
-const scores=g=>!!g.scores.length
+const initial=g=>{
+ const boxes=collectionFor(ctx.db,g)
+ return {date:today(),extras:g.showExpansions===false?[]:boxes||[],draftSources:g.maps?.length?boxes:undefined,players:Array.from({length:g.players.min},empty)}
+}
+const scores=g=>!!scoreLabels(g,g.expansions.map(x=>x.id)).length
+const extraScores=g=>scoreLabels(g,g.expansions.map(x=>x.id)).filter(label=>!g.scores.includes(label))
+const playerPoints=(g,extras,p)=>scoreLabels(g,extras).map(label=>g.scores.includes(label)?(p.points[g.scores.indexOf(label)]??''):(p.extraPoints?.[label]??''))
+const choices=(rows,value,emptyLabel)=>opt('',emptyLabel,!value)+rows.map(n=>opt(n,n,value===n)).join('')
 const journalScope=()=>['journal','stats'].includes(ctx.page) && (matchLayout(ctx.game)||trackerLayout(ctx.game)) ? ctx.game : null
 function read(form){
  const f=new FormData(form),g=ctx.game
- return {date:f.get('date'),extras:g.showExpansions===false?[]:f.getAll('extras'),players:[...form.querySelectorAll('.participant')].map((_,j)=>({
-  name:f.get('p'+j),actor:f.get('a'+j)||'',win:f.has('w'+j),points:g.scores.map((_,k)=>f.get('s'+j+'-'+k)||'')
+ const data={date:f.get('date'),extras:g.showExpansions===false?[]:f.getAll('extras'),players:[...form.querySelectorAll('.participant')].map((_,j)=>({
+  name:f.get('p'+j),actor:f.get('a'+j)||'',win:f.has('w'+j),points:g.scores.map((_,k)=>f.get('s'+j+'-'+k)||''),
+  extraPoints:Object.fromEntries(extraScores(g).map((label,k)=>[label,form.elements.namedItem('x'+j+'-'+k)?.value||'']))
  }))}
+ if(g.maps?.length){
+  data.map=f.get('map')||''
+  data.noRepeats=f.has('noRepeats')
+  data.draftSources=f.has('limitDraftSources')?f.getAll('matchSource'):null
+ }
+ if(g.caseOptions){
+  data.customMotive=f.get('motive')==='custom'
+  data.caseFile={motive:f.get('motive')==='custom'?f.get('customMotive')?.trim()||'':f.get('motive')||'',
+   scenario:f.get('scenario')||'',outcome:f.get('outcome')||'',round:ctx.db.drafts[key()]?.caseFile?.round||1}
+ }
+ return data
 }
-function pointFields(g,p,j,layout){
+function pointFields(g,p,j,layout,expansions){
  const fields=g.scores.map((n,k)=>field(n,'s'+j+'-'+k,p.points[k]??'','number','step="1" placeholder="0"')).join('')
+ const visible=scoreLabels(g,expansions)
+ const optional=extraScores(g).map((label,k)=>{
+  const show=visible.includes(label)
+  const input=field(label,'x'+j+'-'+k,p.extraPoints?.[label]??'','number','step="1" placeholder="0" '+(show?'':'disabled'))
+  return `<div data-extra-score="${e(label)}" ${show?'':'hidden'}>${input}</div>`
+ }).join('')
  const result=layout==='ledger'
-  ? `<div class="score-total"><strong>Итого</strong><output class="total" aria-label="Итого" data-score-total>${total(p.points)}</output></div>`
+  ? `<div class="score-total"><strong>Итого</strong><output class="total" aria-label="Итого" data-score-total>${total(playerPoints(g,expansions,p))}</output></div>`
   : '<strong class="total"></strong>'
- return '<div class="fields">'+fields+'</div>'+result
+ return '<div class="fields">'+fields+optional+'</div>'+result
 }
 function participants(g,d,layout){
  const showSource=g.showCharacterSource!==false
@@ -28,7 +53,7 @@ function participants(g,d,layout){
   const name=field('Имя или профиль','p'+j,p.name,'text','list="names" required maxlength="80"')
   const role=g.characters?select(showSource?'Персонаж':'Роль','a'+j,opt('',showSource?'Выберите персонажа':'Выберите роль')+
    roster.map(r=>opt(r.id,showSource?r.name+' · '+r.source:r.name,p.actor===r.id)).join(''),'required'):''
-  const result=scores(g)?pointFields(g,p,j,layout):check('Победитель','w'+j,'1',p.win)
+  const result=scores(g)?pointFields(g,p,j,layout,d.extras):check('Победитель','w'+j,'1',p.win)
   const remove=d.players.length>g.players.min?btn('removeSeat','Убрать игрока','minus','subtle',j):''
   const fields=name+role+result+remove
   const body=layout==='dossier'
@@ -37,25 +62,51 @@ function participants(g,d,layout){
   return `<fieldset class="participant bg-card"><legend>${index}Игрок ${j+1}</legend>${body}</fieldset>`
  }).join('')
 }
-export function recordBar(g,section){
+export function recordBar(g,section,additional=''){
  const tracker=section==='score-tracker'||!matchLayout(g)&&trackerLayout(g)
  const tab=(page,label)=>btn('go',label,'','',page+'/'+g.id,page===section?'aria-current="page"':'')
  const tabs=tracker
   ? [tab('score-tracker','Трекер'),btn('pickFighter','Бой','','','',ctx.db.trackers[g.id]?'':'disabled'),tab('journal','История')]
   : [tab('match-log','Матч'),tab('journal','История'),tab('stats','Статистика')]
  const tools=tracker?btn('go','Настройки','settings','subtle','admin/'+g.id):''
- return gameBar(g,tabs,tools)
+ return gameBar(g,tabs,tools+additional+(['match-log','score-tracker'].includes(section)?gameTools():''))
 }
-function themedMatch(g,layout,info,rows,controls,save){
+function themedMatch(g,layout,info,rows,controls,save,d){
  const stamp=layout==='dossier'?'<span class="dossier-stamp">'+e(themeCopy(g,'stamp','Секретно'))+'</span>':''
  const folder=layout==='dossier'?'<span class="dossier-tab">'+e(g.visual.artifact)+'</span>':''
- return recordBar(g,'match-log')+`
+ const round=d.caseFile?.round||1,max=g.caseOptions?.maxRound
+ const roundControl=max?`<div class="match-round" aria-label="Раунд">
+ ${ib('cityRound','minus','Предыдущий раунд','-1',round<=1?'disabled':'')}
+ <output aria-label="Раунд">Раунд ${round}/${max}</output>
+ ${ib('cityRound','plus','Следующий раунд','1',round>=max?'disabled':'')}</div>`:''
+ return recordBar(g,'match-log',roundControl)+`
  <form id="match" class="record-match ${layout}-match stack">${folder}
  <div class="record-title-row"><h1 class="record-title">${e(themeCopy(g,'header',g.name))}</h1>${stamp}</div>
  <div class="record-meta">${info}${btn('go','Настроить','settings','subtle','admin/'+g.id)}</div>
- ${namesList()}<div class="record-panels">${rows}</div>
+ ${matchDetails(g,d)}${namesList()}<div class="record-panels">${rows}</div>
  <div class="record-actions">${save}${controls}</div>
  <div class="record-sources">${sources(g)}</div></form>`
+}
+function matchDetails(g,d){
+ if(g.maps?.length){
+  const arena=g.maps.filter(m=>m.id===d.map||!m.max||m.max>=d.players.length)
+  return `<section class="match-details fields">
+  ${select('Арена','map',opt('','Не указана')+arena.map(m=>opt(m.id,m.name+' · '+m.source,m.id===d.map)).join(''))}
+  <div class="stack">${check('Запретить повторы из предыдущего драфта','noRepeats','yes',d.noRepeats)}
+  <div class="inline">${btn('randomDraft','Случайный драфт','shuffle')}${btn('draftPick','Перебросить одного бойца')}</div>
+  <details class="extras"><summary>Наборы для драфта</summary>
+   ${check('Ограничить драфт отмеченными наборами','limitDraftSources','yes',Array.isArray(d.draftSources))}
+   <div class="extra-list">${collectionBoxes(g).map(x=>check(x.name,'matchSource',x.id,d.draftSources?.includes(x.id))).join('')}</div>
+  </details></div></section>`
+ }
+ if(!g.caseOptions)return ''
+ const {motives,scenarios,outcomes}=g.caseOptions,details=d.caseFile||{}
+ const custom=d.customMotive||(details.motive&&!motives.includes(details.motive))
+ return `<section class="match-details fields">
+ ${select('Мотив убийцы','motive',choices(motives,custom?'custom':details.motive,'Не указан')+opt('custom','Ввести свой',custom))}
+ <div id="custom-motive" ${custom?'':'hidden'}>${field('Свой мотив','customMotive',custom?details.motive:'','text','maxlength="100"')}</div>
+ ${select('Сценарий / сложность','scenario',choices(scenarios,details.scenario,'Не указан'))}
+ ${select('Исход партии','outcome',choices(outcomes,details.outcome,'Не указан'))}</section>`
 }
 export function matchForm(g){
  const d=ctx.db.drafts[key()]||initial(g)
@@ -68,7 +119,7 @@ export function matchForm(g){
  const controls=`${add}
  <p class="muted">${scores(g)?'Пустое поле считается нулём. При равном лучшем счёте победят все лидеры.':'Отметьте одного или нескольких победителей.'}</p>`
  const save=submit(themeCopy(g,'save','Сохранить матч'))
- if(layout)return themedMatch(g,layout,info,rows,controls,save)
+ if(layout)return themedMatch(g,layout,info,rows,controls,save,d)
  return heading(g,'Запись матча',btn('go','История','book','','journal')+btn('go','Настроить','settings','','admin/'+g.id))+`
  <form id="match" class="split"><div class="stack">${banner(g)}<section class="panel stack">
  ${info}${sources(g)}</section></div><section class="panel stack"><h2>Игроки и результат</h2>${namesList()}
@@ -79,7 +130,14 @@ export function updateMatch(){
  const d=read(form),g=ctx.game
  const add=form.querySelector('[data-do=addSeat]')
  if(add)add.disabled=d.players.length>=limit(g,d.extras)
- const rows=scored(d.players)
+ const labels=scoreLabels(g,d.extras)
+ form.querySelectorAll('[data-extra-score]').forEach(el=>{
+  el.hidden=!labels.includes(el.dataset.extraScore)
+  el.querySelector('input').disabled=el.hidden
+ })
+ const motive=form.querySelector('#custom-motive')
+ if(motive)motive.hidden=form.elements.motive.value!=='custom'
+ const rows=scored(d.players.map(p=>({...p,points:playerPoints(g,d.extras,p)})))
  form.querySelectorAll('.total').forEach((el,j)=>{
   const row=rows[j]
   const value=el.hasAttribute('data-score-total')?String(row.total):'Итого · '+row.total+(row.win?' · Лидер':'')
@@ -95,17 +153,30 @@ document.addEventListener('submit',guard(ev=>{
  let rows=d.players.map(p=>{
   const r=g.roster.find(r=>r.id===p.actor)
   if(g.characters&&!r)throw Error('Выберите персонажа для каждого игрока')
-  return {...p,name:p.name.trim(),actor:r?.name||'',source:g.showCharacterSource===false?'':r?.source||'',points:p.points.map(Number)}
+  const {extraPoints,...record}=p
+  return {...record,name:p.name.trim(),actor:r?.name||'',source:g.showCharacterSource===false?'':r?.source||'',points:playerPoints(g,d.extras,p).map(Number)}
  })
  requireNames(rows)
  if(scores(g))rows=scored(rows)
  if(!rows.some(p=>p.win))throw Error('Отметьте победителя')
- const m={id:uid(),game:g.id,title:g.name,date:d.date,boxes:[...new Set([...boxNames(g,d.extras),...rows.map(p=>p.source).filter(Boolean)])],players:rows,labels:g.scores}
+ const map=g.maps?.find(m=>m.id===d.map)
+ if(map?.max&&map.max<rows.length)throw Error('Выберите арену для этого числа игроков')
+ const m={id:uid(),game:g.id,title:g.name,date:d.date,boxes:[...new Set([...boxNames(g,d.extras),...rows.map(p=>p.source).filter(Boolean),...(map?[map.source]:[])])],players:rows,labels:scoreLabels(g,d.extras)}
+ if(map)m.arena={id:map.id,name:map.name,source:map.source}
+ if(d.caseFile)m.caseFile=d.caseFile
  return change(db=>{remember(db,rows);db.matches.unshift(m);delete db.drafts[key()]},matchLayout(g)?'journal/'+g.id:'journal','Матч сохранён')
 }))
 function seats(k){
  const d=read($('#match'))
  if(k==null)d.players.push(empty());else d.players.splice(+k,1)
+ draft(key(),d);ctx.render()
+}
+function randomDraft(slot=null,d=read($('#match'))){
+ const g=ctx.game,actors=d.players.map(p=>p.actor)
+ const result=draftMatch(g,actors.length,{sources:d.draftSources??undefined,actors,slot,
+  previous:d.noRepeats&&slot==null?actors:[]})
+ result.actors.forEach((actor,k)=>d.players[k].actor=actor)
+ if(result.map)d.map=result.map
  draft(key(),d);ctx.render()
 }
 const filtersByScope=new Map()
@@ -135,6 +206,17 @@ const card=m=>`<button class="matchrow" data-do="matchDetail" data-k="${e(m.id)}
 function grid(headers,rows){
  return '<div class="scroll"><table><thead><tr>'+headers.map(h=>'<th>'+e(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+e(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
+function supplementalStats(rows){
+ const arenas=groupWins(rows,m=>m.arena?.name)
+ const city=(name,field)=>{
+  const groups=groupWins(rows,m=>m.caseFile?.[field])
+  return groups.length?'<h3>'+name+'</h3>'+grid([field==='motive'?'Мотив':'Исход','Партий','Победы детектива','Победы убийцы'],
+   groups.map(({name,games,wins})=>[name,games,wins.get('Детектив')||0,wins.get('Убийца')||0])):''
+ }
+ return (arenas.length?'<h3>Арены</h3>'+grid(['Арена','Партий','Победы бойцов'],arenas.map(({name,games,wins})=>[
+  name,games,[...wins].sort((a,b)=>b[1]-a[1]).map(([actor,count])=>actor+' · '+count).join(', ')||'—'
+ ])):'')+city('Победы по мотивам','motive')+city('Победы по исходам','outcome')
+}
 function report(rows,f){
  const s=stats(rows)
  const names=[...new Set(rows.flatMap(m=>m.players.map(p=>p.name)))]
@@ -143,7 +225,7 @@ function report(rows,f){
  return `<section class="panel stack"><h2>${e(rows[0].title)}</h2><p>Партий · ${s.count}${s.average==null?'':'　Средний уровень победителя · '+s.average.toFixed(1)}</p>
  <h3>Рейтинг игроков</h3>${grid(['Игрок','Победы','Поражения','Победы, %'],s.people.map(p=>[p.name,p.wins,p.losses,p.rate+'%']))}
  ${s.actors.length?'<h3>Персонажи</h3><p class="muted">Частота показывает долю всех выборов персонажа. Победы рассчитаны по его участиям.</p>'+grid(['Персонаж','Выборы','Частота','Победы'],s.actors.map(r=>[r.name,r.games,r.frequency+'%',r.rate+'%'])):''}
- <h3>Личные встречи</h3><p class="muted">Счёт показывает победы каждого участника над соперником. Общие победы и поражения вынесены отдельно.</p><div class="fields opponents">${select('Первый игрок','a',choices(f.a))}${select('Второй игрок','b',choices(f.b))}</div>
+ ${supplementalStats(rows)}<h3>Личные встречи</h3><p class="muted">Счёт показывает победы каждого участника над соперником. Общие победы и поражения вынесены отдельно.</p><div class="fields opponents">${select('Первый игрок','a',choices(f.a))}${select('Второй игрок','b',choices(f.b))}</div>
  ${pairs.length?grid(['Игрок А','А : Б','Игрок Б','Оба выиграли','Оба проиграли'],pairs.map(p=>[p.a,p.left+' : '+p.right,p.b,p.shared,p.neither])):'Нет встреч для этой пары.'}</section>`
 }
 export function journal(page){
@@ -162,11 +244,27 @@ export function journal(page){
 export const battleLine=b=>`<div class="log"><b>${e(b.name)} · ${e(b.result)}</b><div>Игрок ${e(b.hero)} · Монстр ${e(b.enemy)}</div><small>Подмога ${e(b.helper)} ${e(b.ally)} · Разовые эффекты ${e(b.extra)} · Модификатор монстра ${e(b.modifier)}</small></div>`
 on({
  addSeat:()=>seats(),removeSeat:k=>seats(k),
+ randomDraft:()=>randomDraft(),
+ draftPick:()=>{
+  const d=read($('#match'))
+  modal('Перебросить бойца',d.players.map((p,k)=>btn('rerollFighter',p.name.trim()||'Игрок '+(k+1),'shuffle','',k)).join(''))
+ },
+ rerollFighter:k=>{randomDraft(Number(k));ctx.actions.close()},
+ cityRound:direction=>{
+  const g=ctx.game,form=$('#match'),d=form?read(form):ctx.db.drafts[key()]||initial(g)
+  const round=Math.max(1,Math.min(g.caseOptions.maxRound,(d.caseFile?.round||1)+Number(direction)))
+  d.caseFile={...d.caseFile,round}
+  draft(key(),d);ctx.render()
+  ;$('[data-do="cityRound"][data-k="'+direction+'"]:not(:disabled)')?.focus?.()
+ },
  clearFilters:()=>{filtersByScope.delete(journalScope()?.id||'');ctx.render()},
  newMatch:()=>modal('Выберите игру',ctx.games.flatMap(g=>g.modules.filter(m=>m!=='decks').map(m=>btn('go',g.name,m==='match-log'?'book':'trophy','',m+'/'+g.id))).join('')),
  matchDetail:id=>{
   const m=ctx.db.matches.find(m=>m.id===id)
   modal(m.title,`<p>${fmt(m.date)}${m.boxes.length?' · '+e(m.boxes.join(', ')):''}</p>
+   ${m.arena?'<p>Арена · '+e(m.arena.name)+' · '+e(m.arena.source)+'</p>':''}
+   ${m.caseFile?'<div class="log">'+[['Мотив',m.caseFile.motive],['Сценарий',m.caseFile.scenario],['Исход',m.caseFile.outcome],['Раунд',m.caseFile.round]]
+    .filter(([,value])=>value).map(([label,value])=>'<div>'+label+' · '+e(value)+'</div>').join('')+'</div>':''}
    ${m.players.map(p=>`<div class="log"><b>${p.win?'★ ':''}${e(p.name)} ${p.total!=null?' · '+e(p.total)+' очк.':''}</b>
    ${p.actor?'<div>'+e(p.actor)+(p.source?' · '+e(p.source):'')+'</div>':''}
    ${p.level!=null?'<div>Уровень '+e(p.level)+' · Сила '+e(p.power)+'</div>':''}
