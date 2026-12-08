@@ -18,7 +18,8 @@ const themeIds = {
  warrant:'bang-star-wars',
  contract:'deal-with-the-devil',
  atlas:'geroi-3',
- storybook:'fluxx-alice'
+ storybook:'fluxx-alice',
+ marble:'cyclades'
 }
 export function visualStyle(game) {
  const style = game?.visual?.style
@@ -28,7 +29,7 @@ export const gameName=game=>game.visual?.tableTitle||game.name
 
 export function matchLayout(game) {
  const layout=game?.visual?.matchLayout
- return game?.modules.includes('match-log') && ['comic','dossier','ledger','poster','cinema','warrant','contract','atlas','storybook'].includes(layout) ? layout : ''
+ return game?.modules.includes('match-log') && ['comic','dossier','ledger','poster','cinema','warrant','contract','atlas','storybook','marble-auction'].includes(layout) ? layout : ''
 }
 
 export function trackerLayout(game) {
@@ -121,7 +122,9 @@ const textures = {
  filigree:[72,72,'<path fill="none" stroke="INK" stroke-width="2" d="M4 66V4h62M12 57V12h45M8 44 44 8M10 42q4-28 29-31-10 5-17 18zm8 4Q51 42 52 16q-8 13-21 19M10 56q19-2 28-14m12-22 6-9m-38 7 5 5"/>'],
  carpet:[88,88,'<path fill="none" stroke="INK" opacity=".18" stroke-width="2" d="M44 1l43 43-43 43L1 44zm0 9 34 34-34 34L10 44zm0 15 19 19-19 19-19-19zm0 8 11 11-11 11-11-11zM0 12 12 0m64 0 12 12m0 64-12 12m-64 0L0 76"/>'],
  atlasGrid:[28,28,'<path fill="none" stroke="INK" opacity=".26" d="M0 .5h28M.5 0v28"/><path fill="none" stroke="INK" opacity=".1" d="M14.5 0v28M0 14.5h28"/>'],
- vine:[106,106,'<path fill="none" stroke="INK" stroke-width="1.45" d="M68 8Q9 0 9 46q0 25 17 16 9-8 0-12-6-2-5 5M10 70q-2 24 10 29m-7-27q13-5 12 9-10 0-12-9M20 22q16-8 44-1t31-3q3-9-6-10-8 1-4 7M35 17q-4-11 11-12-3 9-11 12zm9 1q6 10 21 5-6-7-21-5zM15 43q14 1 17-14-13 2-17 14zM8 85q-10-6-6-18 8 5 6 18z"/>']
+ vine:[106,106,'<path fill="none" stroke="INK" stroke-width="1.45" d="M68 8Q9 0 9 46q0 25 17 16 9-8 0-12-6-2-5 5M10 70q-2 24 10 29m-7-27q13-5 12 9-10 0-12-9M20 22q16-8 44-1t31-3q3-9-6-10-8 1-4 7M35 17q-4-11 11-12-3 9-11 12zm9 1q6 10 21 5-6-7-21-5zM15 43q14 1 17-14-13 2-17 14zM8 85q-10-6-6-18 8 5 6 18z"/>'],
+ meander:[24,12,'<path fill="none" stroke="INK" d="M0 1h24M0 11h24M0 8h5V4h13v4H8V6h7M18 8h6"/>'],
+ veins:[196,143,'<path fill="none" stroke="INK" opacity=".11" d="M-9 18q23-7 38 8l13 13 18 5 10 15 21 11 9 14q26 17 47 16l14 15 40 13M40 37l17-11 19-2 18-13m-29 49-10 15-4 25-15 21M87 68l16-14 15-3 13-14q11-7 23-6l19-16 29-5m-55 90-18 11-10 13-8 19M92 74l-1 23 8 14-4 20"/>']
 }
 
 function texture(name,color) {
@@ -153,7 +156,8 @@ const surfaces = {
  warrant:{table:['grid'],card:['grain'],accessibleAccent:true},
  contract:{table:['grain'],card:['grain'],accessibleAccent:true},
  atlas:{table:['grain'],card:['grain'],accessibleAccent:true},
- storybook:{table:['grain'],card:['grain'],accessibleAccent:true}
+ storybook:{table:['grain'],card:['grain'],accessibleAccent:true},
+ marble:{table:['grain'],card:['veins','grain'],accessibleAccent:true}
 }
 
 export function themedTokens(game) {
@@ -161,7 +165,7 @@ export function themedTokens(game) {
  const style = visualStyle(game)
  if (!style || !palette) return game.theme
  const rules = surfaces[style]
- const tones = {grain:palette.bg,frost:palette.muted,snow:palette.paper,wood:palette.muted,dots:palette.bg,lines:palette.bg,hatch:palette.bg,scan:palette.paper,grid:palette.muted,plots:palette.muted,contour:palette.muted,stone:palette.muted,carpet:palette.accent}
+ const tones = {grain:palette.bg,frost:palette.muted,snow:palette.paper,wood:palette.muted,dots:palette.bg,lines:palette.bg,hatch:palette.bg,scan:palette.paper,grid:palette.muted,plots:palette.muted,contour:palette.muted,stone:palette.muted,carpet:palette.accent,veins:palette.bg}
  const images = (layers,colors) => layers.map(name=>texture(name,colors[name])).join(', ') || 'none'
  const terminal = style==='terminal'
  const {bg,panel,paper,muted,accent}=palette
@@ -184,6 +188,7 @@ export function themedTokens(game) {
   ...(style==='stone-quest'||style==='contract'?{'tex-filigree':texture('filigree',muted)}:{}),
   ...(style==='warrant'?{'counter-fill':tint(accent,paper,bg,5.1)}:{}),
   ...(style==='atlas'?{'tex-atlas-grid':texture('atlasGrid',muted)}:{}),
-  ...(style==='storybook'?{'tex-vine':texture('vine',palette['paper-accent'])}:{})
+  ...(style==='storybook'?{'tex-vine':texture('vine',palette['paper-accent'])}:{}),
+  ...(style==='marble'?{'tex-meander':texture('meander',palette['paper-accent']),'tex-meander-light':texture('meander',paper)}:{})
  }
 }

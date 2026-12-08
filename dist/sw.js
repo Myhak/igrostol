@@ -1,4 +1,4 @@
-const cacheName='igrostol-1bcd2ed52cdd50e8'
+const cacheName='igrostol-4b23ec0f96ed883e'
 const files=[
   "./",
   "./app.js",
@@ -174,6 +174,7 @@ const files=[
   "./illustrated-tables.css",
   "./index.html",
   "./manifest.webmanifest",
+  "./marble-auction.css",
   "./record-tables.css",
   "./register-tables.css",
   "./storage/index.js",

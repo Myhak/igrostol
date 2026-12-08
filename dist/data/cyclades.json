@@ -10,15 +10,23 @@
     "max": 5
   },
   "theme": {
-    "bg": "#11171f",
-    "panel": "#202934",
-    "paper": "#f7f5ed",
-    "text": "#f7f5ed",
-    "muted": "#b8c7d7",
-    "accent": "#9de3cc",
-    "accent-ink": "#10211c",
-    "title-font": "'PT Sans', sans-serif",
-    "body-font": "'PT Sans', sans-serif"
+    "bg": "#191E21",
+    "panel": "#273035",
+    "paper": "#E5DEC9",
+    "muted": "#8C989D",
+    "accent": "#AD532B",
+    "title-font": "'Cormorant Unicase', serif",
+    "body-font": "'PT Serif', serif"
+  },
+  "designVersion": 1,
+  "visual": {
+    "style": "marble",
+    "matchLayout": "marble-auction",
+    "artifact": "Мраморная плита",
+    "copy": {"header": "Киклады", "save": "Сохранить партию", "log": "История"},
+    "godIcons": {"ares": "helmet", "poseidon": "trident", "zeus": "bolt", "athena": "owl", "apollo": "sun"},
+    "counterGoalRatio": true,
+    "mark": "M18 40l62-23 62 23H18zm5 7h114M27 80h106M21 86h118M15 92h130M35 48v30m8-30v30m13-30v30m8-30v30m13-30v30m8-30v30m13-30v30m8-30v30m13-30v30m8-30v30M28 100q7-4 14 0t14 0 14 0 14 0 14 0 14 0 14 0"
   },
   "expansions": [
     {

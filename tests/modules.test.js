@@ -9,8 +9,8 @@ import {verify} from '../dist/engine/backup.js'
 import {contrast,designTokens} from '../dist/ui/design.js'
 const file=n=>JSON.parse(readFileSync(new URL('../dist/data/'+n+'.json',import.meta.url)))
 const games=file('index').map(file),game=games[0]
-test('Игры имеют корректные конфиги, локальные обложки и двадцать тем',()=>{
- assert.equal(new Set(games.map(g=>g.visual?.style).filter(Boolean)).size,20)
+test('Все игры имеют корректные конфиги, локальные обложки и собственные темы',()=>{
+ assert.equal(new Set(games.map(g=>g.visual?.style).filter(Boolean)).size,games.length)
  assert.deepEqual(inspect(games).errors,[])
  for(const g of games){
   assert.ok(existsSync(new URL('../dist/assets/'+g.cover+'.webp',import.meta.url)))
@@ -344,9 +344,9 @@ test('Темы используют локальные шрифты, компа�
  const {themeId,themedTokens}=await import('../dist/ui/design.js')
  const expected=['zombicide-white-death','zombicide-undead-or-alive','game-of-thrones','star-wars-outer-rim','unfathomable','unmatched','intent-to-kill','carcassonne','munchkin',
   'maximum-apocalypse','sobakistan','defenders-of-the-wild','hogwarts-battle','dungeon-saga-origins','spooktacular',
-  'pathologic','bang-star-wars','deal-with-the-devil','geroi-3','fluxx-alice']
+  'pathologic','bang-star-wars','deal-with-the-devil','geroi-3','fluxx-alice','cyclades']
  const read=name=>readFileSync(new URL('../dist/'+name+'.css',import.meta.url),'utf8')
- const css=read('themes')+read('artifact-tables')+read('illustrated-tables')+read('register-tables')+read('folio-tables'),fonts=read('fonts')
+ const css=['themes','artifact-tables','illustrated-tables','register-tables','folio-tables','marble-auction'].map(read).join(''),fonts=read('fonts')
  for(const [index,g] of games.filter(g=>g.visual?.style).entries()){
   const id=themeId(g)
   assert.equal(id,expected[index])

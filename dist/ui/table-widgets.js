@@ -90,10 +90,12 @@ function counterMarkup(s,def,seat=-1,visual=null){
  const track=visual?.counterTrack===def.id&&steps.length===2&&max-def.min>0&&max-def.min<=12
  const valueOnly=Array.isArray(visual?.counterValueOnly)&&visual.counterValueOnly.includes(def.id)
  const displayed=valueOnly&&value>0?'+'+value:value
+ const goalRatio=visual?.counterGoalRatio&&goal
+ const displayedLimit=goalRatio||max
  return `<div class="widget-counter" data-counter="${e(def.id)}" ${track?'data-counter-track':''} ${alert?'data-alert="true"':''} ${danger?'data-danger="true"':''}>
-  <span>${icon?i(icon,21):''}${e(label)}</span><output aria-live="polite" aria-label="${e(def.label+participant)}">${displayed}${max==null||valueOnly||visual?.matchLayout==='poster'?'':' / '+max}</output>
+  <span>${icon?i(icon,21):''}${e(label)}</span><output aria-live="polite" aria-label="${e(def.label+participant+(goalRatio?' · количество и цель':''))}">${displayed}${displayedLimit==null||valueOnly||visual?.matchLayout==='poster'?'':' / '+displayedLimit}</output>
   ${track?`<div class="counter-markers" aria-hidden="true">${Array.from({length:max-def.min},(_,index)=>`<span ${index<value-def.min?'data-filled':''}></span>`).join('')}</div>`:''}
-  ${goal?`<small>${value>=goal?'Цель достигнута':'Цель · '+goal}</small>`:''}<div class="inline widget-buttons">${controls}</div></div>`
+  ${goal&&(!goalRatio||value>=goal)?`<small>${value>=goal?'Цель достигнута':'Цель · '+goal}</small>`:''}<div class="inline widget-buttons">${controls}</div></div>`
 }
 const phaseSteps=(def,p)=>`<ol class="phase-list">${def.steps.map((step,i)=>
  `<li ${!p.done&&p.step===i?'aria-current="step"':''}>${e(step)}</li>`).join('')}</ol>`
@@ -118,18 +120,22 @@ function ruleMarkup(g,w){
  if(!g.liveRules?.length)return ''
  return section('Активные правила',`<div class="widget-grid">${ruleCards(g,w)}</div>${btn('widgetCommand','Сброс к базовым правилам','undo','','reset-rules')}`)
 }
-function auctionMarkup(g,w){
- const a=w.auction
- if(!g.auction||!a)return ''
- const rendered=a.order.map(id=>{
-  const god=g.auction.gods.find(god=>god.id===id),bid=a.bids[id]
-  if(!god)return ''
+function auctionEntries(g,w){
+ const {order,bids}=w.auction
+ return order.flatMap(id=>{
+  const god=g.auction.gods.find(god=>god.id===id),bid=bids[id]
+  if(!god)return []
   const opts=opt('','Свободно')+w.seats.map((seat,i)=>opt(i,nameOf(seat,i),bid?.seat===i)).join('')
-  return `<div class="auction-row"><strong>${e(god.name)}</strong>${select('Игрок','auction-'+id,opts,`data-widget-bid="${e(id)}"`)}
-  ${god.fixedLast?'<small>Без ставки</small>':`<div class="inline widget-buttons">${ib('bidStep','minus','Уменьшить ставку: '+god.name,id+':-1',!bid||bid.value<=1?'disabled':'')}
-  <output aria-label="${e('Ставка: '+god.name)}">${bid?.value??'—'}</output>${ib('bidStep','plus','Увеличить ставку: '+god.name,id+':1',bid?'':'disabled')}</div>`}</div>`
- }).join('')
- return section('Аукцион · раунд '+a.round,rendered+btn('widgetCommand','Новый раунд (перемешать богов)','shuffle','','auction-round'))
+  const player=select('Игрок','auction-'+id,opts,`aria-label="${e('Игрок · '+god.name)}" data-widget-bid="${e(id)}"`)
+  const stake=god.fixedLast?'<small>Без ставки</small>':`<div class="inline widget-buttons">${ib('bidStep','minus','Уменьшить ставку: '+god.name,id+':-1',!bid||bid.value<=1?'disabled':'')}
+  <output aria-live="polite" aria-label="${e('Ставка: '+god.name)}">${bid?.value??'—'}</output>${ib('bidStep','plus','Увеличить ставку: '+god.name,id+':1',bid?'':'disabled')}</div>`
+  return [{god,seat:bid?w.seats[bid.seat]:null,player,stake}]
+ })
+}
+function auctionMarkup(g,w){
+ if(!g.auction||!w.auction)return ''
+ const rows=auctionEntries(g,w).map(({god,player,stake})=>`<div class="auction-row"><strong>${e(god.name)}</strong>${player}${stake}</div>`).join('')
+ return section('Аукцион · раунд '+w.auction.round,rows+btn('widgetCommand','Новый раунд (перемешать богов)','shuffle','','auction-round'))
 }
 function liveActor(g,s,seat,index,label){
  return select(label,'live-actor-'+index,rosterOptions(g,s.expansions,seat.actor),`data-widget-actor="${index}"`)
@@ -189,10 +195,10 @@ const portraits={
  detective:'M25 76 10 84 4 98h92L88 84 72 76 59 94 50 79 41 94zM32 56q-8 2-9 16t10 9l7-5m28-20q8 2 9 16t-10 9l-7-5M33 49l5 19 5 5h14l5-5 5-19M40 59l4-2m12 0 4 2m-15 5 5 5 5-5zm3 10 2 4 2-4M19 45q5-5 15-7l7-19 16-2 9 21q10 2 14 7-31 12-61 0zm15-7q14 4 32 0m-42 42 7 9 6-5m39-4-7 9-6-5',
  wolf:'M30 72 13 82 4 98h92L87 82 70 72 58 94 50 80 42 94zm0 0-8 13 13 2m35-15 8 13-13 2M25 43l3-25 17 17h10l17-17 3 25 7 12-10 2 4 6-14 1-7 12H45l-7-12-14-1 4-6-10-2zm9-15-1 12m33-12 1 12M34 50l10 3-4 4m26-7-10 3 4 4m-16 7 6 6 6-6zm-5-5 5 5m17-5-5 5M33 66l3 8m31-8-3 8'
 }
-function widgetBar(g,page,layout,tools,{table='Матч',middle='',stats=true}={}){
+function widgetBar(g,page,layout,tools,{table='Матч',middle='',stats=true,brandIcon=''}={}){
  const tab=(id,label,path)=>btn('go',label,'','',path,page===id?'aria-current="page"':'')
  return `<header class="game-bar ${layout}-bar">
-  ${btn('go','Игростол','','game-brand','','aria-label="Игростол · Мои игры"')}
+  ${btn('go','Игростол',brandIcon,'game-brand','','aria-label="Игростол · Мои игры"')}
   <nav aria-label="${e(g.name)}">${tab('game',table,'game/'+g.id)}${middle}${tab('journal',copy(g,'log','Журнал'),'journal/'+g.id)}${stats?tab('stats','Статистика','stats/'+g.id):''}</nav>
   <div class="${layout}-tools">${tools||ib('siteMenu','grid','Разделы')}</div>
  </header>`
@@ -271,6 +277,10 @@ function atlasBar(g,page,s){
 function storybookBar(g,page){
  return widgetBar(g,page,'storybook','',{table:'Стол'})
 }
+function marbleBar(g,page,s){
+ const round=s?.widgets?.auction?.round
+ return widgetBar(g,page,'marble',round?`<strong class="marble-round">Раунд ${round}</strong>`:'',{table:'Аукцион',brandIcon:'amphora'})
+}
 export function widgetReportBar(g,page,s){
  const layout=matchLayout(g)
  if(layout==='poster')return posterBar(g,page,s)
@@ -279,6 +289,7 @@ export function widgetReportBar(g,page,s){
  if(layout==='contract')return contractBar(g,page,s)
  if(layout==='atlas')return atlasBar(g,page)
  if(layout==='storybook')return storybookBar(g,page)
+ if(layout==='marble-auction')return marbleBar(g,page,s)
  return ''
 }
 function publicRole(g,w,index){
@@ -375,6 +386,23 @@ function storybookTable(g,s){
   ${suitLine()}
  </section>${w?`<div class="storybook-actions inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}${ib('gameUtilities','dice','Утилиты')}</div>`:''}`
 }
+const marbleChip=seat=>`<span class="marble-chip" aria-hidden="true" ${seat?`style="--seat-color:${e(seat.color)}"`:''}></span>`
+function marbleTable(g,s,def){
+ const w=s?.widgets
+ const gods=w?auctionEntries(g,w).map(({god,seat,player,stake})=>`<li class="marble-bid" data-auction-god="${e(god.id)}">
+  <h2>${i(g.visual.godIcons?.[god.id],35)}${e(god.name)}</h2>
+  <div class="marble-bid__player">${player}${marbleChip(seat)}</div><div class="marble-bid__stake">${stake}</div></li>`).join(''):''
+ const metropolises=w?.seats.map((seat,index)=>`<section class="marble-city">
+  <h3>${marbleChip(seat)}${e(nameOf(seat,index))}</h3>${counterMarkup(s,def,index,g.visual)}</section>`).join('')
+ return marbleBar(g,'game',s)+`<section class="marble-table">
+  <header class="marble-heading"><h1>${e(copy(g,'header',g.name))}</h1>
+   ${w?btn('widgetCommand','Перемешать богов','shuffle','marble-shuffle','auction-round','title="Новый раунд · сбросить текущие ставки"'):''}</header>
+  ${w?`<div class="marble-board">
+   <ol class="marble-auction" aria-label="Порядок богов и ставки">${gods}</ol>
+   <aside class="marble-metros"><h2>${e(def.label)}</h2>${metropolises}</aside>
+  </div>${tableActions(g,s,'marble')}`:layoutSetup(g,ctx.db.drafts[draftKey(g.id)])}
+ </section>`
+}
 export function widgetTable(game){
  const s=ctx.db.trackers[game.id],journal=btn('go','Журнал','book','','journal/'+game.id)+btn('go','Статистика','chart','','stats/'+game.id)
  const layout=matchLayout(game)
@@ -390,6 +418,10 @@ export function widgetTable(game){
  if(layout==='contract'&&game.phases&&game.scores.length)return contractTable(game,s)
  if(layout==='atlas')return atlasTable(game,s)
  if(layout==='storybook'&&game.matchResult?.type==='manual'&&game.liveRules?.length)return storybookTable(game,s)
+ if(layout==='marble-auction'&&game.auction){
+  const def=game.counters?.find(c=>c.scope==='player'&&c.id===game.matchResult?.counter)
+  if(def)return marbleTable(game,s,def)
+ }
  if(!s?.widgets)return heading(game,'',journal)+layoutSetup(game,ctx.db.drafts[draftKey(game.id)])
  const actions=journal+btn('finishWidgetTable','Завершить партию','trophy','primary')
  return heading(game,'',actions)+`<div class="stack">${widgetPanels(game,s)}${widgetPanels(game,s,'ledger')}${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}</div>`

@@ -63,6 +63,11 @@ const paths = {
   heart:'<path fill="currentColor" stroke="none" d="M12 22C9 18 3 14 3 8a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-6 10-9 14Z"/>',
   club:'<path fill="currentColor" stroke="none" d="M12 21H8l2-4q-7 3-8-2-1-6 7-6a4 4 0 1 1 6 0q8 0 7 6-1 5-8 2l2 4Z"/>',
   diamond:'<path fill="currentColor" stroke="none" d="m12 1 8 11-8 11-8-11Z"/>',
+  amphora:'<path d="M8 3h8m-7 0v5q-3 2-3 6 0 4 4 7h4q4-3 4-7 0-4-3-6V3M8 8C2 5 1 13 6 14M16 8c6-3 7 5 2 6M7 13h10m-9 4h8m-7 5h6"/>',
+  helmet:'<path d="M3 20q3-4 3-10C6 4 12 2 20 3l-4 4q4 1 4 6h-4l-1 8-5-4H7m1-9q2-2 8-1m-4 4h2"/>',
+  trident:'<path d="M12 2v20M9 5l3-3 3 3M4 6v5a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4V6M2 8l2-2 2 2m12 0 2-2 2 2"/>',
+  bolt:'<path d="M13 2 4 14h7l-1 8L20 9h-7z"/>',
+  owl:'<path d="M4 4l4 2a7 7 0 0 1 8 0l4-2v10a8 7 0 0 1-16 0zm5 10 3 3 3-3m-6 7 1 2m4-2 1 2"/><circle cx="8.5" cy="10.5" r="2"/><circle cx="15.5" cy="10.5" r="2"/>',
   tracks:'<path d="M8 20q-3 0-2-3l3-5q3-3 6 0l3 5q1 3-2 3l-4-1z"/><circle cx="5" cy="9" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="20" cy="9" r="2"/>'
 }
 export function icon(name,size=22) {

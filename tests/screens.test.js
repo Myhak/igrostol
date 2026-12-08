@@ -50,6 +50,7 @@ test('Двенадцать новых игр открывают настройк
   else if(g.visual?.matchLayout==='contract')assert.match(playing,/contract-players[\s\S]*data-widget-score/)
   else if(g.visual?.matchLayout==='atlas')assert.match(playing,/atlas-players[\s\S]*data-widget-mark/)
   else if(g.visual?.matchLayout==='storybook')assert.match(playing,/storybook-rules[\s\S]*storybook-result/)
+  else if(g.visual?.matchLayout==='marble-auction')assert.match(playing,/marble-auction[\s\S]*marble-metros/)
   else assert.match(playing,/class="panel stack widget-panel"/)
   assert.match(render('journal/'+g.id),/Журнал/)
   assert.match(render('stats/'+g.id),/Статистика/)
@@ -286,6 +287,28 @@ test('Планшеты Героев и страница Fluxx показываю
  assert.match(story,/value="Два чая" data-widget-field="goal" required/)
  assert.match(render('journal/'+fluxx.id),/storybook-report/)
  delete ctx.db.trackers[fluxx.id]
+})
+
+test('Мраморный аукцион показывает реальные ставки и цель по числу игроков',()=>{
+ const g=ctx.games.find(game=>game.id==='cyclades')
+ assert.match(render(''),/class="cover book-cover" data-theme="cyclades"/)
+ const s=makeWidgetSession(g,[{name:'Красный'},{name:'Синий'}])
+ s.widgets.auction={round:3,order:['zeus','poseidon','ares','athena','apollo'],bids:{zeus:{seat:0,value:5},apollo:{seat:1,value:0}}}
+ s.widgets.seats[0].counters.metropolises=1
+ ctx.db.trackers[g.id]=s
+ const board=render('game/'+g.id)
+ assert.match(board,/Раунд 3/)
+ assert.deepEqual([...board.matchAll(/data-auction-god="([^"]+)"/g)].map(match=>match[1]),s.widgets.auction.order)
+ assert.match(board,/data-widget-bid="zeus"[\s\S]*value="0" selected>Красный[\s\S]*aria-label="Ставка: Зевс">5<\/output>/)
+ const apollo=board.match(/data-auction-god="apollo"[\s\S]*?<\/li>/)[0]
+ assert.match(apollo,/value="1" selected>Синий[\s\S]*Без ставки/)
+ assert.doesNotMatch(apollo,/data-do="bidStep"/)
+ assert.match(board,/marble-metros[\s\S]*Красный[\s\S]*1 \/ 3/)
+ ctx.db.trackers[g.id]=makeWidgetSession(g,[{name:'Один'},{name:'Два'},{name:'Три'}])
+ assert.match(render('game/'+g.id),/marble-metros[\s\S]*0 \/ 2/)
+ assert.match(render('journal/'+g.id),/marble-auction-report/)
+ assert.match(render('stats/'+g.id),/aria-current="page">Статистика/)
+ delete ctx.db.trackers[g.id]
 })
 
 test('Тематические столы показывают текущие карты и работают с прежней настройкой',()=>{
