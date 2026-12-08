@@ -70,6 +70,7 @@ function patchChildren(parent,template){
   if(desired.tagName==='SELECT'||(desired.matches('input[data-widget-field],input[data-widget-score]')&&existing!==document.activeElement)){
    existing.value=desired.value
   }
+  if(desired.matches('input[data-widget-mark]'))existing.checked=desired.checked
  }
  for(const excess of previous.slice(next.length))excess.remove()
 }

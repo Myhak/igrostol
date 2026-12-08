@@ -59,6 +59,10 @@ const paths = {
   badge:'<path d="m12 2 3.2 5.3h6l-3.1 5 3.1 5h-6L12 22l-3.2-4.7h-6l3.1-5-3.1-5h6z"/><circle cx="12" cy="12" r="3.5"/>',
   seal:'<path d="M12 2l3 1 2 2 3 1 1 4-1 3-2 3-3 2H9l-3-2-2-3-1-3 1-4 3-1 2-2zm-5 15-1 5 4-2 2 2 2-2 4 2-1-5"/><circle cx="12" cy="10" r="4.5"/>',
   horns:'<path d="M5 12Q1 9 2 3q4 5 7 4h6q3 1 7-4 1 6-3 9l-3 6-4 4-4-4zm3 0 2 1m6-1-2 1m-4 3 2 1 2-1"/>',
+  spade:'<path fill="currentColor" stroke="none" d="M12 2C9 7 3 9 3 14q0 6 8 4l-2 4h6l-2-4q8 2 8-4c0-5-6-7-9-12Z"/>',
+  heart:'<path fill="currentColor" stroke="none" d="M12 22C9 18 3 14 3 8a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-6 10-9 14Z"/>',
+  club:'<path fill="currentColor" stroke="none" d="M12 21H8l2-4q-7 3-8-2-1-6 7-6a4 4 0 1 1 6 0q8 0 7 6-1 5-8 2l2 4Z"/>',
+  diamond:'<path fill="currentColor" stroke="none" d="m12 1 8 11-8 11-8-11Z"/>',
   tracks:'<path d="M8 20q-3 0-2-3l3-5q3-3 6 0l3 5q1 3-2 3l-4-1z"/><circle cx="5" cy="9" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="20" cy="9" r="2"/>'
 }
 export function icon(name,size=22) {

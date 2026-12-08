@@ -94,6 +94,26 @@ test('Правила Fluxx переключаются, возвращаются 
  assert.equal(resultForWidgets(g,withGoal,{winner:0}).tableFields[0].value,'Два чая')
 })
 
+test('Карандашные отметки и выбранный победитель сохраняются в копиях партии и отменяются',()=>{
+ const heroes=load('geroi-3'),fluxx=load('fluxx-alice')
+ const campaign=makeWidgetSession(heroes,rows(2,['mushroom','dark-elves']))
+ const marks={type:'sheet-mark',seat:0,index:2,value:true}
+ const marked=applyWidget(heroes,campaign,marks)
+ assert.deepEqual(marked.widgets.seats[0].marks,[2])
+ assert.equal(applyWidget(heroes,marked,marks),marked)
+ assert.deepEqual(undoWidget(roundTrip(marked)),campaign)
+ assert.throws(()=>applyWidget(heroes,marked,{...marks,index:16}),/Отметка недоступна/)
+ const story=makeWidgetSession(fluxx,rows(2))
+ const selected=applyWidget(fluxx,story,{type:'winner',value:0})
+ assert.equal(selected.widgets.winner,0)
+ assert.deepEqual(undoWidget(roundTrip(selected)),story)
+ assert.throws(()=>applyWidget(fluxx,selected,{type:'winner',value:2}),/Выберите победителя/)
+ const copy=blank()
+ copy.trackers[heroes.id]=marked
+ copy.trackers[fluxx.id]=selected
+ assert.deepEqual(verify(roundTrip(copy)),[])
+})
+
 test('Аукцион держит Аполлона последним, переносит игрока между богами и сбрасывает ставки',()=>{
  const g=load('cyclades'),s=makeWidgetSession(g,rows(2))
  const bid=applyWidget(g,s,{type:'bid-seat',id:'ares',seat:0})

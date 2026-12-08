@@ -6,6 +6,11 @@ const defaults=(rows,key)=>Object.fromEntries((rows||[]).map(row=>[row.id,row[ke
 const direction=value=>value===1||value===-1
 const playersOf=session=>session.widgets.seats.filter(seat=>!seat.bot).length
 export const colors=['#c94c44','#467bd4','#368e5c','#bc831e','#9258af','#888f9b','#44a5a4']
+export const maxSheetMarks=16
+export function sheetMarkCount(game){
+ const count=game.visual?.sheetMarks
+ return Number.isSafeInteger(count)&&count>0&&count<=maxSheetMarks?count:0
+}
 
 export function progressionBoxes(game,through){
  const all=game.progression?.expansions||[],index=all.indexOf(through)
@@ -166,6 +171,21 @@ function changeRecords(widgets,session,game,command,random){
   seat.scores[command.index]=command.value
   return [label,command.value]
  }
+ if(command.type==='sheet-mark'){
+  const {index,value}=command
+  check(seat&&Number.isSafeInteger(index)&&index>=0&&index<sheetMarkCount(game)&&typeof value==='boolean','Отметка недоступна')
+  const marks=seat.marks||[]
+  if(marks.includes(index)===value)return null
+  seat.marks=value?[...marks,index]:marks.filter(mark=>mark!==index)
+  return ['Отметка · '+seat.name,value?'Поставлена':'Снята']
+ }
+ if(command.type==='winner'){
+  const {value}=command
+  check(game.matchResult?.type==='manual'&&(value===null||Number.isSafeInteger(value)&&value>=0&&value<seats.length),'Выберите победителя')
+  if((widgets.winner??null)===value)return null
+  widgets.winner=value
+  return ['Победитель',value===null?'Выбор снят':seats[value].name]
+ }
  const field=game.matchFields?.find(f=>f.id===command.id),value=command.value
  check(field&&(field.type==='number'?Number.isSafeInteger(value)&&(field.min==null||value>=field.min):typeof value==='string'&&value.length<=500),'Проверьте значение поля')
  if(widgets.fields[field.id]===value)return null
@@ -179,7 +199,7 @@ export function applyWidget(game,session,command,random){
   type==='phase'?nextPhase(widgets,game):['rule','reset-rules'].includes(type)?changeRule(widgets,game,command):
   ['auction-round','bid-seat','bid-step'].includes(type)?changeAuction(widgets,game,command,random):
   ['role-next','role-reveal'].includes(type)?changeRoles(widgets,game,command):
-  ['draft','seat-actor','score','match-field'].includes(type)?changeRecords(widgets,session,game,command,random):null
+  ['draft','seat-actor','score','match-field','sheet-mark','winner'].includes(type)?changeRecords(widgets,session,game,command,random):null
  if(!info)return session
  const [label,value]=info
  const entry={command:'widget',beforeTable:{field:'widgets',value:session.widgets},events:[{kind:'counter',label,value}]}

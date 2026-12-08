@@ -11,15 +11,24 @@
     "max": 4
   },
   "theme": {
-    "bg": "#11171f",
-    "panel": "#202934",
-    "paper": "#f7f5ed",
-    "text": "#f7f5ed",
-    "muted": "#b8c7d7",
-    "accent": "#9de3cc",
-    "accent-ink": "#10211c",
-    "title-font": "'PT Sans', sans-serif",
+    "bg": "#191D20",
+    "panel": "#262E33",
+    "paper": "#E4DEC9",
+    "muted": "#88969C",
+    "accent": "#3E7B78",
+    "title-font": "'Cormorant SC', serif",
     "body-font": "'PT Sans', sans-serif"
+  },
+  "designVersion": 1,
+  "visual": {
+    "style": "atlas",
+    "matchLayout": "atlas",
+    "trackerLayout": "atlas",
+    "artifact": "Походный планшет",
+    "edition": "Hobby World",
+    "sheetMarks": 16,
+    "copy": {"header": "Герои III", "save": "Сохранить партию", "log": "История"},
+    "mark": "M8 17h144v78H8zm7 7h130v64H15zm9 12h10v10H24zm0 17h10v10H24zm0 17h10v10H24zm1-30 4 4 7-10m-11 23 4 4 8-10M49 40h25m-25 17h25m-25 17h25m41-43q17 6 17 23v21h-34V54q0-17 17-23zm0 11q11 6 11 13v14h-22V55q0-7 11-13zm0 8v16m-6-8h12"
   },
   "expansions": [
     {

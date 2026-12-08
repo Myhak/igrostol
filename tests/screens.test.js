@@ -48,6 +48,8 @@ test('Двенадцать новых игр открывают настройк
   else if(g.visual?.matchLayout==='cinema')assert.match(playing,/cinema-tickets[\s\S]*data-do="widgetStep"/)
   else if(g.visual?.matchLayout==='warrant')assert.match(playing,/warrant-players[\s\S]*data-do="widgetStep"/)
   else if(g.visual?.matchLayout==='contract')assert.match(playing,/contract-players[\s\S]*data-widget-score/)
+  else if(g.visual?.matchLayout==='atlas')assert.match(playing,/atlas-players[\s\S]*data-widget-mark/)
+  else if(g.visual?.matchLayout==='storybook')assert.match(playing,/storybook-rules[\s\S]*storybook-result/)
   else assert.match(playing,/class="panel stack widget-panel"/)
   assert.match(render('journal/'+g.id),/Журнал/)
   assert.match(render('stats/'+g.id),/Статистика/)
@@ -255,6 +257,35 @@ test('Медицинский журнал, ордер и контракт пок
  assert.match(contract,/value="-2" step="1" data-widget-score="0:2"[\s\S]*Итого · Игрок 1">12<\/output>/)
  assert.match(render('stats/'+devil.id),/contract-report/)
  delete ctx.db.trackers[devil.id]
+})
+
+test('Планшеты Героев и страница Fluxx показывают отметки, правила и выбор победителя',()=>{
+ const covers=render('')
+ assert.match(covers,/class="cover book-cover" data-theme="geroi-3"/)
+ assert.match(covers,/class="cover book-cover" data-theme="fluxx-alice"/)
+ const heroes=ctx.games.find(g=>g.id==='geroi-3')
+ const campaign=makeWidgetSession(heroes,[{name:'Лена',actor:'dark-elves'},{name:'Макс',actor:'mushroom'}])
+ campaign.widgets.counters.round=9
+ campaign.widgets.seats[0].marks=[1]
+ campaign.widgets.seats[0].scores=[42]
+ ctx.db.trackers[heroes.id]=campaign
+ const sheets=render('score-tracker/'+heroes.id)
+ assert.match(sheets,/atlas-tools[\s\S]*9 \/ 16/)
+ assert.match(sheets,/Тёмные эльфы[\s\S]*data-widget-mark="0:1"[^>]*checked[\s\S]*value="42"/)
+ assert.match(render('stats/'+heroes.id),/atlas-report/)
+ delete ctx.db.trackers[heroes.id]
+ const fluxx=ctx.games.find(g=>g.id==='fluxx-alice')
+ const match=makeWidgetSession(fluxx,[{name:'Аня'},{name:'Оля'}])
+ match.widgets.rules.draw='3'
+ match.widgets.winner=1
+ match.widgets.fields.goal='Два чая'
+ ctx.db.trackers[fluxx.id]=match
+ const story=render('game/'+fluxx.id)
+ assert.match(story,/storybook-suits[\s\S]*storybook-rules[\s\S]*aria-label="Взять">3<\/output>/)
+ assert.match(story,/data-widget-winner[\s\S]*value="1" selected>Оля/)
+ assert.match(story,/value="Два чая" data-widget-field="goal" required/)
+ assert.match(render('journal/'+fluxx.id),/storybook-report/)
+ delete ctx.db.trackers[fluxx.id]
 })
 
 test('Тематические столы показывают текущие карты и работают с прежней настройкой',()=>{

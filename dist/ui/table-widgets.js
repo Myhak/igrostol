@@ -3,7 +3,7 @@ import {ctx,$,e,i,btn,ib,opt,field,select,submit,extras,namesList,heading,modal,
 import {copy,mark,matchLayout} from './design.js'
 import {collectionFor} from '../storage/index.js'
 import {hasTableWidgets} from '../engine/widget-config.js'
-import {colors,progressionBoxes,visibleRoster,draftActors,initialWidgets,makeWidgetSession,applyWidget,undoWidget,
+import {colors,progressionBoxes,visibleRoster,draftActors,initialWidgets,makeWidgetSession,applyWidget,undoWidget,sheetMarkCount,
  widgetCounter,counterSteps,resultForWidgets,tokenTotals} from '../engine/table-widgets.js'
 import {elapsedTime} from '../engine/records.js'
 
@@ -62,12 +62,12 @@ export function syncWidgetSetup(g,form,count,boxes){
  }
 }
 const countOf=form=>Number(form.elements.players.value)
-const layoutSetup=(g,d,draftInBar=false)=>{
+const layoutSetup=(g,d,draftOutside=false)=>{
  const selected=d?.extras||collectionFor(ctx.db,g)||[],count=d?.count||g.players.min
  const boxes=[...new Set([...selected,...progressionBoxes(g,d?.level)])]
  return `<form id="widget-setup" class="panel stack"><h2>Новая партия</h2>${field('Количество игроков','players',count,'number',`required min="${g.players.min}" max="${g.players.max}"`)}
   ${widgetExpansions(g,boxes,d?.level)}${namesList()}${setupSeats(g,count,d?.players,boxes,true)}
-  ${g.draft&&!draftInBar?btn('draftSetupAll',g.draft.label,'shuffle'):''}
+  ${g.draft&&!draftOutside?btn('draftSetupAll',g.draft.label,'shuffle'):''}
   ${g.draft?.soloBot?'<p class="muted">В одиночной партии к столу добавляется '+e(g.draft.soloBot.name)+'.</p>':''}${submit('Начать партию')}</form>`
 }
 
@@ -105,16 +105,18 @@ function phaseMarkup(g,w){
  return section('Этап партии',`<strong>${e(def.roundLabel)} ${p.round} / ${def.rounds}</strong>${phaseSteps(def,p)}
   ${p.done?'<p role="status">Последняя фаза завершена.</p>':''}${advancePhase(p)}`)
 }
-function ruleMarkup(g,w){
- if(!g.liveRules?.length)return ''
- const entries=g.liveRules.map(rule=>{
+function ruleCards(g,w,printed=false){
+ return g.liveRules.map(rule=>{
   const value=w.rules[rule.id]??rule.default,index=rule.values.indexOf(value)
   return `<div class="widget-counter"><span>${e(rule.label)}</span><div class="inline widget-buttons">
-  ${ib('ruleStep','back','Уменьшить: '+rule.label,rule.id+':-1',index<=0?'disabled':'')}
+  ${ib('ruleStep',printed?'minus':'back','Уменьшить: '+rule.label,rule.id+':-1',index<=0?'disabled':'')}
   <output aria-live="polite" aria-label="${e(rule.label)}">${e(value)}</output>
-  ${ib('ruleStep','right','Увеличить: '+rule.label,rule.id+':1',index>=rule.values.length-1?'disabled':'')}</div></div>`
+  ${ib('ruleStep',printed?'plus':'right','Увеличить: '+rule.label,rule.id+':1',index>=rule.values.length-1?'disabled':'')}</div></div>`
  }).join('')
- return section('Активные правила',`<div class="widget-grid">${entries}</div>${btn('widgetCommand','Сброс к базовым правилам','undo','','reset-rules')}`)
+}
+function ruleMarkup(g,w){
+ if(!g.liveRules?.length)return ''
+ return section('Активные правила',`<div class="widget-grid">${ruleCards(g,w)}</div>${btn('widgetCommand','Сброс к базовым правилам','undo','','reset-rules')}`)
 }
 function auctionMarkup(g,w){
  const a=w.auction
@@ -151,18 +153,20 @@ function playerMarkup(g,s){
  return section('Участники',(g.draft?btn('widgetCommand',g.draft.label,'shuffle','','draft'):'')+
   (w.roles&&w.roles.next<w.roles.assignments.length?btn('privateWidgetRoles','Раздать роли тайно','users'):'')+`<div class="widget-grid">${cards}</div>`)
 }
-function fieldsMarkup(g,s){
- if(!g.matchFields?.length)return ''
- const fields=g.matchFields.map(def=>{
+function matchFields(g,s,required=false){
+ return (g.matchFields||[]).map(def=>{
   const id='widget-field-'+def.id
   const suggestions=def.suggest?[...new Set(ctx.db.matches.filter(m=>m.game===g.id).flatMap(m=>(m.tableFields||[])
    .filter(f=>f.id===def.id&&typeof f.value==='string'&&f.value).map(f=>f.value)))]:[]
-  return field(def.label,id,s.widgets.fields[def.id],def.type,`data-widget-field="${e(def.id)}" `+
+  return field(def.label,id,s.widgets.fields[def.id],def.type,`data-widget-field="${e(def.id)}" ${required&&def.required?'required ':''}`+
    (def.type==='number'?'step="1" '+(def.min==null?'':`min="${def.min}"`):'maxlength="500" '+(suggestions.length?`list="${id}-list"`:'')))+
    (suggestions.length?`<datalist id="${id}-list">${suggestions.map(value=>opt(value,value)).join('')}</datalist>`:'')
  }).join('')
+}
+function fieldsMarkup(g,s){
+ if(!g.matchFields?.length)return ''
  const scores=g.matchResult?.type==='tokens'?`<div role="status">${tokenTotals(g,s.widgets).map(side=>e(side.label)+' · '+side.total).join(' / ')}</div>`:''
- return section('Результат на столе',fields+scores)
+ return section('Результат на столе',matchFields(g,s)+scores)
 }
 export function widgetCounters(g,s,placement,visual=null){
  if(!s?.widgets)return ''
@@ -261,12 +265,20 @@ function contractBar(g,page,s){
  const phase=s?.widgets?.phase
  return widgetBar(g,page,'contract',phase?`<strong class="contract-era">${e(g.phases.roundLabel)} ${phase.round} / ${g.phases.rounds}</strong>`:'')
 }
+function atlasBar(g,page,s){
+ return widgetBar(g,page,'atlas',widgetCounters(g,s,'header',g.visual))
+}
+function storybookBar(g,page){
+ return widgetBar(g,page,'storybook','',{table:'Стол'})
+}
 export function widgetReportBar(g,page,s){
  const layout=matchLayout(g)
  if(layout==='poster')return posterBar(g,page,s)
  if(layout==='cinema')return cinemaBar(g,page)
  if(layout==='warrant')return warrantBar(g,page)
  if(layout==='contract')return contractBar(g,page,s)
+ if(layout==='atlas')return atlasBar(g,page)
+ if(layout==='storybook')return storybookBar(g,page)
  return ''
 }
 function publicRole(g,w,index){
@@ -317,6 +329,52 @@ function contractTable(g,s){
    layoutSetup(g,ctx.db.drafts[draftKey(g.id)])}
  </section>`
 }
+function atlasTable(g,s){
+ const w=s?.widgets,count=sheetMarkCount(g)
+ const sheets=w?.seats.map((seat,index)=>{
+  const actor=g.roster.find(row=>row.id===seat.actor),name=nameOf(seat,index)
+  const marks=Array.from({length:count},(_,cell)=>`<input type="checkbox" data-widget-mark="${index}:${cell}"
+   aria-label="${e(name+' · отметка '+(cell+1))}" ${seat.marks?.includes(cell)?'checked':''}>`).join('')
+  return `<article class="atlas-sheet">
+   <h2>${e(name)} <span>· ${e(actor?.name||'Фракция не выбрана')}</span></h2>
+   <div class="atlas-sheet__body">
+    ${count?`<fieldset class="atlas-marks"><legend>Отметки</legend><div>${marks}</div></fieldset>`:''}
+    <div class="atlas-points">${scoreFields(g,seat,index)}</div>
+   </div>
+   ${actor?.note?`<p class="atlas-trait"><strong>Особенность</strong> ${e(actor.note)}</p>`:''}
+   <details class="atlas-casting"><summary>Изменить фракцию</summary>${liveActor(g,s,seat,index,'Фракция')}
+    ${g.draft?.allowRerollOne?btn('draftLiveOne','Перебросить','shuffle','',index):''}</details>
+  </article>`
+ }).join('')
+ const deal=g.draft?w?btn('widgetCommand',g.draft.label,'dice','atlas-draft','draft'):
+  btn('draftSetupAll',g.draft.label,'dice','atlas-draft','','form="widget-setup"'):''
+ return atlasBar(g,'game',s)+`<section class="atlas-table">
+  <header class="atlas-heading"><h1>${e(copy(g,'header',g.name))}</h1>${g.visual.edition?`<span>${e(g.visual.edition)}</span>`:''}</header>
+  ${deal?`<div class="atlas-tools-row">${deal}</div>`:''}
+  ${w?`<div class="atlas-players" aria-label="Планшеты участников">${sheets}</div>${tableActions(g,s,'atlas')}`:
+   layoutSetup(g,ctx.db.drafts[draftKey(g.id)],Boolean(deal))}
+ </section>`
+}
+const suitLine=()=>`<div class="storybook-suits" aria-hidden="true">${['spade','heart','club','diamond'].map(name=>i(name,16)).join('')}</div>`
+function storybookTable(g,s){
+ const w=s?.widgets
+ return storybookBar(g,'game')+`<section class="storybook-page">
+  <div class="storybook-corners" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+  ${suitLine()}<header class="storybook-title"><h1>${e(copy(g,'header',g.name))}</h1></header>
+  ${w?`<section class="storybook-rulebook" aria-label="Активные правила">
+    <div class="storybook-rules">${ruleCards(g,w,true)}</div>
+    ${btn('widgetCommand','Сброс к базе','undo','storybook-reset','reset-rules')}
+   </section>
+   <form id="storybook-result">
+    <div class="storybook-outcome">${select('Победитель','winner',opt('','Выберите игрока',w.winner==null)+
+     w.seats.map((seat,index)=>opt(index,nameOf(seat,index),index===w.winner)).join(''),'required aria-label="Победитель" data-widget-winner')}
+     ${matchFields(g,s,true)}</div>
+    ${submit(copy(g,'save','Записать партию'))}
+   </form>`:
+   layoutSetup(g,ctx.db.drafts[draftKey(g.id)])}
+  ${suitLine()}
+ </section>${w?`<div class="storybook-actions inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}${ib('gameUtilities','dice','Утилиты')}</div>`:''}`
+}
 export function widgetTable(game){
  const s=ctx.db.trackers[game.id],journal=btn('go','Журнал','book','','journal/'+game.id)+btn('go','Статистика','chart','','stats/'+game.id)
  const layout=matchLayout(game)
@@ -330,6 +388,8 @@ export function widgetTable(game){
   if(health)return warrantTable(game,s,health)
  }
  if(layout==='contract'&&game.phases&&game.scores.length)return contractTable(game,s)
+ if(layout==='atlas')return atlasTable(game,s)
+ if(layout==='storybook'&&game.matchResult?.type==='manual'&&game.liveRules?.length)return storybookTable(game,s)
  if(!s?.widgets)return heading(game,'',journal)+layoutSetup(game,ctx.db.drafts[draftKey(game.id)])
  const actions=journal+btn('finishWidgetTable','Завершить партию','trophy','primary')
  return heading(game,'',actions)+`<div class="stack">${widgetPanels(game,s)}${widgetPanels(game,s,'ledger')}${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}</div>`
@@ -356,6 +416,11 @@ document.addEventListener('input',ev=>{
 })
 document.addEventListener('submit',guard(async ev=>{
  const form=ev.target
+ if(form.id==='storybook-result'){
+  ev.preventDefault()
+  if(!form.reportValidity())return
+  return finishTable(Number(new FormData(form).get('winner')))
+ }
  if(form.id!=='widget-setup')return
  ev.preventDefault()
  const g=ctx.game,data=readSetup(form),rows=data.players.slice(0,data.count)
@@ -388,14 +453,14 @@ function warrantRoles(){
   `<ul>${g.roleDeal.roles.map(role=>`<li>${e(role.name)}</li>`).join('')}</ul>`)
  modal('Роли партии',`<ul>${w.seats.map((seat,index)=>`<li>${e(nameOf(seat,index))} · ${e(publicRole(g,w,index)?.name||'Скрытая роль')}</li>`).join('')}</ul>`)
 }
-function finishTable(){
+function finishTable(selectedWinner=null){
  const g=ctx.game,s=session(),w=s.widgets,rule=g.matchResult||{type:'manual'}
  modal('Итоги партии',field('Дата','date',today(),'date','required')+
   (rule.type==='side'?select('Победившая сторона','side',opt('','Выберите сторону')+rule.sides.map(side=>opt(side.id,side.label)).join(''),'required'):
-   rule.type==='manual'||rule.chooseWinner?select('Победитель','winner',opt('','Выберите игрока')+w.seats.map((p,i)=>opt(i,nameOf(p,i))).join(''),'required'):'')+
+   selectedWinner==null&&(rule.type==='manual'||rule.chooseWinner)?select('Победитель','winner',opt('','Выберите игрока')+w.seats.map((p,i)=>opt(i,nameOf(p,i))).join(''),'required'):'')+
   '<label>Заметка<textarea name="note" maxlength="1000" rows="3"></textarea></label>'+submit('Записать в журнал')+
   btn('abandonWidgetTable','Завершить без записи','trash','danger'),fd=>{
-  const resolved=resultForWidgets(g,s,{side:fd.get('side'),winner:fd.has('winner')?Number(fd.get('winner')):undefined})
+  const resolved=resultForWidgets(g,s,{side:fd.get('side'),winner:selectedWinner??(fd.has('winner')?Number(fd.get('winner')):undefined)})
   const duration=elapsedTime(s.timers?.game,Date.now()),boxes=s.boxes||s.boxLabels||g.expansions.filter(b=>b.id!=='base'&&s.expansions.includes(b.id)).map(b=>b.name)
   const record={id:uid(),game:g.id,title:g.name,date:fd.get('date'),note:fd.get('note').trim(),boxes,...resolved,...(duration?{duration}:{})}
   return change(db=>{
@@ -414,7 +479,7 @@ on({
  privateWidgetRoles:()=>privateRoles(),showWidgetRole:()=>privateRoles(true),warrantRoles,
  passWidgetRole:async()=>{const shown=$('#private-role');if(shown)shown.textContent='';await command('role-next',{},true);privateRoles()},
  revealWidgetRole:key=>confirmAction('Раскрыть роль?','Роль будет видна всем участникам.','Раскрыть',()=>command('role-reveal',{seat:Number(key)})),
- finishWidgetTable:finishTable,
+ finishWidgetTable:()=>finishTable(),
  abandonWidgetTable:()=>confirmAction('Завершить без записи?','Текущий стол будет закрыт.','Завершить без записи',()=>change(db=>{
   delete db.trackers[ctx.id];delete db.sessions[ctx.id]
  }))
@@ -426,5 +491,7 @@ document.addEventListener('change',guard(ev=>{
  if(data.widgetActor!=null)edit={type:'seat-actor',seat:Number(data.widgetActor),value}
  if(data.widgetScore){const [seat,index]=data.widgetScore.split(':').map(Number);edit={type:'score',seat,index,value:Number(value)}}
  if(data.widgetField)edit={type:'match-field',id:data.widgetField,value:ev.target.type==='number'?Number(value):value}
+ if(data.widgetMark){const [seat,index]=data.widgetMark.split(':').map(Number);edit={type:'sheet-mark',seat,index,value:ev.target.checked}}
+ if(data.widgetWinner!=null)edit={type:'winner',value:value===''?null:Number(value)}
  if(edit)return persistTableInput(ctx.db.sessions[ctx.id]?'sessions':'trackers',ctx.id,applyWidget(ctx.game,session(),edit))
 }))

@@ -1,5 +1,6 @@
 import {inspect} from './config.js'
 import {visits,current,cardFor} from './decks.js'
+import {maxSheetMarks} from './table-widgets.js'
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x)
 const strings=x=>Array.isArray(x)&&x.every(n=>typeof n==='string')
 const require=(ok,label)=>{if(!ok)throw Error('Некорректная копия · '+label)}
@@ -11,11 +12,13 @@ const optionalCount=value=>value==null||nonnegative(value)
 const validHealth=h=>h==null||object(h)&&optionalCount(h.hp)&&optionalCount(h.deck)&&optionalCount(h.tokens)&&
  Array.isArray(h.sidekicks)&&h.sidekicks.every(s=>typeof s.name==='string'&&optionalCount(s.hp))
 const intValues=values=>object(values)&&Object.values(values).every(Number.isSafeInteger)
+const validMarks=marks=>marks==null||Array.isArray(marks)&&marks.every(n=>nonnegative(n)&&n<maxSheetMarks)&&new Set(marks).size===marks.length
 const validSeats=s=>Array.isArray(s)&&s.every(p=>object(p)&&typeof p.name==='string'&&typeof p.actor==='string'&&
- /^#[\da-f]{6}$/i.test(p.color)&&typeof p.bot==='boolean'&&intValues(p.counters)&&Array.isArray(p.scores)&&p.scores.every(Number.isSafeInteger))
+ /^#[\da-f]{6}$/i.test(p.color)&&typeof p.bot==='boolean'&&intValues(p.counters)&&Array.isArray(p.scores)&&p.scores.every(Number.isSafeInteger)&&validMarks(p.marks))
 function validWidgets(w){
  if(!object(w)||!validSeats(w.seats)||!intValues(w.counters)||!object(w.rules)||!object(w.fields))return false
  if(!Object.values(w.rules).every(value=>typeof value==='string')||!Object.values(w.fields).every(value=>typeof value==='string'||Number.isSafeInteger(value)))return false
+ if(w.winner!=null&&(!nonnegative(w.winner)||w.winner>=w.seats.length))return false
  if(w.phase&&(!nonnegative(w.phase.round)||!nonnegative(w.phase.step)||typeof w.phase.done!=='boolean'))return false
  if(w.auction&&(!nonnegative(w.auction.round)||!strings(w.auction.order)||!object(w.auction.bids)||
   !Object.values(w.auction.bids).every(b=>nonnegative(b.seat)&&b.seat<w.seats.length&&nonnegative(b.value))))return false

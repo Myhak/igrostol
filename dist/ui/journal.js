@@ -462,7 +462,7 @@ export function journal(page){
  const history=page==='journal',rows=filterMatches(ctx.db.matches,f).sort((a,b)=>b.date.localeCompare(a.date))
  const title=history?'Журнал':'Статистика'
  let actions=btn('newMatch','Записать матч','plus','primary')
- if(['cinema','contract'].includes(layout))actions=''
+ if(['cinema','contract','atlas','storybook'].includes(layout))actions=''
  else if(scope&&(scope.modules.includes('decks')||hasTableWidgets(scope)))actions=btn('go','К столу','layers','','game/'+scope.id)+
   btn('go',history?'Статистика':'Журнал',history?'chart':'book','', (history?'stats':'journal')+'/'+scope.id)
  else if(scope){

@@ -10,15 +10,21 @@
     "max": 6
   },
   "theme": {
-    "bg": "#11171f",
-    "panel": "#202934",
-    "paper": "#f7f5ed",
-    "text": "#f7f5ed",
-    "muted": "#b8c7d7",
-    "accent": "#9de3cc",
-    "accent-ink": "#10211c",
-    "title-font": "'PT Sans', sans-serif",
-    "body-font": "'PT Sans', sans-serif"
+    "bg": "#191B20",
+    "panel": "#292D36",
+    "paper": "#E6DFCE",
+    "muted": "#8E95A3",
+    "accent": "#A3384A",
+    "title-font": "'Marck Script', cursive",
+    "body-font": "'Lora', serif"
+  },
+  "designVersion": 1,
+  "visual": {
+    "style": "storybook",
+    "matchLayout": "storybook",
+    "artifact": "Викторианская страница",
+    "copy": {"header": "Fluxx: Алиса в Стране чудес", "save": "Записать партию", "log": "История"},
+    "mark": "M21 26l51-14 15 57-51 14zm20 10 18-5 7 28-18 5zm62 9a25 25 0 1 0 .1 0m0 5a20 20 0 1 0 .1 0m-1 6v15l10 6m-13-38h7m-4-1v6M44 93q16-8 33 0m51-62-6 13-5-11m9-8 7 4M51 47l4-9 8 6q2 6-4 7l2 5-8 2 1-6q-5 1-3-5"
   },
   "expansions": [
     {
