@@ -304,7 +304,7 @@ function paintClocks(){
  if(!gameNode&&(turn.startedAt==null||expired)){clearInterval(timerTick);timerTick=null}
 }
 export function syncClocks(){
- if(!ctx.game||ctx.id==='city')return
+ if(!ctx.game||ctx.game.timers===false)return
  const {turn}=partyTimers(ctx.db,ctx.id)
  if($('#game-clock')||turn.startedAt!=null){
   paintClocks()
@@ -341,9 +341,9 @@ async function updateTimer(kind,action,value){
 function utilityPlayers(){
  const active=ctx.db.trackers[ctx.id]||ctx.db.sessions[ctx.id]
  const draft=ctx.db.drafts[ctx.id+'-match']||ctx.db.drafts[ctx.id+'-start']||ctx.db.drafts[ctx.id+'-table']
- const form=$('#match')||$('#start')
+ const form=$('#match')||$('#start')||$('#widget-setup')
  if(form){
-  const inputs=[...form.querySelectorAll('#match .participant input[name^="p"], #start .seat input[name^="n"]')]
+  const inputs=[...form.querySelectorAll('#match .participant input[name^="p"], #start .seat input[name^="n"], input[name^="widget-name-"]:not(:disabled)')]
   if(inputs.length)return inputs.map(input=>input.value.trim())
  }
  const players=active?.widgets?.seats??active?.players??draft?.players??ctx.game.players.min
@@ -368,7 +368,7 @@ on({
    <section class="stack"><h3>Кубики</h3><div class="inline">${Object.keys(diceTypes).map(type=>btn('utilityDice',type,'','',type)).join('')}</div>
    ${custom.map(def=>`<div class="fields">${field(def.name,'dice-'+def.id,2,'number','min="1" max="'+def.max+'"')}${btn('customDice','Бросить','dice','',def.id)}</div>`).join('')}
    <ol id="dice-history" aria-label="Последние пять бросков" aria-live="polite">${diceHistory()}</ol></section>
-   ${ctx.id!=='city'?timerControls():''}
+   ${ctx.game.timers!==false?timerControls():''}
    ${screenWake()?.request?btn('screenWake','Не гасить экран','screen','','','aria-pressed="'+wakeEnabled+'"'):''}`)
   syncClocks()
  },

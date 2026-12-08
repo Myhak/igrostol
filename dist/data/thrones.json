@@ -1,4 +1,23 @@
 {
+  "deckPlay": {
+    "phaseCounters": {
+      "westeros": "round"
+    },
+    "battleDeck": "tides",
+    "counterOutcome": {
+      "counter": "wildling-threat",
+      "options": [
+        {
+          "label": "Дозор победил → 0",
+          "value": 0
+        },
+        {
+          "label": "Одичалые победили → −2",
+          "delta": -2
+        }
+      ]
+    }
+  },
   "id": "thrones",
   "name": "Игра Престолов",
   "cover": "throne",
@@ -761,6 +780,126 @@
       "type": "event",
       "count": 1,
       "physicalNumber": 1
+    },
+    {
+      "id": "demo-w0-1",
+      "game": "thrones",
+      "deck": "w0",
+      "name": "Подступы к стене",
+      "effectText": "Перед началом раунда отметьте, кто готов участвовать в следующей проверке угрозы.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-w0-2",
+      "game": "thrones",
+      "deck": "w0",
+      "name": "Письмо из дозора",
+      "effectText": "Напомните игрокам текущий уровень угрозы и доступные действия.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-w1-1",
+      "game": "thrones",
+      "deck": "w1",
+      "name": "Поздний обоз",
+      "effectText": "Сверьте снабжение домов и отметьте возможные потери перед следующим ходом.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-w1-2",
+      "game": "thrones",
+      "deck": "w1",
+      "name": "Вести о дорогах",
+      "effectText": "Проверьте, какие регионы соединены дорогами и доступны для ближайшего марша.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-w2-1",
+      "game": "thrones",
+      "deck": "w2",
+      "name": "Сомнения в совете",
+      "effectText": "Откройте треки влияния и обсудите порядок разрешения следующего спора.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-w2-2",
+      "game": "thrones",
+      "deck": "w2",
+      "name": "Затишье перед приказами",
+      "effectText": "Проверьте лимит особых приказов перед началом планирования.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-objectives-1",
+      "game": "thrones",
+      "deck": "objectives",
+      "name": "Переправа в тумане",
+      "effectText": "Для примера выберите две соседние области. В конце раунда проверьте, удерживает ли их один дом.",
+      "count": 1,
+      "expansion": "x3",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-objectives-2",
+      "game": "thrones",
+      "deck": "objectives",
+      "name": "Союз берегов",
+      "effectText": "Для примера отметьте порт и соседнюю сушу. Проверьте, контролирует ли обе области один дом.",
+      "count": 1,
+      "expansion": "x3",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-iron-bank-1",
+      "game": "thrones",
+      "deck": "iron-bank",
+      "name": "Проверка книги долгов",
+      "effectText": "До следующего решения о займе отметьте уже действующие обязательства.",
+      "count": 1,
+      "expansion": "x1",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-iron-bank-2",
+      "game": "thrones",
+      "deck": "iron-bank",
+      "name": "Неожиданное предложение",
+      "effectText": "Сравните потребность в ресурсах сейчас и расходы следующего раунда.",
+      "count": 1,
+      "expansion": "x1",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
     }
   ],
   "roster": [
@@ -816,7 +955,7 @@
     "choice": "Выбор",
     "physical": "Карта Вестероса"
   },
-  "catalogVersion": 5,
+  "catalogVersion": 6,
   "setupOptions": [
     {
       "id": "targaryen",

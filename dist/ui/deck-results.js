@@ -2,7 +2,7 @@ import {ctx,e,on,btn,field,check,opt,select,submit,modal,change,confirmAction,re
 import {activeHouses,counterValue,outerSeats} from '../engine/decks.js'
 import {elapsedTime,teamResults} from '../engine/records.js'
 import {deckSession} from './deck-actions.js'
-import {widgetCounter} from '../engine/table-widgets.js'
+import {widgetCounter,validateDraftSeats} from '../engine/table-widgets.js'
 
 export const shipFactions=['Люди','Гибриды','Культисты']
 export const teamOutcomes={win:'Победа команды',loss:'Поражение'}
@@ -37,6 +37,7 @@ function resultForm(g,s){
     ...(coop?{survived:fd.has('survived'+i)}:{}),...(ship?{faction:text('side'+i)}:{}),
     ...(rim?{ship:text('ship'+i),ambition:text('ambition'+i),fame:Number(fd.get('fame'+i))}:{})}))
    requireNames(players)
+   validateDraftSeats(g,saved)
    if(houses&&new Set(players.map(p=>p.actor)).size!==players.length)throw Error('Укажите разные дома')
    if(!coop&&!ship&&!players.some(p=>p.win))throw Error('Отметьте победителя партии')
    const note=text('note'),mission=text('mission'),firstPlayer=text('first')

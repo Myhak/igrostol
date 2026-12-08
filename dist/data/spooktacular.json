@@ -20,6 +20,7 @@
     "body-font": "'Rubik', sans-serif"
   },
   "designVersion": 1,
+  "catalogVersion": 1,
   "visual": {
     "style": "midnight-cinema",
     "matchLayout": "cinema",

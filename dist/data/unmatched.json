@@ -895,38 +895,8 @@
     "spawn": "Появление",
     "choice": "Выбор"
   },
-  "templates": [
-    {
-      "id": "unmatched-sample-0",
-      "game": "unmatched",
-      "deck": "events",
-      "expansion": "base",
-      "name": "Передышка",
-      "type": "event",
-      "effectText": "Сделайте паузу перед следующим ходом.",
-      "count": 1,
-      "sample": true,
-      "art": "duel",
-      "scaling": null,
-      "choices": null
-    },
-    {
-      "id": "unmatched-sample-1",
-      "game": "unmatched",
-      "deck": "events",
-      "expansion": "base",
-      "name": "Новый раунд",
-      "type": "event",
-      "effectText": "Передайте жетон первого игрока.",
-      "count": 1,
-      "sample": true,
-      "art": "duel",
-      "scaling": null,
-      "choices": null
-    }
-  ],
   "note": "78 бойцов из 27 наборов. Брюс Ли доступен в двух коробках. В статистике обе версии объединены. Тандемы выбираются одной строкой.",
-  "catalogVersion": 5,
+  "catalogVersion": 6,
   "showExpansions": false,
   "allowFanCharacters": true,
   "showCharacterSource": true,

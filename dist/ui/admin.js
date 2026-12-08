@@ -1,11 +1,11 @@
 import {upgradeCatalog} from '../data/upgrades.js'
 import {isPhysical} from '../engine/config.js'
 import {ctx,$,table,dialog,on,btn,ib,e,i,uid,modal,change,confirmAction,guard,go,notify,field,check,select,opt,submit,sources,thumbnail,photo,extras,markDialogDirty,renderKeepingFocus} from './common.js'
-import {parse,validate,inspect,parseCardImport,appendCardImport,removeCatalogDeck,removeCatalogExpansion,appendCatalogCards,physicalCardRows} from '../engine/config.js'
+import {parse,validate,inspect,parseCardImport,appendCardImport,removeCatalogDeck,appendCatalogCards,physicalCardRows,normalizeCard} from '../engine/config.js'
 import {verify} from '../engine/backup.js'
 import {mergeProfiles} from '../engine/records.js'
 import {hasTableWidgets} from '../engine/widget-config.js'
-import {collectionBoxes,collectionFor,setCollection} from '../storage/index.js'
+import {collectionBoxes,collectionFor,setCollection,pruneUnusedPhotos as cleanPhotos,removeGameExpansion} from '../storage/index.js'
 let section='',last='',search=''
 const game=()=>ctx.game||ctx.games[0]
 const raw=(db,id)=>db.games.find(g=>g.id===id)
@@ -24,7 +24,7 @@ export const dataPage=()=>`<div class="heading"><h1>Данные</h1>${btn('go',
  <p class="muted">При восстановлении база этого браузера заменяется целиком. Перед переносом сохраните актуальную копию. Облачный модуль не подключён.</p></section>
  <section class="panel stack data-docs"><h2>Игра и документация</h2>${btn('importGame','Добавить игру из JSON','upload')}
  <p class="muted">Файл одной игры содержит ссылки на локальные фото. Для переноса самих снимков используйте всю базу.</p>
- <a href="./architecture.html">Инструкции и источники</a><a href="./data/template.json" download>Шаблон новой игры</a><a href="./igrostol.zip" download>Код приложения и тесты</a></section></div>`
+ <a href="./architecture.html">Инструкции и источники</a><a href="./data/template.json" download>Шаблон новой игры</a><a href="./igrostol.zip" download aria-describedby="archive-network">Код приложения и тесты</a><p id="archive-network" class="muted">Для скачивания архива требуется подключение к сети.</p></section></div>`
 function config(g){
  return `<div class="split"><section class="panel stack"><h2>Конфигурация</h2>${btn('validate','Проверить конфиг игры','check','primary')}${btn('editJSON','Редактировать JSON','edit')}${btn('exportGame','Скачать конфиг игры','download')}
  ${g.modules.includes('score-tracker')&&!hasTableWidgets(g)?btn('goal','Порог победы · '+g.goal,'trophy'):''}
@@ -182,10 +182,6 @@ function openBulkPhotos(){
 document.addEventListener('input',ev=>{
  if(ev.target.name==='cardLines')previewCardImport(ev.target.form)
 })
-function cleanPhotos(db){
- const used=new Set([...db.games,...Object.values(db.sessions)].flatMap(g=>Array.isArray(g?.cards)?g.cards.map(c=>c?.photo):[]))
- for(const k of Object.keys(db.photos))if(!used.has(k))delete db.photos[k]
-}
 document.addEventListener('change',guard(async ev=>{
  if(!['camera','gallery'].includes(ev.target.id)||!ev.target.files.length)return
  const node=$('#preview'),task=imageTask=compress(ev.target.files[0])
@@ -235,12 +231,13 @@ function fileForm(single){
   if(single){
    const result=validate(data)
    if(!result.game||ctx.games.some(g=>g.id===data.id))throw Error('Проверьте название и уникальность id игры')
+   if(Array.isArray(data.cards))data.cards=data.cards.map(normalizeCard)
    return modal('Добавить игру?',e(data.name)+report(result.errors)+submit('Добавить доступные данные')+btn('close','Отмена'),()=>change(db=>db.games.push(data),'admin/'+data.id),{returnTo:true})
   }
   verify(data)
   upgradeCatalog(data,ctx.defaults)
   const errors=verify(data)
-  modal('Заменить всю базу?',`<p>В файле игр · ${data.games.length}, матчей · ${data.matches.length}, фото · ${Object.keys(data.photos).length}. Текущие данные этого браузера будут заменены.</p>${report(errors)}${submit('Заменить базу')}${btn('close','Отмена')}`,()=>change(db=>{for(const k of Object.keys(db))delete db[k];for(const k of ['version','games','profiles','sessions','trackers','matches','photos','drafts','collections'])if(Object.hasOwn(data,k))db[k]=data[k]},'','Данные восстановлены'),{returnTo:true})
+  modal('Заменить всю базу?',`<p>В файле игр · ${data.games.length}, матчей · ${data.matches.length}, фото · ${Object.keys(data.photos).length}. Текущие данные этого браузера будут заменены.</p>${report(errors)}${submit('Заменить базу')}${btn('close','Отмена')}`,()=>change(db=>{for(const k of Object.keys(db))delete db[k];for(const k of ['version','games','profiles','sessions','trackers','matches','photos','drafts','collections','catalogReferences'])if(Object.hasOwn(data,k))db[k]=data[k]},'','Данные восстановлены'),{returnTo:true})
  },{guardEdits:true})
 }
 on({
@@ -297,10 +294,7 @@ on({
  removeExtra:id=>{
   const g=game(),box=g.expansions.find(x=>x.id===id);if(!box||id==='base')return
   confirmAction('Удалить дополнение?',box.name+' и связанные карты, колоды и правила будут удалены из каталога. Записи и активные партии сохранятся.','Удалить дополнение',()=>change(db=>{
-   removeCatalogExpansion(raw(db,g.id),id)
-   for(const key of [g.id+'-match',g.id+'-start'])if(db.drafts[key])db.drafts[key].extras=db.drafts[key].extras.filter(x=>x!==id)
-   if(db.collections?.[g.id])db.collections[g.id]=db.collections[g.id].filter(x=>x!==id)
-   cleanPhotos(db)
+   removeGameExpansion(db,g.id,id)
   },null,'Дополнение удалено'))
  },
  goal:()=>{const g=game();modal('Порог победы',field('Уровень','goal',g.goal,'number','required min="2"')+submit('Сохранить'),fd=>change(db=>raw(db,g.id).goal=+fd.get('goal')))},
@@ -322,7 +316,10 @@ on({
   const r=parse(fd.get('raw')),v=validate(r.value),errors=[...r.errors,...v.errors]
   if(r.value?.id!==g.id)errors.push('При редактировании нельзя менять id игры')
   if(errors.length){const output=$('#issues');output.innerHTML=report(errors);output.focus();return}
-  return change(db=>db.games[db.games.findIndex(x=>x.id===g.id)]=r.value,null,'Конфигурация сохранена')
+  return change(db=>{
+   if(Array.isArray(r.value.cards))r.value.cards=r.value.cards.map(normalizeCard)
+   db.games[db.games.findIndex(x=>x.id===g.id)]=r.value
+  },null,'Конфигурация сохранена')
  },{guardEdits:true})},
  export:()=>download(backup()),exportGame:()=>download(json(raw(ctx.db,game().id),game().id+'.json')),
  share:async()=>{const file=backup();if(navigator.canShare?.({files:[file]})){try{await navigator.share({files:[file],title:'Игростол'})}catch(err){if(err.name!=='AbortError')throw err}}else{download(file);notify('Браузер не поддерживает отправку файла. Поделитесь скачанным JSON вручную.')}},import:()=>fileForm(false),importGame:()=>fileForm(true)

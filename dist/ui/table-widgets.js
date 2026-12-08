@@ -1,10 +1,10 @@
 import {ctx,$,e,i,btn,ib,opt,field,select,submit,extras,namesList,heading,modal,change,on,guard,draft,today,uid,remember,requireNames,notify,
- confirmAction,takeDraftTimers,persistTableInput} from './common.js'
+ confirmAction,takeDraftTimers,persistTableInput,gameTools} from './common.js'
 import {copy,mark,matchLayout} from './design.js'
 import {collectionFor} from '../storage/index.js'
 import {hasTableWidgets} from '../engine/widget-config.js'
 import {colors,progressionBoxes,visibleRoster,draftActors,initialWidgets,makeWidgetSession,applyWidget,undoWidget,sheetMarkCount,
- widgetCounter,counterSteps,resultForWidgets,tokenTotals} from '../engine/table-widgets.js'
+ widgetCounter,counterSteps,resultForWidgets,tokenTotals,validateDraftSeats} from '../engine/table-widgets.js'
 import {elapsedTime} from '../engine/records.js'
 
 const session=()=>ctx.db.sessions[ctx.id]||ctx.db.trackers[ctx.id]
@@ -75,6 +75,7 @@ export function newDeckWidgets(g,form,count,boxes){
  if(!hasTableWidgets(g))return null
  const rows=readWidgetSeats(new FormData(form),count)
  for(const row of rows)if(row.actor&&!visibleRoster(g,boxes).some(r=>r.id===row.actor))throw Error('Выберите персонажей из подключённых коробок')
+ validateDraftSeats(g,rows)
  return initialWidgets(g,rows)
 }
 export function counterControls(s,def,seat,{value,max},compact){
@@ -208,6 +209,7 @@ function widgetBar(g,page,layout,tools,{table='Матч',middle='',stats=true,br
   ${btn('go','Игростол',brandIcon,'game-brand','','aria-label="Игростол · Мои игры"')}
   <nav aria-label="${e(g.name)}">${tab('game',table,'game/'+g.id)}${middle}${tab('journal',log,'journal/'+g.id)}${stats?tab('stats','Статистика','stats/'+g.id):''}</nav>
   <div class="${layout}-tools">${tools||ib('siteMenu','grid','Разделы')}</div>
+  ${page==='game'?`<div class="widget-utilities" aria-label="Утилиты стола">${gameTools()}</div>`:''}
  </header>`
 }
 function posterBar(g,page,s){
@@ -239,8 +241,7 @@ function posterTable(g,s){
   ${!s?.widgets?layoutSetup(g,ctx.db.drafts[draftKey(g.id)]):`<div class="poster-sides">${g.matchResult.sides.map((side,index)=>posterSide(g,s,side,totals[index].total)).join('')}</div>
   <div class="poster-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),'','primary')}</div>
   <details class="poster-controls"><summary>Распределение ролей и действия</summary>${playerMarkup(g,s)}
-   <div class="inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}
-   ${btn('gameUtilities','Утилиты','dice')}</div></details>`}
+   ${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}</details>`}
  </section>`
 }
 function cinemaBar(g,page,s){
@@ -267,7 +268,7 @@ function cinemaTable(g,s,def){
   <header class="cinema-marquee"><h1>${e(title)}</h1></header>
   ${s?.widgets?`<div class="cinema-tickets" aria-label="Участники">${tickets}</div>
    <footer class="cinema-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),'','primary')}
-    <div class="inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}${ib('gameUtilities','dice','Утилиты')}${ib('siteMenu','grid','Разделы')}</div></footer>`:
+    <div class="inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}${ib('siteMenu','grid','Разделы')}</div></footer>`:
    layoutSetup(g,ctx.db.drafts[draftKey(g.id)],true)}
  </section>`
 }
@@ -305,8 +306,7 @@ function publicRole(g,w,index){
 }
 function tableActions(g,s,layout){
  return `<footer class="${layout}-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),layout==='contract'?'seal':'','primary')}
-  <div class="inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}
-  ${ib('gameUtilities','dice','Утилиты')}</div></footer>`
+  ${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}</footer>`
 }
 function warrantRange(s,def,index){
  const counter=widgetCounter(s,def,index),value=counter.value>0?'+'+counter.value:counter.value
@@ -552,7 +552,12 @@ function finishTable(selectedWinner=null){
 }
 on({
  draftSetupAll:(_,b)=>draftSetup(b,null),draftSetupOne:(key,b)=>draftSetup(b,Number(key)),
- draftLiveOne:key=>command('draft',{seat:Number(key)}),
+ draftLiveOne:key=>{
+  const seat=Number(key),apply=()=>command('draft',{seat})
+  if(matchLayout(ctx.game)==='cinema'&&session()?.widgets?.seats[seat]?.actor)
+   return confirmAction('Перебросить монстра?','Текущий монстр этого игрока будет заменён.','Перебросить',apply)
+  return apply()
+ },
  widgetStep:key=>{const [id,seat,step]=key.split(':');return command('counter',{id,seat:Number(seat),step:Number(step)})},
  ruleStep:key=>{const [id,step]=key.split(':');return command('rule',{id,step:Number(step)})},
  bidStep:key=>{const [id,step]=key.split(':');return command('bid-step',{id,step:Number(step)})},
@@ -580,5 +585,13 @@ document.addEventListener('change',guard(ev=>{
  if(data.widgetField)edit={type:'match-field',id:data.widgetField,value:ev.target.type==='number'?Number(value):value}
  if(data.widgetMark){const [seat,index]=data.widgetMark.split(':').map(Number);edit={type:'sheet-mark',seat,index,value:ev.target.checked}}
  if(data.widgetWinner!=null)edit={type:'winner',value:value===''?null:Number(value)}
- if(edit)return persistTableInput(ctx.db.sessions[ctx.id]?'sessions':'trackers',ctx.id,applyWidget(ctx.game,session(),edit))
+ if(edit){
+  const before=session()
+  try{
+   return persistTableInput(ctx.db.sessions[ctx.id]?'sessions':'trackers',ctx.id,applyWidget(ctx.game,before,edit))
+  }catch(err){
+   if(edit.type==='seat-actor')ev.target.value=before.widgets.seats[edit.seat].actor
+   throw err
+  }
+ }
 }))

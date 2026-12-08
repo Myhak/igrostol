@@ -10,29 +10,33 @@ const key=()=>ctx.id+'-start'
 const current=()=>ctx.db.trackers[ctx.id]
 const maxCounter=99999
 const bounds=(p,attr)=>attr==='power'?[p.level-maxCounter,p.level+maxCounter]:[attr==='level'?1:-maxCounter,maxCounter]
-const dungeonBoxes=['x5','x6','x19']
-const munchkin=g=>g.id==='munchkin'
-const dungeonAvailable=(g,extra)=>munchkin(g)&&extra.some(id=>dungeonBoxes.includes(id))&&g.decks.some(d=>d.id==='dungeons')
-const raceNames=['Эльф','Дварф','Халфлинг']
-const classNames=['Воин','Клирик','Волшебник','Вор']
+const dungeonAvailable=(g,extra)=>{
+ const dungeon=g.trackerFeatures?.dungeon
+ return dungeon&&extra.some(id=>dungeon.expansions.includes(id))&&g.decks.some(d=>dungeon.decks.includes(d.id))
+}
 function read(form){
  const fd=new FormData(form)
  const d={extras:fd.getAll('extras'),players:[...form.querySelectorAll('.seat')].map((_,j)=>({name:fd.get('n'+j),color:fd.get('c'+j)}))}
- if(munchkin(ctx.game)){
+ if(form.elements.goalMode){
   d.goalMode=fd.get('goalMode');d.customGoal=fd.get('customGoal')||form.elements.customGoal.value
+ }
+ if(form.elements.useDungeons){
   const allowed=dungeonAvailable(ctx.game,d.extras)
   d.useDungeons=allowed&&fd.has('useDungeons');d.dungeonSamples=fd.has('dungeonSamples')
  }
  return d
 }
 function startSettings(g,d){
- if(!munchkin(g))return ''
- const mode=d.goalMode||([10,20].includes(g.goal)?String(g.goal):'custom')
+ const features=g.trackerFeatures
+ if(!features)return ''
+ const goals=features.goals||[]
+ const mode=d.goalMode||(goals.some(goal=>goal.value===g.goal)?String(g.goal):'custom')
  const use=dungeonAvailable(g,d.extras)
- return `${select('Цель победы','goalMode',opt('10','Обычный (10)',mode==='10')+opt('20','Эпический (20)',mode==='20')+opt('custom','Свой уровень',mode==='custom'))}
-  <div id="custom-goal" ${mode==='custom'?'':'hidden'}>${field('Уровень для победы','customGoal',d.customGoal??g.goal,'number','min="2" max="99999" required '+(mode==='custom'?'':'disabled'))}</div>
-  <div id="dungeons-setup" class="stack" ${use?'':'hidden'}>${check('Подземелья и порталы','useDungeons','yes',d.useDungeons)}
-  ${check('Включить карты-примеры подземелий','dungeonSamples','yes',d.dungeonSamples??true)}</div>`
+ return (goals.length?select('Цель победы','goalMode',goals.map(goal=>opt(goal.value,goal.label,mode===String(goal.value))).join('')+
+  opt('custom','Свой уровень',mode==='custom'))+`<div id="custom-goal" ${mode==='custom'?'':'hidden'}>
+  ${field('Уровень для победы','customGoal',d.customGoal??g.goal,'number','min="2" max="99999" required '+(mode==='custom'?'':'disabled'))}</div>`:'')+
+  (features.dungeon?`<div id="dungeons-setup" class="stack" ${use?'':'hidden'}>${check(features.dungeon.label,'useDungeons','yes',d.useDungeons)}
+  ${check('Включить карты-примеры подземелий','dungeonSamples','yes',d.dungeonSamples??true)}</div>`:'')
 }
 function start(g){
  const d=ctx.db.drafts[key()]||{extras:collectionFor(ctx.db,g)||[],players:Array.from({length:g.players.min},(_,j)=>seat(j))}
@@ -76,7 +80,7 @@ export function tracker(g){
  <div class="fighter-actions">${layout?btn('number','Бонусы · '+p.bonus,'','subtle',k+':bonus'):''}
  ${g.playerGender?btn('toggleGender','Пол '+(genderOf(p)==='f'?'Ж':'М'),'','subtle player-gender',k,'aria-label="'+e(p.name+' · '+(genderOf(p)==='f'?'Пол Ж, женский':'Пол М, мужской')+' · Сменить пол')+'"'):''}
  ${btn('fight',label,'star','primary',k,'title="Открыть расчёт боя"')}
- ${munchkin(g)?btn('fighterTags',[p.race,p.class].filter(Boolean).join(' · ')||'Раса и класс','edit','subtle',k):''}</div></section>`).join('')}</div>${dungeonCards(t.dungeon)}`
+ ${g.trackerFeatures?.tags?btn('fighterTags',[p.race,p.class].filter(Boolean).join(' · ')||'Раса и класс','edit','subtle',k):''}</div></section>`).join('')}</div>${dungeonCards(t.dungeon)}`
  const goal='Победа на уровне '+t.goal
  return layout
   ? dungeon(g,goal,content+`<footer class="dungeon-actions">${btn('pickFighter',label,'star','primary')}${actions}</footer>`)
@@ -93,12 +97,12 @@ document.addEventListener('submit',guard(ev=>{
  const d=read(ev.target),g=ctx.game
  const rows=d.players.map(p=>({...p,name:p.name.trim(),level:1,bonus:0,...(g.playerGender?{gender:genderOf(p)}:{})}))
  requireNames(rows)
- const goal=munchkin(g)?Number(d.goalMode==='custom'?d.customGoal:d.goalMode):g.goal
+ const goal=d.goalMode?Number(d.goalMode==='custom'?d.customGoal:d.goalMode):g.goal
  if(!Number.isSafeInteger(goal)||goal<2||goal>maxCounter)throw Error('Укажите корректную цель победы')
  let dungeon
  if(d.useDungeons){
   const cards=g.cards.filter(c=>d.extras.includes(c.expansion)&&(d.dungeonSamples||!c.sample))
-  const active=['dungeons','portals'].filter(id=>cards.some(c=>c.deck===id&&c.count>0)&&g.decks.some(deck=>deck.id===id))
+  const active=g.trackerFeatures.dungeon.decks.filter(id=>cards.some(c=>c.deck===id&&c.count>0)&&g.decks.some(deck=>deck.id===id))
   if(!active.length)throw Error('Добавьте карты подземелий или включите примеры')
   dungeon=createSession({...g,cards,modules:['decks']},{players:rows.length,expansions:d.extras,active})
  }
@@ -115,7 +119,7 @@ function set(k,attr,n){
 const readBattle=f=>{
  const modifiers=f.getAll('modifier')
  const monsters=f.getAll('monster').map((value,i)=>({monster:Number(value),modifier:Number(modifiers[i])}))
- return {monster:+f.get('monster'),modifier:+f.get('modifier'),...(monsters.length>1||munchkin(ctx.game)?{monsters}:{}),helper:+f.get('helper'),extra:+f.get('extra'),tie:f.has('tie')}
+ return {monster:+f.get('monster'),modifier:+f.get('modifier'),...(monsters.length>1||ctx.game.trackerFeatures?.multiMonster?{monsters}:{}),helper:+f.get('helper'),extra:+f.get('extra'),tie:f.has('tie')}
 }
 function updateFight(){
  const out=$('#fight-result');if(!out)return
@@ -132,11 +136,11 @@ function updateFight(){
 document.addEventListener('input',ev=>{
  if(ev.target.closest('#start')){
   const form=$('#start'),d=read(form)
-  if(munchkin(ctx.game)){
+  if(form.elements.goalMode){
    const custom=d.goalMode==='custom'
    $('#custom-goal').hidden=!custom;form.elements.customGoal.disabled=!custom
-   $('#dungeons-setup').hidden=!dungeonAvailable(ctx.game,d.extras)
   }
+  if(form.elements.useDungeons)$('#dungeons-setup').hidden=!dungeonAvailable(ctx.game,d.extras)
   draft(key(),d)
  }
  if(ev.target.name==='escapeModifier')ev.target.form.querySelector('.escape-result').textContent=''
@@ -153,17 +157,17 @@ function fight(k){
     ${ib('escapeModifier','plus','Увеличить модификатор смывки','1')}</div>
     ${btn('rollEscape','Бросить d6','dice','secondary')}<output class="escape-result" aria-live="polite"></output>
    </fieldset>`:''
- const multi=munchkin(ctx.game)
+ const multi=ctx.game.trackerFeatures?.multiMonster, tags=ctx.game.trackerFeatures?.tags
  modal('Бой · '+p.name,`
  <p>Сила игрока · ${strength(p)}</p>
  <div id="monsters" class="stack">${monsterFields(true)}</div>${multi?btn('addMonster','Добавить монстра','plus'):''}
  <details><summary>+ Подмога</summary>${select('Помощник','ally',opt('','Указать вручную')+t.players.map((x,j)=>j===+k?'':opt(j,x.name+' · '+strength(x))).join(''))}${field('Сила помощника','helper',0,'number')}</details>
  <details><summary>+ Разовые бонусы и проклятия</summary>${field('Поправка к силе игрока','extra',0,'number')}</details>
- ${check('Победа при равной силе','tie','yes',playerKey(p.class)==='воин')}
+ ${check('Победа при равной силе','tie','yes',Boolean(tags?.tieClass&&playerKey(p.class)===playerKey(tags.tieClass)))}
  <output id="fight-result" data-k="${k}"></output>
  ${escape}
  <div class="modal-submit">${select('Фактический исход','result',opt('','Выберите исход')+['Победа','Бегство','Смерть'].map(n=>opt(n,n)).join(''),'required')}
- ${multi?`<div class="battle-options" data-battle-result="Победа" hidden>${select('Начислить уровни после сохранения','levels',opt(0,'Без повышения')+[1,2,3].map(n=>opt(n,'+'+n,n===1)).join(''))}${check('Помощник-Эльф: +1 уровень','elf','yes')}</div>
+  ${multi?`<div class="battle-options" data-battle-result="Победа" hidden>${select('Начислить уровни после сохранения','levels',opt(0,'Без повышения')+[1,2,3].map(n=>opt(n,'+'+n,n===1)).join(''))}${tags?.helperRace?check('Помощник ('+tags.helperRace+'): +1 уровень','elf','yes'):''}</div>
   <div data-battle-result="Смерть" hidden>${check('Сбросить постоянные бонусы игрока в 0','clearBonus','yes')}</div>`:''}
  ${submit('Записать бой')}</div>`,fd=>{
   const values=readBattle(fd),entry={...values,...combat(p,values),name:p.name,result:fd.get('result'),ally:t.players[+fd.get('ally')]&&fd.get('ally')!==''?t.players[+fd.get('ally')].name:''}
@@ -187,9 +191,10 @@ on({
  removeMonster:(_,button)=>{markDialogDirty();button.closest('.monster-row').remove();updateFight()},
  fighterTags:key=>{
   const p=current().players[key]
+  const tags=ctx.game.trackerFeatures.tags
   const tag=(label,name,value,choices)=>field(label,name,value,'text',`list="${name}-list" maxlength="48"`)+
    `<datalist id="${name}-list">${choices.map(row=>opt(row,row)).join('')}</datalist>`
-  modal('Раса и класс · '+p.name,tag('Раса','race',p.race,raceNames)+tag('Класс','class',p.class,classNames)+submit('Сохранить'),fd=>change(db=>{
+  modal('Раса и класс · '+p.name,tag('Раса','race',p.race,tags.races)+tag('Класс','class',p.class,tags.classes)+submit('Сохранить'),fd=>change(db=>{
    const seat=db.trackers[ctx.id].players[key];seat.race=fd.get('race').trim();seat.class=fd.get('class').trim()
   }),{guardEdits:true})
  },

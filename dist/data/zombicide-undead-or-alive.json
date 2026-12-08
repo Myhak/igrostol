@@ -1,4 +1,11 @@
 {
+  "deckPlay": {
+    "spawn": {
+      "deck": "spawn",
+      "zones": "spawn-zones",
+      "round": "round"
+    }
+  },
   "id": "zombicide-undead-or-alive",
   "name": "Zombicide: Undead or Alive",
   "cover": "west",
@@ -262,6 +269,64 @@
       "count": 1,
       "art": "west",
       "sample": true
+    },
+    {
+      "id": "demo-events-1",
+      "game": "zombicide-undead-or-alive",
+      "deck": "events",
+      "name": "Запертые ставни",
+      "effectText": "Выберите проход и отметьте, какая группа сможет открыть его на своём ходу.",
+      "count": 1,
+      "expansion": "base",
+      "type": "choice",
+      "sample": true,
+      "catalogSince": 6,
+      "art": "west"
+    },
+    {
+      "id": "demo-events-2",
+      "game": "zombicide-undead-or-alive",
+      "deck": "events",
+      "name": "Эхо у водонапорной башни",
+      "effectText": "Отметьте точку шума и проверьте ближайшие пути отхода.",
+      "count": 1,
+      "expansion": "base",
+      "type": "choice",
+      "sample": true,
+      "catalogSince": 6,
+      "art": "west"
+    },
+    {
+      "id": "demo-spawn-1",
+      "game": "zombicide-undead-or-alive",
+      "deck": "spawn",
+      "name": "Тени на пыльной дороге",
+      "effectText": "Выберите одну точку появления. Проверьте, есть ли от неё путь к выжившим.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6,
+      "art": "west",
+      "levels": {
+        "blue": 1,
+        "yellow": 2,
+        "orange": 3,
+        "red": 4
+      }
+    },
+    {
+      "id": "demo-bounty-1",
+      "game": "zombicide-undead-or-alive",
+      "deck": "bounty",
+      "name": "След на кирпичной стене",
+      "effectText": "Отметьте цель, за которой следит команда, и выберите одного наблюдателя.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6,
+      "art": "west"
     }
   ],
   "roster": [],
@@ -294,7 +359,7 @@
     "sheetLabel": "Листовка шерифа",
     "tableSeal": "Розыск"
   },
-  "catalogVersion": 5,
+  "catalogVersion": 6,
   "dangerTrack": true,
   "resultMode": "cooperative",
   "tableCounters": [

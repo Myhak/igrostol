@@ -358,6 +358,23 @@ export function roundOptions(s){
   const multiple=available.filter(p=>p.decks.length>1)
   return multiple.length?multiple:available
 }
+export const tableCounter=(game,id)=>game.tableCounters?.find(def=>def.id===id)
+export const phaseCounter=(game,phase)=>tableCounter(game,game.deckPlay?.phaseCounters?.[phase])
+export function activeSpawn(game,s){
+ const spawn=game.deckPlay?.spawn
+ return spawn&&tableCounter(game,spawn.zones)&&s.decks.some(deck=>deck.id===spawn.deck)?spawn:null
+}
+export function tableNotices(game,s){
+ const rules=game.deckPlay?.notices||[]
+ const matches=({counter,min,max})=>{
+  const def=tableCounter(game,counter)
+  if(!def)return false
+  const value=counterValue(s,def)
+  return (min==null||value>=min)&&(max==null||value<=max)
+ }
+ const visible=rules.filter(rule=>(!rule.any||rule.any.some(matches))&&(!rule.all||rule.all.every(matches)))
+ return visible.some(rule=>rule.kind==='loss')?visible.filter(rule=>rule.kind!=='win'):visible
+}
 export function nextRound(s,when,roundDef,random){
   check(roundOptions(s).some(p=>p.phase===when),'Нет активных колод для этого этапа')
   return drawSeries(s,schedule(s,when),{roundDef,random})

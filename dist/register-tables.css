@@ -580,6 +580,9 @@
  .warrant-sheet { grid-template-columns:42px minmax(0,1fr); gap:5px 8px; }
  .warrant-values .widget-counter { font-size:clamp(1.05rem,2.5vw,1.45rem); }
 }
+@media(max-width:899px) {
+ .artifact-bar:has(.register-day[open]) .artifact-utilities { justify-content:start; }
+}
 @media(max-width:690px) {
  .diegetic:is([data-record-table="warrant"],[data-record-table="contract"]) :is(.warrant-bar,.contract-bar) {
   grid-template-columns:minmax(0,1fr) auto;

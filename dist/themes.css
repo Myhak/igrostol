@@ -111,9 +111,9 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  top:16px;
  left:16px;
  right:auto;
- background:var(--accent);
- border-color:var(--accent);
- color:var(--accent-ink);
+ background:var(--action-fill,var(--accent));
+ border-color:var(--action-fill,var(--accent));
+ color:var(--action-ink,var(--accent-ink));
  border-radius:2px;
 }
 .book-cover[data-theme="zombicide-undead-or-alive"] .cover-emblem { border:4px double var(--muted); border-radius:50% 50% 0 0 / 11% 11% 0 0; }

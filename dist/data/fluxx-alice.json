@@ -19,6 +19,7 @@
     "body-font": "'Lora', serif"
   },
   "designVersion": 1,
+  "catalogVersion": 1,
   "visual": {
     "style": "storybook",
     "matchLayout": "storybook",

@@ -1,6 +1,6 @@
 import {btn,ctx,e,i,ib,modal,on,opt,photo,players,gameTools} from './common.js'
 import {copy as themeCopy,mark,gameName} from './design.js'
-import {counterValue,dangerLevels,roundOptions} from '../engine/decks.js'
+import {counterValue,dangerLevels,roundOptions,phaseCounter,activeSpawn} from '../engine/decks.js'
 import {widgetCounter} from '../engine/table-widgets.js'
 import {deckFeatures,deckStatuses,deckCounterExtras} from './deck-actions.js'
 import {counterControls,widgetCounters,widgetPanels} from './table-widgets.js'
@@ -52,7 +52,7 @@ function artifactToolbar(game,state,year){
  const status=counter?(game.visual.counterLabels?.[def.id]||def.label)+' '+counter.value+
   (game.visual.counterSpotlightMax&&counter.max!=null?' / '+counter.max:''):state?players(state.players):''
  const settings=ib(state?'deckMenu':'setup','settings',state?'Параметры партии':'Настройка партии')
- const reference=game.turnReference?.length?ib('turnReference','book','Памятка по ходу'):gameTools()
+ const reference=game.turnReference?.length?ib('turnReference','book','Памятка по ходу'):''
  return `<header class="deck-table__bar artifact-bar" aria-label="Управление партией">
   ${ib('go','back','Мои игры','','data-home')}
   <div class="deck-table__game"><strong>${e(themeCopy(game,'toolbar',gameName(game)))}</strong></div>
@@ -60,6 +60,7 @@ function artifactToolbar(game,state,year){
    counter&&register?registerCounter(game,state,def,true):
    status?`<div class="artifact-players">${counter?'':i('users',22)}${e(status)}</div>`:''}
   <div class="artifact-tools">${year||deckLayout(game)==='stone-quest'?reference+settings:settings+reference}</div>
+  <div class="artifact-utilities" aria-label="Утилиты стола">${gameTools()}</div>
  </header>`
 }
 
@@ -97,7 +98,7 @@ function counterRows(game,state){
  })
  if(deckLayout(game)==='logbook'){
   const resources=[],other=[]
-  counters.forEach((def,index)=>(['fuel','food','sanity','souls'].includes(def.id)?resources:other).push(rows[index]))
+  counters.forEach((def,index)=>(def.group==='resources'?resources:other).push(rows[index]))
   return `<div class="deck-table__resources" role="group" aria-label="Ресурсы корабля">${resources.join('')}</div>
    ${other.length?`<details class="deck-table__navigation"><summary>Путь и состояние корабля</summary><div class="deck-table__counters">${other.join('')}</div></details>`:''}`
  }
@@ -156,9 +157,9 @@ on({fieldCharacter:id=>{
  if(rows)modal('Фракция · '+name,`<ul>${rows}</ul>`)
 }})
 export function roundButton(game,state){
- const phases=roundOptions(state),round=game.tableCounters?.find(c=>c.id==='round')
- if(game.tableCounters?.some(c=>c.id==='spawn-zones')&&state.decks.some(d=>d.id==='spawn'))return btn('spawnRound','Новый раунд','draw','secondary round-start')
- const disabled=phases.length===1&&phases[0].phase==='westeros'&&round&&counterValue(state,round)>=round.max
+ const phases=roundOptions(state),round=phases.length===1&&phaseCounter(game,phases[0].phase)
+ if(activeSpawn(game,state))return btn('spawnRound','Новый раунд','draw','secondary round-start')
+ const disabled=round&&counterValue(state,round)>=round.max
  return phases.length?btn('newRound','Новый раунд','draw','secondary round-start','',disabled?'disabled':''):''
 }
 export function roundNavigation(state){

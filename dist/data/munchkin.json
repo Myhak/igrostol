@@ -1,4 +1,44 @@
 {
+  "trackerFeatures": {
+    "goals": [
+      {
+        "value": 10,
+        "label": "Обычный (10)"
+      },
+      {
+        "value": 20,
+        "label": "Эпический (20)"
+      }
+    ],
+    "multiMonster": true,
+    "tags": {
+      "races": [
+        "Эльф",
+        "Дварф",
+        "Халфлинг"
+      ],
+      "classes": [
+        "Воин",
+        "Клирик",
+        "Волшебник",
+        "Вор"
+      ],
+      "tieClass": "Воин",
+      "helperRace": "Эльф"
+    },
+    "dungeon": {
+      "decks": [
+        "dungeons",
+        "portals"
+      ],
+      "expansions": [
+        "x5",
+        "x6",
+        "x19"
+      ],
+      "label": "Подземелья и порталы"
+    }
+  },
   "id": "munchkin",
   "name": "Манчкин",
   "cover": "loot",
@@ -984,36 +1024,6 @@
     "spawn": "Появление",
     "choice": "Выбор"
   },
-  "templates": [
-    {
-      "id": "munchkin-sample-0",
-      "game": "munchkin",
-      "deck": "events",
-      "expansion": "base",
-      "name": "Передышка",
-      "type": "event",
-      "effectText": "Сделайте паузу перед следующим ходом.",
-      "count": 1,
-      "sample": true,
-      "art": "loot",
-      "scaling": null,
-      "choices": null
-    },
-    {
-      "id": "munchkin-sample-1",
-      "game": "munchkin",
-      "deck": "events",
-      "expansion": "base",
-      "name": "Новый раунд",
-      "type": "event",
-      "effectText": "Передайте жетон первого игрока.",
-      "count": 1,
-      "sample": true,
-      "art": "loot",
-      "scaling": null,
-      "choices": null
-    }
-  ],
   "note": "Каталог включает дополнения, наборы и отдельные линейки издателя. Проверьте совместимость со своей коробкой. Отсутствующее издание можно добавить вручную.",
   "designVersion": 3,
   "visual": {
@@ -1027,7 +1037,7 @@
       "battle": "В бой!"
     }
   },
-  "catalogVersion": 5,
+  "catalogVersion": 6,
   "playerGender": true,
   "expansionGroups": [
     "Классический Манчкин",

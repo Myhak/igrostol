@@ -20,6 +20,7 @@
     "body-font": "'PT Serif', serif"
   },
   "designVersion": 1,
+  "catalogVersion": 1,
   "visual": {
     "style": "contract",
     "matchLayout": "contract",

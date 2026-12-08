@@ -19,6 +19,7 @@
     "body-font": "'PT Serif', serif"
   },
   "designVersion": 2,
+  "catalogVersion": 1,
   "visual": {
     "style": "marble",
     "matchLayout": "marble-auction",

@@ -490,7 +490,7 @@ body[data-deck-table="stone-quest"] { background:var(--table-bg-image),var(--bg-
 .cinema-actions { display:grid; justify-items:center; gap:12px; margin-block-start:clamp(13px,2.6vw,34px); }
 .cinema-actions .inline {
  display:grid;
- grid-template-columns:minmax(0,1fr) 48px 48px;
+ grid-template-columns:minmax(0,1fr) 48px;
  justify-content:center;
  gap:7px;
 }

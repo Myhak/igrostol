@@ -33,6 +33,8 @@ export function verify(db){
  require(strings(db.profiles)&&Array.isArray(db.matches),'профили или матчи')
  for(const k of ['photos','sessions','trackers','drafts'])require(object(db[k]),k)
  if(db.collections!=null)require(object(db.collections)&&Object.values(db.collections).every(strings),'коллекции коробок')
+ if(db.catalogReferences!=null)require(object(db.catalogReferences)&&Object.values(db.catalogReferences).every(rows=>
+  Array.isArray(rows)&&rows.every(row=>object(row)&&typeof row.title==='string'&&strings(row.steps))),'памятки каталога')
  for(const data of Object.values(db.photos))require(typeof data==='string'&&/^data:image\/(jpeg|webp|png);base64,[a-zA-Z0-9+/=]+$/.test(data),'фотография')
  for(const m of db.matches){
   require(typeof m.id==='string'&&typeof m.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(m.date)&&strings(m.boxes)&&Array.isArray(m.players)&&m.players.length,'запись матча')

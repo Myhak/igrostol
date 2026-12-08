@@ -8,6 +8,8 @@ import {initialWidgets,makeWidgetSession,syncCardWidgets} from '../dist/engine/t
 import {hasTableWidgets} from '../dist/engine/widget-config.js'
 const stub=()=>({innerHTML:'',addEventListener(){},removeAttribute(){},setAttribute(){},style:{setProperty(){}},contains(){return false},append(){},showModal(){this.open=true},close(){this.open=false}})
 const nodes=Object.fromEntries(['#table','.bar','dialog','#warning','#toast'].map(n=>[n,stub()]))
+const dialogEvents={}
+nodes.dialog.addEventListener=(type,listener)=>dialogEvents[type]=listener
 globalThis.document={...stub(),body:stub(),documentElement:stub(),querySelector:q=>nodes[q]||null}
 globalThis.window=stub()
 globalThis.location={hash:''}
@@ -20,6 +22,56 @@ function render(hash){
  const text=table.innerHTML
  assert.ok(!text.includes('undefined'),hash);return text
 }
+test('Редактор журнала пересчитывает очки, стороны, команды и результат досье',async()=>{
+ const previous=ctx.db.matches,NativeFormData=globalThis.FormData
+ globalThis.FormData=class extends NativeFormData{constructor(form){super();for(const [key,value] of Object.entries(form.values))this.set(key,value)}}
+ try{
+  const a={name:'Анна',win:true},b={name:'Борис',win:false}
+  const base={date:'2026-12-07',boxes:[],players:[a,b]}
+  const thrones=ctx.games.find(game=>game.id==='thrones'),dogs=ctx.games.find(game=>game.id==='sobakistan')
+  const [houseA,houseB]=thrones.roster
+  const [left,right]=dogs.matchResult.sides
+  const tokens=dogs.matchFields.map(field=>({id:field.id,label:field.label,value:0}))
+  const cases=[
+   [{...base,game:'carcassonne',labels:['Очки'],players:[{...a,points:[8]},{...b,points:[1]}]},
+    {'points0-0':'3','points1-0':'7'},[false,true]],
+   [{...base,game:'bang-star-wars',tableSide:'Шериф и помощники',players:[{...a,role:'sheriff'},{...b,role:'outlaw'}]},
+    {actor0:'sheriff',actor1:'outlaw',tableSide:'outlaws'},[false,true]],
+   [{...base,game:'unmatched',mode:'teams',teamWinner:'A',players:[{...a,team:'A'},{...b,team:'B'},
+     {name:'Вера',win:true,team:'A'},{name:'Дима',win:false,team:'B'}]},
+    {team0:'A',team1:'B',team2:'A',team3:'B',teamWinner:'B'},[false,true,false,true]],
+   [{...base,game:'city',caseFile:{},players:[{...a,role:'r0'},{...b,role:'r1'}]},
+    {actor0:'r0',actor1:'r1',motive:'',scenario:'',round:'2',outcome:'Убийца выполнил цель'},[false,true]],
+   [{...base,game:'maximum-apocalypse',outcome:'win',players:[{...a,survived:true},{...b,survived:true}]},
+    {outcome:'loss',mission:'Пример',survived0:'yes'},[false,false]],
+   [{...base,game:'unfathomable',faction:'Люди'}, {faction:'Гибриды',side0:'Люди',side1:'Гибриды'},[false,true]],
+   [{...base,game:'outer-rim',players:[{...a,fame:2},{...b,fame:1}]},
+    {ship0:'',ship1:'',ambition0:'',ambition1:'',fame0:'2',fame1:'9',win1:'yes'},[false,true]],
+   [{...base,game:'thrones'}, {actor0:houseA.id,actor1:houseB.id,win1:'yes'},[false,true]],
+   [{...base,game:'cyclades',labels:['Метрополии'],players:[{...a,points:[2]},{...b,points:[1]}]},
+    {'points0-0':'2','points1-0':'1',tableWinner:'1'},[false,true]],
+   [{...base,game:'sobakistan',tableFields:tokens,players:[{...a,role:left.roles[0]},{...b,role:right.roles[0]}]},
+    {actor0:left.roles[0],actor1:right.roles[0],...Object.fromEntries(tokens.map(token=>['table-'+token.id,right.fields.includes(token.id)?'3':'0']))},[false,true]],
+   [{...base,game:'fluxx-alice',tableFields:[{id:'goal',label:'Выигравшая цель',value:'Старая цель'}]},
+    {'table-goal':'Новая цель',win1:'yes'},[false,true]],
+   [{...base,game:'munchkin',players:[{...a,level:1,bonus:0},{...b,level:8,bonus:3}]},
+    {level0:'1',bonus0:'0',level1:'9',bonus1:'3',win1:'yes'},[false,true]]
+  ]
+  for(const [record,fields,winners] of cases){
+   ctx.db.matches=[{...record,id:'edited',title:'Тестовая партия'}]
+   render('journal/'+record.game);ctx.actions.editMatch('edited')
+   assert.match(dialog.innerHTML,/Редактировать матч/)
+   const names=Object.fromEntries(record.players.map((player,index)=>['name'+index,player.name]))
+   await dialogEvents.submit({preventDefault(){},target:{values:{...names,date:base.date,boxes:'',note:'',firstPlayer:'',...fields}}})
+   assert.deepEqual(ctx.db.matches[0].players.map(p=>p.win),winners,record.game)
+   assert.equal(ctx.db.matches[0].id,'edited')
+   if(record.game==='munchkin')assert.equal(ctx.db.matches[0].players[1].power,12)
+   if(record.game==='fluxx-alice')assert.equal(ctx.db.matches[0].tableFields[0].value,'Новая цель')
+  }
+ }finally{
+  globalThis.FormData=NativeFormData;ctx.db.matches=previous;dialog.close()
+ }
+})
 test('Главная выводит каталог и фильтрует три режима',()=>{
  assert.equal(ctx.games.length,21)
  assert.equal(render('').match(/class="cover(?: |")/g).length,ctx.games.length)
@@ -233,7 +285,7 @@ test('Медицинский журнал, ордер и контракт пок
  assert.match(register,/День 5 \/ 12/)
  assert.match(register,/Карантин[\s\S]*Заражено[\s\S]*fieldCharacter[\s\S]*Самозванка/)
  assert.match(register,/<details class="register-counter register-day" data-counter="day"[\s\S]*data-k="day:-1:1"/)
- assert.match(register,/data-k="plague" aria-pressed="false"[\s\S]*class="register-stock" aria-label="В колоде 3, в сбросе 0">3<\/span>/)
+ assert.match(register,/data-k="plague" aria-pressed="false"[^>]*>[\s\S]*?class="register-stock" aria-label="В колоде 4, в сбросе 0">4<\/span>/)
  ctx.actions.fieldCharacter('bachelor')
  assert.match(dialog.innerHTML,/Бакалавр[\s\S]*Анна/)
  dialog.close()

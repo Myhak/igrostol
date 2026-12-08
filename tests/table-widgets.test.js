@@ -5,7 +5,7 @@ import {validate} from '../dist/engine/config.js'
 import {createSession,act,select,undo} from '../dist/engine/decks.js'
 import {verify} from '../dist/engine/backup.js'
 import {upgradeCatalog} from '../dist/data/upgrades.js'
-import {stats} from '../dist/engine/records.js'
+import {stats,freshTimers} from '../dist/engine/records.js'
 import {progressionBoxes,visibleRoster,draftActors,dealRoles,initialWidgets,makeWidgetSession,applyWidget,widgetCounter,
  undoWidget,resultForWidgets,syncCardWidgets} from '../dist/engine/table-widgets.js'
 
@@ -16,6 +16,31 @@ const zero=()=>0
 const roundTrip=value=>JSON.parse(JSON.stringify(value))
 const step=(game,state,id,step=1,seat=-1)=>applyWidget(game,state,{type:'counter',id,step,seat})
 const blank=()=>({version:3,games,profiles:[],sessions:{},trackers:{},matches:[],photos:{},drafts:{}})
+
+test('Пределы здоровья, дня и районов выдерживают сохранение, чтение и отмену',()=>{
+ for(const [file,id,max,actor] of [['dungeon-saga-origins','bossHp',20],['pathologic','day',12,'bachelor'],['pathologic','infected',12,'haruspex']]){
+  const g=load(file),def=g.counters.find(c=>c.id===id),initial={...createSession(g),widgets:initialWidgets(g,rows(2,[actor]))}
+  let s=initial
+  for(let i=0;i<25;i++)s=step(g,s,id)
+  assert.equal(widgetCounter(s,def,-1).value,max)
+  assert.equal(step(g,s,id),s)
+  assert.equal(widgetCounter(undoWidget(roundTrip(s)),def,-1).value,max-1)
+  assert.equal(s.widgets.seats[0].actor,actor||'')
+ }
+ const db=blank()
+ db.drafts['pathologic-timers']={players:[],extras:[],timers:freshTimers()}
+ assert.deepEqual(verify(roundTrip(db)),[])
+})
+test('Ручной выбор сохраняет уникальных персонажей и фракции',()=>{
+ const cinema=load('spooktacular'),s=makeWidgetSession(cinema,rows(2,['charles','doctor']))
+ assert.throws(()=>applyWidget(cinema,s,{type:'seat-actor',seat:1,value:'charles'}),/уже выбран/)
+ assert.equal(s.widgets.seats[1].actor,'doctor')
+ const forest=load('defenders-of-the-wild'),actor=forest.roster[0]
+ const other=forest.roster.find(row=>row.faction===actor.faction&&row.id!==actor.id)
+ const table={...createSession(forest),widgets:initialWidgets(forest,rows(2,[actor.id]))}
+ assert.ok(other)
+ assert.throws(()=>applyWidget(forest,table,{type:'seat-actor',seat:1,value:other.id}),/фракция уже выбрана/)
+})
 
 test('Счётчики соблюдают пределы, выделяют порог угрозы и точно отменяются в партии с колодой',()=>{
  const g=load('maximum-apocalypse'),def=g.counters.find(c=>c.id==='hunger')
@@ -159,12 +184,12 @@ test('Равенство жетонов возвращает победу Ище
 
 test('Все 21 конфига валидны, в колодах новых игр по 3–5 примеров',()=>{
  assert.equal(games.length,21)
- for(const g of games)assert.deepEqual(validate(g).errors,[],g.id)
+ for(const g of games){assert.deepEqual(validate(g).errors,[],g.id);assert.ok(g.catalogVersion>=1,g.id)}
  for(const g of games.slice(9).filter(game=>game.modules.includes('decks'))){
   for(const d of g.decks){
    const cards=g.cards.filter(c=>c.deck===d.id)
    assert.ok(cards.length>=3&&cards.length<=5,g.id+' · '+d.id)
-   assert.ok(cards.every(c=>c.sample&&c.title&&c.effect&&Number.isInteger(c.copies)),d.id)
+   assert.ok(cards.every(c=>c.sample&&c.name&&c.effectText&&Number.isInteger(c.count)),d.id)
   }
  }
  const g=load('defenders-of-the-wild'),s=createSession(g)

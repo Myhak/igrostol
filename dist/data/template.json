@@ -2,6 +2,8 @@
   "id": "my-game",
   "name": "Моя игра",
   "cover": "storm",
+  "catalogVersion": 1,
+  "timers": true,
   "modules": [
     "decks"
   ],
@@ -52,12 +54,15 @@
       "symbol": "snow",
       "tone": "ice",
       "timing": "Конец раунда",
+      "filterByTag": {"label": "Тема события"},
       "scenario": {
         "when": "round-end",
-        "count": 1
+        "count": 2
       }
     }
   ],
+  "deckPlay": {"phaseCounters": {"round-end": "round"}},
+  "tableCounters": [{"id": "round", "name": "Раунд", "min": 1, "max": 12, "start": 1}],
   "cards": [
     {
       "id": "one",
@@ -66,6 +71,7 @@
       "deck": "events",
       "name": "Караван",
       "type": "event",
+      "tags": ["Торговля"],
       "effectText": "Получите по одной монете на игрока.",
       "scaling": {
         "type": "per-player",

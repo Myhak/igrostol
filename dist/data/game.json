@@ -1,4 +1,11 @@
 {
+  "deckPlay": {
+    "spawn": {
+      "deck": "spawn",
+      "zones": "spawn-zones",
+      "round": "round"
+    }
+  },
   "id": "white-death-demo",
   "name": "Zombicide: White Death",
   "cover": "storm",
@@ -372,6 +379,19 @@
         "red": 5
       },
       "sample": true
+    },
+    {
+      "id": "demo-abominations-1",
+      "game": "white-death-demo",
+      "deck": "abominations",
+      "name": "Следы на снегу",
+      "effectText": "Отметьте на карте ближайший проход. Перед появлением врага проверьте, свободен ли он.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6,
+      "art": "storm"
     }
   ],
   "roster": [],
@@ -433,7 +453,7 @@
     "sheetLabel": "Полевая сводка",
     "tableSeal": "Осада"
   },
-  "catalogVersion": 5,
+  "catalogVersion": 6,
   "dangerTrack": true,
   "resultMode": "cooperative",
   "tableCounters": [

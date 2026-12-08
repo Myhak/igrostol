@@ -1,4 +1,59 @@
 {
+  "deckPlay": {
+    "jump": {
+      "deck": "waypoints",
+      "counter": "jump"
+    },
+    "notices": [
+      {
+        "kind": "loss",
+        "any": [
+          {
+            "counter": "fuel",
+            "max": 0
+          },
+          {
+            "counter": "food",
+            "max": 0
+          },
+          {
+            "counter": "sanity",
+            "max": 0
+          },
+          {
+            "counter": "souls",
+            "max": 0
+          },
+          {
+            "counter": "hull",
+            "min": 6
+          }
+        ],
+        "text": "Условие поражения. Проверьте ресурсы и корпус."
+      },
+      {
+        "kind": "info",
+        "all": [
+          {
+            "counter": "distance",
+            "min": 6,
+            "max": 11
+          }
+        ],
+        "text": "Фаза спящих агентов · раздайте вторую карту лояльности."
+      },
+      {
+        "kind": "win",
+        "all": [
+          {
+            "counter": "distance",
+            "min": 12
+          }
+        ],
+        "text": "Прибытие в Бостон · победа людей."
+      }
+    ]
+  },
   "id": "unfathomable",
   "name": "Непостижимое",
   "cover": "sea",
@@ -401,6 +456,186 @@
       "count": 1,
       "effectText": "Отметьте свой вклад после успешной общей проверки.",
       "sample": true
+    },
+    {
+      "id": "demo-omens-1",
+      "game": "unfathomable",
+      "deck": "omens",
+      "name": "Полосы в воде",
+      "effectText": "Отметьте палубу, за которой команда будет следить в следующий ход.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-omens-2",
+      "game": "unfathomable",
+      "deck": "omens",
+      "name": "Писк передатчика",
+      "effectText": "Сверьте повреждения и выберите, какой участок проверить первым.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-omens-3",
+      "game": "unfathomable",
+      "deck": "omens",
+      "name": "Свет за кормой",
+      "effectText": "Сравните запас топлива с ближайшей целью перехода.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-items-1",
+      "game": "unfathomable",
+      "deck": "items",
+      "name": "Складная лестница",
+      "effectText": "Отметьте, между какими зонами команде нужно наладить проход.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-items-2",
+      "game": "unfathomable",
+      "deck": "items",
+      "name": "Запасной фонарь",
+      "effectText": "Выберите участок для осмотра в следующую вахту.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-items-3",
+      "game": "unfathomable",
+      "deck": "items",
+      "name": "Связка ключей",
+      "effectText": "Уточните, какие помещения доступны после последнего повреждения.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-allies-1",
+      "game": "unfathomable",
+      "deck": "allies",
+      "name": "Механик из машинного зала",
+      "effectText": "Сверьте состояние корпуса и определите приоритет ремонта.",
+      "count": 1,
+      "expansion": "x1",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-allies-2",
+      "game": "unfathomable",
+      "deck": "allies",
+      "name": "Дежурная из лазарета",
+      "effectText": "Отметьте, кому потребуется помощь до следующего хода.",
+      "count": 1,
+      "expansion": "x1",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-allies-3",
+      "game": "unfathomable",
+      "deck": "allies",
+      "name": "Сигнальщик с мостика",
+      "effectText": "Сравните текущий путь с оставшимся расстоянием до цели.",
+      "count": 1,
+      "expansion": "x1",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-feats-1",
+      "game": "unfathomable",
+      "deck": "feats",
+      "name": "Согласованная вахта",
+      "effectText": "Перед проверкой навыков назовите, кто готов вложить карты.",
+      "count": 1,
+      "expansion": "x1",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-feats-2",
+      "game": "unfathomable",
+      "deck": "feats",
+      "name": "Поворот руля",
+      "effectText": "Согласуйте действия команды перед следующим прыжком.",
+      "count": 1,
+      "expansion": "x1",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-feats-3",
+      "game": "unfathomable",
+      "deck": "feats",
+      "name": "Проверка трюма",
+      "effectText": "Отметьте ресурсы, запас которых оказался ниже остальных.",
+      "count": 1,
+      "expansion": "x1",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-myth-1",
+      "game": "unfathomable",
+      "deck": "myth",
+      "name": "След под обшивкой",
+      "effectText": "Проверьте зоны корпуса рядом с последним повреждением.",
+      "count": 1,
+      "expansion": "base",
+      "type": "choice",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-myth-2",
+      "game": "unfathomable",
+      "deck": "myth",
+      "name": "Эхо из камбуза",
+      "effectText": "Сверьте пищу и рассудок до следующего действия.",
+      "count": 1,
+      "expansion": "base",
+      "type": "choice",
+      "sample": true,
+      "catalogSince": 6
+    },
+    {
+      "id": "demo-spells-1",
+      "game": "unfathomable",
+      "deck": "spells",
+      "name": "Обратный шёпот",
+      "effectText": "Перед применением сравните пользу ритуала с положением команды на палубе.",
+      "count": 1,
+      "expansion": "base",
+      "type": "event",
+      "sample": true,
+      "catalogSince": 6
     }
   ],
   "roster": [],
@@ -429,10 +664,11 @@
       "entry": "Запись"
     }
   },
-  "catalogVersion": 5,
+  "catalogVersion": 6,
   "tableCounters": [
     {
       "id": "fuel",
+      "group": "resources",
       "name": "Топливо",
       "min": 0,
       "max": 10,
@@ -442,6 +678,7 @@
     },
     {
       "id": "food",
+      "group": "resources",
       "name": "Пища",
       "min": 0,
       "max": 10,
@@ -451,6 +688,7 @@
     },
     {
       "id": "sanity",
+      "group": "resources",
       "name": "Рассудок",
       "min": 0,
       "max": 10,
@@ -460,6 +698,7 @@
     },
     {
       "id": "souls",
+      "group": "resources",
       "name": "Души",
       "min": 0,
       "max": 10,

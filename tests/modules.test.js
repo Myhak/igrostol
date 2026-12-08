@@ -6,9 +6,34 @@ import {scored,combat,strength,stats,filterMatches,scoreLabels,draftMatch,rollEs
  mergeProfiles,teamResults,freshTimers,changeTimer,elapsedTime,healthFor,tournamentPools,tileTotal,battleConsequences,skillCheck} from '../dist/engine/records.js'
 import {createSession,act,undo,nextRound,turnRoundPage,chooseRoundCard,visits} from '../dist/engine/decks.js'
 import {verify} from '../dist/engine/backup.js'
+import {pruneUnusedPhotos,removeGameExpansion} from '../dist/storage/index.js'
 import {contrast,designTokens} from '../dist/ui/design.js'
 const file=n=>JSON.parse(readFileSync(new URL('../dist/data/'+n+'.json',import.meta.url)))
 const games=file('index').map(file),game=games[0]
+test('Очистка сохраняет фотографии из активных колод и подземелий, включая отмену',()=>{
+ const munchkin=structuredClone(games.find(g=>g.id==='munchkin'))
+ const card=munchkin.cards.find(row=>row.deck==='dungeons')
+ card.photo='room'
+ const dungeon=act(createSession({...munchkin,modules:['decks']},{expansions:[card.expansion],active:['dungeons'],ordered:true}),{type:'draw'})
+ munchkin.cards=munchkin.cards.filter(row=>row.id!==card.id)
+ const db={games:[munchkin,{cards:[{photo:'catalog'}]}],sessions:{other:{cards:[{photo:'other'}]}},
+  trackers:{munchkin:{dungeon},ordinary:{}},photos:{room:'room',catalog:'catalog',other:'other',obsolete:'obsolete'}}
+ pruneUnusedPhotos(db)
+ assert.deepEqual(Object.keys(db.photos).sort(),['catalog','other','room'])
+ assert.ok(dungeon.cards.some(row=>row.photo==='room'))
+ assert.ok(undo(dungeon).cards.some(row=>row.photo==='room'))
+})
+test('Удаление коробки очищает черновики стола, матча и трекера, сохраняя снимок партии',()=>{
+ const g=file('hogwarts-battle'),session={expansions:['y2'],cards:[{photo:'ongoing'}]}
+ const drafts=Object.fromEntries(['-table','-match','-start'].map(kind=>[g.id+kind,{extras:['y2','y3'],level:'y2'}]))
+ const db={games:[g],sessions:{[g.id]:session},trackers:{},drafts,collections:{[g.id]:['y2','y3']},photos:{ongoing:'image'}}
+ removeGameExpansion(db,g.id,'y2')
+ assert.ok(!g.expansions.some(box=>box.id==='y2'))
+ assert.ok(Object.values(drafts).every(row=>row.extras.join()==='y3'&&!row.level))
+ assert.deepEqual(db.collections[g.id],['y3'])
+ assert.equal(db.sessions[g.id],session)
+ assert.deepEqual(db.photos,{ongoing:'image'})
+})
 test('Все игры имеют корректные конфиги, локальные обложки и собственные темы',()=>{
  assert.equal(new Set(games.map(g=>g.visual?.style).filter(Boolean)).size,games.length)
  assert.deepEqual(inspect(games).errors,[])
@@ -288,7 +313,8 @@ test('Старая IndexedDB с одним хранилищем переноси
  const database={
   objectStoreNames:{contains:name=>stores.has(name)},createObjectStore:name=>stores.set(name,new Map()),
   transaction(){
-   const tx={objectStore(name){
+   let aborted=false
+   const tx={abort(){aborted=true;queueMicrotask(()=>tx.onabort())},objectStore(name){
     const values=stores.get(name)
     return {
      get(id){const result={result:structuredClone(values.get(name==='sessions'?id:key(id)))};queueMicrotask(()=>result.onsuccess?.());return result},
@@ -296,7 +322,7 @@ test('Старая IndexedDB с одним хранилищем переноси
      delete(id){values.delete(key(id))}
     }
    }}
-   setImmediate(()=>tx.oncomplete())
+   setImmediate(()=>{if(!aborted)tx.oncomplete()})
    return tx
   }
  }
@@ -311,6 +337,7 @@ test('Старая IndexedDB с одним хранилищем переноси
  assert.equal(loaded.revision,7)
  assert.ok(upgradeCatalog(loaded.state,[fresh,game]))
  assert.equal(await local.save('table-v3',loaded.state,7),8)
+ await assert.rejects(local.save('table-v3',{...loaded.state,photos:{}},7),{code:'revision-conflict'})
  const saved=await local.load('table-v3')
  assert.equal(saved.state.photos.scan,photo)
  assert.equal(stores.get('photos').get(key(['table-v3','scan'])),photo)

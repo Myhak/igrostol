@@ -17,15 +17,23 @@ export function progressionBoxes(game,through){
  return all.slice(0,index<0?1:index+1)
 }
 export const visibleRoster=(game,boxes=[])=>game.roster.filter(r=>!r.expansion||r.expansion==='base'||boxes.includes(r.expansion))
+const draftKey=(rule,row)=>rule.uniqueBy?row?.[rule.uniqueBy]:row?.id
+const uniqueDraft=rule=>Boolean(rule?.unique||rule?.uniqueBy)
+export function validateDraftSeats(game,seats){
+ const rule=game.draft
+ if(!uniqueDraft(rule))return
+ const keys=seats.filter(seat=>!seat.bot).map(seat=>draftKey(rule,game.roster.find(row=>row.id===seat.actor))).filter(Boolean)
+ check(new Set(keys).size===keys.length,rule.uniqueBy==='faction'?'Выберите разные фракции':'Выберите разных персонажей')
+}
 export function draftActors(game,count,boxes,current=[],slot=null,random){
  const rule=game.draft,roster=visibleRoster(game,boxes).filter(r=>count!==1||r.id!==rule?.soloBot?.exclude)
  check(rule&&Number.isSafeInteger(count)&&count>=1,'Для этой игры нужен состав драфта')
- const identity=row=>rule.uniqueBy==='faction'?row?.faction:row?.id
+ const identity=row=>draftKey(rule,row),unique=uniqueDraft(rule)
  const picks=Array.from({length:count},(_,i)=>current[i]||'')
  if(slot!=null){
   check(rule.allowRerollOne&&Number.isInteger(slot)&&slot>=0&&slot<count,'Выберите игрока для переброса')
   const used=new Set(picks.filter((_,i)=>i!==slot).map(id=>identity(roster.find(r=>r.id===id))).filter(Boolean))
-  const pool=roster.filter(r=>r.id!==picks[slot]&&(!rule.unique||!used.has(identity(r))))
+  const pool=roster.filter(r=>r.id!==picks[slot]&&(!unique||!used.has(identity(r))))
   check(pool.length,'Нет свободного варианта для переброса')
   picks[slot]=pool[uniform(pool.length,random)].id
   return picks
@@ -37,8 +45,8 @@ export function draftActors(game,count,boxes,current=[],slot=null,random){
   pool.get(name).push(row.id)
  }
  const groups=[...pool.values()]
- check(groups.length&&(rule.unique?groups.length>=count:true),'В выбранных коробках не хватает вариантов драфта')
- const selected=rule.unique?shuffle(groups,random).slice(0,count):Array.from({length:count},()=>groups[uniform(groups.length,random)])
+ check(groups.length&&(!unique||groups.length>=count),'В выбранных коробках не хватает вариантов драфта')
+ const selected=unique?shuffle(groups,random).slice(0,count):Array.from({length:count},()=>groups[uniform(groups.length,random)])
  return selected.map(group=>group[uniform(group.length,random)])
 }
 export function dealRoles(config,count,random){
@@ -61,6 +69,7 @@ export function initialWidgets(game,rows,random){
 }
 export function makeWidgetSession(game,rows,expansions=[],random){
  check(rows.length>=game.players.min&&rows.length<=game.players.max,'Проверьте число участников')
+ validateDraftSeats(game,rows)
  if(rows.length===1&&game.draft?.soloBot?.exclude)check(rows[0].actor!==game.draft.soloBot.exclude,'Выберите другого персонажа для партии против бота')
  return {kind:'widgets',game:game.id,players:rows.length,expansions:['base',...expansions.filter(id=>id!=='base')],
   boxes:game.expansions.filter(box=>box.id!=='base'&&expansions.includes(box.id)).map(box=>box.name),widgets:initialWidgets(game,rows,random),history:[]}
@@ -161,6 +170,11 @@ function changeRecords(widgets,session,game,command,random){
   check(seat&&!seat.bot&&(!command.value||row),'Персонаж недоступен в выбранных коробках')
   if(playersOf(session)===1&&game.draft?.soloBot?.exclude)check(row?.id!==game.draft.soloBot.exclude,'Выберите другого персонажа для партии против бота')
   if(seat.actor===command.value)return null
+  if(row&&uniqueDraft(game.draft)){
+   const rule=game.draft,key=draftKey(rule,row)
+   const taken=seats.some((other,i)=>i!==command.seat&&!other.bot&&draftKey(rule,game.roster.find(r=>r.id===other.actor))===key)
+   check(!taken,rule.uniqueBy==='faction'?'Эта фракция уже выбрана':'Этот персонаж уже выбран')
+  }
   seat.actor=command.value
   return ['Участник',row?.name||'Персонаж снят']
  }
@@ -254,8 +268,7 @@ export function resultForWidgets(game,session,selection={}){
   const count=seats.filter(seat=>seat.role===row.id).length
   check((row.minSeats==null||count>=row.minSeats)&&(row.maxSeats==null||count<=row.maxSeats),'Проверьте распределение ролей: '+row.name)
  }
- const selected=seats.map(p=>p.role).filter(Boolean)
- if(game.draft?.unique)check(new Set(selected).size===selected.length,'Выберите разных персонажей')
+ validateDraftSeats(game,w.seats)
  const side=resolveWidgetSide(game,w.fields,selection.side)
  if(side)for(const p of seats)p.win=side.roles.includes(p.role)
  const manual=rule.type==='manual'||rule.chooseWinner

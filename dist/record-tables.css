@@ -414,3 +414,8 @@
 @media(max-width:445px){
  .game-bar .game-tools { gap:3px; max-width:100%; flex-wrap:wrap; }
 }
+@media(max-width:480px){
+ .diegetic[data-record-table="dungeon"] .game-bar { grid-template-columns:minmax(0,1fr); }
+ [data-record-table="dungeon"] .game-brand-links { justify-content:space-between; }
+ [data-record-table="dungeon"] .game-bar .game-tools { grid-area:auto;order:2;justify-content:end; }
+}

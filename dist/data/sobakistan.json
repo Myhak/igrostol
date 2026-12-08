@@ -13,12 +13,13 @@
     "bg": "#1E1C1A",
     "panel": "#302C28",
     "paper": "#E4DAC4",
-    "muted": "#8D8677",
+    "muted": "#9B9485",
     "accent": "#A8322D",
     "title-font": "'Sofia Sans Extra Condensed', sans-serif",
     "body-font": "'PT Sans', sans-serif"
   },
   "designVersion": 1,
+  "catalogVersion": 1,
   "visual": {
     "style": "poster",
     "matchLayout": "poster",

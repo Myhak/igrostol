@@ -93,7 +93,8 @@ function render(){
  const deckTable=gameScreen&&(page==='decks'||page==='game'&&g.modules.length===1&&g.modules[0]==='decks')?deckLayout(g):''
  const root=document.documentElement
  root.removeAttribute('style')
- if(themed)for(const [key,value] of Object.entries(themedTokens(g)))root.style.setProperty('--'+key,value)
+ const tokens=themed?themedTokens(g):{}
+ for(const [key,value] of Object.entries(tokens))root.style.setProperty('--'+key,value)
  document.body.className=style?'bg-app themed diegetic':themed?'bg-app themed':'bg-app neutral'
  if(deckTable)document.body.setAttribute('data-deck-table',deckTable)
  else document.body.removeAttribute('data-deck-table')
@@ -101,6 +102,8 @@ function render(){
  else document.body.removeAttribute('data-record-table')
  if(style)document.body.setAttribute('data-theme',themeId(g))
  else document.body.removeAttribute('data-theme')
+ if(tokens['action-fill'])document.body.setAttribute('data-accessible-accent','true')
+ else document.body.removeAttribute('data-accessible-accent')
  document.title=(gameScreen?gameName(g):titles[ctx.page]||'Игры')+' · Игростол'
  bar()
  const body=page==='admin'?admin():page==='data'?dataPage():page==='journal'||page==='stats'?journal(page):

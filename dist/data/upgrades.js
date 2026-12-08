@@ -1,17 +1,33 @@
+import {normalizeCard,pruneFeatureReferences} from '../engine/config.js'
+
 // One-time upgrades for installed catalog entries, including older JSON backups.
 // Never replace an active session, a match, an uploaded photo or a custom roster.
 export function upgradeCatalog(db,defaults){
  let changed=false
+ for(const saved of db.games){
+  if(!Array.isArray(saved?.cards))continue
+  const cards=saved.cards.map(normalizeCard)
+  if(cards.some((card,index)=>card!==saved.cards[index])){saved.cards=cards;changed=true}
+ }
  for(const fresh of defaults){
   const saved=db.games.find(g=>g?.id===fresh.id)
-  if(!saved){db.games.push(structuredClone(fresh));changed=true;continue}
+  if(!saved){
+   db.games.push(structuredClone(fresh))
+   if(fresh.turnReference)rememberReference(db,fresh)
+   changed=true;continue
+  }
+  const version=saved.catalogVersion||0,updated=fresh.catalogVersion>version
+  const baseline=db.catalogReferences?.[fresh.id]
+  if(fresh.turnReference&&(updated||!baseline)){
+   if(baseline?sameValue(saved.turnReference,baseline):saved.turnReference==null)
+    saved.turnReference=structuredClone(fresh.turnReference)
+   if(!sameValue(baseline,fresh.turnReference)){rememberReference(db,fresh);changed=true}
+  }
   if(fresh.designVersion && (saved.designVersion||0)<fresh.designVersion){
    for(const key of ['theme','visual','designVersion'])saved[key]=structuredClone(fresh[key])
-   if(fresh.turnReference)saved.turnReference??=structuredClone(fresh.turnReference)
    changed=true
   }
-  if(!(fresh.catalogVersion>1) || (saved.catalogVersion||1)>=fresh.catalogVersion)continue
-  const version=saved.catalogVersion||1
+  if(!updated)continue
   if(version<2&&fresh.showExpansions===false){
    for(const key of ['showExpansions','allowFanCharacters','showCharacterSource','note'])saved[key]=fresh[key]
    // Keep local source metadata for old matches. Drop only obsolete draft selections.
@@ -42,10 +58,37 @@ export function upgradeCatalog(db,defaults){
    if(box&&corrected)box.name=corrected.name
   }
   if(version<5&&fresh.catalogVersion>=5&&fresh.id!=='city')upgradeFeatures(saved,fresh)
+  upgradeAuditCatalog(saved,fresh,version)
   saved.catalogVersion=fresh.catalogVersion
   changed=true
  }
  return changed
+}
+function rememberReference(db,game){
+ db.catalogReferences??={}
+ db.catalogReferences[game.id]=structuredClone(game.turnReference)
+}
+const previousInk={
+ city:['panel','#3A342C'],'maximum-apocalypse':['muted','#8F8573'],sobakistan:['muted','#8D8677'],
+ 'defenders-of-the-wild':['muted','#8B9682'],pathologic:['muted','#928975']
+}
+function upgradeAuditCatalog(saved,fresh,version){
+ for(const key of ['timers','deckPlay','trackerFeatures'])if(fresh[key]!=null)saved[key]??=structuredClone(fresh[key])
+ for(const row of saved.decks||[]){
+  const freshDeck=fresh.decks.find(deck=>deck.id===row.id)
+  if(freshDeck?.filterByTag)row.filterByTag??=structuredClone(freshDeck.filterByTag)
+ }
+ for(const row of saved.tableCounters||[]){
+  const freshCounter=fresh.tableCounters?.find(counter=>counter.id===row.id)
+  if(freshCounter?.group)row.group??=freshCounter.group
+ }
+ for(const card of fresh.cards||[]){
+  if(card.sample&&card.catalogSince>version&&saved.decks?.some(deck=>deck.id===card.deck)&&saved.expansions?.some(box=>box.id===card.expansion))
+   catalogEntry(saved.cards??=[],card)
+ }
+ const [key,old]=previousInk[saved.id]||[]
+ if(key&&saved.theme?.[key]===old)saved.theme[key]=fresh.theme[key]
+ pruneFeatureReferences(saved)
 }
 const featureDecks={
  thrones:['objectives','iron-bank'],
@@ -66,7 +109,7 @@ function sameValue(a,b){
  return keys.length===Object.keys(b).length&&keys.every(key=>Object.hasOwn(b,key)&&sameValue(a[key],b[key]))
 }
 function upgradeFeatures(saved,fresh){
- for(const key of ['turnReference','customDice','resultMode','baseTiles','adventure'])
+ for(const key of ['customDice','resultMode','baseTiles','adventure'])
   if(fresh[key]!=null)saved[key]??=structuredClone(fresh[key])
  if(!Array.isArray(saved.tableCounters))saved.tableCounters=[]
  for(const def of fresh.tableCounters||[])if(!saved.tableCounters.some(c=>c.id===def.id))saved.tableCounters.push(structuredClone(def))

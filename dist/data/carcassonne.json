@@ -193,36 +193,6 @@
     "spawn": "Появление",
     "choice": "Выбор"
   },
-  "templates": [
-    {
-      "id": "carcassonne-sample-0",
-      "game": "carcassonne",
-      "deck": "events",
-      "expansion": "base",
-      "name": "Передышка",
-      "type": "event",
-      "effectText": "Сделайте паузу перед следующим ходом.",
-      "count": 1,
-      "sample": true,
-      "art": "castle",
-      "scaling": null,
-      "choices": null
-    },
-    {
-      "id": "carcassonne-sample-1",
-      "game": "carcassonne",
-      "deck": "events",
-      "expansion": "base",
-      "name": "Новый раунд",
-      "type": "event",
-      "effectText": "Передайте жетон первого игрока.",
-      "count": 1,
-      "sample": true,
-      "art": "castle",
-      "scaling": null,
-      "choices": null
-    }
-  ],
   "note": "Цвета фишек доступны как справочник. Для записи матча достаточно имён и очков.",
   "designVersion": 3,
   "visual": {
@@ -236,7 +206,7 @@
       "save": "Сохранить партию"
     }
   },
-  "catalogVersion": 5,
+  "catalogVersion": 6,
   "expansionScores": {
     "x2": [
       "Товары"

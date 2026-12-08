@@ -1,4 +1,23 @@
 import {local} from './local.js'
+import {removeCatalogExpansion} from '../engine/config.js'
+
+export function pruneUnusedPhotos(db){
+ const catalogs=[...db.games,...Object.values(db.sessions),...Object.values(db.trackers).map(table=>table?.dungeon)]
+ const used=new Set(catalogs.flatMap(catalog=>Array.isArray(catalog?.cards)?catalog.cards.map(card=>card?.photo):[]))
+ for(const key of Object.keys(db.photos))if(!used.has(key))delete db.photos[key]
+}
+export function removeGameExpansion(db,gameId,id){
+ const game=db.games.find(row=>row.id===gameId)
+ removeCatalogExpansion(game,id)
+ for(const suffix of ['-match','-start','-table']){
+  const draft=db.drafts[gameId+suffix]
+  if(!draft)continue
+  draft.extras=draft.extras.filter(box=>box!==id)
+  if(draft.level===id)delete draft.level
+ }
+ if(db.collections?.[gameId])db.collections[gameId]=db.collections[gameId].filter(box=>box!==id)
+ pruneUnusedPhotos(db)
+}
 
 export function collectionBoxes(game){
  if(game.maps?.length)return [...new Set([...game.roster,...game.maps].map(x=>x.source))]

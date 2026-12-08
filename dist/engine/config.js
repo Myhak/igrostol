@@ -22,6 +22,7 @@ export function removeCatalogDeck(game,id){
  game.decks=(game.decks||[]).filter(d=>d.id!==id)
  game.cards=(game.cards||[]).filter(c=>c.deck!==id)
  for(const counter of game.counters||[])if(counter.cardLimit?.deck===id)delete counter.cardLimit
+ pruneFeatureReferences(game)
  const example=game.example
  if(example){
   example.actions=(example.actions||[]).filter(a=>a.deck!==id)
@@ -42,9 +43,57 @@ export function removeCatalogExpansion(game,id){
   if(!game.progression.expansions.length)delete game.progression
  }
  if(game.expansionScores)delete game.expansionScores[id]
+ pruneFeatureReferences(game)
  const example=game.example
  if(example?.expansions)example.expansions=example.expansions.filter(box=>box!==id)
  if(example?.setupOptions)example.setupOptions=example.setupOptions.filter(o=>!removed.has(o))
+}
+export function pruneFeatureReferences(game){
+ const hasDeck=id=>game.decks?.some(deck=>deck.id===id)
+ const hasBox=id=>game.expansions?.some(box=>box.id===id)
+ const hasCounter=id=>game.tableCounters?.some(counter=>counter.id===id)
+ const play=game.deckPlay,dungeon=game.trackerFeatures?.dungeon
+ if(obj(play)){
+  if(play.spawn&&(!hasDeck(play.spawn.deck)||!hasCounter(play.spawn.zones)))delete play.spawn
+  if(play.spawn?.round&&!hasCounter(play.spawn.round))delete play.spawn.round
+  if(play.jump&&(!hasDeck(play.jump.deck)||!hasCounter(play.jump.counter)))delete play.jump
+  if(play.battleDeck&&!hasDeck(play.battleDeck))delete play.battleDeck
+  if(play.counterOutcome&&!hasCounter(play.counterOutcome.counter))delete play.counterOutcome
+  if(obj(play.phaseCounters))play.phaseCounters=Object.fromEntries(Object.entries(play.phaseCounters).filter(([,key])=>hasCounter(key)))
+  if(Array.isArray(play.notices)){
+   play.notices=play.notices.filter(rule=>obj(rule)&&[...list(rule.any),...list(rule.all)].every(item=>obj(item)&&hasCounter(item.counter)))
+   if(!play.notices.length)delete play.notices
+  }
+ }
+ if(Array.isArray(dungeon?.decks)&&Array.isArray(dungeon.expansions)){
+  dungeon.decks=dungeon.decks.filter(hasDeck);dungeon.expansions=dungeon.expansions.filter(hasBox)
+  if(!dungeon.decks.length||!dungeon.expansions.length)delete game.trackerFeatures.dungeon
+ }
+}
+function validateFeatures(game,errors){
+ const references=(rows,field)=>value=>id(value)&&rows.some(row=>row[field]===value)
+ const deck=references(game.decks,'id'),box=references(game.expansions,'id'),counter=references(game.tableCounters,'id')
+ const tracker=game.trackerFeatures,play=game.deckPlay
+ const arrayOf=(rows,validate)=>Array.isArray(rows)&&rows.length>0&&rows.every(validate)
+ const optional=(value,check)=>value==null||check(value)
+ if(!optional(game.timers,value=>typeof value==='boolean')){errors.push('Таймеры · укажите true или false');delete game.timers}
+ if(!optional(tracker,f=>obj(f)&&optional(f.goals,values=>arrayOf(values,g=>obj(g)&&whole(g.value,2,99999)&&str(g.label)))&&
+  optional(f.tags,t=>obj(t)&&textList(t.races)&&textList(t.classes)&&optional(t.tieClass,str)&&optional(t.helperRace,str))&&
+  optional(f.multiMonster,value=>typeof value==='boolean')&&
+  optional(f.dungeon,d=>obj(d)&&str(d.label)&&arrayOf(d.decks,deck)&&arrayOf(d.expansions,box)))){
+  errors.push('Трекер · проверьте цели, метки и ссылки на подземелья');delete game.trackerFeatures
+ }
+ const condition=c=>obj(c)&&counter(c.counter)&&(Number.isSafeInteger(c.min)||Number.isSafeInteger(c.max))&&
+  optional(c.min,Number.isSafeInteger)&&optional(c.max,Number.isSafeInteger)&&(c.min==null||c.max==null||c.min<=c.max)
+ if(!optional(play,f=>obj(f)&&optional(f.spawn,s=>obj(s)&&deck(s.deck)&&counter(s.zones)&&optional(s.round,counter))&&
+  optional(f.jump,j=>obj(j)&&deck(j.deck)&&counter(j.counter))&&optional(f.battleDeck,deck)&&
+  optional(f.phaseCounters,p=>obj(p)&&Object.entries(p).every(([phase,value])=>id(phase)&&counter(value)))&&
+  optional(f.counterOutcome,o=>obj(o)&&counter(o.counter)&&arrayOf(o.options,row=>obj(row)&&str(row.label)&&
+   (Number.isSafeInteger(row.value)!==Number.isSafeInteger(row.delta))))&&
+  optional(f.notices,rows=>arrayOf(rows,r=>obj(r)&&['loss','win','info'].includes(r.kind)&&str(r.text)&&(r.any||r.all)&&
+   optional(r.any,a=>arrayOf(a,condition))&&optional(r.all,a=>arrayOf(a,condition)))))){
+  errors.push('Колоды · проверьте настройки действий и условий стола');delete game.deckPlay
+ }
 }
 export function parse(raw){
  try{return {value:JSON.parse(raw),errors:[]}}catch(e){return {value:null,errors:['Ошибка JSON · '+e.message]}}
@@ -153,6 +202,7 @@ export function validate(raw){
   return [
    ...(!str(when)||!whole(count,1,100)?['задайте момент и число карт от 1 до 100']:[]),
    ...(pick!=null&&!validPick(pick)?['для выбора укажите 2–100 карт, одну оставляемую карту и направление для остатка']:[]),
+   ...(d.filterByTag!=null&&(!obj(d.filterByTag)||!str(d.filterByTag.label))?['для фильтра по тегу укажите подпись']:[]),
    ...(d.maxPlayers!=null&&!whole(d.maxPlayers,1,100)?['неверный предел числа игроков']:[])
   ]
  })
@@ -206,6 +256,7 @@ export function validate(raw){
   delete g.adventure;errors.push('Приключения · проверьте злодеев и приспешников')
  }
  g.goal=Number.isInteger(g.goal)&&g.goal>1?g.goal:10
+ validateFeatures(g,errors)
  validateWidgets(g,raw,errors,id)
  return {game:g,errors}
 }

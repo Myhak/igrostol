@@ -1,6 +1,6 @@
 import {deckLinks,deckLayout,themedDeckTable,roundButton,roundNavigation} from './deck-table.js'
 import {mark,visualStyle,copy as themeCopy} from './design.js'
-import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession,adjustCounter,dangerLevels,setDanger,roundOptions,nextRound,turnRoundPage,chooseRoundCard,outerSeats} from '../engine/decks.js'
+import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession,adjustCounter,dangerLevels,setDanger,roundOptions,nextRound,turnRoundPage,chooseRoundCard,outerSeats,phaseCounter} from '../engine/decks.js'
 import {limit,setupRules,isPhysical} from '../engine/config.js'
 import {collectionFor} from '../storage/index.js'
 import {withSpawnLevels} from '../data/upgrades.js'
@@ -55,7 +55,7 @@ function setupDeckForm(g,inDialog=false){
  ${g.progression?widgetExpansions(g,ex,level):extras(g,ex)}
  ${deckWidgetSetup(g,n,ex,s?.widgets)}
  ${(g.tableCounters||[]).filter(c=>c.setup).map(c=>field(c.name,'counter-'+c.id,c.start,'number',`required min="${c.min}" max="${c.max}"`)).join('')}
- ${g.tableCounters?.some(c=>c.id==='spawn-zones')?check('Повышать счётчик после «Новый раунд»','autoRound','yes',s?.autoRound!==false):''}
+ ${g.deckPlay?.spawn?.round?check('Повышать счётчик после «Новый раунд»','autoRound','yes',s?.autoRound!==false):''}
  ${g.resultMode==='outer-rim'?namesList()+dropdown('Цель славы','fameGoal',[8,10,12].map(goal=>opt(goal,goal,goal===(s?.fameGoal||10))).join(''))+
   '<div id="outer-seats">'+setupSeats(s,n)+'</div>':''}
  <div id="conditions" class="stack" aria-live="polite">${optionFields(rules)}</div>
@@ -218,7 +218,7 @@ on({
    `<div class="log">${btn('startRound',label,'draw','',phase)}<small>${e(decks.join(' · '))}</small></div>`).join(''))
  },
  startRound:phase=>{
-  const round=phase==='westeros'?ctx.game.tableCounters?.find(c=>c.id==='round'):undefined
+  const round=phaseCounter(ctx.game,phase)
   return save(nextRound(session(),phase,round))
  },
  roundPage:async direction=>{

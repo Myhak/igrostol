@@ -1,9 +1,4 @@
-/* Controls on artifact tables and in their dialogs. */
-.diegetic:is([data-theme="maximum-apocalypse"],[data-theme="defenders-of-the-wild"],[data-theme="sobakistan"],[data-theme="hogwarts-battle"],[data-theme="dungeon-saga-origins"],[data-theme="spooktacular"],[data-theme="pathologic"],[data-theme="bang-star-wars"],[data-theme="deal-with-the-devil"],[data-theme="geroi-3"],[data-theme="fluxx-alice"],[data-theme="cyclades"]) button {
- min-inline-size:48px;
- min-block-size:48px;
-}
-.diegetic:is([data-theme="maximum-apocalypse"],[data-theme="defenders-of-the-wild"],[data-theme="sobakistan"],[data-theme="hogwarts-battle"],[data-theme="dungeon-saga-origins"],[data-theme="spooktacular"],[data-theme="pathologic"],[data-theme="bang-star-wars"],[data-theme="deal-with-the-devil"],[data-theme="geroi-3"],[data-theme="fluxx-alice"],[data-theme="cyclades"]) :is(.primary,.filters [aria-pressed=true],.admin-tabs [aria-pressed=true]) {
+.diegetic[data-accessible-accent="true"] :is(.primary,.filters [aria-pressed=true],.admin-tabs [aria-pressed=true]) {
  background:var(--action-fill);
  color:var(--paper);
  border-color:var(--paper);
@@ -39,6 +34,17 @@
  text-transform:uppercase;
 }
 .artifact-tools { grid-area:tools; display:flex; gap:7px; }
+.artifact-bar .artifact-utilities { grid-column:1/-1; display:flex;justify-content:end;gap:7px; }
+.widget-utilities { display:flex;grid-column:1/-1;justify-content:end;gap:7px; }
+.diegetic .widget-utilities button { border:1px solid var(--muted);background:var(--panel); }
+@media(min-width:1000px){
+ .diegetic[data-record-table] .game-bar:has(>.widget-utilities) { grid-template-columns:auto minmax(0,1fr) auto auto; }
+ .widget-utilities { grid-column:auto; }
+}
+@media(min-width:900px){
+ .artifact-table .artifact-bar { grid-template-columns:48px minmax(0,1fr) auto auto auto;grid-template-areas:"home title players tools utility"; }
+ .artifact-bar .artifact-utilities { grid-area:utility; }
+}
 .diegetic .artifact-bar .icon {
  width:48px;
  height:48px;
@@ -527,8 +533,9 @@
 }
 @media(max-width:690px) {
  .artifact-table .deck-table__layout { grid-template-columns:minmax(0,1fr); grid-template-areas:"sheet" "ledger"; }
- .artifact-table .artifact-bar { grid-template-columns:48px minmax(0,1fr) auto; grid-template-areas:"home title tools" ". players players"; }
- .artifact-bar:not(:has(.artifact-players,.artifact-year)) { grid-template-rows:auto 0; row-gap:0; }
+ .artifact-table .artifact-bar { grid-template-columns:48px minmax(0,1fr) auto; grid-template-areas:"home title tools" ". players players" "utility utility utility"; }
+ .artifact-bar .artifact-utilities { grid-area:utility; }
+ .artifact-bar:not(:has(.artifact-players,.artifact-year,.register-day)) { grid-template-rows:auto 0 auto; row-gap:0; }
  .artifact-bar .artifact-players { justify-self:end; padding:4px 6px; }
  .artifact-bar .deck-table__game { text-align:start; }
  .artifact-table .deck-table__inner { min-height:360px; }

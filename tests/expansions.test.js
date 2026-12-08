@@ -261,3 +261,17 @@ test('Оформление добавляет памятку в установл
  assert.deepEqual(session.widgets.counters,{factories:3,pollution:4,camps:5})
  assert.equal(upgradeCatalog(db,[fresh]),false)
 })
+test('Новая версия обновляет штатную памятку и сохраняет пользовательскую',()=>{
+ const fresh=file('pathologic'),installed=structuredClone(fresh),db={games:[installed]}
+ delete installed.catalogVersion
+ installed.cards=installed.cards.filter(card=>!card.catalogSince)
+ const sample=fresh.cards.find(card=>card.catalogSince)
+ assert.equal(upgradeCatalog(db,[fresh]),true)
+ assert.ok(installed.cards.some(card=>card.id===sample.id))
+ const edited={...structuredClone(fresh),catalogVersion:2,turnReference:[{title:'День',steps:['Новый шаг']} ]}
+ assert.equal(upgradeCatalog(db,[edited]),true)
+ assert.deepEqual(installed.turnReference,edited.turnReference)
+ installed.turnReference=[{title:'Моя памятка',steps:['Мои правила']}]
+ assert.equal(upgradeCatalog(db,[{...edited,catalogVersion:3}]),true)
+ assert.equal(installed.turnReference[0].title,'Моя памятка')
+})
