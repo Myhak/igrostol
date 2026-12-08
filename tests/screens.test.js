@@ -183,6 +183,7 @@ test('Газета Хогвартса, гримуар и кинобилеты о
  ctx.db.sessions[hogwarts.id]=syncCardWidgets(hogwarts,location,revealed)
  const newspaper=render('game/'+hogwarts.id)
  assert.match(newspaper,/artifact-year[^>]*>[\s\S]*Год 5/)
+ assert.match(newspaper,/class="deck-table__stamp" aria-hidden="true"><span>Год<\/span><b>5<\/b>/)
  assert.match(newspaper,/data-sheet-deck="locations"/)
  assert.match(newspaper,/data-counter="control" data-counter-track/)
  const locationCard=cardFor(revealed,current(revealed).open)
@@ -198,6 +199,8 @@ test('Газета Хогвартса, гримуар и кинобилеты о
  assert.match(grimoire,/Раунд 6/)
  assert.match(grimoire,/data-sheet-deck="traps"[\s\S]*>Ловушка</)
  assert.match(grimoire,/data-counter="bossHp"[\s\S]*10 \/ 20/)
+ assert.match(grimoire,/<details class="quest-counter" data-counter="bossHp">[\s\S]*data-k="bossHp:-1:-1"/)
+ assert.match(grimoire,/<details class="artifact-commands">[\s\S]*data-do="newRound"/)
  delete ctx.db.sessions[dungeon.id]
 
  const cinema=ctx.games.find(g=>g.id==='spooktacular')
@@ -207,6 +210,7 @@ test('Газета Хогвартса, гримуар и кинобилеты о
  const tickets=render('score-tracker/'+cinema.id)
  assert.equal([...tickets.matchAll(/class="cinema-ticket"/g)].length,2)
  assert.match(tickets,/Мария[\s\S]*Рик из Морга[\s\S]*>24<[\s\S]*fear:0:5[\s\S]*Электрон/)
+ assert.match(tickets,/<summary title="Сменить монстра"><h2><span>Мария<\/span><small>Рик из Морга<\/small>/)
  assert.match(render('journal/'+cinema.id),/cinema-report/)
  assert.match(render('stats/'+cinema.id),/cinema-report/)
  delete ctx.db.trackers[cinema.id]

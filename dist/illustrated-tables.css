@@ -1,72 +1,100 @@
 /* Broadsheet on an oak desk. */
 [data-layout="broadsheet"] { --oak-edge:color-mix(in srgb,var(--muted) 58%,var(--panel)); }
-[data-layout="broadsheet"] :is(.artifact-bar,.artifact-ledger) {
+body[data-deck-table="broadsheet"] { background:var(--table-bg-image),var(--bg-table); }
+.artifact-table[data-layout="broadsheet"] :is(.artifact-bar,.artifact-ledger) {
  background:var(--table-bg-image),linear-gradient(105deg,var(--bg),var(--panel));
- border:5px double var(--oak-edge);
+ border:6px double var(--oak-edge);
+ box-shadow:inset 0 0 0 2px var(--bg),0 4px 9px var(--bg);
 }
 [data-layout="broadsheet"] .artifact-ledger h2,
 [data-layout="stone-quest"] .artifact-ledger h2 { font-size:clamp(1.35rem,2.05vw,1.9rem); }
 [data-layout="broadsheet"] .artifact-bar .deck-table__game { text-align:start; }
-[data-layout="broadsheet"] .artifact-bar .deck-table__game strong { font-size:clamp(1.46rem,3.65vw,3.3rem); }
+[data-layout="broadsheet"] .artifact-bar .deck-table__game strong { font-size:clamp(1.46rem,3.45vw,3.1rem); }
 .diegetic .artifact-bar .artifact-year {
  grid-area:players;
  flex-direction:row-reverse;
  justify-self:end;
  padding:4px clamp(10px,1.45vw,22px);
  color:var(--bg);
- background:var(--paper) var(--card-bg-image);
+ background:var(--card-bg-image),linear-gradient(168deg,var(--paper),color-mix(in srgb,var(--paper) 78%,var(--muted)));
  border:4px double var(--oak-edge);
  border-radius:12px 4px;
  font:700 clamp(1.17rem,2.25vw,1.7rem)/1 var(--font-display);
  white-space:nowrap;
 }
 .diegetic .artifact-bar .artifact-year:focus-visible { outline-color:var(--paper); }
-[data-layout="broadsheet"] .deck-table__layout { margin-inline-start:clamp(14px,5vw,76px); }
-.diegetic [data-layout="broadsheet"] .deck-table__sheet.face {
- --paper-padding:clamp(25px,3vw,45px);
- background:var(--card-bg-image),
-  radial-gradient(ellipse at 7% 97%,var(--wash),transparent 36%),
-  radial-gradient(ellipse at 99% 7%,var(--wash),transparent 28%),var(--paper);
- box-shadow:-4px -3px var(--oak-edge),5px 5px var(--oak-edge),8px 9px var(--bg);
+.artifact-table[data-layout="broadsheet"] .deck-table__layout {
+ gap:clamp(18px,5.2vw,75px);
+ margin-inline-start:clamp(18px,8.8vw,145px);
+ grid-template-columns:minmax(0,1fr) minmax(272px,27.5%);
 }
-[data-layout="broadsheet"] .deck-table__inner { gap:clamp(9px,1.3vw,16px); }
+.artifact-table:is([data-layout="broadsheet"],[data-layout="stone-quest"]) .deck-table__inner {
+ min-height:clamp(550px,calc(100svh - 137px),670px);
+}
+.artifact-table:is([data-layout="broadsheet"],[data-layout="stone-quest"]) #deck-feedback:empty { display:none; }
+.diegetic [data-layout="broadsheet"] .deck-table__sheet.face {
+ --paper-padding:clamp(25px,3.55vw,48px);
+ background:
+  radial-gradient(ellipse at 100% 100%,var(--wash),transparent 25%),
+  radial-gradient(ellipse at 0 5%,var(--wash),transparent 31%),
+  var(--card-bg-image),var(--paper);
+ border-radius:7px 4px 5px 8px / 5px 8px 4px 9px;
+ box-shadow:inset 0 0 14px var(--muted),-5px -4px var(--oak-edge),5px 4px var(--oak-edge),5px 11px var(--panel),0 12px 16px var(--bg);
+}
+[data-layout="broadsheet"] .deck-table__inner { gap:clamp(7px,.95vw,13px); padding-block:clamp(21px,2.15vw,35px); }
 [data-layout="broadsheet"] .deck-table__inner::before {
  inset:clamp(9px,1.14vw,16px);
  border:5px double var(--bg);
 }
 [data-layout="broadsheet"] .deck-table__sheet-header {
- display:grid;
- grid-template-columns:minmax(0,1fr) auto;
+ position:relative;
+ display:block;
+ align-content:center;
+ min-height:clamp(59px,6.8vw,94px);
+ padding-inline-end:calc(clamp(59px,8.25vw,111px) + 12px);
 }
 [data-layout="broadsheet"] .deck-table__artifact {
  padding:0;
  border:0;
- font:700 clamp(1.43rem,4vw,3.72rem)/.98 var(--font-display);
+ font:700 clamp(1.43rem,3.38vw,3.4rem)/.98 var(--font-display);
  letter-spacing:.02em;
  overflow-wrap:break-word;
 }
 [data-layout="broadsheet"] .deck-table__stamp {
+ position:absolute;
+ inset:0 0 auto auto;
+ z-index:1;
  display:grid;
- place-items:center;
- min-height:clamp(58px,6.7vw,90px);
+ place-content:center;
+ gap:1px;
+ width:clamp(59px,8.25vw,111px);
  aspect-ratio:1;
  border:5px double var(--paper);
- border-radius:44% 54% 47% 53% / 51% 41% 59% 49%;
+ border-radius:48% 39% 47% 43% / 39% 49% 42% 51%;
  color:var(--paper);
- background:var(--action-fill);
+ background:radial-gradient(circle at 32% 30%,transparent,var(--bg) 185%),var(--action-fill);
+ box-shadow:inset 0 0 0 3px var(--action-fill),inset 0 0 0 4px var(--oak-edge);
  outline:2px solid var(--action-fill);
  transform:rotate(5deg);
+ padding:5px 4px;
  text-align:center;
- font-size:clamp(1.05rem,1.95vw,1.65rem);
+ white-space:nowrap;
+ font-size:clamp(.86rem,1.65vw,1.45rem);
+ line-height:.92;
 }
+[data-layout="broadsheet"] .deck-table__stamp b { font-size:1.65em; }
 [data-layout="broadsheet"] .deck-table__content { border-block-start:5px double var(--bg); }
-[data-layout="broadsheet"] .deck-table__emblem {
- float:none;
- width:min(100%,430px);
- height:clamp(106px,12.5vw,182px);
- margin:0 auto;
- color:var(--bg);
- background:repeating-linear-gradient(0deg,transparent 0 6px,color-mix(in srgb,var(--muted) 11%,transparent) 6px 7px);
+[data-layout="broadsheet"] .deck-table__engraving {
+ width:min(100%,540px);
+ height:clamp(118px,14.7vw,190px);
+ margin-inline:auto;
+ background:
+  var(--art-castle-hatch) center bottom / auto 55% no-repeat,
+  var(--art-castle) center bottom / auto 55% no-repeat,
+  var(--art-skull-eyes) center top / auto 68% no-repeat,
+  var(--art-skull) center top / auto 68% no-repeat,
+  var(--art-smoke) center top / auto 68% no-repeat,
+  var(--art-omen) center top / auto 68% no-repeat;
 }
 [data-layout="broadsheet"] .deck-table__scan { display:flex; width:fit-content; margin:4px auto; }
 .diegetic [data-layout="broadsheet"] .deck-table__sheet h1 {
@@ -75,8 +103,13 @@
  padding-block-start:.23em;
  margin-bottom:0;
 }
-[data-layout="broadsheet"] .deck-table__content .effect { margin-top:.45em; }
-[data-layout="broadsheet"] .deck-table__actions>.primary { outline:1px solid var(--action-fill); outline-offset:1px; }
+[data-layout="broadsheet"] .deck-table__content .effect { margin:.34em 0 .16em; line-height:1.32; }
+.diegetic [data-layout="broadsheet"] .deck-table__actions>.primary {
+ border:5px double var(--paper);
+ border-radius:9px 3px;
+ box-shadow:inset 0 0 0 2px var(--action-fill),0 3px 0 var(--oak-edge);
+ outline:2px solid var(--action-fill);
+}
 [data-layout="broadsheet"] .deck-table__actions>.primary:focus-visible { outline:3px solid var(--bg); outline-offset:3px; }
 
 /* Carved quest tablet with a parchment insert. */
@@ -84,9 +117,11 @@
  --stone-edge:color-mix(in srgb,var(--muted) 57%,var(--panel));
  --stone-shadow:color-mix(in srgb,var(--bg) 86%,transparent);
 }
-[data-layout="stone-quest"] :is(.artifact-bar,.artifact-ledger) {
+body[data-deck-table="stone-quest"] { background:var(--table-bg-image),var(--bg-table); }
+.artifact-table[data-layout="stone-quest"] :is(.artifact-bar,.artifact-ledger) {
  background:var(--table-bg-image),linear-gradient(155deg,var(--panel),var(--bg));
  border:5px ridge var(--stone-edge);
+ box-shadow:inset 0 0 0 2px var(--bg),0 4px 9px var(--bg);
 }
 [data-layout="stone-quest"] .artifact-bar .deck-table__game strong { font-size:clamp(1.43rem,3.25vw,3rem); }
 [data-layout="stone-quest"] .artifact-players {
@@ -98,17 +133,23 @@
 .diegetic [data-layout="stone-quest"] .deck-table__sheet.face {
  --paper-padding:clamp(24px,3.55vw,45px);
  border:1px solid var(--stone-edge);
- border-radius:5px 9px 4px 7px / 9px 6px 11px 4px;
- background:radial-gradient(ellipse at 0 0,var(--wash),transparent 38%),var(--card-bg-image),var(--paper);
+ border-radius:15px 10px 13px 7px / 9px 11px 8px 17px;
+ background:
+  radial-gradient(ellipse at 0 0,var(--wash),transparent 27%),
+  radial-gradient(ellipse at 100% 98%,color-mix(in srgb,var(--accent) 20%,transparent),transparent 22%),
+  var(--card-bg-image),var(--paper);
+ box-shadow:inset 0 0 18px var(--muted),3px 3px 0 var(--stone-edge),0 7px 0 var(--stone-shadow);
 }
-[data-layout="stone-quest"] .deck-table__inner { gap:clamp(9px,1.18vw,15px); }
+[data-layout="stone-quest"] .deck-table__inner { gap:clamp(7px,1vw,12px); padding-block:clamp(23px,2.8vw,40px); }
 [data-layout="stone-quest"] .deck-table__inner::before,
 [data-layout="stone-quest"] .deck-table__inner::after {
  position:absolute;
  z-index:-1;
  content:"";
  inset:clamp(8px,1.24vw,16px);
- background:var(--tex-filigree) top left / clamp(40px,6vw,78px) no-repeat;
+ background:
+  var(--tex-filigree) top left / clamp(31px,5.3vw,72px) no-repeat,
+  var(--tex-filigree) top right / clamp(31px,5.3vw,72px) no-repeat;
  border:5px double var(--panel);
  pointer-events:none;
 }
@@ -116,25 +157,28 @@
 [data-layout="stone-quest"] .deck-table__artifact,
 [data-layout="stone-quest"] .deck-table__stamp {
  color:var(--paper);
- background:var(--panel);
+ background:var(--table-bg-image),var(--panel);
  border:4px ridge var(--stone-edge);
  padding:.43em .7em;
 }
 [data-layout="stone-quest"] .deck-table__stamp { border-radius:3px 3px 15px 15px; }
+[data-layout="stone-quest"] .deck-table__artifact { border-radius:4px 17px 17px 5px; }
 [data-layout="stone-quest"] [data-sheet-deck="traps"] .deck-table__stamp { background:var(--action-fill); }
 .diegetic [data-layout="stone-quest"] .deck-table__sheet h1 {
  font-size:clamp(1.9rem,3.65vw,3.55rem);
  text-align:center;
 }
-[data-layout="stone-quest"] .deck-table__emblem {
- float:none;
- width:min(100%,345px);
- height:clamp(110px,14.2vw,179px);
+[data-layout="stone-quest"] .deck-table__engraving {
+ width:min(100%,365px);
+ aspect-ratio:364 / 210;
  margin:0 auto;
- padding:4px 10px;
- color:var(--bg);
  border:5px double var(--bg);
- background:repeating-linear-gradient(124deg,transparent 0 5px,color-mix(in srgb,var(--bg) 11%,transparent) 5.5px 6px),var(--paper);
+ background:
+  var(--art-etch) center / 100% 100% no-repeat,
+  var(--art-rubble) center / 100% 100% no-repeat,
+  var(--art-crypt) center / 100% 100% no-repeat,
+  repeating-linear-gradient(128deg,transparent 0 3px,color-mix(in srgb,var(--bg) 13%,transparent) 3px 4px),
+  linear-gradient(155deg,var(--paper),color-mix(in srgb,var(--paper) 80%,var(--muted)));
 }
 [data-layout="stone-quest"] .deck-table__content { text-align:center; }
 [data-layout="stone-quest"] .deck-table__content :is(.effect,.deck-table__intro) {
@@ -142,27 +186,83 @@
  margin:.45em auto 0;
 }
 [data-layout="stone-quest"] .deck-table__actions { justify-content:center; }
+.diegetic [data-layout="stone-quest"] .deck-table__actions>.primary {
+ border:5px ridge var(--stone-edge);
+ box-shadow:inset 0 0 0 2px var(--bg),0 3px 0 var(--stone-edge);
+}
 .diegetic [data-layout="stone-quest"] .deck-table__actions .secondary {
  color:var(--paper);
  background:var(--panel);
  border:4px ridge var(--stone-edge);
 }
-[data-layout="stone-quest"] .artifact-ledger .widget-counter {
+.artifact-table:is([data-layout="broadsheet"],[data-layout="stone-quest"]) .artifact-ledger {
+ padding:clamp(12px,1.55vw,22px);
+ gap:7px;
+}
+.artifact-table:is([data-layout="broadsheet"],[data-layout="stone-quest"]) .artifact-ledger h2 {
+ min-height:38px;
+ margin:0;
+ padding:0 0 6px;
+ border-bottom:1px solid var(--metal);
+}
+.diegetic [data-layout="broadsheet"] .artifact-ledger .deck-table__deck {
+ background:transparent;
+ border:1px solid transparent;
+ border-block-end-color:var(--metal);
+ border-radius:0;
+}
+.diegetic [data-layout="stone-quest"] .artifact-ledger .deck-table__deck {
+ justify-content:center;
+ background:var(--table-bg-image),var(--panel);
  border:3px ridge var(--stone-edge);
- box-shadow:inset 3px 0 var(--bg);
+ border-radius:5px;
+ text-align:center;
 }
-[data-layout="stone-quest"] .artifact-ledger [data-counter="bossHp"] { box-shadow:inset 3px 0 var(--accent); }
-
-.diegetic :is([data-layout="broadsheet"],[data-layout="stone-quest"]) .deck-table__deck {
- background:var(--panel);
- border:1px solid var(--muted);
+.diegetic :is([data-layout="broadsheet"],[data-layout="stone-quest"]) .artifact-ledger .deck-table__deck {
+ min-height:48px;
+ padding-inline:9px;
 }
-.diegetic :is([data-layout="broadsheet"],[data-layout="stone-quest"]) .deck-table__deck[aria-pressed=true] {
+.artifact-table:is([data-layout="broadsheet"],[data-layout="stone-quest"]) .deck-table__deck strong {
+ text-transform:none;
+ font-size:clamp(1.16rem,1.85vw,1.55rem);
+}
+.diegetic :is([data-layout="broadsheet"],[data-layout="stone-quest"]) .artifact-ledger .deck-table__deck[aria-pressed=true] {
  background:var(--action-fill);
- border-inline-start:5px solid var(--paper);
+ border-inline-start:5px solid var(--paper-accent);
 }
-.diegetic :is([data-layout="broadsheet"],[data-layout="stone-quest"]) .deck-table__deck[aria-pressed=true] small { color:var(--paper); }
+.diegetic [data-layout="stone-quest"] .artifact-ledger .deck-table__deck[aria-pressed=true] {
+ border-inline-start:3px ridge var(--stone-edge);
+ box-shadow:inset 0 0 0 1px var(--paper);
+}
 .diegetic :is([data-layout="broadsheet"],[data-layout="stone-quest"]) .deck-table__sheet :is(.deck-table__scan,.deck-table__round) { max-width:100%; }
+.diegetic .artifact-ledger :is(.quest-counter,.artifact-commands)>summary {
+ display:flex;
+ gap:6px;
+ align-items:center;
+ min-height:48px;
+ justify-content:space-between;
+ color:var(--paper);
+ padding:4px 2px;
+ list-style:none;
+ font:700 1.14rem/1.1 var(--font-display);
+}
+.artifact-ledger :is(.quest-counter,.artifact-commands)>summary::-webkit-details-marker { display:none; }
+.artifact-ledger :is(.quest-counter,.artifact-commands)>summary svg { flex:none; }
+.artifact-ledger :is(.quest-counter,.artifact-commands)[open]>summary svg:last-child { transform:rotate(180deg); }
+.artifact-ledger .quest-counter { border:4px ridge var(--stone-edge); border-radius:11px 7px; background:var(--bg); }
+.artifact-ledger .quest-counter[data-counter="bossHp"] { background:linear-gradient(100deg,var(--action-fill),var(--bg) 80%); }
+.diegetic .artifact-ledger .quest-counter>summary { padding:0 5px; justify-content:start; font-size:clamp(1.15rem,1.7vw,1.48rem); }
+.artifact-ledger .quest-counter>summary span { flex:1; }
+.artifact-ledger .quest-counter>summary output { pointer-events:none; }
+.artifact-ledger .quest-counter>summary svg:first-child {
+ box-sizing:content-box;
+ border:2px ridge var(--stone-edge);
+ border-radius:50%;
+ padding:5px;
+ background:var(--bg);
+}
+.quest-counter__controls { padding:2px 5px 5px; }
+.quest-counter__controls button { padding:3px; }
 
 .artifact-ledger [data-counter-track] {
  grid-template-columns:48px minmax(0,1fr) 48px;
@@ -189,9 +289,24 @@
  border-radius:50%;
 }
 .counter-markers [data-filled] { background:var(--paper); }
+[data-layout="broadsheet"] .artifact-ledger [data-counter-track] {
+ grid-template-areas:"label label value" "minus markers plus";
+ border-inline:0;
+ border-block:1px solid var(--metal);
+ padding-inline:0;
+ background:transparent;
+}
+[data-layout="broadsheet"] .artifact-ledger [data-counter-track] :is(span,output) { font-size:clamp(1.06rem,1.8vw,1.45rem); }
+.diegetic [data-layout="broadsheet"] .artifact-ledger [data-counter-track] .widget-buttons button {
+ border:3px ridge var(--oak-edge);
+ border-radius:5px;
+ background:var(--panel);
+}
 
 /* Midnight screening. Perforations and the center notches are transparent. */
-.diegetic[data-record-table="cinema"] { background:var(--table-bg-image) var(--bg-table); }
+.diegetic[data-record-table="cinema"] {
+ background:var(--table-bg-image),radial-gradient(ellipse at 50% 15%,var(--panel),var(--bg-table) 75%);
+}
 .diegetic[data-record-table="cinema"] .cinema-bar {
  display:grid;
  grid-template-columns:auto minmax(0,1fr) auto;
@@ -215,9 +330,10 @@
  background:var(--action-fill);
  color:var(--paper);
  border:4px double var(--paper);
+ border-radius:7px 4px;
 }
 .diegetic .cinema-tools .cinema-draft {
- background:var(--paper) var(--card-bg-image);
+ background:var(--card-bg-image),var(--paper);
  border:5px double var(--panel);
  color:var(--bg);
  font-weight:800;
@@ -228,20 +344,23 @@
  margin-inline:auto;
 }
 .cinema-marquee {
- --bulbs:radial-gradient(circle,var(--paper) 0 2px,transparent 2.6px);
+ --bulbs:radial-gradient(circle,var(--paper) 0 2.5px,transparent 3px);
+ --halftone:radial-gradient(circle,color-mix(in srgb,var(--bg) 21%,transparent) 0 1px,transparent 1.3px);
+ position:relative;
  display:grid;
- grid-template-columns:clamp(38px,8vw,101px) minmax(0,1fr) clamp(34px,7vw,84px);
- gap:clamp(4px,1vw,12px);
  align-items:center;
  min-height:clamp(100px,10vw,138px);
- margin:clamp(16px,2.1vw,31px) 0 clamp(17px,2.8vw,37px);
- padding:14px clamp(6px,1.45vw,19px);
+ margin:clamp(16px,2.1vw,31px) 0 clamp(17px,2.25vw,30px);
+ padding:14px clamp(17px,10.6vw,135px);
  color:var(--bg);
  background:
-  var(--bulbs) top left / 13px 8px repeat-x,
-  var(--bulbs) bottom left / 13px 8px repeat-x,
-  linear-gradient(var(--action-fill),var(--action-fill)) top / 100% 9px no-repeat,
-  linear-gradient(var(--action-fill),var(--action-fill)) bottom / 100% 9px no-repeat,
+  var(--bulbs) top left / 13px 10px repeat-x,
+  var(--bulbs) bottom left / 13px 10px repeat-x,
+  linear-gradient(var(--action-fill),var(--action-fill)) top / 100% 11px no-repeat,
+  linear-gradient(var(--action-fill),var(--action-fill)) bottom / 100% 11px no-repeat,
+  var(--art-claws) left bottom / auto 100% no-repeat,
+  var(--art-phantom) right bottom / auto 100% no-repeat,
+  var(--halftone) left center / 5px 5px,
   var(--card-bg-image),var(--paper);
  border:3px double var(--muted);
  outline:2px solid var(--bg);
@@ -249,16 +368,15 @@
 .diegetic .cinema-marquee h1 {
  margin:0;
  color:var(--paper-accent);
- font:400 clamp(1.45rem,3.4vw,3.24rem)/1.06 var(--font-display);
+ background:linear-gradient(90deg,transparent,var(--paper) 4% 96%,transparent);
+ font:400 clamp(1.45rem,3.13vw,3.08rem)/1.08 var(--font-display);
  letter-spacing:.01em;
  text-align:center;
  text-transform:uppercase;
  text-wrap:balance;
+ text-shadow:1px 2px var(--bg);
  overflow-wrap:anywhere;
 }
-.cinema-marquee svg { width:100%; height:auto; max-height:76px; }
-.cinema-marquee__mark { transform:rotate(-10deg); }
-.cinema-marquee>svg:last-child { transform:rotate(11deg); }
 .cinema-tickets {
  display:grid;
  grid-template-columns:repeat(auto-fit,minmax(min(100%,258px),1fr));
@@ -270,12 +388,18 @@
  --edge:var(--bg);
  --link-ink:var(--paper-accent);
  --secondary:var(--bg);
- padding:clamp(13px,1.7vw,23px);
- background:var(--paper) var(--card-bg-image);
+ padding:clamp(13px,1.7vw,22px) clamp(19px,2.55vw,32px);
+ background:
+  linear-gradient(105deg,color-mix(in srgb,var(--muted) 24%,transparent),transparent 25%,transparent 78%,color-mix(in srgb,var(--muted) 27%,transparent)),
+  var(--card-bg-image),var(--paper);
  color:var(--text-on-card);
  mask:
-  radial-gradient(circle at left center,transparent 16px,black 17px),
-  radial-gradient(circle at right center,transparent 16px,black 17px),
+  radial-gradient(circle at left top,transparent 13px,black 14px),
+  radial-gradient(circle at right top,transparent 13px,black 14px),
+  radial-gradient(circle at left bottom,transparent 13px,black 14px),
+  radial-gradient(circle at right bottom,transparent 13px,black 14px),
+  radial-gradient(circle at left center,transparent 22px,black 23px),
+  radial-gradient(circle at right center,transparent 22px,black 23px),
   radial-gradient(circle at left center,transparent 3px,black 3.5px) left top / 100% 11px repeat-y,
   radial-gradient(circle at right center,transparent 3px,black 3.5px) right top / 100% 11px repeat-y;
  mask-composite:intersect;
@@ -283,12 +407,12 @@
 .cinema-ticket__body {
  height:100%;
  border:4px solid var(--bg);
- padding:clamp(10px,1.3vw,18px);
+ padding:clamp(9px,1.35vw,18px) clamp(9px,1.15vw,15px);
  text-align:center;
 }
-.cinema-ticket header {
+.cinema-ticket :is(header,.cinema-ticket__casting) {
  border-block-end:3px dotted var(--bg);
- padding-bottom:10px;
+ padding-bottom:8px;
  overflow-wrap:anywhere;
 }
 .diegetic .cinema-ticket h2 {
@@ -296,16 +420,25 @@
  color:var(--bg);
  font:800 clamp(1.38rem,2.8vw,2.51rem)/1.07 var(--font-body);
 }
-.cinema-ticket header p { margin:4px 0 0; font:700 clamp(1.1rem,1.95vw,1.52rem)/1.12 var(--font-body); }
+.cinema-ticket h2 small {
+ display:block;
+ margin:4px 0 0;
+ color:var(--bg);
+ font:800 clamp(1rem,1.75vw,1.45rem)/1.13 var(--font-body);
+}
 .cinema-ticket .widget-counter {
  grid-template-columns:minmax(0,auto) auto;
  justify-content:center;
  align-items:center;
  gap:9px;
- padding:12px 0 1px;
+ padding:14px 0 4px;
  border:0;
 }
-.cinema-ticket .widget-counter>span { font:800 clamp(1.12rem,2.13vw,1.75rem)/1.03 var(--font-body); text-wrap:balance; }
+.cinema-ticket .widget-counter>span {
+ max-width:7ch;
+ font:800 clamp(1.12rem,2.45vw,1.95rem)/1.03 var(--font-body);
+ text-wrap:balance;
+}
 .cinema-ticket .widget-counter output {
  min-width:0;
  max-width:min(100%,10ch);
@@ -317,7 +450,7 @@
  display:flex;
  justify-content:center;
  flex-wrap:wrap;
- gap:5px;
+ gap:clamp(6px,1vw,13px);
 }
 .diegetic .cinema-ticket .widget-buttons button {
  flex:1 1 48px;
@@ -331,8 +464,20 @@
  font:800 clamp(1.22rem,2.2vw,1.65rem)/1 var(--font-body);
 }
 .cinema-ticket button:disabled,.cinema-actions button:disabled { opacity:1; border-style:dashed; }
-.cinema-ticket__casting summary { min-height:48px; padding:12px 3px 5px; font-weight:600; }
-.cinema-ticket__casting[open] { padding-block-end:3px; }
+.diegetic .cinema-ticket .cinema-ticket__casting>summary {
+ display:grid;
+ grid-template-columns:16px minmax(0,1fr) 16px;
+ gap:3px;
+ align-items:center;
+ min-height:55px;
+ padding:0;
+ color:var(--bg);
+ list-style:none;
+}
+.cinema-ticket__casting>summary h2 { grid-column:2; }
+.cinema-ticket__casting>summary::-webkit-details-marker { display:none; }
+.cinema-ticket__casting[open]>summary svg { transform:rotate(180deg); }
+.cinema-ticket__casting[open]>summary { margin-bottom:8px; }
 .cinema-ticket__casting select { min-height:48px; }
 .cinema-ticket__casting button { margin-top:6px; }
 .cinema-ticket__casting p { margin:.4em 0 0; color:var(--bg); font-size:.92rem; }
@@ -348,9 +493,12 @@
  min-height:59px;
  padding:.49em clamp(12px,2.8vw,41px);
  color:var(--paper);
- background:var(--action-fill);
+ background:
+  radial-gradient(circle at left center,var(--bg) 0 2px,transparent 2.7px) left / 5px 10px repeat-y,
+  radial-gradient(circle at right center,var(--bg) 0 2px,transparent 2.7px) right / 5px 10px repeat-y,
+  var(--action-fill);
  border:5px double var(--paper);
- outline:2px solid var(--action-fill);
+ box-shadow:0 0 0 3px var(--action-fill),0 4px 0 var(--bg);
  font:800 clamp(1.25rem,2.45vw,2.15rem)/1.08 var(--font-body);
  text-transform:uppercase;
 }
@@ -364,34 +512,66 @@
 }
 .book-cover[data-theme="hogwarts-battle"] { border:5px double var(--muted); }
 .book-cover[data-theme="hogwarts-battle"] .cover-emblem {
- background:var(--paper) var(--card-bg-image);
+ background:
+  var(--art-castle-hatch) center bottom / 96% auto no-repeat,
+  var(--art-castle) center bottom / 96% auto no-repeat,
+  var(--art-skull-eyes) center top / 100% auto no-repeat,
+  var(--art-skull) center top / 100% auto no-repeat,
+  var(--art-omen) center top / 100% auto no-repeat,
+  var(--card-bg-image),var(--paper);
  border:5px double var(--bg);
  color:var(--bg);
 }
 .book-cover[data-theme="dungeon-saga-origins"] {
- background:var(--bg) var(--table-bg-image);
+ background:var(--table-bg-image),var(--bg);
  border:5px ridge var(--muted);
 }
 .book-cover[data-theme="dungeon-saga-origins"] .cover-emblem {
- background:var(--tex-filigree) left top / 54px no-repeat,var(--paper) var(--card-bg-image);
+ background:
+  var(--tex-filigree) left top / 49px no-repeat,
+  var(--art-etch) center / 90% auto no-repeat,
+  var(--art-rubble) center / 90% auto no-repeat,
+  var(--art-crypt) center / 90% auto no-repeat,
+  var(--card-bg-image),var(--paper);
  border:5px double var(--bg);
  color:var(--bg);
 }
-.book-cover:is([data-theme="hogwarts-battle"],[data-theme="dungeon-saga-origins"]) .cover-mark { color:var(--bg); }
+.book-cover:is([data-theme="hogwarts-battle"],[data-theme="dungeon-saga-origins"],[data-theme="spooktacular"]) .cover-mark { display:none; }
 .book-cover[data-theme="spooktacular"] {
  border:4px double var(--paper);
  border-radius:2px;
- background:var(--bg) var(--table-bg-image);
+ background:var(--table-bg-image),var(--bg);
 }
 .book-cover[data-theme="spooktacular"] .cover-emblem {
  border:3px dotted var(--muted);
  color:var(--paper);
- background:var(--table-bg-image),linear-gradient(var(--action-fill),var(--action-fill)) top / 100% 7px no-repeat,var(--bg);
+ background:
+  radial-gradient(circle,var(--paper) 0 1px,transparent 1.5px) top / 9px 8px repeat-x,
+  linear-gradient(var(--action-fill),var(--action-fill)) top / 100% 7px no-repeat,
+  var(--art-claws) left top 7px / auto 38% no-repeat,
+  var(--art-phantom) right top 7px / auto 38% no-repeat,
+  repeating-linear-gradient(120deg,var(--paper) 0 3px,color-mix(in srgb,var(--paper) 88%,var(--muted)) 3px 4px) top / 100% 41% no-repeat,
+  var(--table-bg-image),var(--bg);
 }
 .book-cover[data-theme="spooktacular"] .caption strong { font-weight:400; }
 
+@media(max-width:890px) {
+ .artifact-table[data-layout="broadsheet"] .deck-table__layout {
+  gap:clamp(12px,2vw,21px);
+  margin-inline:var(--edge-space);
+  grid-template-columns:minmax(0,1fr) 242px;
+ }
+ .cinema-marquee { padding-inline:clamp(56px,11.8vw,106px); }
+ .cinema-marquee {
+  background-size:13px 10px,13px 10px,100% 11px,100% 11px,auto 74%,auto 78%,5px 5px,auto,auto;
+ }
+}
 @media(max-width:690px) {
- [data-layout="broadsheet"] .deck-table__layout { margin-inline:var(--edge-space); }
+ .artifact-table[data-layout="broadsheet"] .deck-table__layout { grid-template-columns:minmax(0,1fr); }
+ .artifact-table:is([data-layout="broadsheet"],[data-layout="stone-quest"]) .deck-table__inner { min-height:400px; }
+ [data-layout="broadsheet"] .deck-table__engraving {
+  background-size:auto 49%,auto 49%,auto 59%,auto 59%,auto 59%,auto 59%;
+ }
  [data-layout="broadsheet"] .artifact-bar .artifact-year { min-width:108px; }
  .diegetic[data-record-table="cinema"] .cinema-bar {
   grid-template-columns:minmax(0,1fr) auto;
@@ -403,8 +583,11 @@
  .cinema-draft { max-width:175px; padding-inline:7px; font-size:.9rem; }
 }
 @media(max-width:460px) {
- .cinema-marquee { grid-template-columns:minmax(0,1fr); }
- .cinema-marquee svg { display:none; }
+ .cinema-marquee {
+  padding-inline:clamp(13px,5vw,23px);
+  background-size:13px 10px,13px 10px,100% 11px,100% 11px,auto 36%,auto 37%,5px 5px,auto,auto;
+ }
+ .cinema-marquee h1 { margin-inline:auto; }
  .cinema-ticket { padding-inline:20px; }
  .cinema-ticket .widget-counter output { font-size:3rem; }
 }

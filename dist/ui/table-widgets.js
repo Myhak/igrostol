@@ -93,8 +93,12 @@ function counterMarkup(s,def,seat=-1,visual=null){
  const track=visual?.counterTrack===def.id&&counterSteps(def).length===2&&max-def.min>0&&max-def.min<=12
  const valueOnly=Array.isArray(visual?.counterValueOnly)&&visual.counterValueOnly.includes(def.id)
  const displayed=valueOnly&&value>0?'+'+value:value
+ const output=`<output aria-live="polite" aria-label="${e(def.label+participant)}">${displayed}${max==null||valueOnly||visual?.matchLayout==='poster'?'':' / '+max}</output>`
+ if(visual?.deckLayout==='stone-quest')return `<details class="quest-counter" data-counter="${e(def.id)}">
+  <summary>${icon?i(icon,24):''}<span>${e(label)} ${output}</span>${i('down',16)}</summary>
+  <div class="inline quest-counter__controls">${controls}</div></details>`
  return `<div class="widget-counter" data-counter="${e(def.id)}" ${track?'data-counter-track':''} ${alert?'data-alert="true"':''} ${danger?'data-danger="true"':''}>
-  <span>${icon?i(icon,21):''}${e(label)}</span><output aria-live="polite" aria-label="${e(def.label+participant)}">${displayed}${max==null||valueOnly||visual?.matchLayout==='poster'?'':' / '+max}</output>
+  <span>${icon?i(icon,21):''}${e(label)}</span>${output}
   ${track?`<div class="counter-markers" aria-hidden="true">${Array.from({length:max-def.min},(_,index)=>`<span ${index<value-def.min?'data-filled':''}></span>`).join('')}</div>`:''}
   ${goal?`<small>${value>=goal?'Цель достигнута':'Цель · '+goal}</small>`:''}<div class="inline widget-buttons">${controls}</div></div>`
 }
@@ -251,16 +255,16 @@ function cinemaTable(g,s,def){
  const tickets=s?.widgets?.seats.map((seat,index)=>{
   const actor=g.roster.find(row=>row.id===seat.actor)
   const character=seat.bot?'Бот':actor?.name.split(' · ')[0]||'Монстр не выбран'
+  const head=`<h2><span>${e(nameOf(seat,index))}</span><small>${e(character)}</small></h2>`
   return `<article class="cinema-ticket"><div class="cinema-ticket__body">
-   <header><h2>${e(nameOf(seat,index))}</h2><p>${e(character)}</p></header>
-   ${counterMarkup(s,def,index)}
-   ${seat.bot?'':`<details class="cinema-ticket__casting"><summary>Сменить монстра</summary>
+   ${seat.bot?`<header>${head}</header>`:`<details class="cinema-ticket__casting"><summary title="Сменить монстра">${head}${i('down',16)}</summary>
     ${liveActor(g,s,seat,index,'Монстр')}${g.draft?.allowRerollOne?btn('draftLiveOne','Перебросить','shuffle','',index):''}
     ${actor?.note?`<p>${e(actor.note)}</p>`:''}</details>`}
+   ${counterMarkup(s,def,index)}
   </div></article>`
  }).join('')
  return cinemaBar(g,'game',s)+`<section class="cinema-table">
-  <header class="cinema-marquee">${mark(g,'cinema-marquee__mark')}<h1>${e(title)}</h1>${i('claw',70)}</header>
+  <header class="cinema-marquee"><h1>${e(title)}</h1></header>
   ${s?.widgets?`<div class="cinema-tickets" aria-label="Участники">${tickets}</div>
    <footer class="cinema-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),'','primary')}
     <div class="inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}${ib('gameUtilities','dice','Утилиты')}${ib('siteMenu','grid','Разделы')}</div></footer>`:
