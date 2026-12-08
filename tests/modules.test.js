@@ -9,8 +9,8 @@ import {verify} from '../dist/engine/backup.js'
 import {contrast,designTokens} from '../dist/ui/design.js'
 const file=n=>JSON.parse(readFileSync(new URL('../dist/data/'+n+'.json',import.meta.url)))
 const games=file('index').map(file),game=games[0]
-test('Игры имеют корректные конфиги, локальные обложки и девять существующих тем',()=>{
- assert.equal(new Set(games.map(g=>g.visual?.style).filter(Boolean)).size,9)
+test('Игры имеют корректные конфиги, локальные обложки и восемнадцать тем',()=>{
+ assert.equal(new Set(games.map(g=>g.visual?.style).filter(Boolean)).size,18)
  assert.deepEqual(inspect(games).errors,[])
  for(const g of games){
   assert.ok(existsSync(new URL('../dist/assets/'+g.cover+'.webp',import.meta.url)))
@@ -321,11 +321,11 @@ test('Старая IndexedDB с одним хранилищем переноси
 })
 
 test('Пять цветов каждой темы покрывают контраст текста, панелей и кнопок',async()=>{
- const {designTokens,contrast}=await import('../dist/ui/design.js')
+ const {themedTokens}=await import('../dist/ui/design.js')
  for(const game of games){
-  const t=designTokens(game.theme)
-  assert.ok(t,game.name)
-  const palette=['bg','panel','paper','muted','accent'].map(k=>t[k])
+  const t=game.visual?themedTokens(game):designTokens(game.theme)
+  const palette=['bg','panel','paper','muted','accent'].map(k=>game.theme[k])
+  if(t['action-fill'])assert.deepEqual(Object.values(game.theme).filter(value=>/^#[0-9a-f]{6}$/i.test(value)),palette,game.name)
   assert.equal(new Set(palette).size,5,game.name)
   for(const hex of palette){
    const channels=hex.slice(1).match(/.{2}/g).map(s=>parseInt(s,16)/255)
@@ -333,16 +333,20 @@ test('Пять цветов каждой темы покрывают контр�
    assert.ok((high-low)/(1-Math.abs(high+low-1))<=.67000001,hex)
   }
   for(const [a,b] of [['paper','bg'],['paper','panel'],['panel-muted','panel'],['panel-muted','bg'],
-   ['accent-ink','accent'],['panel-accent','panel'],['paper-accent','paper']]){
+   ['accent-ink',t['action-fill']?'action-fill':'accent'],['panel-accent','panel'],['paper-accent','paper']]){
    assert.ok(contrast(t[a],t[b])>=4.5,[game.name,a,b,contrast(t[a],t[b])].join(' · '))
   }
+  if(t['counter-fill'])assert.ok(contrast(t.bg,t['counter-fill'])>=4.5,game.name)
  }
 })
 
-test('Девять data-theme используют компактные SVG и контраст основного текста от 9:1',async()=>{
- const {themeId,themedTokens,contrast}=await import('../dist/ui/design.js')
- const expected=['zombicide-white-death','zombicide-undead-or-alive','game-of-thrones','star-wars-outer-rim','unfathomable','unmatched','intent-to-kill','carcassonne','munchkin']
- const css=readFileSync(new URL('../dist/themes.css',import.meta.url),'utf8')
+test('Темы используют локальные шрифты, компактные SVG и контраст основного текста от 9:1',async()=>{
+ const {themeId,themedTokens}=await import('../dist/ui/design.js')
+ const expected=['zombicide-white-death','zombicide-undead-or-alive','game-of-thrones','star-wars-outer-rim','unfathomable','unmatched','intent-to-kill','carcassonne','munchkin',
+  'maximum-apocalypse','sobakistan','defenders-of-the-wild','hogwarts-battle','dungeon-saga-origins','spooktacular',
+  'pathologic','bang-star-wars','deal-with-the-devil']
+ const read=name=>readFileSync(new URL('../dist/'+name+'.css',import.meta.url),'utf8')
+ const css=read('themes')+read('artifact-tables')+read('illustrated-tables')+read('register-tables'),fonts=read('fonts')
  for(const [index,g] of games.filter(g=>g.visual?.style).entries()){
   const id=themeId(g)
   assert.equal(id,expected[index])
@@ -350,7 +354,11 @@ test('Девять data-theme используют компактные SVG и �
   const tokens=themedTokens(g)
   assert.ok(contrast(tokens['text-on-card'],tokens['bg-card'])>=9,id+' · карта')
   assert.ok(contrast(tokens['text-on-dark'],tokens['bg-table'])>=9,id+' · стол')
-  const textures=['table-bg-image','card-bg-image','tex-heraldic-corner','tex-icicles','tex-planks','tex-wood'].flatMap(key=>[...(tokens[key]||'').matchAll(/data:image\/svg\+xml,[^"]+/g)])
+  for(const key of ['font-display','font-body']){
+   const family=tokens[key].split(',')[0].replace(/['"]/g,'').trim()
+   assert.ok(fonts.includes("'"+family+"'")||fonts.includes(':'+family+';'),id+' · '+family)
+  }
+  const textures=Object.values(tokens).flatMap(value=>[...value.matchAll(/data:image\/svg\+xml,[^"]+/g)])
   assert.ok(textures.length>=2,id)
   for(const [uri] of textures)assert.ok(Buffer.byteLength(uri)<600,id+' · '+Buffer.byteLength(uri))
  }

@@ -3,8 +3,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {createSession,act,current,cardFor} from '../dist/engine/decks.js'
-import {initialWidgets,makeWidgetSession} from '../dist/engine/table-widgets.js'
+import {createSession,act,current,cardFor,select} from '../dist/engine/decks.js'
+import {initialWidgets,makeWidgetSession,syncCardWidgets} from '../dist/engine/table-widgets.js'
 import {hasTableWidgets} from '../dist/engine/widget-config.js'
 const stub=()=>({innerHTML:'',addEventListener(){},removeAttribute(){},setAttribute(){},style:{setProperty(){}},contains(){return false},append(){},showModal(){this.open=true},close(){this.open=false}})
 const nodes=Object.fromEntries(['#table','.bar','dialog','#warning','#toast'].map(n=>[n,stub()]))
@@ -34,12 +34,21 @@ test('Двенадцать новых игр открывают настройк
  assert.equal(added.length,12)
  for(const g of added){
   const setup=render('game/'+g.id),decks=g.modules.includes('decks')
-  assert.ok(setup.includes(decks?'id="deck-setup"':'id="widget-setup"'),g.id)
+  if(decks&&g.visual?.deckLayout){
+   assert.match(setup,/Настроить партию/)
+   ctx.actions.setup()
+   assert.match(dialog.innerHTML,/id="deck-setup"/)
+   dialog.close()
+  }else assert.ok(setup.includes(decks?'id="deck-setup"':'id="widget-setup"'),g.id)
   const count=g.players.min,rows=Array.from({length:count},(_,i)=>({name:'Игрок '+(i+1),actor:g.roster[i]?.id||''}))
   if(decks)ctx.db.sessions[g.id]={...act(createSession(g),{type:'draw'}),widgets:initialWidgets(g,rows)}
   else ctx.db.trackers[g.id]=makeWidgetSession(g,rows)
   const playing=render('game/'+g.id)
-  assert.match(playing,/class="panel stack widget-panel"/)
+  if(decks&&g.visual?.deckLayout)assert.match(playing,/artifact-ledger[\s\S]*data-do="widgetStep"/)
+  else if(g.visual?.matchLayout==='cinema')assert.match(playing,/cinema-tickets[\s\S]*data-do="widgetStep"/)
+  else if(g.visual?.matchLayout==='warrant')assert.match(playing,/warrant-players[\s\S]*data-do="widgetStep"/)
+  else if(g.visual?.matchLayout==='contract')assert.match(playing,/contract-players[\s\S]*data-widget-score/)
+  else assert.match(playing,/class="panel stack widget-panel"/)
   assert.match(render('journal/'+g.id),/Журнал/)
   assert.match(render('stats/'+g.id),/Статистика/)
   delete ctx.db.sessions[g.id];delete ctx.db.trackers[g.id]
@@ -47,7 +56,7 @@ test('Двенадцать новых игр открывают настройк
 })
 test('Открываются прежние девять игр, редакторы, настройки, журнал и статистика',()=>{
  for(const g of ctx.games){
-  if(!g.visual?.style)continue
+  if(!g.visual?.style||hasTableWidgets(g))continue
   const fresh=render('game/'+g.id)
   if(g.visual.deckLayout)assert.match(fresh,/class="deck-table"/)
   else if(g.visual.matchLayout)assert.ok(fresh.includes('class="record-match '+g.visual.matchLayout+'-match stack"'))
@@ -111,7 +120,7 @@ test('Настройка новой партии отражает сохранё
 })
 
 test('Главный экран и основные команды берут тематические подписи из игры',()=>{
- for(const g of ctx.games.filter(g=>g.visual?.style)){
+ for(const g of ctx.games.filter(g=>g.visual?.style&&!hasTableWidgets(g))){
   if(g.modules.includes('decks')){
    const session=createSession(g)
    ctx.db.sessions[g.id]=act(session,{type:'draw'})
@@ -128,6 +137,124 @@ test('Главный экран и основные команды берут т
   if(g.modules.includes('match-log'))assert.ok(html.includes(g.visual.copy.save),g.name)
   if(g.modules.includes('score-tracker'))assert.ok(html.includes(g.visual.copy.battle),g.name)
  }
+})
+
+test('Три артефактных стола показывают игровые данные и имеют обложки',()=>{
+ const covers=render('')
+ for(const id of ['maximum-apocalypse','sobakistan','defenders-of-the-wild']){
+  const g=ctx.games.find(row=>row.id===id)
+  assert.ok(covers.includes('class="cover book-cover" data-theme="'+id+'"'))
+  if(g.modules.includes('decks')){
+   const rows=Array.from({length:g.players.min},(_,i)=>({name:'Игрок '+(i+1),actor:g.roster[i]?.id||''}))
+   ctx.db.sessions[id]={...act(createSession(g),{type:'draw'}),widgets:initialWidgets(g,rows)}
+   const html=render('game/'+id)
+   assert.ok(html.includes(g.visual.tableSeal))
+   assert.ok(html.includes(g.visual.copy.next))
+   assert.ok(html.includes(g.visual.copy.log))
+   assert.match(html,/bg-card__footer/)
+   if(id==='maximum-apocalypse')assert.match(html,/События[\s\S]*Монстры[\s\S]*Поиски/)
+   else assert.match(html,/Угроза Машин[\s\S]*Орден[\s\S]*Совет[\s\S]*Культ[\s\S]*Ковен/)
+   delete ctx.db.sessions[id]
+  }else{
+   ctx.db.trackers[id]=makeWidgetSession(g,[{name:'Павлов',actor:'hound'},{name:'Крылов',actor:'liaison'},{name:'Орлов',actor:'wolf'}])
+   const html=render('game/'+id)
+   assert.match(html,/Дело №/)
+   assert.match(html,/data-poster-side="hounds"[\s\S]*Павлов[\s\S]*data-poster-side="wolves"[\s\S]*Крылов[\s\S]*Орлов/)
+   assert.equal([...html.matchAll(/data-widget-field=/g)].length,4)
+   assert.ok(html.includes(g.visual.copy.save))
+   delete ctx.db.trackers[id]
+  }
+ }
+})
+
+test('Газета Хогвартса, гримуар и кинобилеты отображают данные текущей партии',()=>{
+ const covers=render('')
+ for(const id of ['hogwarts-battle','dungeon-saga-origins','spooktacular']){
+  assert.ok(covers.includes('class="cover book-cover" data-theme="'+id+'"'))
+ }
+ const hogwarts=ctx.games.find(g=>g.id==='hogwarts-battle')
+ const academy=createSession(hogwarts,{expansions:['y5'],players:2})
+ academy.widgets=initialWidgets(hogwarts,[{},{}])
+ const location=select(academy,'locations')
+ const revealed=act(location,{type:'draw'})
+ ctx.db.sessions[hogwarts.id]=syncCardWidgets(hogwarts,location,revealed)
+ const newspaper=render('game/'+hogwarts.id)
+ assert.match(newspaper,/artifact-year[^>]*>[\s\S]*Год 5/)
+ assert.match(newspaper,/data-sheet-deck="locations"/)
+ assert.match(newspaper,/data-counter="control" data-counter-track/)
+ const locationCard=cardFor(revealed,current(revealed).open)
+ assert.equal([...newspaper.matchAll(/class="counter-markers"[\s\S]*?<\/div>/g)][0][0].match(/<span/g).length,locationCard.controlLimit)
+ delete ctx.db.sessions[hogwarts.id]
+
+ const dungeon=ctx.games.find(g=>g.id==='dungeon-saga-origins')
+ const quest=createSession(dungeon)
+ quest.widgets=initialWidgets(dungeon,[{}])
+ quest.widgets.counters.round=6
+ ctx.db.sessions[dungeon.id]=act(select(quest,'traps'),{type:'draw'})
+ const grimoire=render('game/'+dungeon.id)
+ assert.match(grimoire,/Раунд 6/)
+ assert.match(grimoire,/data-sheet-deck="traps"[\s\S]*>Ловушка</)
+ assert.match(grimoire,/data-counter="bossHp"[\s\S]*10 \/ 20/)
+ delete ctx.db.sessions[dungeon.id]
+
+ const cinema=ctx.games.find(g=>g.id==='spooktacular')
+ const show=makeWidgetSession(cinema,[{name:'Мария',actor:'doctor'}])
+ show.widgets.seats[0].counters.fear=24
+ ctx.db.trackers[cinema.id]=show
+ const tickets=render('score-tracker/'+cinema.id)
+ assert.equal([...tickets.matchAll(/class="cinema-ticket"/g)].length,2)
+ assert.match(tickets,/Мария[\s\S]*Рик из Морга[\s\S]*>24<[\s\S]*fear:0:5[\s\S]*Электрон/)
+ assert.match(render('journal/'+cinema.id),/cinema-report/)
+ assert.match(render('stats/'+cinema.id),/cinema-report/)
+ delete ctx.db.trackers[cinema.id]
+})
+
+test('Медицинский журнал, ордер и контракт показывают только данные текущей партии',()=>{
+ const covers=render('')
+ for(const id of ['pathologic','bang-star-wars','deal-with-the-devil']){
+  assert.ok(covers.includes('class="cover book-cover" data-theme="'+id+'"'))
+ }
+ const plague=ctx.games.find(g=>g.id==='pathologic')
+ const city=act(createSession(plague),{type:'draw'})
+ city.widgets=initialWidgets(plague,[{name:'Анна',actor:'bachelor'},{name:'Дима',actor:'haruspex'}])
+ city.widgets.counters.day=5
+ ctx.db.sessions[plague.id]=city
+ const register=render('game/'+plague.id)
+ assert.match(register,/День 5 \/ 12/)
+ assert.match(register,/Карантин[\s\S]*Заражено[\s\S]*fieldCharacter[\s\S]*Самозванка/)
+ ctx.actions.fieldCharacter('bachelor')
+ assert.match(dialog.innerHTML,/Бакалавр[\s\S]*Анна/)
+ dialog.close()
+ delete ctx.db.sessions[plague.id]
+
+ const bang=ctx.games.find(g=>g.id==='bang-star-wars')
+ const law=makeWidgetSession(bang,['Игорь','Анна','Олег','Макс'].map(name=>({name})))
+ law.widgets.roles.assignments=['sheriff','outlaw','outlaw','renegade']
+ law.widgets.seats[1].counters.lives=0
+ law.widgets.seats[2].counters.range=1
+ ctx.db.trackers[bang.id]=law
+ const warrant=render('score-tracker/'+bang.id)
+ assert.match(warrant,/Игорь[\s\S]*Шериф[\s\S]*4 \/ 5/)
+ assert.match(warrant,/data-eliminated="true"[\s\S]*Анна[\s\S]*Скрытая роль[\s\S]*Раскрыть роль/)
+ assert.match(warrant,/Дальность[\s\S]*>\+1<\/output>/)
+ assert.doesNotMatch(warrant,/Бандит|Ренегат|outlaw|renegade/)
+ law.widgets.roles.revealed=[1];law.widgets.roles.next=4
+ assert.match(render('game/'+bang.id),/Анна[\s\S]*Бандит/)
+ assert.match(render('journal/'+bang.id),/warrant-report/)
+ delete ctx.db.trackers[bang.id]
+
+ const devil=ctx.games.find(g=>g.id==='deal-with-the-devil')
+ const deal=makeWidgetSession(devil,['mortal','mortal','cultist','devil'].map((actor,index)=>({actor,name:'Игрок '+(index+1)})))
+ deal.widgets.phase={round:3,step:2,done:false}
+ deal.widgets.seats[0].scores=[15,-4,-2,0,3]
+ ctx.db.trackers[devil.id]=deal
+ const contract=render('game/'+devil.id)
+ assert.match(contract,/Эпоха 3 \/ 4/)
+ assert.match(contract,/aria-current="step">Инквизиция/)
+ assert.equal([...contract.matchAll(/class="contract-sheet"/g)].length,4)
+ assert.match(contract,/value="-2" step="1" data-widget-score="0:2"[\s\S]*Итого · Игрок 1">12<\/output>/)
+ assert.match(render('stats/'+devil.id),/contract-report/)
+ delete ctx.db.trackers[devil.id]
 })
 
 test('Тематические столы показывают текущие карты и работают с прежней настройкой',()=>{

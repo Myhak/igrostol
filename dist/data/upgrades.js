@@ -7,6 +7,7 @@ export function upgradeCatalog(db,defaults){
   if(!saved){db.games.push(structuredClone(fresh));changed=true;continue}
   if(fresh.designVersion && (saved.designVersion||0)<fresh.designVersion){
    for(const key of ['theme','visual','designVersion'])saved[key]=structuredClone(fresh[key])
+   if(fresh.turnReference)saved.turnReference??=structuredClone(fresh.turnReference)
    changed=true
   }
   if(!(fresh.catalogVersion>1) || (saved.catalogVersion||1)>=fresh.catalogVersion)continue

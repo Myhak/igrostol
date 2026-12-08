@@ -10,16 +10,33 @@
     "max": 6
   },
   "theme": {
-    "bg": "#11171f",
-    "panel": "#202934",
-    "paper": "#f7f5ed",
-    "text": "#f7f5ed",
-    "muted": "#b8c7d7",
-    "accent": "#9de3cc",
-    "accent-ink": "#10211c",
-    "title-font": "'PT Sans', sans-serif",
+    "bg": "#1C1A17",
+    "panel": "#2D2923",
+    "paper": "#DDD3BE",
+    "muted": "#8F8573",
+    "accent": "#B34D2A",
+    "title-font": "'Oswald', sans-serif",
     "body-font": "'PT Sans', sans-serif"
   },
+  "designVersion": 1,
+  "visual": {
+    "style": "survival",
+    "deckLayout": "survival-map",
+    "artifact": "Карта выживания",
+    "sheetLabel": "Апокалипсис",
+    "tableSeal": "Опасность",
+    "mark": "M8 72 38 50l36 18 38-21 39 15v31l-40-14-37 22-36-16-30 18zM38 50v35m36-17v33m38-54v32M71 40l15-29 15 29zm15-20v8m0 6v1M17 66l10-10m26-2 13 7m53-9 12 5m-76 40 13 6",
+    "copy": {"header": "Карта выживания", "draw": "Тянуть карту", "next": "Тянуть карту", "log": "История карт", "decks": "Колоды"},
+    "deckLabels": {"events": "События", "monsters": "Монстры", "scavenge": "Поиски"},
+    "deckIcons": {"events": "warning", "monsters": "skull", "scavenge": "search"},
+    "counterLabels": {"hunger": "Голод"},
+    "counterIcons": {"day": "sun", "hunger": "rations"}
+  },
+  "turnReference": [
+    {"title": "Начало хода", "steps": ["Сверьте день и состояние группы с листом сценария."]},
+    {"title": "Появление угрозы", "steps": ["Откройте карту из колоды монстров, когда этого требует сценарий."]},
+    {"title": "Поиски", "steps": ["Выберите колоду добычи, когда выполняете поиск."]}
+  ],
   "expansions": [
     {
       "id": "base",

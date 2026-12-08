@@ -67,7 +67,9 @@ function patchChildren(parent,template){
    if(existing.getAttribute(name)!==value&&!(name==='open'&&existing.tagName==='DETAILS'))existing.setAttribute(name,value)
   }
   if(!existing.hasAttribute('data-live-slot'))patchChildren(existing,desired)
-  if(desired.tagName==='SELECT')existing.value=desired.value
+  if(desired.tagName==='SELECT'||(desired.matches('input[data-widget-field],input[data-widget-score]')&&existing!==document.activeElement)){
+   existing.value=desired.value
+  }
  }
  for(const excess of previous.slice(next.length))excess.remove()
 }
@@ -82,7 +84,7 @@ function render(){
  const [page,id]=location.hash.slice(1).split('/')
  ctx.page=page||'home';ctx.id=id||''
  const g=ctx.game, gameScreen=g&&['game',...Object.keys(modules)].includes(page)
- const mode=page==='game'&&g?.modules.length===1?g.modules[0]:page
+ const mode=page==='game'&&(g?.modules.length===1||hasTableWidgets(g))?g.modules[0]:page
  const recordTable=mode==='score-tracker'?trackerLayout(g):mode==='match-log'?matchLayout(g):
   ['journal','stats'].includes(mode)?matchLayout(g)||trackerLayout(g):''
  const themed=g&&(gameScreen||recordTable)

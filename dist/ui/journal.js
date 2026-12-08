@@ -4,6 +4,7 @@ import {total,scored,filterMatches,stats,scoreLabels,draftMatch,groupWins,availa
 import {shipFactions,teamOutcomes} from './deck-results.js'
 import {hasTableWidgets} from '../engine/widget-config.js'
 import {resolveWidgetSide} from '../engine/table-widgets.js'
+import {widgetReportBar} from './table-widgets.js'
 import {limit} from '../engine/config.js'
 import {collectionBoxes,collectionFor} from '../storage/index.js'
 const empty=()=>({name:'',actor:'',points:[],win:false})
@@ -457,11 +458,12 @@ function report(rows,f){
  ${pairs.length?grid(['Игрок А','А : Б','Игрок Б','Оба выиграли','Оба проиграли'],pairs.map(p=>[p.a,p.left+' : '+p.right,p.b,p.shared,p.neither])):'Нет встреч для этой пары.'}</section>`
 }
 export function journal(page){
- const scope=journalScope(),f=currentFilters(scope)
+ const scope=journalScope(),f=currentFilters(scope),layout=matchLayout(scope)
  const history=page==='journal',rows=filterMatches(ctx.db.matches,f).sort((a,b)=>b.date.localeCompare(a.date))
  const title=history?'Журнал':'Статистика'
  let actions=btn('newMatch','Записать матч','plus','primary')
- if(scope&&(scope.modules.includes('decks')||hasTableWidgets(scope)))actions=btn('go','К столу','layers','','game/'+scope.id)+
+ if(['cinema','contract'].includes(layout))actions=''
+ else if(scope&&(scope.modules.includes('decks')||hasTableWidgets(scope)))actions=btn('go','К столу','layers','','game/'+scope.id)+
   btn('go',history?'Статистика':'Журнал',history?'chart':'book','', (history?'stats':'journal')+'/'+scope.id)
  else if(scope){
   actions=matchLayout(scope)?btn('go','Записать матч','plus','primary','match-log/'+scope.id):
@@ -470,6 +472,8 @@ export function journal(page){
  const content=`<div class="heading"><h1>${scope?e(scope.name)+' · ':''}${title}</h1><div class="inline">${actions}</div></div><div class="stack">${filters(f,scope)}
  ${invalidDates(f)?'<p id="filter-date-error" class="errors panel" role="alert">Начальная дата позже конечной. Укажите правильный диапазон.</p>':
   !rows.length?'<section class="panel blank">'+i(history?'book':'chart',42)+'<h2>Нет подходящих партий</h2><p>Запишите матч или измените фильтры.</p></section>':history?'<section class="panel">'+rows.map(card).join('')+'</section>':[...new Set(rows.map(m=>m.game))].map(id=>report(rows.filter(m=>m.game===id),f)).join('')}</div>`
+ const widgetNavigation=scope&&widgetReportBar(scope,page,ctx.db.trackers[scope.id])
+ if(widgetNavigation)return widgetNavigation+`<section class="record-report ${layout}-report">${content}</section>`
  return scope&&!scope.modules.includes('decks')&&!hasTableWidgets(scope)?recordBar(scope,page)+'<section class="record-report">'+content+'</section>':content
 }
 export const battleLine=b=>`<div class="log"><b>${e(b.name)} · ${e(b.result)}</b><div>Игрок ${e(b.hero)} · ${b.monsters?.length>1?'Монстры':'Монстр'} ${e(b.enemy)}</div><small>Подмога ${e(b.helper)} ${e(b.ally)} · Разовые эффекты ${e(b.extra)}${b.monsters?'':' · Модификатор монстра '+e(b.modifier)}</small>

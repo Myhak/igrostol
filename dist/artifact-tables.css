@@ -1,0 +1,555 @@
+/* Controls on artifact tables and in their dialogs. */
+.diegetic:is([data-theme="maximum-apocalypse"],[data-theme="defenders-of-the-wild"],[data-theme="sobakistan"],[data-theme="hogwarts-battle"],[data-theme="dungeon-saga-origins"],[data-theme="spooktacular"],[data-theme="pathologic"],[data-theme="bang-star-wars"],[data-theme="deal-with-the-devil"]) button {
+ min-inline-size:48px;
+ min-block-size:48px;
+}
+.diegetic:is([data-theme="maximum-apocalypse"],[data-theme="defenders-of-the-wild"],[data-theme="sobakistan"],[data-theme="hogwarts-battle"],[data-theme="dungeon-saga-origins"],[data-theme="spooktacular"],[data-theme="pathologic"],[data-theme="bang-star-wars"],[data-theme="deal-with-the-devil"]) :is(.primary,.filters [aria-pressed=true],.admin-tabs [aria-pressed=true]) {
+ background-color:var(--action-fill);
+ border-color:var(--paper);
+}
+.diegetic :is(.artifact-table,.poster-table,.poster-bar) button:disabled {
+ opacity:1;
+ border-style:dashed;
+}
+
+/* Deck tables share a paper sheet and a separate counter rail. */
+.artifact-table {
+ --metal:color-mix(in srgb,var(--muted) 34%,var(--panel));
+ --wash:color-mix(in srgb,var(--muted) 22%,transparent);
+ --rail-inset:clamp(12px,1.25vw,21px);
+}
+.artifact-table .artifact-bar {
+ grid-template-columns:48px minmax(0,1fr) auto auto;
+ grid-template-areas:"home title players tools";
+ gap:clamp(8px,1.35vw,20px);
+ padding:10px clamp(14px,2vw,28px);
+ min-height:76px;
+}
+.artifact-bar [data-home] { grid-area:home; }
+.artifact-bar .deck-table__game { grid-area:title; text-align:center; }
+.artifact-bar .deck-table__game strong { font-size:clamp(1.4rem,3.2vw,3.4rem); }
+.artifact-players {
+ grid-area:players;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:7px;
+ white-space:nowrap;
+ padding:8px 10px;
+ background:var(--bg);
+ border:1px solid var(--metal);
+ font:700 clamp(.9rem,1.64vw,1.37rem)/1.12 var(--font-display);
+ text-transform:uppercase;
+}
+.artifact-tools { grid-area:tools; display:flex; gap:7px; }
+.diegetic .artifact-bar .icon {
+ width:48px;
+ height:48px;
+ background:var(--panel);
+ border:2px solid var(--metal);
+ border-radius:4px;
+ box-shadow:inset 0 0 0 2px var(--bg);
+}
+.artifact-bar .icon svg { width:25px; height:25px; }
+.artifact-table .deck-table__layout {
+ align-items:stretch;
+ grid-template-columns:minmax(0,1fr) minmax(258px,25%);
+ min-height:0;
+ gap:clamp(15px,2.8vw,46px);
+ margin:clamp(15px,2vw,29px) var(--edge-space) 0;
+}
+.diegetic .artifact-table .deck-table__sheet.face {
+ --link-ink:var(--paper-accent);
+ --paper-padding:clamp(28px,4.25vw,62px);
+ grid-template-columns:minmax(0,1fr);
+ justify-content:stretch;
+ border-radius:3px;
+ box-shadow:0 7px 0 var(--deep-shadow);
+}
+.artifact-table .deck-table__inner { min-height:clamp(495px,43vw,690px); }
+.artifact-table .deck-table__sheet-header { gap:10px; flex-wrap:wrap; }
+.artifact-table .deck-table__artifact {
+ padding:.35em .58em;
+ border:1px solid var(--muted);
+}
+.artifact-table .deck-table__content { flex:1; display:flow-root; }
+.artifact-table .deck-table__content .effect,
+.artifact-table .deck-table__intro { margin-block-start:.65em; }
+.artifact-table .deck-table__content :is(.effect,.deck-table__intro) { max-width:none; }
+.artifact-table .deck-table__emblem { float:inline-end; margin:0 0 9px 16px; }
+.artifact-table .deck-table__links { grid-template-columns:minmax(0,1fr); }
+.diegetic .artifact-table .deck-table__folio.bg-card__footer { padding-top:7px; }
+.artifact-table .deck-table__actions { margin-top:0; gap:10px clamp(11px,2vw,27px); }
+.diegetic .artifact-table .deck-table__actions>.primary {
+ color:var(--paper);
+ background:var(--action-fill);
+ border:5px double var(--paper);
+ border-radius:4px;
+}
+.diegetic .artifact-table .deck-table__secondary .secondary { padding-inline:clamp(15px,2.05vw,31px); }
+.artifact-table .deck-table__secondary button:disabled { color:var(--bg); }
+.artifact-table .artifact-ledger {
+ display:flex;
+ flex-direction:column;
+ align-items:stretch;
+ gap:10px;
+ border-radius:0;
+ padding:var(--rail-inset);
+}
+.artifact-ledger h2 {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:8px;
+ font-size:clamp(1.32rem,2.35vw,2.15rem);
+ line-height:1.07;
+ margin-block:4px;
+}
+.artifact-ledger h2 svg { flex:none; }
+.artifact-ledger .widget-grid { grid-template-columns:minmax(0,1fr); gap:7px; }
+.artifact-ledger .widget-counter,
+.poster-bar .widget-counter {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ align-items:center;
+ column-gap:6px;
+ padding:6px;
+ background:var(--bg);
+ color:var(--paper);
+ border:1px solid var(--metal,var(--muted));
+}
+.artifact-ledger .widget-counter>span { display:flex; align-items:center; gap:6px; min-width:0; }
+.artifact-ledger .widget-counter>span svg { flex:none; }
+.artifact-ledger .widget-counter [aria-live] {
+ border-inline-start:2px solid var(--metal);
+ padding-inline-start:7px;
+}
+.artifact-ledger .widget-counter :is(span,output) {
+ font:700 clamp(1.04rem,1.65vw,1.48rem)/1.12 var(--font-display);
+}
+.artifact-ledger .widget-counter output { white-space:nowrap; }
+.artifact-ledger .widget-buttons { grid-column:1/-1; display:grid; grid-auto-flow:column; grid-auto-columns:minmax(48px,1fr); gap:5px; }
+.diegetic :is(.artifact-ledger,.poster-bar) .widget-buttons button {
+ padding:0;
+ color:var(--paper);
+ background:var(--panel);
+ border:1px solid var(--muted);
+ font:700 1.42rem/1 var(--font-display);
+}
+.artifact-stock { text-align:center; margin:0; color:var(--text-on-dark); font-size:.94rem; }
+.artifact-ledger .deck-table__links { gap:4px; }
+.artifact-ledger .deck-table__links li {
+ border-block-end:1px solid var(--metal);
+ padding:10px;
+ font:700 1.12rem/1.2 var(--font-display);
+ text-transform:uppercase;
+}
+.diegetic .artifact-ledger .deck-table__deck { min-height:52px; padding:5px 8px; }
+.artifact-ledger .deck-table__deck strong { text-transform:uppercase; }
+.artifact-ledger .deck-feature-actions { width:100%; margin:0; }
+.artifact-ledger .deck-feature-actions button { width:100%; }
+.artifact-table .artifact-participants { margin:12px var(--edge-space) 0; }
+.artifact-participants:empty { display:none; }
+
+/* Maximum Apocalypse: riveted steel and a folded survey map. */
+[data-layout="survival-map"] {
+ --rivets:radial-gradient(circle at 50% 50%,var(--bg) 1px,var(--muted) 1.5px 2.1px,var(--panel) 2.8px,transparent 3.8px);
+ --rust:color-mix(in srgb,var(--accent) 40%,var(--panel));
+}
+[data-layout="survival-map"] :is(.artifact-bar,.artifact-ledger) {
+ border:8px solid var(--metal);
+ border-color:transparent;
+ background:linear-gradient(103deg,var(--metal),var(--rust) 36%,var(--metal) 70%,var(--rust)) border-box;
+ box-shadow:inset 0 0 0 3px var(--bg);
+ isolation:isolate;
+}
+[data-layout="survival-map"] :is(.artifact-bar,.artifact-ledger)::after {
+ content:"";
+ position:absolute;
+ inset:-8px;
+ pointer-events:none;
+ z-index:-1;
+ background:var(--rivets) top / 33px 8px repeat-x,var(--rivets) bottom / 33px 8px repeat-x,
+  var(--rivets) left / 8px 33px repeat-y,var(--rivets) right / 8px 33px repeat-y;
+}
+[data-layout="survival-map"] :is(.artifact-bar,.artifact-ledger)::before {
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ pointer-events:none;
+ background:var(--bg) var(--table-bg-image);
+}
+[data-layout="survival-map"] .artifact-ledger { border-inline-width:9px; }
+[data-layout="survival-map"] .artifact-ledger::before { background:var(--panel) var(--table-bg-image); }
+.diegetic [data-layout="survival-map"] .deck-table__sheet.face {
+ border:1px solid var(--muted);
+ background:
+  linear-gradient(90deg,transparent 49.7%,var(--wash) 50%,transparent 50.6%),
+  linear-gradient(transparent 50%,var(--wash) 50.3%,transparent 51.15%),
+  var(--card-bg-image),var(--paper);
+}
+[data-layout="survival-map"] .deck-table__inner::before {
+ inset:clamp(8px,1.34vw,18px);
+ border:2px solid var(--muted);
+ border-radius:9px 5px 8px 4px / 4px 9px 5px 8px;
+}
+[data-layout="survival-map"] .deck-table__stamp {
+ transform:rotate(8deg);
+ border:4px double currentColor;
+ background:var(--paper);
+ font-size:clamp(1.1rem,2.65vw,2.34rem);
+}
+[data-layout="survival-map"] .deck-table__emblem { width:clamp(92px,18vw,220px); }
+
+/* Defenders of the Wild: a field journal with botanical engraving. */
+[data-layout="forest-journal"] :is(.artifact-bar,.artifact-ledger) {
+ border:6px double var(--muted);
+ background:var(--table-bg-image),linear-gradient(var(--panel),var(--bg));
+}
+.diegetic [data-layout="forest-journal"] .artifact-bar [data-home] { background:var(--action-fill); }
+.diegetic [data-layout="forest-journal"] .deck-table__sheet.face {
+ background:radial-gradient(ellipse at -3% 25%,var(--wash),transparent 24%),
+  radial-gradient(ellipse at 98% 101%,var(--wash),transparent 33%), var(--card-bg-image),var(--paper);
+}
+[data-layout="forest-journal"] .deck-table__inner::before {
+ inset:clamp(8px,1.2vw,16px);
+ border:6px double color-mix(in srgb,var(--muted) 75%,var(--panel));
+ border-radius:17px 22px 15px 27px;
+ background:var(--tex-leaves) left top / clamp(30px,6vw,78px) no-repeat;
+}
+[data-layout="forest-journal"] .deck-table__inner::after {
+ content:"";
+ position:absolute;
+ inset:clamp(8px,1.2vw,16px);
+ z-index:-1;
+ transform:rotate(180deg);
+ background:var(--tex-leaves) left top / clamp(30px,6vw,78px) no-repeat;
+ pointer-events:none;
+}
+[data-layout="forest-journal"] .deck-table__artifact { transform:rotate(-4deg); border:3px double var(--bg); }
+[data-layout="forest-journal"] .deck-table__stamp {
+ color:var(--paper);
+ background:var(--action-fill);
+ border:4px double var(--paper);
+ border-radius:4px;
+}
+[data-layout="forest-journal"] .deck-table__game strong { font-size:clamp(1.34rem,2.55vw,2.64rem); }
+.diegetic [data-layout="forest-journal"] .deck-table__sheet h1 { font-size:clamp(1.86rem,3.75vw,3.7rem); }
+[data-layout="forest-journal"] .deck-table__emblem { width:clamp(108px,24vw,298px); }
+[data-layout="forest-journal"] .deck-table__actions { flex-direction:column; justify-content:center; }
+[data-layout="forest-journal"] .artifact-ledger h2 {
+ font-size:clamp(1.22rem,1.65vw,1.88rem);
+ letter-spacing:.015em;
+}
+[data-layout="forest-journal"] .artifact-ledger h3 {
+ text-align:center;
+ margin:0;
+ padding-top:5px;
+ border-top:1px solid var(--muted);
+}
+[data-layout="forest-journal"] .widget-counter {
+ border:3px double var(--muted);
+ background:var(--table-bg-image) var(--bg);
+}
+.field-factions {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:7px;
+}
+.diegetic .field-factions button {
+ min-width:48px;
+ padding:7px 4px;
+ display:grid;
+ justify-items:center;
+ gap:4px;
+ background:var(--paper) var(--card-bg-image);
+ border:3px double var(--bg);
+ color:var(--bg);
+ font:700 clamp(.99rem,1.5vw,1.3rem)/1.18 var(--font-display);
+}
+
+/* Sobakistan: a two-column constructivist dossier. */
+.diegetic[data-record-table="poster"] .poster-bar {
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto;
+ gap:10px clamp(12px,2vw,26px);
+ border-bottom:2px solid var(--accent);
+}
+.diegetic .poster-bar .game-brand { font-weight:900; letter-spacing:.035em; }
+.diegetic[data-record-table="poster"] .poster-bar nav button {
+ min-width:48px;
+ color:var(--text-muted);
+ font:900 clamp(1.15rem,2.37vw,2.1rem)/1.04 var(--font-display);
+ letter-spacing:.04em;
+}
+.diegetic[data-record-table="poster"] .poster-bar nav [aria-current=page] {
+ background:var(--action-fill);
+ border:3px double var(--paper);
+ color:var(--paper);
+}
+.poster-tools .widget-grid { display:block; }
+.poster-bar .widget-counter {
+ grid-template-columns:auto minmax(1.5ch,auto) auto;
+ gap:6px;
+ font:800 clamp(1.15rem,2.05vw,1.7rem)/1 var(--font-display);
+ text-transform:uppercase;
+}
+.poster-bar .widget-buttons { display:flex; gap:3px; }
+.poster-title {
+ position:relative;
+ display:grid;
+ grid-template-columns:minmax(16px,1fr) minmax(0,auto) minmax(16px,1fr);
+ align-items:center;
+ gap:0 clamp(7px,1.1vw,17px);
+ margin:clamp(15px,2vw,26px) 0 13px;
+}
+.poster-title::before,.poster-title::after {
+ content:"";
+ align-self:center;
+ height:24px;
+ background:var(--tex-poster-line) repeat-x center;
+}
+.poster-title::before { grid-area:1/1; }
+.poster-title::after { grid-area:1/3; }
+.diegetic .poster-title h1 {
+ grid-area:1/2;
+ margin:0;
+ color:var(--text-on-dark);
+ font:900 clamp(2.2rem,5.55vw,5.5rem)/.96 var(--font-display);
+ letter-spacing:.035em;
+ text-align:center;
+ text-transform:uppercase;
+ overflow-wrap:anywhere;
+}
+.poster-file {
+ grid-area:2/3;
+ justify-self:center;
+ z-index:1;
+ margin:-5px 2px 0;
+ padding:.14em .36em;
+ border:4px double currentColor;
+ background:var(--bg);
+ color:var(--panel-accent);
+ font:900 clamp(1.1rem,1.8vw,1.6rem)/1 var(--font-display);
+ letter-spacing:.06em;
+ text-align:center;
+ text-transform:uppercase;
+ transform:rotate(8deg);
+}
+.poster-table #widget-setup,.poster-controls,.poster-sides,.poster-actions {
+ width:min(100% - 2 * var(--comic-gutter),790px);
+ margin-inline:auto;
+}
+.poster-sides { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(14px,2.5vw,36px); }
+.poster-side {
+ position:relative;
+ display:grid;
+ align-content:start;
+ gap:8px;
+ padding:clamp(16px,2vw,26px);
+ min-width:0;
+ border:8px solid var(--paper);
+ border-radius:7px;
+ background:var(--paper) var(--card-bg-image);
+ color:var(--text-on-card);
+ box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 6px var(--paper),inset 0 0 0 8px var(--action-fill),0 5px 0 var(--panel);
+}
+.poster-side::before,.poster-side::after {
+ content:"";
+ position:absolute;
+ left:50%;
+ width:64px;
+ height:10px;
+ transform:translateX(-50%);
+ background:var(--action-fill);
+ clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 100%,0 100%);
+}
+.poster-side::before { top:0; }
+.poster-side::after { bottom:0; transform:translateX(-50%) rotate(180deg); }
+.poster-side h2 {
+ min-height:2em;
+ margin:0;
+ display:grid;
+ align-items:center;
+ color:var(--text-on-card);
+ font:900 clamp(1.61rem,3vw,2.78rem)/.96 var(--font-display);
+ letter-spacing:.03em;
+ text-align:center;
+ text-transform:uppercase;
+}
+.diegetic .poster-side h2,.diegetic .artifact-ledger h2 { text-transform:uppercase; }
+.poster-portrait {
+ justify-self:center;
+ width:min(100%,165px);
+ height:clamp(102px,12vw,152px);
+ background:radial-gradient(ellipse, transparent 48%, var(--paper) 70%),
+  repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--muted) 30%,transparent) 5px 6px);
+}
+.poster-roles {
+ display:grid;
+ align-content:end;
+ gap:4px;
+ min-height:3.8rem;
+ margin:0;
+ padding:0;
+ list-style:none;
+}
+.poster-roles li {
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:space-between;
+ gap:2px 8px;
+ padding:3px 7px;
+ border:1px solid var(--muted);
+ box-shadow:2px 2px 0 var(--muted);
+ font:800 1.15rem/1.05 var(--font-display);
+ letter-spacing:.035em;
+ text-transform:uppercase;
+ overflow-wrap:anywhere;
+}
+.poster-tokens { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+.poster-token {
+ --surface:var(--bg);
+ display:grid;
+ align-items:end;
+ gap:4px;
+ padding:6px;
+ border:3px double var(--paper);
+ outline:1px solid var(--bg);
+ border-radius:3px;
+ background:var(--surface);
+ color:var(--paper);
+ font:800 clamp(1.04rem,1.55vw,1.33rem)/1 var(--font-display);
+ text-align:center;
+ text-transform:uppercase;
+}
+.poster-token:first-child { --surface:var(--action-fill); }
+.poster-token__value { display:flex; align-items:center; gap:4px; }
+.poster-token__value svg { flex:none; width:clamp(17px,2.25vw,28px); }
+.diegetic .poster-token input {
+ min-width:48px;
+ width:100%;
+ min-height:48px;
+ padding:3px 2px;
+ color:var(--paper);
+ background:var(--surface);
+ border:1px solid var(--paper);
+ font:900 clamp(1.55rem,3.75vw,2.96rem)/1 var(--font-display);
+ text-align:center;
+ font-variant-numeric:tabular-nums;
+}
+.diegetic .poster-token input:focus-visible { outline-color:var(--paper); outline-offset:-4px; }
+.poster-total { margin:0; text-align:center; font-weight:700; }
+.poster-actions {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:clamp(6px,1vw,16px);
+ margin-block:16px 13px;
+}
+.poster-actions::before,.poster-actions::after {
+ content:"";
+ flex:1;
+ height:24px;
+ background:repeating-linear-gradient(45deg,var(--accent) 0 5px,transparent 5px 10px);
+ clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%);
+}
+.poster-actions::after { transform:scaleX(-1); }
+.diegetic .poster-actions .primary {
+ min-height:60px;
+ padding:.35em clamp(17px,3vw,43px);
+ border:3px double var(--paper);
+ font:900 clamp(1.55rem,3.65vw,3.25rem)/1.1 var(--font-display);
+ letter-spacing:.04em;
+ text-transform:uppercase;
+}
+.poster-controls summary { display:list-item; min-height:48px; padding-block:12px; }
+.poster-controls[open] { display:grid; gap:10px; }
+
+/* Library editions. */
+.book-cover:is([data-theme="maximum-apocalypse"],[data-theme="defenders-of-the-wild"],[data-theme="sobakistan"]) .ongoing {
+ background:var(--action-fill);
+ border-color:var(--paper);
+ color:var(--paper);
+}
+.book-cover:is([data-theme="maximum-apocalypse"],[data-theme="defenders-of-the-wild"],[data-theme="sobakistan"]) .caption strong {
+ text-transform:uppercase;
+}
+.book-cover[data-theme="maximum-apocalypse"] { border:5px ridge var(--muted); }
+.book-cover[data-theme="maximum-apocalypse"] .cover-emblem {
+ color:var(--bg);
+ background:var(--card-bg-image),linear-gradient(90deg,var(--paper) 48%,var(--muted) 50%,var(--paper) 52%);
+ border:4px double var(--bg);
+}
+.book-cover[data-theme="defenders-of-the-wild"] { border:4px double var(--muted); }
+.book-cover[data-theme="defenders-of-the-wild"] .cover-emblem {
+ color:var(--bg);
+ background:var(--tex-leaves) top left / 62px no-repeat,var(--card-bg-image),var(--paper);
+ border:5px double var(--muted);
+ border-radius:9px 14px 6px 9px;
+}
+.book-cover[data-theme="sobakistan"] { border:4px double var(--paper); border-radius:2px; }
+.book-cover[data-theme="sobakistan"] .cover-emblem {
+ color:var(--paper);
+ background:var(--tex-poster-line) top left repeat-x,var(--panel) var(--table-bg-image);
+ border:4px double var(--accent);
+}
+.book-cover:is([data-theme="maximum-apocalypse"],[data-theme="defenders-of-the-wild"]) .cover-mark { color:var(--bg); }
+
+@media(min-width:1120px) {
+ [data-layout="forest-journal"] .deck-table__inner { padding-block:36px; gap:18px; }
+ .artifact-ledger .widget-counter {
+  grid-template-columns:minmax(0,1fr) auto auto;
+  gap:3px;
+ }
+ .artifact-ledger .widget-counter :is(span,output) { font-size:1rem; }
+ .artifact-ledger .widget-counter>span { gap:4px; }
+ .artifact-ledger .widget-counter>span svg { width:13px; }
+ .artifact-ledger .widget-buttons { grid-column:auto; gap:3px; }
+ .poster-title { margin-block:13px 17px; }
+ .poster-file { position:absolute; right:2.1%; bottom:-7px; }
+ .poster-sides { width:min(100% - 2 * var(--comic-gutter),735px); }
+ .poster-side { padding:16px 21px; gap:7px; }
+ .poster-side h2 { min-height:1.3em; font-size:clamp(1.9rem,2.65vw,2.78rem); }
+ .poster-portrait { height:124px; }
+ .poster-roles { min-height:3.3rem; }
+ .diegetic .poster-token input { height:54px; }
+ .diegetic .poster-actions .primary { padding-block:.25em; }
+}
+
+@media(max-width:850px) {
+ .artifact-table .deck-table__layout { gap:14px; grid-template-columns:minmax(0,1fr) 242px; }
+ .artifact-table .deck-table__inner { min-height:460px; }
+ .poster-bar .widget-counter { font-size:1.18rem; gap:4px; }
+}
+@media(max-width:690px) {
+ .artifact-table .deck-table__layout { grid-template-columns:minmax(0,1fr); grid-template-areas:"sheet" "ledger"; }
+ .artifact-table .artifact-bar { grid-template-columns:48px minmax(0,1fr) auto; grid-template-areas:"home title tools" ". players players"; }
+ .artifact-bar:not(:has(.artifact-players,.artifact-year)) { grid-template-rows:auto 0; row-gap:0; }
+ .artifact-bar .artifact-players { justify-self:end; padding:4px 6px; }
+ .artifact-bar .deck-table__game { text-align:start; }
+ .artifact-table .deck-table__inner { min-height:360px; }
+ .artifact-table .artifact-ledger { min-height:0; }
+ .artifact-ledger .widget-counter { grid-template-columns:minmax(0,1fr) auto auto; gap:6px; }
+ .artifact-ledger .widget-buttons { grid-column:auto; }
+ .diegetic[data-record-table="poster"] .poster-bar {
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"brand round" "nav nav";
+ }
+ .poster-bar .game-brand { grid-area:brand; justify-self:start; }
+ .poster-bar nav { grid-area:nav; }
+ .poster-bar .poster-tools { grid-area:round; }
+ .poster-title { grid-template-columns:minmax(10px,1fr) minmax(0,85%) minmax(10px,1fr); }
+ .poster-file { grid-column:2; justify-self:end; margin:8px 0 4px; transform:rotate(5deg); }
+}
+@media(max-width:510px) {
+ .poster-sides { grid-template-columns:1fr; }
+ .poster-side h2,.poster-roles { min-height:0; }
+ .poster-side :is(.poster-token, .poster-roles li) { font-size:1.2rem; }
+ .artifact-table .deck-table__secondary { width:100%; }
+ .artifact-table .deck-table__actions { justify-content:stretch; }
+ .diegetic .artifact-table .deck-table__actions>.primary { width:100%; }
+ .artifact-table .deck-table__secondary .secondary { flex:1; }
+ .artifact-table .deck-table__emblem { margin-inline-start:8px; }
+}

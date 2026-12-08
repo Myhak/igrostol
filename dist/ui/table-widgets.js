@@ -1,5 +1,6 @@
-import {ctx,$,e,btn,ib,opt,field,select,submit,extras,namesList,heading,modal,change,on,guard,draft,today,uid,remember,requireNames,
+import {ctx,$,e,i,btn,ib,opt,field,select,submit,extras,namesList,heading,modal,change,on,guard,draft,today,uid,remember,requireNames,
  confirmAction,takeDraftTimers,persistTableInput} from './common.js'
+import {copy,mark,matchLayout} from './design.js'
 import {collectionFor} from '../storage/index.js'
 import {hasTableWidgets} from '../engine/widget-config.js'
 import {colors,progressionBoxes,visibleRoster,draftActors,initialWidgets,makeWidgetSession,applyWidget,undoWidget,
@@ -61,12 +62,12 @@ export function syncWidgetSetup(g,form,count,boxes){
  }
 }
 const countOf=form=>Number(form.elements.players.value)
-const layoutSetup=(g,d)=>{
+const layoutSetup=(g,d,draftInBar=false)=>{
  const selected=d?.extras||collectionFor(ctx.db,g)||[],count=d?.count||g.players.min
  const boxes=[...new Set([...selected,...progressionBoxes(g,d?.level)])]
  return `<form id="widget-setup" class="panel stack"><h2>Новая партия</h2>${field('Количество игроков','players',count,'number',`required min="${g.players.min}" max="${g.players.max}"`)}
   ${widgetExpansions(g,boxes,d?.level)}${namesList()}${setupSeats(g,count,d?.players,boxes,true)}
-  ${g.draft?btn('draftSetupAll',g.draft.label,'shuffle'):''}
+  ${g.draft&&!draftInBar?btn('draftSetupAll',g.draft.label,'shuffle'):''}
   ${g.draft?.soloBot?'<p class="muted">В одиночной партии к столу добавляется '+e(g.draft.soloBot.name)+'.</p>':''}${submit('Начать партию')}</form>`
 }
 
@@ -76,24 +77,33 @@ export function newDeckWidgets(g,form,count,boxes){
  for(const row of rows)if(row.actor&&!visibleRoster(g,boxes).some(r=>r.id===row.actor))throw Error('Выберите персонажей из подключённых коробок')
  return initialWidgets(g,rows)
 }
-function counterMarkup(s,def,seat=-1){
+function counterMarkup(s,def,seat=-1,visual=null){
  const {value,max,alert,danger,goal}=widgetCounter(s,def,seat)
- const controls=counterSteps(def).map(step=>{
+ const participant=seat>=0?' · '+nameOf(s.widgets.seats[seat],seat):''
+ const steps=counterSteps(def)
+ const controls=steps.map(step=>{
   const prefix=step<0?'−':'+',label=prefix+Math.abs(step)
-  return btn('widgetStep',label,'','',`${def.id}:${seat}:${step}`,
-   `aria-label="${e(def.label+' '+label)}" ${(step<0&&value<=def.min||step>0&&value===(max??Number.MAX_SAFE_INTEGER))?'disabled':''}`)
+  return btn('widgetStep',visual&&Math.abs(step)===1?prefix:label,'','',`${def.id}:${seat}:${step}`,
+   `aria-label="${e(def.label+' '+label+participant)}" ${(step<0&&value<=def.min||step>0&&value===(max??Number.MAX_SAFE_INTEGER))?'disabled':''}`)
  }).join('')
- return `<div class="widget-counter" ${alert?'data-alert="true"':''} ${danger?'data-danger="true"':''}>
-  <span>${e(def.label)}</span><output aria-live="polite" aria-label="${e(def.label)}">${value}${max==null?'':' / '+max}</output>
+ const icon=visual?.counterIcons?.[def.id],label=visual?.counterLabels?.[def.id]||def.label
+ const track=visual?.counterTrack===def.id&&steps.length===2&&max-def.min>0&&max-def.min<=12
+ const valueOnly=Array.isArray(visual?.counterValueOnly)&&visual.counterValueOnly.includes(def.id)
+ const displayed=valueOnly&&value>0?'+'+value:value
+ return `<div class="widget-counter" data-counter="${e(def.id)}" ${track?'data-counter-track':''} ${alert?'data-alert="true"':''} ${danger?'data-danger="true"':''}>
+  <span>${icon?i(icon,21):''}${e(label)}</span><output aria-live="polite" aria-label="${e(def.label+participant)}">${displayed}${max==null||valueOnly||visual?.matchLayout==='poster'?'':' / '+max}</output>
+  ${track?`<div class="counter-markers" aria-hidden="true">${Array.from({length:max-def.min},(_,index)=>`<span ${index<value-def.min?'data-filled':''}></span>`).join('')}</div>`:''}
   ${goal?`<small>${value>=goal?'Цель достигнута':'Цель · '+goal}</small>`:''}<div class="inline widget-buttons">${controls}</div></div>`
 }
+const phaseSteps=(def,p)=>`<ol class="phase-list">${def.steps.map((step,i)=>
+ `<li ${!p.done&&p.step===i?'aria-current="step"':''}>${e(step)}</li>`).join('')}</ol>`
+const advancePhase=p=>btn('widgetCommand','Следующая фаза','right','','phase',p.done?'disabled':'')
 function phaseMarkup(g,w){
  const p=w.phase
  if(!g.phases||!p)return ''
  const def=g.phases
- return section('Этап партии',`<strong>${e(def.roundLabel)} ${p.round} / ${def.rounds}</strong><ol class="phase-list">${def.steps.map((step,i)=>
-  `<li ${!p.done&&p.step===i?'aria-current="step"':''}>${e(step)}</li>`).join('')}</ol>
-  ${p.done?'<p role="status">Последняя фаза завершена.</p>':''}${btn('widgetCommand','Следующая фаза','right','','phase',p.done?'disabled':'')}`)
+ return section('Этап партии',`<strong>${e(def.roundLabel)} ${p.round} / ${def.rounds}</strong>${phaseSteps(def,p)}
+  ${p.done?'<p role="status">Последняя фаза завершена.</p>':''}${advancePhase(p)}`)
 }
 function ruleMarkup(g,w){
  if(!g.liveRules?.length)return ''
@@ -119,15 +129,19 @@ function auctionMarkup(g,w){
  }).join('')
  return section('Аукцион · раунд '+a.round,rendered+btn('widgetCommand','Новый раунд (перемешать богов)','shuffle','','auction-round'))
 }
+function liveActor(g,s,seat,index,label){
+ return select(label,'live-actor-'+index,rosterOptions(g,s.expansions,seat.actor),`data-widget-actor="${index}"`)
+}
+const scoreFields=(g,seat,index)=>g.scores.map((label,n)=>field(label,'widget-score-'+index+'-'+n,seat.scores[n],'number',
+ `step="1" data-widget-score="${index}:${n}"`)).join('')
 function playerMarkup(g,s){
  const w=s.widgets,counters=(g.counters||[]).filter(c=>c.scope==='player'),hp=counters.find(c=>c.id===g.roleDeal?.healthCounter)
  if(!counters.length&&!g.roster.length&&!g.scores.length&&!g.roleDeal)return ''
  const cards=w.seats.map((seat,i)=>{
   const eliminated=hp&&widgetCounter(s,hp,i).value<=hp.eliminateAt
   const role=g.roleDeal?.roles.find(row=>row.id===w.roles?.assignments[i]),visible=role&&(role.public||w.roles.revealed.includes(i))
-  const row=g.roster.find(r=>r.id===seat.actor),options=g.roster.length&&!seat.bot?select('Роль или персонаж','live-actor-'+i,
-   rosterOptions(g,s.expansions,seat.actor),`data-widget-actor="${i}"`):''
-  const points=g.scores.map((label,index)=>field(label,'widget-score-'+i+'-'+index,seat.scores[index],'number',`step="1" data-widget-score="${i}:${index}"`)).join('')
+  const row=g.roster.find(r=>r.id===seat.actor),options=g.roster.length&&!seat.bot?liveActor(g,s,seat,i,'Роль или персонаж'):''
+  const points=scoreFields(g,seat,i)
   return `<section class="panel stack widget-player" ${eliminated?'data-eliminated="true"':''}><h3><span class="seat-swatch" style="--seat-color:${e(seat.color)}"></span> ${e(nameOf(seat,i))}</h3>
   ${eliminated?'<strong>Выбыл</strong>':''}${options}${row?.note?'<p class="muted">'+e(row.note)+'</p>':''}
   ${g.draft?.allowRerollOne&&!seat.bot?btn('draftLiveOne','Перебросить','shuffle','',i):''}
@@ -150,15 +164,172 @@ function fieldsMarkup(g,s){
  const scores=g.matchResult?.type==='tokens'?`<div role="status">${tokenTotals(g,s.widgets).map(side=>e(side.label)+' · '+side.total).join(' / ')}</div>`:''
  return section('Результат на столе',fields+scores)
 }
-export function widgetPanels(g,s,placement='header'){
+export function widgetCounters(g,s,placement,visual=null){
  if(!s?.widgets)return ''
  const counters=(g.counters||[]).filter(c=>c.scope!=='player'&&(c.placement||'header')===placement)
- const group=counters.length?section('Счётчики',`<div class="widget-grid">${counters.map(def=>counterMarkup(s,def)).join('')}</div>`):''
+ if(Array.isArray(visual?.counterOrder)){
+  const priority=new Map(visual.counterOrder.map((id,index)=>[id,index]))
+  counters.sort((a,b)=>(priority.get(a.id)??priority.size)-(priority.get(b.id)??priority.size))
+ }
+ return counters.length?`<div class="widget-grid">${counters.map(def=>counterMarkup(s,def,-1,visual)).join('')}</div>`:''
+}
+export function widgetPanels(g,s,placement='header'){
+ if(!s?.widgets)return ''
+ const counters=widgetCounters(g,s,placement)
+ const group=counters?section('Счётчики',counters):''
  if(placement==='ledger')return group
  return group+phaseMarkup(g,s.widgets)+ruleMarkup(g,s.widgets)+auctionMarkup(g,s.widgets)+playerMarkup(g,s)+fieldsMarkup(g,s)
 }
+
+const portraits={
+ detective:'M25 76 10 84 4 98h92L88 84 72 76 59 94 50 79 41 94zM32 56q-8 2-9 16t10 9l7-5m28-20q8 2 9 16t-10 9l-7-5M33 49l5 19 5 5h14l5-5 5-19M40 59l4-2m12 0 4 2m-15 5 5 5 5-5zm3 10 2 4 2-4M19 45q5-5 15-7l7-19 16-2 9 21q10 2 14 7-31 12-61 0zm15-7q14 4 32 0m-42 42 7 9 6-5m39-4-7 9-6-5',
+ wolf:'M30 72 13 82 4 98h92L87 82 70 72 58 94 50 80 42 94zm0 0-8 13 13 2m35-15 8 13-13 2M25 43l3-25 17 17h10l17-17 3 25 7 12-10 2 4 6-14 1-7 12H45l-7-12-14-1 4-6-10-2zm9-15-1 12m33-12 1 12M34 50l10 3-4 4m26-7-10 3 4 4m-16 7 6 6 6-6zm-5-5 5 5m17-5-5 5M33 66l3 8m31-8-3 8'
+}
+function widgetBar(g,page,layout,tools,{table='Матч',middle='',stats=true}={}){
+ const tab=(id,label,path)=>btn('go',label,'','',path,page===id?'aria-current="page"':'')
+ return `<header class="game-bar ${layout}-bar">
+  ${btn('go','Игростол','','game-brand','','aria-label="Игростол · Мои игры"')}
+  <nav aria-label="${e(g.name)}">${tab('game',table,'game/'+g.id)}${middle}${tab('journal',copy(g,'log','Журнал'),'journal/'+g.id)}${stats?tab('stats','Статистика','stats/'+g.id):''}</nav>
+  <div class="${layout}-tools">${tools||ib('siteMenu','grid','Разделы')}</div>
+ </header>`
+}
+function posterBar(g,page,s){
+ return widgetBar(g,page,'poster',widgetCounters(g,s,'header',g.visual))
+}
+function posterRoles(g,s,side){
+ const seats=s.widgets.seats.map((seat,index)=>({seat,index})).filter(({seat})=>side.roles.includes(seat.actor))
+ return seats.length?seats.map(({seat,index})=>`<li><span>${e(g.roster.find(row=>row.id===seat.actor)?.name||'Игрок')}</span><strong>${e(nameOf(seat,index))}</strong></li>`).join(''):'<li>Роли не назначены</li>'
+}
+function posterSide(g,s,side,total){
+ const portrait=Object.hasOwn(portraits,g.visual.sideMarks?.[side.id])?portraits[g.visual.sideMarks[side.id]]:''
+ const fields=side.fields.map(id=>{
+  const def=g.matchFields.find(field=>field.id===id),icon=g.visual.fieldIcons?.[id]
+  return `<label class="poster-token"><span>${e(g.visual.fieldLabels?.[id]||def.label)}</span><span class="poster-token__value">
+   <input type="number" step="1" ${def.min==null?'':`min="${def.min}"`} name="widget-field-${e(id)}" aria-label="${e(def.label)}"
+   data-widget-field="${e(id)}" value="${e(s.widgets.fields[id])}">${icon?i(icon,28):''}</span></label>`
+ }).join('')
+ return `<section class="poster-side" data-poster-side="${e(side.id)}"><h2>${e(side.label)}</h2>
+  ${portrait?`<svg class="poster-portrait" viewBox="0 12 100 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${portrait}"/></svg>`:''}
+  <ul class="poster-roles">${posterRoles(g,s,side)}</ul>
+  <div class="poster-tokens">${fields}</div><p class="poster-total" aria-live="polite">Всего жетонов · ${total}</p>
+ </section>`
+}
+function posterTable(g,s){
+ const file=ctx.db.matches.filter(m=>m.game===g.id).length+1
+ const totals=s?.widgets?tokenTotals(g,s.widgets):[]
+ return posterBar(g,'game',s)+`<section class="poster-table">
+  <header class="poster-title"><h1>${e(copy(g,'header',g.name))}</h1><span class="poster-file">Дело № ${file}</span></header>
+  ${!s?.widgets?layoutSetup(g,ctx.db.drafts[draftKey(g.id)]):`<div class="poster-sides">${g.matchResult.sides.map((side,index)=>posterSide(g,s,side,totals[index].total)).join('')}</div>
+  <div class="poster-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),'','primary')}</div>
+  <details class="poster-controls"><summary>Распределение ролей и действия</summary>${playerMarkup(g,s)}
+   <div class="inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}
+   ${btn('gameUtilities','Утилиты','dice')}${ib('siteMenu','grid','Разделы')}</div></details>`}
+ </section>`
+}
+function cinemaBar(g,page,s){
+ const label=copy(g,'draft',g.draft?.label||'Случайный драфт')
+ const tools=page==='game'&&g.draft
+  ? s?btn('widgetCommand',label,'shuffle','cinema-draft','draft'):
+   btn('draftSetupAll',label,'shuffle','cinema-draft','','form="widget-setup"'):''
+ return widgetBar(g,page,'cinema',tools)
+}
+function cinemaTable(g,s,def){
+ const title=copy(g,'header',g.name)
+ const tickets=s?.widgets?.seats.map((seat,index)=>{
+  const actor=g.roster.find(row=>row.id===seat.actor)
+  const character=seat.bot?'Бот':actor?.name.split(' · ')[0]||'Монстр не выбран'
+  return `<article class="cinema-ticket"><div class="cinema-ticket__body">
+   <header><h2>${e(nameOf(seat,index))}</h2><p>${e(character)}</p></header>
+   ${counterMarkup(s,def,index)}
+   ${seat.bot?'':`<details class="cinema-ticket__casting"><summary>Сменить монстра</summary>
+    ${liveActor(g,s,seat,index,'Монстр')}${g.draft?.allowRerollOne?btn('draftLiveOne','Перебросить','shuffle','',index):''}
+    ${actor?.note?`<p>${e(actor.note)}</p>`:''}</details>`}
+  </div></article>`
+ }).join('')
+ return cinemaBar(g,'game',s)+`<section class="cinema-table">
+  <header class="cinema-marquee">${mark(g,'cinema-marquee__mark')}<h1>${e(title)}</h1>${i('claw',70)}</header>
+  ${s?.widgets?`<div class="cinema-tickets" aria-label="Участники">${tickets}</div>
+   <footer class="cinema-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),'','primary')}
+    <div class="inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}${ib('gameUtilities','dice','Утилиты')}${ib('siteMenu','grid','Разделы')}</div></footer>`:
+   layoutSetup(g,ctx.db.drafts[draftKey(g.id)],true)}
+ </section>`
+}
+function warrantBar(g,page){
+ return widgetBar(g,page,'warrant','',{table:'Трекер',middle:btn('warrantRoles','Роли'),stats:false})
+}
+function contractBar(g,page,s){
+ const phase=s?.widgets?.phase
+ return widgetBar(g,page,'contract',phase?`<strong class="contract-era">${e(g.phases.roundLabel)} ${phase.round} / ${g.phases.rounds}</strong>`:'')
+}
+export function widgetReportBar(g,page,s){
+ const layout=matchLayout(g)
+ if(layout==='poster')return posterBar(g,page,s)
+ if(layout==='cinema')return cinemaBar(g,page)
+ if(layout==='warrant')return warrantBar(g,page)
+ if(layout==='contract')return contractBar(g,page,s)
+ return ''
+}
+function publicRole(g,w,index){
+ const role=g.roleDeal.roles.find(row=>row.id===w.roles?.assignments[index])
+ return role&&(role.public||w.roles.revealed.includes(index))?role:null
+}
+function tableActions(g,s,layout){
+ return `<footer class="${layout}-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),'','primary')}
+  <div class="inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}
+  ${ib('gameUtilities','dice','Утилиты')}</div></footer>`
+}
+function warrantTable(g,s,health){
+ const w=s?.widgets,remaining=(g.counters||[]).filter(c=>c.scope==='player'&&c!==health)
+ const seats=w?.seats.map((seat,index)=>{
+  const role=publicRole(g,w,index),eliminated=widgetCounter(s,health,index).value<=health.eliminateAt
+  const name=nameOf(seat,index)
+  return `<article class="warrant-card" ${eliminated?'data-eliminated="true"':''}><div class="warrant-sheet">
+   <div class="warrant-emblem">${i(role?.public?'badge':'hood',76)}</div>
+   <h2>${e(name)} <span>· ${e(role?.name||'Скрытая роль')}</span></h2>
+   <div class="warrant-values">${[health,...remaining].map(def=>counterMarkup(s,def,index,g.visual)).join('')}</div>
+   ${eliminated?`<div class="warrant-out"><strong>Выбыл</strong>${!role?btn('revealWidgetRole','Раскрыть роль','eye','',index):''}</div>`:''}
+  </div></article>`
+ }).join('')
+ return warrantBar(g,'game')+`<section class="warrant-table">
+  <header class="warrant-heading"><h1>${e(copy(g,'header',g.name))}</h1>
+   ${w?.roles?.next<w?.seats.length?btn('privateWidgetRoles','Раздать роли','lock','warrant-deal'):''}</header>
+  ${w?`<div class="warrant-players" aria-label="Участники">${seats}</div>${tableActions(g,s,'warrant')}`:
+   layoutSetup(g,ctx.db.drafts[draftKey(g.id)])}
+ </section>`
+}
+function contractTable(g,s){
+ const w=s?.widgets,p=w?.phase
+ const sheets=w?.seats.map((seat,index)=>{
+  const actor=g.roster.find(row=>row.id===seat.actor),icon=actor&&g.visual.roleIcons?.[actor.id]
+  const name=nameOf(seat,index)
+  return `<article class="contract-sheet">
+   <h2>${icon?i(icon,30):''}${e(name)} <span>· ${e(actor?.name||'Роль не выбрана')}</span></h2>
+   <div class="contract-fields">${scoreFields(g,seat,index)}</div>
+   <div class="contract-total"><span>Итого</span><output aria-live="polite" aria-label="${e('Итого · '+name)}">${seat.scores.reduce((n,value)=>n+value,0)}</output></div>
+   <details><summary>Изменить роль</summary>${liveActor(g,s,seat,index,'Роль')}</details>
+  </article>`
+ }).join('')
+ return contractBar(g,'game',s)+`<section class="contract-table">
+  <header class="contract-heading"><h1>${e(copy(g,'header',g.name))}</h1></header>
+  ${w?`<section class="contract-phases" aria-label="Фазы эпохи">${phaseSteps(g.phases,p)}
+   ${p.done?'<p role="status">Последняя фаза завершена.</p>':advancePhase(p)}</section>
+   <div class="contract-players" aria-label="Контракты участников">${sheets}</div>${tableActions(g,s,'contract')}`:
+   layoutSetup(g,ctx.db.drafts[draftKey(g.id)])}
+ </section>`
+}
 export function widgetTable(game){
  const s=ctx.db.trackers[game.id],journal=btn('go','Журнал','book','','journal/'+game.id)+btn('go','Статистика','chart','','stats/'+game.id)
+ const layout=matchLayout(game)
+ if(layout==='poster'&&game.matchResult?.type==='tokens')return posterTable(game,s)
+ if(layout==='cinema'){
+  const def=game.counters?.find(c=>c.scope==='player'&&c.id===game.matchResult?.counter)
+  if(def)return cinemaTable(game,s,def)
+ }
+ if(layout==='warrant'&&game.roleDeal){
+  const health=game.counters?.find(c=>c.scope==='player'&&c.id===game.roleDeal.healthCounter)
+  if(health)return warrantTable(game,s,health)
+ }
+ if(layout==='contract'&&game.phases&&game.scores.length)return contractTable(game,s)
  if(!s?.widgets)return heading(game,'',journal)+layoutSetup(game,ctx.db.drafts[draftKey(game.id)])
  const actions=journal+btn('finishWidgetTable','Завершить партию','trophy','primary')
  return heading(game,'',actions)+`<div class="stack">${widgetPanels(game,s)}${widgetPanels(game,s,'ledger')}${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}</div>`
@@ -197,7 +368,7 @@ document.addEventListener('submit',guard(async ev=>{
  if(s.widgets.roles)privateRoles()
 }))
 function draftSetup(button,slot){
- const form=button.closest('form'),game=ctx.game,count=countOf(form),fd=new FormData(form)
+ const form=button.form||button.closest('form'),game=ctx.game,count=countOf(form),fd=new FormData(form)
  const boxes=readWidgetBoxes(game,fd),players=readWidgetSeats(fd,count)
  const results=draftActors(game,count,boxes,players.map(p=>p.actor),slot)
  for(const [i,id] of results.entries())form.elements['widget-actor-'+i].value=id
@@ -209,6 +380,13 @@ function privateRoles(show=false){
  const role=show?ctx.game.roleDeal.roles.find(row=>row.id===w.roles.assignments[idx]):null
  modal('Тайная раздача ролей',role?`<p id="private-role">${e(seat.name)} · <strong>${e(role.name)}</strong></p>${btn('passWidgetRole','Скрыть и передать дальше','right','primary')}`:
   `<p>Передайте устройство игроку ${idx+1} · ${e(seat.name)}.</p>${btn('showWidgetRole','Показать роль','eye','primary')}`)
+}
+function warrantRoles(){
+ const g=ctx.game,w=session()?.widgets
+ if(w?.roles&&w.roles.next<w.seats.length)return privateRoles()
+ if(!w?.roles)return modal('Роли партии','<p>Тайная раздача начнётся после создания партии.</p>'+
+  `<ul>${g.roleDeal.roles.map(role=>`<li>${e(role.name)}</li>`).join('')}</ul>`)
+ modal('Роли партии',`<ul>${w.seats.map((seat,index)=>`<li>${e(nameOf(seat,index))} · ${e(publicRole(g,w,index)?.name||'Скрытая роль')}</li>`).join('')}</ul>`)
 }
 function finishTable(){
  const g=ctx.game,s=session(),w=s.widgets,rule=g.matchResult||{type:'manual'}
@@ -233,7 +411,7 @@ on({
  ruleStep:key=>{const [id,step]=key.split(':');return command('rule',{id,step:Number(step)})},
  bidStep:key=>{const [id,step]=key.split(':');return command('bid-step',{id,step:Number(step)})},
  widgetCommand:type=>command(type),undoWidget:()=>saveWidget(undoWidget),
- privateWidgetRoles:()=>privateRoles(),showWidgetRole:()=>privateRoles(true),
+ privateWidgetRoles:()=>privateRoles(),showWidgetRole:()=>privateRoles(true),warrantRoles,
  passWidgetRole:async()=>{const shown=$('#private-role');if(shown)shown.textContent='';await command('role-next',{},true);privateRoles()},
  revealWidgetRole:key=>confirmAction('Раскрыть роль?','Роль будет видна всем участникам.','Раскрыть',()=>command('role-reveal',{seat:Number(key)})),
  finishWidgetTable:finishTable,

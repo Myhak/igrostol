@@ -1,9 +1,12 @@
-import {btn,e,i,ib,opt,photo,players,gameTools} from './common.js'
+import {btn,ctx,e,i,ib,modal,on,opt,photo,players,gameTools} from './common.js'
 import {copy as themeCopy,mark,gameName} from './design.js'
 import {counterValue,dangerLevels,roundOptions} from '../engine/decks.js'
+import {widgetCounter} from '../engine/table-widgets.js'
 import {deckFeatures,deckStatuses,deckCounterExtras} from './deck-actions.js'
+import {widgetCounters,widgetPanels} from './table-widgets.js'
 
-const layouts = ['field-report','wanted','chronicle','terminal','logbook']
+const artifacts=['survival-map','forest-journal','broadsheet','stone-quest','quarantine']
+const layouts = ['field-report','wanted','chronicle','terminal','logbook',...artifacts]
 export function deckLayout(game) {
  const layout = game?.visual?.deckLayout
  return layouts.includes(layout) ? layout : ''
@@ -12,14 +15,36 @@ function deckAlert(session,game,deck){
  const def=game?.tableCounters?.find(c=>c.id===deck.trackerAlert)
  return def&&counterValue(session,def)===def.max?def:null
 }
+const deckName=(game,deck)=>game?.visual?.deckLabels?.[deck.id]||deck.name
+const deckIcon=(game,deck)=>game?.visual?.deckIcons?.[deck.id]||deck.symbol
 
 export function deckLinks(session,game) {
  return session.decks.map(deck => {
   const alert=deckAlert(session,game,deck)
   return `<button type="button" class="deck-table__deck" data-do="switch" data-k="${e(deck.id)}" aria-pressed="${deck.id===session.selected}" ${alert?'data-deck-alert':''}>
-   ${i(deck.symbol,24)}<span><strong>${e(deck.name)}</strong><small>Колода ${deck.pile.length} · Сброс ${deck.discard.length}</small>${alert?'<span class="deck-table__alert">Максимальная угроза</span>':''}</span>
+   ${i(deckIcon(game,deck),24)}<span><strong>${e(deckName(game,deck))}</strong><small>Колода ${deck.pile.length} · Сброс ${deck.discard.length}</small>${alert?'<span class="deck-table__alert">Максимальная угроза</span>':''}</span>
   </button>`
  }).join('')
+}
+
+function yearLabel(game,state){
+ const years=game.progression?.expansions||[]
+ const selected=years.findLast(id=>state?.expansions?.includes(id))||years[0]
+ return game.expansions.find(expansion=>expansion.id===selected)?.name||''
+}
+function artifactToolbar(game,state,year){
+ const def=game.counters?.find(c=>c.id===game.visual.counterSpotlight)
+ const counter=state?.widgets&&def?widgetCounter(state,def,-1):null
+ const status=counter?(game.visual.counterLabels?.[def.id]||def.label)+' '+counter.value+
+  (game.visual.counterSpotlightMax&&counter.max!=null?' / '+counter.max:''):state?players(state.players):''
+ return `<header class="deck-table__bar artifact-bar" aria-label="Управление партией">
+  ${ib('go','back','Мои игры','','data-home')}
+  <div class="deck-table__game"><strong>${e(themeCopy(game,'toolbar',gameName(game)))}</strong></div>
+  ${year?btn('setup',year,'down','artifact-year','','title="Выбрать год для новой партии"'):
+   status?`<div class="artifact-players">${counter?'':i('users',22)}${e(status)}</div>`:''}
+  <div class="artifact-tools">${ib(state?'deckMenu':'setup','settings',state?'Параметры партии':'Настройка партии')}
+   ${game.turnReference?.length?ib('turnReference','book','Памятка по ходу'):gameTools()}</div>
+ </header>`
 }
 
 function toolbar(game,state) {
@@ -66,6 +91,38 @@ function ledger(game,state,deck) {
   ${counterRows(game,state)}
  </aside>`
 }
+function artifactLedger(game,state,deck){
+ const label=themeCopy(game,'decks','Колоды'),forest=Boolean(game.visual.factionIcons)
+ const list=state?deckLinks(state,game):game.decks.filter(d=>!d.requiresOption&&!d.expansion)
+  .map(d=>`<li>${i(deckIcon(game,d),20)}${e(deckName(game,d))}</li>`).join('')
+ const factions=Object.entries(game.visual.factionIcons||{})
+ const roles=game.visual.rosterIcons?game.roster.filter(row=>Object.hasOwn(game.visual.rosterIcons,row.id)):[]
+ return `<aside class="deck-table__ledger artifact-ledger" aria-label="${e(label)}">
+  <h2>${forest?i('settings',23):''}${e(label)}</h2>
+  ${widgetCounters(game,state,'ledger',game.visual)}
+  ${roles.length?`<div class="field-factions field-roster" aria-label="Роли города">${roles.map(row=>btn('fieldCharacter',row.name,game.visual.rosterIcons[row.id],'',row.id)).join('')}</div>`:''}
+  ${deck?`<p class="artifact-stock">В колоде <b>${deck.pile.length}</b> <span aria-hidden="true">·</span> В сбросе <b>${deck.discard.length}</b></p>`:''}
+  ${!forest||state?.decks.length>1?(state?`<div class="deck-table__links">${list}</div>`:`<ul class="deck-table__links">${list}</ul>`):''}
+  ${factions.length?`<h3>Фракции</h3><div class="field-factions">${factions.map(([name,icon])=>btn('fieldFaction',name,icon,'',name)).join('')}</div>`:''}
+  ${state?roundButton(game,state)+deckFeatures(game,state):''}
+ </aside>`
+}
+on({fieldCharacter:id=>{
+ const game=ctx.game,row=game.roster.find(member=>member.id===id)
+ if(!row)return
+ const seats=ctx.db.sessions[game.id]?.widgets?.seats||[]
+ const assigned=seats.flatMap((seat,index)=>seat.actor===id?[seat.name||'Игрок '+(index+1)]:[])
+ modal(row.name,`<p>${assigned.length?e(assigned.join(', ')):'Роль назначается в настройке партии или в списке участников.'}</p>`+
+  (row.note?`<p>${e(row.note)}</p>`:''))
+},fieldFaction:name=>{
+ const game=ctx.game,seats=ctx.db.sessions[game.id]?.widgets?.seats||[]
+ const members=game.roster.filter(row=>row.faction===name)
+ const rows=members.map(row=>{
+  const assigned=seats.filter(seat=>seat.actor===row.id).map(seat=>seat.name).filter(Boolean)
+  return `<li>${e(row.name)}${assigned.length?` · ${e(assigned.join(', '))}`:''}</li>`
+ }).join('')
+ if(rows)modal('Фракция · '+name,`<ul>${rows}</ul>`)
+}})
 export function roundButton(game,state){
  const phases=roundOptions(state),round=game.tableCounters?.find(c=>c.id==='round')
  if(game.tableCounters?.some(c=>c.id==='spawn-zones')&&state.decks.some(d=>d.id==='spawn'))return btn('spawnRound','Новый раунд','draw','secondary round-start')
@@ -97,41 +154,49 @@ function commands(game,state,card) {
 
 export function themedDeckTable(game,state,deck,card,draws,effect,recent='') {
  const layout = deckLayout(game)
- const artifact = game.visual.sheetLabel || game.visual.artifact
- const title = card?.name || deck?.name || themeCopy(game,'header',game.name)
+ const artifactLayout=artifacts.includes(layout)
+ const newspaper=layout==='broadsheet',engraving=newspaper||layout==='stone-quest'
+ const year=newspaper?yearLabel(game,state):''
+ const name=deck?deckName(game,deck):''
+ const artifact = (newspaper&&name) || game.visual.sheetLabel || game.visual.artifact
+ const title = card?.name || (!newspaper&&name) || themeCopy(game,'header',game.name)
  const scan = card ? photo(card.photo) : ''
  const type = card ? game.types[card.type] || card.type : ''
  const typed = layout==='terminal' || layout==='logbook'
- const stamp = game.visual.tableSeal || (typed && type) || deck?.name || ''
+ const stamp = year || game.visual.deckStamps?.[deck?.id] || game.visual.tableSeal || (typed && type) || deck?.name || ''
  const image = scan
   ? `<button type="button" class="deck-table__scan" data-do="zoom" data-k="${e(card.photo)}" aria-label="Увеличить фото карты"><img src="${e(scan)}" alt="Фото карты">${i('expand')}</button>`
-  : !card ? mark(game,'deck-table__emblem') : ''
- return `<section class="deck-table" data-layout="${layout}">
-  ${toolbar(game,state)}
+  : !card||layout==='forest-journal'||engraving?mark(game,'deck-table__emblem'):''
+ const imageFirst=newspaper||!artifactLayout||Boolean(scan)
+ return `<section class="deck-table${artifactLayout?' artifact-table':''}" data-layout="${layout}">
+  ${artifactLayout?artifactToolbar(game,state,year):toolbar(game,state)}
   ${state?deckStatuses(game,state):''}
   <div class="deck-table__layout">
-   <article class="deck-table__sheet face" aria-label="Игровая карта">
+   <article class="deck-table__sheet face" aria-label="Игровая карта" ${engraving&&deck?`data-sheet-deck="${e(deck.id)}"`:''}>
     <div class="deck-table__inner">
      <header class="deck-table__sheet-header">
       ${layout!=='wanted'?'<span class="deck-table__artifact">'+e(artifact)+'</span>':''}
       ${stamp?`<span class="deck-table__stamp">${e(stamp)}</span>`:''}
      </header>
-     <div class="deck-table__content" aria-live="polite">
-      ${image}
+     <div class="deck-table__content" aria-live="polite" ${scan?'data-scan':''}>
+      ${imageFirst?image:''}
       <h1>${e(title)}</h1>
+      ${!imageFirst?image:''}
       ${layout==='wanted'?'<div class="deck-table__flourish" aria-hidden="true"><span></span></div>':''}
       ${effect}
       ${!state?'<p class="deck-table__intro">Выберите игроков и колоды, чтобы начать партию.</p>':''}
+      ${artifactLayout&&state&&!card?'<p class="deck-table__intro">Откройте карту выбранной колоды.</p>':''}
       ${card?.sample?'<span class="deck-table__example">Карта-пример</span>':''}
      </div>
      ${deck?`<div class="deck-table__folio bg-card__footer"><span>${e(typed && deck.timing ? deck.name+' · '+deck.timing : deck.timing || deck.name)}</span>${card?`<span>${typed?'':e(type)+' · '}${e(themeCopy(game,'entry','Карта'))} ${String(draws).padStart(2,'0')}</span>`:''}</div>`:''}
      ${commands(game,state,card)}
-     ${state?deckFeatures(game,state):''}
+     ${state&&!artifactLayout?deckFeatures(game,state):''}
      <div id="deck-feedback" data-live-slot></div>
     </div>
    </article>
-   ${ledger(game,state,deck)}
+   ${artifactLayout?artifactLedger(game,state,deck):ledger(game,state,deck)}
   </div>
-  ${state?`<section class="deck-table__recent panel"><div class="panel-head"><h2>Последние карты</h2>${btn('visits','Вся история','history')}</div>${recent||'<p class="muted">Здесь появятся сброшенные карты.</p>'}</section>`:''}
+  ${state?`<section class="deck-table__recent panel"><div class="panel-head"><h2>${e(artifactLayout?themeCopy(game,'log','Последние карты'):'Последние карты')}</h2>${btn('visits','Вся история','history')}</div>${recent||'<p class="muted">Здесь появятся сброшенные карты.</p>'}</section>`:''}
+  ${artifactLayout&&state?`<div class="artifact-participants">${widgetPanels(game,state)}</div>`:''}
  </section>`
 }

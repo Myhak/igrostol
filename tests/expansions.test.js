@@ -248,3 +248,16 @@ test('Новое оформление обновляет установленн�
  assert.deepEqual(db.sessions.thrones,session)
  assert.equal(upgradeCatalog(db,[g]),false)
 })
+
+test('Оформление добавляет памятку в установленный каталог без изменения счётчиков партии',()=>{
+ const fresh=file('defenders-of-the-wild'),old=structuredClone(fresh)
+ delete old.designVersion;delete old.visual;delete old.turnReference
+ const session={widgets:{counters:{factories:3,pollution:4,camps:5}}}
+ const db={games:[old],sessions:{[fresh.id]:session}}
+ assert.ok(upgradeCatalog(db,[fresh]))
+ assert.deepEqual(old.turnReference,fresh.turnReference)
+ assert.notEqual(old.turnReference,fresh.turnReference)
+ assert.equal(db.sessions[fresh.id],session)
+ assert.deepEqual(session.widgets.counters,{factories:3,pollution:4,camps:5})
+ assert.equal(upgradeCatalog(db,[fresh]),false)
+})

@@ -11,15 +11,22 @@
     "max": 5
   },
   "theme": {
-    "bg": "#11171f",
-    "panel": "#202934",
-    "paper": "#f7f5ed",
-    "text": "#f7f5ed",
-    "muted": "#b8c7d7",
-    "accent": "#9de3cc",
-    "accent-ink": "#10211c",
-    "title-font": "'PT Sans', sans-serif",
-    "body-font": "'PT Sans', sans-serif"
+    "bg": "#1A1619",
+    "panel": "#2C242A",
+    "paper": "#E5DCCB",
+    "muted": "#9A8D96",
+    "accent": "#B8422B",
+    "title-font": "'Dela Gothic One', sans-serif",
+    "body-font": "'Rubik', sans-serif"
+  },
+  "designVersion": 1,
+  "visual": {
+    "style": "midnight-cinema",
+    "matchLayout": "cinema",
+    "trackerLayout": "cinema",
+    "artifact": "Ночной сеанс",
+    "copy": {"header": "Ужастики · Ночной сеанс", "save": "Сохранить партию", "log": "История", "draft": "Случайный драфт"},
+    "mark": "M9 20h142v72H9zM9 32h142M9 80h142M19 26h8m10 0h8m10 0h8m10 0h8m10 0h8m10 0h8m10 0h8m-116 60h8m10 0h8m10 0h8m10 0h8m10 0h8m10 0h8m10 0h8M80 42q-16 0-17 16 0 9 9 10v6h16v-6q9-1 9-10-1-16-17-16zm-10 14q5-4 7 2m13-2q-5-4-7 2m-3 4-2 4h4m-6 5v3m8-3v3M23 56h24m66 0h24"
   },
   "expansions": [
     {

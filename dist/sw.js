@@ -1,8 +1,9 @@
-const cacheName='igrostol-3234bd6e18d8cd70'
+const cacheName='igrostol-b87d7a2d9154c147'
 const files=[
   "./",
   "./app.js",
   "./architecture.html",
+  "./artifact-tables.css",
   "./assets/Bold.woff",
   "./assets/CondBold.woff",
   "./assets/LICENSE.txt",
@@ -169,9 +170,11 @@ const files=[
   "./engine/widget-config.js",
   "./fonts.css",
   "./icons.js",
+  "./illustrated-tables.css",
   "./index.html",
   "./manifest.webmanifest",
   "./record-tables.css",
+  "./register-tables.css",
   "./storage/index.js",
   "./storage/local.js",
   "./style.css",

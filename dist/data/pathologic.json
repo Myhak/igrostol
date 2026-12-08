@@ -10,16 +10,35 @@
     "max": 4
   },
   "theme": {
-    "bg": "#11171f",
-    "panel": "#202934",
-    "paper": "#f7f5ed",
-    "text": "#f7f5ed",
-    "muted": "#b8c7d7",
-    "accent": "#9de3cc",
-    "accent-ink": "#10211c",
-    "title-font": "'PT Sans', sans-serif",
-    "body-font": "'PT Sans', sans-serif"
+    "bg": "#191815",
+    "panel": "#2B2822",
+    "paper": "#DCD3BE",
+    "muted": "#928975",
+    "accent": "#8E3028",
+    "title-font": "'Cormorant SC', serif",
+    "body-font": "'Lora', serif"
   },
+  "designVersion": 1,
+  "visual": {
+    "style": "quarantine",
+    "deckLayout": "quarantine",
+    "artifact": "Медицинский журнал",
+    "sheetLabel": "Хроника дня",
+    "tableSeal": "Карантин",
+    "copy": {"header": "Хроника города", "draw": "Тянуть карту", "next": "Тянуть карту", "log": "Хроника города", "decks": "Город и колоды"},
+    "deckLabels": {"plague": "Чума", "missions": "Миссии"},
+    "deckIcons": {"day-events": "sun", "plague": "plague-mask", "missions": "document"},
+    "counterSpotlight": "day",
+    "counterSpotlightMax": true,
+    "counterOrder": ["infected", "saved", "day"],
+    "counterLabels": {"infected": "Заражено", "saved": "Спасено"},
+    "rosterIcons": {"bachelor": "physician", "haruspex": "needle", "changeling": "hood", "plague": "plague-mask"},
+    "mark": "M24 24h86l19 19v45H24zm86 0v19h19M36 61h54m-54 9h45m-45 9h54m10-21h8v6h6v8h-6v6h-8v-6h-6v-8h6zM7 98h146M37 49l8-3 5 4 5-13 6 13h18"
+  },
+  "turnReference": [
+    {"title": "День и районы", "steps": ["Отмечайте день, заражённые и спасённые районы по состоянию города."]},
+    {"title": "Колоды", "steps": ["Выбирайте события, Чуму или миссии по текущему этапу партии."]}
+  ],
   "expansions": [
     {
       "id": "base",

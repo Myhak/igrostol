@@ -10,16 +10,30 @@
     "max": 4
   },
   "theme": {
-    "bg": "#11171f",
-    "panel": "#202934",
-    "paper": "#f7f5ed",
-    "text": "#f7f5ed",
-    "muted": "#b8c7d7",
-    "accent": "#9de3cc",
-    "accent-ink": "#10211c",
-    "title-font": "'PT Sans', sans-serif",
-    "body-font": "'PT Sans', sans-serif"
+    "bg": "#1B1816",
+    "panel": "#2D2621",
+    "paper": "#E3D9C4",
+    "muted": "#9A8D7B",
+    "accent": "#8C2D2D",
+    "title-font": "'Cormorant SC', serif",
+    "body-font": "'PT Serif', serif"
   },
+  "designVersion": 1,
+  "visual": {
+    "style": "broadsheet",
+    "deckLayout": "broadsheet",
+    "artifact": "Волшебная газета",
+    "sheetLabel": "Тёмные искусства",
+    "copy": {"header": "Битва за Хогвартс", "toolbar": "Битва за Хогвартс", "draw": "Тянуть карту", "next": "Тянуть карту", "log": "История карт", "decks": "Локация и колоды"},
+    "counterLabels": {"control": "Метки контроля"},
+    "counterTrack": "control",
+    "deckIcons": {"dark-arts": "star", "villains": "skull", "locations": "tower"},
+    "mark": "M3 99h154M11 98V84l9-5 9 5v14M24 83V63l8-14 8 14v35m-16-34h16m-10 9v5m5 7v5M40 98V79l22-10 18 10v19M54 98V53l10-22 10 22v22m-20-21h20m-12 6v7m0 20v11M80 97V83l18-8 18 8v14m-21-1V57l9-19 9 19v23m-18-22h18m-9 9v6M116 98V71l19-12 13 12v27m-13-39V45m-12 32v6m7-7v8m10-8v9M7 47q8-8 13-2 6-15 17-7m52-19q12-17 22-4 10-11 20 2 18-6 21 12-30 8-49-2M47 18v12m-6-6h12M145 44v10m-5-5h10"
+  },
+  "turnReference": [
+    {"title": "Год обучения", "steps": ["Выберите год при настройке партии. Колоды учитывают карты подключённых лет и коробок."]},
+    {"title": "Локация и колоды", "steps": ["Отмечайте метки контроля в реестре. При открытии новой локации счётчик принимает её лимит и сбрасывает метки."]}
+  ],
   "expansions": [
     {
       "id": "base",

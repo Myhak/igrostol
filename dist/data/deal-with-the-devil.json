@@ -11,15 +11,23 @@
     "max": 4
   },
   "theme": {
-    "bg": "#11171f",
-    "panel": "#202934",
-    "paper": "#f7f5ed",
-    "text": "#f7f5ed",
-    "muted": "#b8c7d7",
-    "accent": "#9de3cc",
-    "accent-ink": "#10211c",
-    "title-font": "'PT Sans', sans-serif",
-    "body-font": "'PT Sans', sans-serif"
+    "bg": "#1A1616",
+    "panel": "#2C2424",
+    "paper": "#DFD3BE",
+    "muted": "#988A80",
+    "accent": "#8C262E",
+    "title-font": "'Cormorant Unicase', serif",
+    "body-font": "'PT Serif', serif"
+  },
+  "designVersion": 1,
+  "visual": {
+    "style": "contract",
+    "matchLayout": "contract",
+    "trackerLayout": "contract",
+    "artifact": "Нотариальный контракт",
+    "copy": {"header": "Сделка с дьяволом", "save": "Сохранить партию", "log": "История"},
+    "roleIcons": {"mortal": "seal", "cultist": "eye", "devil": "horns"},
+    "mark": "M36 10h86v48m-86-48v81h61M43 17h72v42m-72-42v67h52M52 32h47m-47 9h48m-48 9h32m-32 9h31m-31 9h21m31 2q4-12 17-9 12 4 9 17-4 12-17 9-13-4-9-17zm8 17-4 13 8-4 7 5-1-14m-41-7 46-44 15-4-5 14-50 41z"
   },
   "expansions": [
     {

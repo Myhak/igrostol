@@ -7,7 +7,16 @@ const themeIds = {
  comic:'unmatched',
  archive:'intent-to-kill',
  cadastre:'carcassonne',
- dungeon:'munchkin'
+ dungeon:'munchkin',
+ survival:'maximum-apocalypse',
+ botanical:'defenders-of-the-wild',
+ poster:'sobakistan',
+ broadsheet:'hogwarts-battle',
+ 'stone-quest':'dungeon-saga-origins',
+ 'midnight-cinema':'spooktacular',
+ quarantine:'pathologic',
+ warrant:'bang-star-wars',
+ contract:'deal-with-the-devil'
 }
 export function visualStyle(game) {
  const style = game?.visual?.style
@@ -17,11 +26,12 @@ export const gameName=game=>game.visual?.tableTitle||game.name
 
 export function matchLayout(game) {
  const layout=game?.visual?.matchLayout
- return game?.modules.includes('match-log') && ['comic','dossier','ledger'].includes(layout) ? layout : ''
+ return game?.modules.includes('match-log') && ['comic','dossier','ledger','poster','cinema','warrant','contract'].includes(layout) ? layout : ''
 }
 
 export function trackerLayout(game) {
- return game?.modules.includes('score-tracker') && game?.visual?.trackerLayout==='dungeon' ? 'dungeon' : ''
+ const layout=game?.visual?.trackerLayout
+ return game?.modules.includes('score-tracker') && ['dungeon','cinema','warrant','contract'].includes(layout) ? layout : ''
 }
 
 function luminance(hex) {
@@ -34,20 +44,20 @@ export function contrast(a,b) {
  return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)
 }
 
+function tint(base,target,surface,minimum=4.5){
+ if(contrast(base,surface)>=minimum)return base
+ const channels=color=>color.slice(1).match(/../g).map(x=>parseInt(x,16))
+ const a=channels(base),b=channels(target)
+ for(let i=1;i<=32;i++){
+  const hex='#'+a.map((n,j)=>Math.round(n+(b[j]-n)*i/32).toString(16).padStart(2,'0')).join('')
+  if(contrast(hex,surface)>=minimum)return hex
+ }
+ return target
+}
+
 export function designTokens(theme) {
  const {bg,panel,paper,muted,accent} = theme
  if (![bg,panel,paper,muted,accent].every(value => /^#[0-9a-f]{6}$/i.test(value))) return null
- const readable = (text,surface,fallback) => contrast(text,surface)>=4.5 ? text : fallback
- const tint=(base,target,surface)=>{
-  if(contrast(base,surface)>=4.5)return base
-  const channels=color=>color.slice(1).match(/../g).map(x=>parseInt(x,16))
-  const a=channels(base),b=channels(target)
-  for(let i=1;i<=32;i++){
-   const hex='#'+a.map((n,j)=>Math.round(n+(b[j]-n)*i/32).toString(16).padStart(2,'0')).join('')
-   if(contrast(hex,surface)>=4.5)return hex
-  }
-  return target
- }
  return {
   bg,panel,paper,muted,accent,
   'title-font':theme['title-font'] || 'Table, sans-serif',
@@ -57,7 +67,7 @@ export function designTokens(theme) {
   'panel-accent':tint(accent,paper,panel),
   'danger-on-panel':tint('#dc6c68',paper,panel),
   'danger-on-paper':tint('#b33838',bg,paper),
-  'panel-muted':readable(muted,panel,paper)
+  'panel-muted':contrast(muted,panel)>=4.5 ? muted : paper
  }
 }
 
@@ -101,7 +111,13 @@ const textures = {
  diamond:[16,16, '<path fill="none" stroke="INK" d="M2 2h12v12H2zM8 4l4 4-4 4-4-4z"/>'],
  scan:[12,3, '<path stroke="INK" opacity=".05" d="M0 1.5h12"/>'],
  grid:[16,16, '<circle cx="2" cy="2" r="1" fill="INK" opacity=".24"/>'],
- plots:[64,48, '<path fill="none" stroke="INK" opacity=".16" d="M1 0v48M1 25l23-9 20 9 20-9M24 16V0M44 25v23"/>']
+ plots:[64,48, '<path fill="none" stroke="INK" opacity=".16" d="M1 0v48M1 25l23-9 20 9 20-9M24 16V0M44 25v23"/>'],
+ contour:[180,140,'<path fill="none" stroke="INK" opacity=".23" d="M0 52q37 13 58-25t42-27M0 64q43 15 65-24T113 0M0 77q55 18 77-31t56-46M0 94q53 7 79-19t33-43q17-25 63-27M180 29q-40-5-60 32t-21 79M180 42q-35-5-49 28t-19 70M180 57q-34-4-46 36t-8 47M180 76q-31-8-38 39l-3 25M2 128q12-10 27-1t34-5"/>'],
+ leaves:[72,72,'<path fill="none" stroke="INK" stroke-width="1.7" d="M7 65Q4 24 41 17l23-9M10 54Q28 35 30 18M10 38Q9 18 25 6q-1 19-15 32zm16-15Q31 4 47 4q1 13-21 19zm1 4q18 6 32-8-16-6-32 8zM13 46Q31 48 36 30q-16 1-23 16z"/>'],
+ posterLine:[48,24,'<path fill="none" stroke="INK" stroke-width="1.6" d="M0 2h48M0 22h48M0 5h48M0 19h48M24 5l9 7-9 7-9-7zm0 4 4 3-4 3-4-3z"/>'],
+ stone:[144,78,'<path fill="none" stroke="INK" opacity=".14" d="M0 38h41l7-5 25 2 5 3h66M0 40h42l6-5 25 2 4 3h67M24 0v11l4 5-3 8 5 13m72 2-4 14 4 5-2 20M24 12l-10 8 4 8m84 26 12 4 6 10"/>'],
+ filigree:[72,72,'<path fill="none" stroke="INK" stroke-width="2" d="M4 66V4h62M12 57V12h45M8 44 44 8M10 42q4-28 29-31-10 5-17 18zm8 4Q51 42 52 16q-8 13-21 19M10 56q19-2 28-14m12-22 6-9m-38 7 5 5"/>'],
+ carpet:[88,88,'<path fill="none" stroke="INK" opacity=".18" stroke-width="2" d="M44 1l43 43-43 43L1 44zm0 9 34 34-34 34L10 44zm0 15 19 19-19 19-19-19zm0 8 11 11-11 11-11-11zM0 12 12 0m64 0 12 12m0 64-12 12m-64 0L0 76"/>']
 }
 
 function texture(name,color) {
@@ -122,7 +138,16 @@ const surfaces = {
  comic:{table:['dots'],card:['dots']},
  archive:{table:['grain'],card:['grain']},
  cadastre:{table:[],card:['plots','grain']},
- dungeon:{table:['hatch'],card:['hatch','grain']}
+ dungeon:{table:['hatch'],card:['hatch','grain']},
+ survival:{table:['grain'],card:['contour','grain'],accessibleAccent:true},
+ botanical:{table:['wood'],card:['grain'],accessibleAccent:true},
+ poster:{table:['grain'],card:['grain'],accessibleAccent:true},
+ broadsheet:{table:['wood'],card:['grain'],accessibleAccent:true},
+ 'stone-quest':{table:['stone'],card:['grain'],accessibleAccent:true},
+ 'midnight-cinema':{table:['carpet','grain'],card:['grain'],accessibleAccent:true},
+ quarantine:{table:['grain'],card:['grain'],accessibleAccent:true},
+ warrant:{table:['grid'],card:['grain'],accessibleAccent:true},
+ contract:{table:['grain'],card:['grain'],accessibleAccent:true}
 }
 
 export function themedTokens(game) {
@@ -130,19 +155,27 @@ export function themedTokens(game) {
  const style = visualStyle(game)
  if (!style || !palette) return game.theme
  const rules = surfaces[style]
- const tones = {grain:palette.bg,frost:palette.muted,snow:palette.paper,wood:palette.muted,dots:palette.bg,lines:palette.bg,hatch:palette.bg,scan:palette.paper,grid:palette.muted,plots:palette.muted}
+ const tones = {grain:palette.bg,frost:palette.muted,snow:palette.paper,wood:palette.muted,dots:palette.bg,lines:palette.bg,hatch:palette.bg,scan:palette.paper,grid:palette.muted,plots:palette.muted,contour:palette.muted,stone:palette.muted,carpet:palette.accent}
  const images = (layers,colors) => layers.map(name=>texture(name,colors[name])).join(', ') || 'none'
  const terminal = style==='terminal'
+ const {bg,panel,paper,muted,accent}=palette
+ const ink=rules.accessibleAccent?paper:palette['accent-ink']
+ const secondary=rules.accessibleAccent?tint(muted,paper,panel,4.8):palette['panel-muted']
  return {
   ...palette,
   'bg-table':palette.bg, 'bg-panel':palette.panel, 'bg-card':terminal?palette.panel:palette.paper,
   'text-on-dark':palette.paper, 'text-on-card':terminal?palette.paper:palette.bg,
-  'text-muted':palette['panel-muted'], 'accent-contrast':palette['accent-ink'],
+  'panel-muted':secondary, 'text-muted':secondary, 'accent-ink':ink, 'accent-contrast':ink,
+  ...(rules.accessibleAccent?{'action-fill':tint(accent,bg,paper,5.1)}:{}),
   'border-subtle':palette.muted, 'font-display':palette['title-font'], 'font-body':palette['body-font'],
   'table-bg-image':images(rules.table,{...tones,dots:palette.muted}), 'card-bg-image':images(rules.card,tones),
   'tex-heraldic-corner':texture('diamond',palette['paper-accent']),
   ...(style==='frost'?{'tex-icicles':texture('icicles',palette.paper)}:{}),
   ...(style==='western'?{'tex-planks':texture('planks',palette.muted)}:{}),
-  ...(style==='cadastre'?{'tex-wood':texture('wood',palette.muted)}:{})
+  ...(style==='cadastre'?{'tex-wood':texture('wood',palette.muted)}:{}),
+  ...(style==='botanical'?{'tex-leaves':texture('leaves',muted)}:{}),
+  ...(style==='poster'?{'tex-poster-line':texture('posterLine',accent)}:{}),
+  ...(style==='stone-quest'||style==='contract'?{'tex-filigree':texture('filigree',muted)}:{}),
+  ...(style==='warrant'?{'counter-fill':tint(accent,paper,bg,5.1)}:{})
  }
 }

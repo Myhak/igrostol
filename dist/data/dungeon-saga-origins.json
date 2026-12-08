@@ -10,16 +10,34 @@
     "max": 5
   },
   "theme": {
-    "bg": "#11171f",
-    "panel": "#202934",
-    "paper": "#f7f5ed",
-    "text": "#f7f5ed",
-    "muted": "#b8c7d7",
-    "accent": "#9de3cc",
-    "accent-ink": "#10211c",
-    "title-font": "'PT Sans', sans-serif",
-    "body-font": "'PT Sans', sans-serif"
+    "bg": "#18171A",
+    "panel": "#29272D",
+    "paper": "#DFD6C5",
+    "muted": "#928C99",
+    "accent": "#9E3B2E",
+    "title-font": "'Cormorant Unicase', serif",
+    "body-font": "'Alegreya', serif"
   },
+  "designVersion": 1,
+  "visual": {
+    "style": "stone-quest",
+    "deckLayout": "stone-quest",
+    "artifact": "Гримуар квеста",
+    "sheetLabel": "Властелин подземелий",
+    "copy": {"header": "Гримуар квеста", "draw": "Тянуть карту", "next": "Тянуть карту", "log": "Журнал квеста", "decks": "Квест и колоды"},
+    "deckLabels": {"traps": "Ловушки"},
+    "deckStamps": {"overlord": "Властелин", "traps": "Ловушка", "treasure": "Сокровище"},
+    "deckIcons": {"overlord": "crown", "traps": "warning", "treasure": "chest"},
+    "counterLabels": {"round": "Раунд", "bossHp": "Босс"},
+    "counterIcons": {"round": "hourglass", "bossHp": "skull"},
+    "counterOrder": ["bossHp", "round"],
+    "counterSpotlight": "round",
+    "mark": "M3 103h153M39 100V57a35 35 0 0 1 70 0v43m-59 0V57a24 24 0 0 1 48 0v43M39 66h11m-11 14h11m48-14h11m-11 14h11M41 47l11 5m-3-23 8 9m11-17 3 11m11-10-2 10m17-3-7 10m16 5-10 7M61 100V69a13 13 0 0 1 26 0v31m-15-18h5M4 92l6-16 13-8 11 15-4 9zm7 9 10-9 15 1 5 9m71-17 8-16 15 3 10 14-15 6zm16 17 8-11 11 1 8 10M7 51l7-11 12 3 1 11-14 4zm116 6-4-10 8-8 11 4-1 11zm20-25-3-7 7-7 8 7-5 8M13 77l8 9m97-6 11 6"
+  },
+  "turnReference": [
+    {"title": "Квест", "steps": ["Сверяйте раунд и здоровье босса с текущим сценарием."]},
+    {"title": "Колоды Властелина", "steps": ["Выбирайте колоду по действию сценария: ход Властелина, ловушка или обыск."]}
+  ],
   "expansions": [
     {
       "id": "base",

@@ -10,16 +10,30 @@
     "max": 4
   },
   "theme": {
-    "bg": "#11171f",
-    "panel": "#202934",
-    "paper": "#f7f5ed",
-    "text": "#f7f5ed",
-    "muted": "#b8c7d7",
-    "accent": "#9de3cc",
-    "accent-ink": "#10211c",
-    "title-font": "'PT Sans', sans-serif",
-    "body-font": "'PT Sans', sans-serif"
+    "bg": "#1A201A",
+    "panel": "#293329",
+    "paper": "#E0D8C3",
+    "muted": "#8B9682",
+    "accent": "#B0562C",
+    "title-font": "'Podkova', serif",
+    "body-font": "'Lora', serif"
   },
+  "designVersion": 1,
+  "visual": {
+    "style": "botanical",
+    "deckLayout": "forest-journal",
+    "artifact": "Полевой дневник",
+    "sheetLabel": "Ход Машин",
+    "tableSeal": "Фабрика",
+    "mark": "M4 91q30-12 74-8t78-9M8 87l15-43 17 39m-27-9 10-5 11 5m-16-15 5-2 5 2M124 75l14-58 15 54m-22-14 7-5 9 5m-12-17 3-3 4 3M38 86V56l22-9v38m-17-21 11-5m-11 13 11-5M60 52l17-13 16 8v35m-16-40v41m16-29 23-10 10 5v29m-25-24v27m12-31v29M32 91l9 5m27-8-7 8m34-10 8 5m12-11 9 6",
+    "copy": {"header": "Полевой дневник", "draw": "Тянуть карту Машин", "next": "Тянуть карту Машин", "log": "Журнал Машин", "decks": "Угроза Машин"},
+    "counterIcons": {"factories": "factory", "pollution": "rations", "camps": "tent"},
+    "factionIcons": {"Орден": "bird", "Совет": "fist", "Культ": "eye", "Ковен": "sprig"}
+  },
+  "turnReference": [
+    {"title": "Действия защитников", "steps": ["Выберите фракции перед началом партии. Уточняйте доступные действия по своему планшету."]},
+    {"title": "Ход Машин", "steps": ["Открывайте карту Машин после хода игрока и сверяйте фабрики, отходы и лагеря с полем."]}
+  ],
   "expansions": [
     {
       "id": "base",

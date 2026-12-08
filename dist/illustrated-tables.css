@@ -1,0 +1,410 @@
+/* Broadsheet on an oak desk. */
+[data-layout="broadsheet"] { --oak-edge:color-mix(in srgb,var(--muted) 58%,var(--panel)); }
+[data-layout="broadsheet"] :is(.artifact-bar,.artifact-ledger) {
+ background:var(--table-bg-image),linear-gradient(105deg,var(--bg),var(--panel));
+ border:5px double var(--oak-edge);
+}
+[data-layout="broadsheet"] .artifact-ledger h2,
+[data-layout="stone-quest"] .artifact-ledger h2 { font-size:clamp(1.35rem,2.05vw,1.9rem); }
+[data-layout="broadsheet"] .artifact-bar .deck-table__game { text-align:start; }
+[data-layout="broadsheet"] .artifact-bar .deck-table__game strong { font-size:clamp(1.46rem,3.65vw,3.3rem); }
+.diegetic .artifact-bar .artifact-year {
+ grid-area:players;
+ flex-direction:row-reverse;
+ justify-self:end;
+ padding:4px clamp(10px,1.45vw,22px);
+ color:var(--bg);
+ background:var(--paper) var(--card-bg-image);
+ border:4px double var(--oak-edge);
+ border-radius:12px 4px;
+ font:700 clamp(1.17rem,2.25vw,1.7rem)/1 var(--font-display);
+ white-space:nowrap;
+}
+.diegetic .artifact-bar .artifact-year:focus-visible { outline-color:var(--paper); }
+[data-layout="broadsheet"] .deck-table__layout { margin-inline-start:clamp(14px,5vw,76px); }
+.diegetic [data-layout="broadsheet"] .deck-table__sheet.face {
+ --paper-padding:clamp(25px,3vw,45px);
+ background:var(--card-bg-image),
+  radial-gradient(ellipse at 7% 97%,var(--wash),transparent 36%),
+  radial-gradient(ellipse at 99% 7%,var(--wash),transparent 28%),var(--paper);
+ box-shadow:-4px -3px var(--oak-edge),5px 5px var(--oak-edge),8px 9px var(--bg);
+}
+[data-layout="broadsheet"] .deck-table__inner { gap:clamp(9px,1.3vw,16px); }
+[data-layout="broadsheet"] .deck-table__inner::before {
+ inset:clamp(9px,1.14vw,16px);
+ border:5px double var(--bg);
+}
+[data-layout="broadsheet"] .deck-table__sheet-header {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+}
+[data-layout="broadsheet"] .deck-table__artifact {
+ padding:0;
+ border:0;
+ font:700 clamp(1.43rem,4vw,3.72rem)/.98 var(--font-display);
+ letter-spacing:.02em;
+ overflow-wrap:break-word;
+}
+[data-layout="broadsheet"] .deck-table__stamp {
+ display:grid;
+ place-items:center;
+ min-height:clamp(58px,6.7vw,90px);
+ aspect-ratio:1;
+ border:5px double var(--paper);
+ border-radius:44% 54% 47% 53% / 51% 41% 59% 49%;
+ color:var(--paper);
+ background:var(--action-fill);
+ outline:2px solid var(--action-fill);
+ transform:rotate(5deg);
+ text-align:center;
+ font-size:clamp(1.05rem,1.95vw,1.65rem);
+}
+[data-layout="broadsheet"] .deck-table__content { border-block-start:5px double var(--bg); }
+[data-layout="broadsheet"] .deck-table__emblem {
+ float:none;
+ width:min(100%,430px);
+ height:clamp(106px,12.5vw,182px);
+ margin:0 auto;
+ color:var(--bg);
+ background:repeating-linear-gradient(0deg,transparent 0 6px,color-mix(in srgb,var(--muted) 11%,transparent) 6px 7px);
+}
+[data-layout="broadsheet"] .deck-table__scan { display:flex; width:fit-content; margin:4px auto; }
+.diegetic [data-layout="broadsheet"] .deck-table__sheet h1 {
+ border-block-start:5px double var(--bg);
+ font-size:clamp(1.85rem,3.4vw,3.45rem);
+ padding-block-start:.23em;
+ margin-bottom:0;
+}
+[data-layout="broadsheet"] .deck-table__content .effect { margin-top:.45em; }
+[data-layout="broadsheet"] .deck-table__actions>.primary { outline:1px solid var(--action-fill); outline-offset:1px; }
+[data-layout="broadsheet"] .deck-table__actions>.primary:focus-visible { outline:3px solid var(--bg); outline-offset:3px; }
+
+/* Carved quest tablet with a parchment insert. */
+[data-layout="stone-quest"] {
+ --stone-edge:color-mix(in srgb,var(--muted) 57%,var(--panel));
+ --stone-shadow:color-mix(in srgb,var(--bg) 86%,transparent);
+}
+[data-layout="stone-quest"] :is(.artifact-bar,.artifact-ledger) {
+ background:var(--table-bg-image),linear-gradient(155deg,var(--panel),var(--bg));
+ border:5px ridge var(--stone-edge);
+}
+[data-layout="stone-quest"] .artifact-bar .deck-table__game strong { font-size:clamp(1.43rem,3.25vw,3rem); }
+[data-layout="stone-quest"] .artifact-players {
+ border:0;
+ background:none;
+ font-size:clamp(1.15rem,2.08vw,1.85rem);
+}
+[data-layout="stone-quest"] .deck-table__layout { gap:clamp(14px,2vw,28px); }
+.diegetic [data-layout="stone-quest"] .deck-table__sheet.face {
+ --paper-padding:clamp(24px,3.55vw,45px);
+ border:1px solid var(--stone-edge);
+ border-radius:5px 9px 4px 7px / 9px 6px 11px 4px;
+ background:radial-gradient(ellipse at 0 0,var(--wash),transparent 38%),var(--card-bg-image),var(--paper);
+}
+[data-layout="stone-quest"] .deck-table__inner { gap:clamp(9px,1.18vw,15px); }
+[data-layout="stone-quest"] .deck-table__inner::before,
+[data-layout="stone-quest"] .deck-table__inner::after {
+ position:absolute;
+ z-index:-1;
+ content:"";
+ inset:clamp(8px,1.24vw,16px);
+ background:var(--tex-filigree) top left / clamp(40px,6vw,78px) no-repeat;
+ border:5px double var(--panel);
+ pointer-events:none;
+}
+[data-layout="stone-quest"] .deck-table__inner::after { border:0; transform:rotate(180deg); }
+[data-layout="stone-quest"] .deck-table__artifact,
+[data-layout="stone-quest"] .deck-table__stamp {
+ color:var(--paper);
+ background:var(--panel);
+ border:4px ridge var(--stone-edge);
+ padding:.43em .7em;
+}
+[data-layout="stone-quest"] .deck-table__stamp { border-radius:3px 3px 15px 15px; }
+[data-layout="stone-quest"] [data-sheet-deck="traps"] .deck-table__stamp { background:var(--action-fill); }
+.diegetic [data-layout="stone-quest"] .deck-table__sheet h1 {
+ font-size:clamp(1.9rem,3.65vw,3.55rem);
+ text-align:center;
+}
+[data-layout="stone-quest"] .deck-table__emblem {
+ float:none;
+ width:min(100%,345px);
+ height:clamp(110px,14.2vw,179px);
+ margin:0 auto;
+ padding:4px 10px;
+ color:var(--bg);
+ border:5px double var(--bg);
+ background:repeating-linear-gradient(124deg,transparent 0 5px,color-mix(in srgb,var(--bg) 11%,transparent) 5.5px 6px),var(--paper);
+}
+[data-layout="stone-quest"] .deck-table__content { text-align:center; }
+[data-layout="stone-quest"] .deck-table__content :is(.effect,.deck-table__intro) {
+ max-width:60ch;
+ margin:.45em auto 0;
+}
+[data-layout="stone-quest"] .deck-table__actions { justify-content:center; }
+.diegetic [data-layout="stone-quest"] .deck-table__actions .secondary {
+ color:var(--paper);
+ background:var(--panel);
+ border:4px ridge var(--stone-edge);
+}
+[data-layout="stone-quest"] .artifact-ledger .widget-counter {
+ border:3px ridge var(--stone-edge);
+ box-shadow:inset 3px 0 var(--bg);
+}
+[data-layout="stone-quest"] .artifact-ledger [data-counter="bossHp"] { box-shadow:inset 3px 0 var(--accent); }
+
+.diegetic :is([data-layout="broadsheet"],[data-layout="stone-quest"]) .deck-table__deck {
+ background:var(--panel);
+ border:1px solid var(--muted);
+}
+.diegetic :is([data-layout="broadsheet"],[data-layout="stone-quest"]) .deck-table__deck[aria-pressed=true] {
+ background:var(--action-fill);
+ border-inline-start:5px solid var(--paper);
+}
+.diegetic :is([data-layout="broadsheet"],[data-layout="stone-quest"]) .deck-table__deck[aria-pressed=true] small { color:var(--paper); }
+.diegetic :is([data-layout="broadsheet"],[data-layout="stone-quest"]) .deck-table__sheet :is(.deck-table__scan,.deck-table__round) { max-width:100%; }
+
+.artifact-ledger [data-counter-track] {
+ grid-template-columns:48px minmax(0,1fr) 48px;
+ grid-template-areas:"label label value" "minus markers plus";
+ gap:6px 4px;
+}
+.artifact-ledger [data-counter-track]>span { grid-area:label; }
+.artifact-ledger [data-counter-track]>output { grid-area:value; text-align:end; }
+.artifact-ledger [data-counter-track] .widget-buttons { display:contents; }
+.artifact-ledger [data-counter-track] .widget-buttons button:first-child { grid-area:minus; }
+.artifact-ledger [data-counter-track] .widget-buttons button:last-child { grid-area:plus; }
+.counter-markers {
+ grid-area:markers;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ flex-wrap:wrap;
+ gap:3px;
+}
+.counter-markers span {
+ flex:0 0 clamp(8px,1.1vw,13px);
+ aspect-ratio:1;
+ border:1px solid var(--muted);
+ border-radius:50%;
+}
+.counter-markers [data-filled] { background:var(--paper); }
+
+/* Midnight screening. Perforations and the center notches are transparent. */
+.diegetic[data-record-table="cinema"] { background:var(--table-bg-image) var(--bg-table); }
+.diegetic[data-record-table="cinema"] .cinema-bar {
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto;
+ gap:10px clamp(13px,3vw,34px);
+ background:var(--panel);
+ border-block-end:2px solid var(--accent);
+}
+.diegetic .cinema-bar .game-brand {
+ font:400 clamp(1.1rem,2.6vw,2.25rem)/1.12 var(--font-display);
+ text-shadow:none;
+}
+.diegetic[data-record-table="cinema"] .cinema-bar nav {
+ justify-content:start;
+ gap:4px clamp(3px,1.25vw,20px);
+}
+.diegetic[data-record-table="cinema"] .cinema-bar nav button {
+ font:800 clamp(.84rem,1.46vw,1.19rem)/1.14 var(--font-body);
+ letter-spacing:.015em;
+}
+.diegetic[data-record-table="cinema"] .cinema-bar nav [aria-current=page] {
+ background:var(--action-fill);
+ color:var(--paper);
+ border:4px double var(--paper);
+}
+.diegetic .cinema-tools .cinema-draft {
+ background:var(--paper) var(--card-bg-image);
+ border:5px double var(--panel);
+ color:var(--bg);
+ font-weight:800;
+ text-transform:uppercase;
+}
+.cinema-table {
+ width:min(100% - 2 * var(--comic-gutter),1112px);
+ margin-inline:auto;
+}
+.cinema-marquee {
+ --bulbs:radial-gradient(circle,var(--paper) 0 2px,transparent 2.6px);
+ display:grid;
+ grid-template-columns:clamp(38px,8vw,101px) minmax(0,1fr) clamp(34px,7vw,84px);
+ gap:clamp(4px,1vw,12px);
+ align-items:center;
+ min-height:clamp(100px,10vw,138px);
+ margin:clamp(16px,2.1vw,31px) 0 clamp(17px,2.8vw,37px);
+ padding:14px clamp(6px,1.45vw,19px);
+ color:var(--bg);
+ background:
+  var(--bulbs) top left / 13px 8px repeat-x,
+  var(--bulbs) bottom left / 13px 8px repeat-x,
+  linear-gradient(var(--action-fill),var(--action-fill)) top / 100% 9px no-repeat,
+  linear-gradient(var(--action-fill),var(--action-fill)) bottom / 100% 9px no-repeat,
+  var(--card-bg-image),var(--paper);
+ border:3px double var(--muted);
+ outline:2px solid var(--bg);
+}
+.diegetic .cinema-marquee h1 {
+ margin:0;
+ color:var(--paper-accent);
+ font:400 clamp(1.45rem,3.4vw,3.24rem)/1.06 var(--font-display);
+ letter-spacing:.01em;
+ text-align:center;
+ text-transform:uppercase;
+ text-wrap:balance;
+ overflow-wrap:anywhere;
+}
+.cinema-marquee svg { width:100%; height:auto; max-height:76px; }
+.cinema-marquee__mark { transform:rotate(-10deg); }
+.cinema-marquee>svg:last-child { transform:rotate(11deg); }
+.cinema-tickets {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,258px),1fr));
+ gap:clamp(10px,1.6vw,23px);
+}
+.cinema-ticket {
+ --surface:var(--paper);
+ --text:var(--bg);
+ --edge:var(--bg);
+ --link-ink:var(--paper-accent);
+ --secondary:var(--bg);
+ padding:clamp(13px,1.7vw,23px);
+ background:var(--paper) var(--card-bg-image);
+ color:var(--text-on-card);
+ mask:
+  radial-gradient(circle at left center,transparent 16px,black 17px),
+  radial-gradient(circle at right center,transparent 16px,black 17px),
+  radial-gradient(circle at left center,transparent 3px,black 3.5px) left top / 100% 11px repeat-y,
+  radial-gradient(circle at right center,transparent 3px,black 3.5px) right top / 100% 11px repeat-y;
+ mask-composite:intersect;
+}
+.cinema-ticket__body {
+ height:100%;
+ border:4px solid var(--bg);
+ padding:clamp(10px,1.3vw,18px);
+ text-align:center;
+}
+.cinema-ticket header {
+ border-block-end:3px dotted var(--bg);
+ padding-bottom:10px;
+ overflow-wrap:anywhere;
+}
+.diegetic .cinema-ticket h2 {
+ margin:0;
+ color:var(--bg);
+ font:800 clamp(1.38rem,2.8vw,2.51rem)/1.07 var(--font-body);
+}
+.cinema-ticket header p { margin:4px 0 0; font:700 clamp(1.1rem,1.95vw,1.52rem)/1.12 var(--font-body); }
+.cinema-ticket .widget-counter {
+ grid-template-columns:minmax(0,auto) auto;
+ justify-content:center;
+ align-items:center;
+ gap:9px;
+ padding:12px 0 1px;
+ border:0;
+}
+.cinema-ticket .widget-counter>span { font:800 clamp(1.12rem,2.13vw,1.75rem)/1.03 var(--font-body); text-wrap:balance; }
+.cinema-ticket .widget-counter output {
+ min-width:0;
+ max-width:min(100%,10ch);
+ font:900 clamp(2.12rem,4.55vw,4.13rem)/1 var(--font-body);
+ overflow-wrap:anywhere;
+}
+.cinema-ticket .widget-buttons {
+ grid-column:1/-1;
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:5px;
+}
+.diegetic .cinema-ticket .widget-buttons button {
+ flex:1 1 48px;
+ min-width:48px;
+ max-width:120px;
+ color:var(--bg);
+ background:var(--paper);
+ border:2px solid var(--bg);
+ border-radius:3px;
+ padding:3px 4px;
+ font:800 clamp(1.22rem,2.2vw,1.65rem)/1 var(--font-body);
+}
+.cinema-ticket button:disabled,.cinema-actions button:disabled { opacity:1; border-style:dashed; }
+.cinema-ticket__casting summary { min-height:48px; padding:12px 3px 5px; font-weight:600; }
+.cinema-ticket__casting[open] { padding-block-end:3px; }
+.cinema-ticket__casting select { min-height:48px; }
+.cinema-ticket__casting button { margin-top:6px; }
+.cinema-ticket__casting p { margin:.4em 0 0; color:var(--bg); font-size:.92rem; }
+.cinema-table #widget-setup { width:min(100%,810px); margin-inline:auto; }
+.cinema-actions { display:grid; justify-items:center; gap:12px; margin-block-start:clamp(13px,2.6vw,34px); }
+.cinema-actions .inline {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) 48px 48px;
+ justify-content:center;
+ gap:7px;
+}
+.diegetic .cinema-actions>.primary {
+ min-height:59px;
+ padding:.49em clamp(12px,2.8vw,41px);
+ color:var(--paper);
+ background:var(--action-fill);
+ border:5px double var(--paper);
+ outline:2px solid var(--action-fill);
+ font:800 clamp(1.25rem,2.45vw,2.15rem)/1.08 var(--font-body);
+ text-transform:uppercase;
+}
+.diegetic .cinema-actions>.primary:focus-visible { outline:3px solid var(--paper); outline-offset:3px; }
+
+/* Library editions reuse the actual table materials. */
+.book-cover:is([data-theme="hogwarts-battle"],[data-theme="dungeon-saga-origins"],[data-theme="spooktacular"]) .ongoing {
+ background:var(--action-fill);
+ border-color:var(--paper);
+ color:var(--paper);
+}
+.book-cover[data-theme="hogwarts-battle"] { border:5px double var(--muted); }
+.book-cover[data-theme="hogwarts-battle"] .cover-emblem {
+ background:var(--paper) var(--card-bg-image);
+ border:5px double var(--bg);
+ color:var(--bg);
+}
+.book-cover[data-theme="dungeon-saga-origins"] {
+ background:var(--bg) var(--table-bg-image);
+ border:5px ridge var(--muted);
+}
+.book-cover[data-theme="dungeon-saga-origins"] .cover-emblem {
+ background:var(--tex-filigree) left top / 54px no-repeat,var(--paper) var(--card-bg-image);
+ border:5px double var(--bg);
+ color:var(--bg);
+}
+.book-cover:is([data-theme="hogwarts-battle"],[data-theme="dungeon-saga-origins"]) .cover-mark { color:var(--bg); }
+.book-cover[data-theme="spooktacular"] {
+ border:4px double var(--paper);
+ border-radius:2px;
+ background:var(--bg) var(--table-bg-image);
+}
+.book-cover[data-theme="spooktacular"] .cover-emblem {
+ border:3px dotted var(--muted);
+ color:var(--paper);
+ background:var(--table-bg-image),linear-gradient(var(--action-fill),var(--action-fill)) top / 100% 7px no-repeat,var(--bg);
+}
+.book-cover[data-theme="spooktacular"] .caption strong { font-weight:400; }
+
+@media(max-width:690px) {
+ [data-layout="broadsheet"] .deck-table__layout { margin-inline:var(--edge-space); }
+ [data-layout="broadsheet"] .artifact-bar .artifact-year { min-width:108px; }
+ .diegetic[data-record-table="cinema"] .cinema-bar {
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"brand tools" "nav nav";
+ }
+ .cinema-bar .game-brand { grid-area:brand; justify-self:start; }
+ .cinema-bar .cinema-tools { grid-area:tools; }
+ .cinema-bar nav { grid-area:nav; }
+ .cinema-draft { max-width:175px; padding-inline:7px; font-size:.9rem; }
+}
+@media(max-width:460px) {
+ .cinema-marquee { grid-template-columns:minmax(0,1fr); }
+ .cinema-marquee svg { display:none; }
+ .cinema-ticket { padding-inline:20px; }
+ .cinema-ticket .widget-counter output { font-size:3rem; }
+}

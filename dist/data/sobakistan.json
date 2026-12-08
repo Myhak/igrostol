@@ -10,15 +10,24 @@
     "max": 6
   },
   "theme": {
-    "bg": "#11171f",
-    "panel": "#202934",
-    "paper": "#f7f5ed",
-    "text": "#f7f5ed",
-    "muted": "#b8c7d7",
-    "accent": "#9de3cc",
-    "accent-ink": "#10211c",
-    "title-font": "'PT Sans', sans-serif",
+    "bg": "#1E1C1A",
+    "panel": "#302C28",
+    "paper": "#E4DAC4",
+    "muted": "#8D8677",
+    "accent": "#A8322D",
+    "title-font": "'Sofia Sans Extra Condensed', sans-serif",
     "body-font": "'PT Sans', sans-serif"
+  },
+  "designVersion": 1,
+  "visual": {
+    "style": "poster",
+    "matchLayout": "poster",
+    "artifact": "Дело о побеге",
+    "mark": "M80 6 151 56 80 106 9 56zm0 13 53 37-53 37-53-37zM54 66V47h13l7-9h25v29zm10-9h25m-26 6h20m12-20 13 4v27H60",
+    "copy": {"header": "Собакистан: Ищейки", "save": "Сохранить партию", "log": "История"},
+    "sideMarks": {"hounds": "detective", "wolves": "wolf"},
+    "fieldLabels": {"hound-evidence": "Компромат", "hound-wolves": "Пойманные волки", "wolves-evidence": "Компромат", "wolves-escaped": "Сбежавшие волки"},
+    "fieldIcons": {"hound-evidence": "document", "hound-wolves": "lock", "wolves-evidence": "document", "wolves-escaped": "tracks"}
   },
   "expansions": [
     {

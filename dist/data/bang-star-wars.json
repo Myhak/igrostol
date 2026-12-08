@@ -11,15 +11,25 @@
     "max": 7
   },
   "theme": {
-    "bg": "#11171f",
-    "panel": "#202934",
-    "paper": "#f7f5ed",
-    "text": "#f7f5ed",
-    "muted": "#b8c7d7",
-    "accent": "#9de3cc",
-    "accent-ink": "#10211c",
-    "title-font": "'PT Sans', sans-serif",
-    "body-font": "'PT Sans', sans-serif"
+    "bg": "#15191E",
+    "panel": "#232B33",
+    "paper": "#DCD6C8",
+    "muted": "#88949E",
+    "accent": "#C2822E",
+    "title-font": "'Tektur', sans-serif",
+    "body-font": "'IBM Plex Mono', monospace"
+  },
+  "designVersion": 1,
+  "visual": {
+    "style": "warrant",
+    "matchLayout": "warrant",
+    "trackerLayout": "warrant",
+    "artifact": "Ордер охотника",
+    "copy": {"header": "Бэнг! Звёздные войны", "save": "Завершить партию", "log": "История"},
+    "counterLabels": {"lives": "Жизни", "range": "Дальность"},
+    "counterIcons": {"range": "target"},
+    "counterValueOnly": ["range"],
+    "mark": "M14 11h132l9 9v72l-9 9H14l-9-9V20zm3 8h126l4 4v66l-4 4H17l-4-4V23zm63 11 8 14h17l-8 15 8 15H88l-8 14-8-14H55l8-15-8-15h17zM80 49a10 10 0 1 0 .1 0M25 59h18m74 0h18M25 50h10m90 0h10M25 68h10m90 0h10"
   },
   "expansions": [
     {

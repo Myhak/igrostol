@@ -1,0 +1,436 @@
+/* Pathologic: a ruled medical register with marginal notes. */
+[data-layout="quarantine"] {
+ --rule:color-mix(in srgb,var(--muted) 62%,transparent);
+ --stain:color-mix(in srgb,var(--accent) 20%,transparent);
+}
+[data-layout="quarantine"] :is(.artifact-bar,.artifact-ledger) {
+ background:var(--table-bg-image),linear-gradient(145deg,var(--panel),var(--bg));
+ border:4px double var(--metal);
+}
+[data-layout="quarantine"] .artifact-players { border-color:transparent; background:none; }
+[data-layout="quarantine"] .deck-table__layout { align-items:start; }
+[data-layout="quarantine"] .artifact-ledger h2 { font-size:clamp(1.36rem,2vw,1.9rem); }
+.diegetic [data-layout="quarantine"] .deck-table__sheet.face {
+ --paper-padding:clamp(25px,4.4vw,65px);
+ border:1px solid var(--muted);
+ border-radius:8px 14px 7px 11px / 13px 8px 12px 9px;
+ background:
+  radial-gradient(ellipse at 0 10%,var(--wash),transparent 30%),
+  radial-gradient(ellipse at 2% 88%,var(--stain),transparent 18%),
+  radial-gradient(ellipse at 98% 6%,var(--stain),transparent 17%),
+  radial-gradient(ellipse at 100% 94%,var(--wash),transparent 25%),
+  var(--card-bg-image),var(--paper);
+ box-shadow:3px 4px 0 var(--metal),0 8px 0 var(--bg);
+}
+[data-layout="quarantine"] .deck-table__inner { gap:clamp(12px,1.5vw,20px); }
+[data-layout="quarantine"] .deck-table__inner::before {
+ --margin-lines:repeating-linear-gradient(0deg,var(--rule) 0 1px,transparent 1px 17px);
+ --ruled-width:clamp(12px,2.5vw,34px);
+ inset:clamp(9px,1.5vw,21px);
+ border:4px double var(--muted);
+ background:
+  var(--margin-lines) left / var(--ruled-width) 100% no-repeat,
+  var(--margin-lines) right / var(--ruled-width) 100% no-repeat,
+  linear-gradient(90deg,var(--rule),var(--rule)) left var(--ruled-width) top / 1px 100% no-repeat,
+  linear-gradient(90deg,var(--rule),var(--rule)) right var(--ruled-width) top / 1px 100% no-repeat;
+}
+[data-layout="quarantine"] .deck-table__artifact { border:3px double var(--muted); background:var(--paper); }
+[data-layout="quarantine"] .deck-table__stamp {
+ transform:rotate(8deg);
+ color:var(--paper-accent);
+ background:var(--paper);
+ border:5px double currentColor;
+ font-size:clamp(1.32rem,3vw,2.9rem);
+}
+.diegetic [data-layout="quarantine"] .deck-table__sheet h1 { font-size:clamp(1.9rem,3.7vw,3.8rem); }
+.diegetic [data-layout="quarantine"] .deck-table__content .effect { max-width:58ch; }
+[data-layout="quarantine"] .deck-table__actions {
+ display:grid;
+ grid-template-columns:1fr auto 1fr;
+ grid-template-areas:"discard draw undo";
+ justify-items:center;
+}
+[data-layout="quarantine"] .deck-table__secondary { display:contents; }
+[data-layout="quarantine"] .deck-table__actions>.primary { grid-area:draw; }
+[data-layout="quarantine"] .deck-table__secondary [data-do="discard"] { grid-area:discard; }
+[data-layout="quarantine"] .deck-table__secondary [data-do="undo"] { grid-area:undo; }
+[data-layout="quarantine"] .artifact-ledger output {
+ color:var(--bg);
+ background:var(--paper);
+ border:2px solid var(--muted);
+ padding:3px 6px;
+}
+[data-layout="quarantine"] .field-roster {
+ padding-block:8px;
+ border-block:1px solid var(--muted);
+}
+.field-roster button svg { width:28px; height:28px; }
+@media(min-width:1120px) {
+ .diegetic .field-roster button { padding-block:4px; font-size:1.07rem; }
+ .field-roster button svg { width:22px; height:22px; }
+}
+.diegetic [data-layout="quarantine"] .deck-table__deck[aria-pressed=true] {
+ background:var(--action-fill);
+ border-inline-start-color:var(--paper);
+}
+.diegetic [data-layout="quarantine"] .deck-table__deck[aria-pressed=true] small { color:var(--paper); }
+
+/* Metal warrants and notarized contracts share the record navigation. */
+.diegetic:is([data-record-table="warrant"],[data-record-table="contract"]) :is(.warrant-bar,.contract-bar) {
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr) auto;
+ gap:5px clamp(8px,2vw,25px);
+ padding-block:5px;
+}
+.diegetic[data-record-table="warrant"] .warrant-bar {
+ background:var(--panel);
+ border-block-end:4px ridge var(--muted);
+}
+.diegetic[data-record-table="warrant"] .warrant-bar nav { justify-content:end; }
+.diegetic[data-record-table="warrant"] .warrant-bar nav button {
+ border:1px solid var(--muted);
+ background:var(--bg);
+}
+.diegetic[data-record-table="warrant"] .warrant-bar nav [aria-current=page] {
+ color:var(--counter-fill);
+ border-block-end:3px solid var(--counter-fill);
+}
+.warrant-table,.contract-table { width:min(100% - 2 * var(--comic-gutter),1200px); margin-inline:auto; }
+:is(.warrant-table,.contract-table) #widget-setup { width:min(100%,775px); margin-inline:auto; }
+.warrant-heading {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+ align-items:center;
+ gap:10px;
+ margin:12px 0 clamp(14px,2vw,26px);
+}
+.diegetic .warrant-heading h1 {
+ grid-column:2;
+ margin:0;
+ padding:10px clamp(19px,3vw,44px);
+ color:var(--bg);
+ background:linear-gradient(var(--paper),color-mix(in srgb,var(--paper) 74%,var(--muted)));
+ border:6px ridge var(--muted);
+ clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px),0 10px);
+ font:800 clamp(1.35rem,3.25vw,3.15rem)/1.03 var(--font-display);
+ text-align:center;
+ text-transform:uppercase;
+ overflow-wrap:anywhere;
+}
+.diegetic .warrant-heading .warrant-deal {
+ justify-self:end;
+ border:4px ridge var(--muted);
+ color:var(--counter-fill);
+ background:var(--bg);
+ font:700 clamp(.93rem,1.35vw,1.3rem)/1.12 var(--font-display);
+ text-transform:uppercase;
+}
+.warrant-players,.contract-players {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:clamp(10px,1.6vw,22px);
+}
+.warrant-card {
+ --cut:polygon(14px 0,calc(100% - 14px) 0,100% 14px,100% calc(100% - 14px),calc(100% - 14px) 100%,14px 100%,0 calc(100% - 14px),0 14px);
+ --rivet:radial-gradient(circle,var(--bg) 1px,var(--paper) 2px,var(--muted) 3px,var(--panel) 4px,transparent 5px);
+ --text:var(--bg);
+ --secondary:var(--bg);
+ --link-ink:var(--paper-accent);
+ --surface:var(--paper);
+ --edge:var(--panel);
+ position:relative;
+ isolation:isolate;
+ min-width:0;
+ padding:12px;
+ color:var(--text-on-card);
+}
+.warrant-card::before,.warrant-sheet::before {
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ clip-path:var(--cut);
+}
+.warrant-card::before {
+ background:
+  var(--rivet) 7px 7px / 15px 15px no-repeat,var(--rivet) right 7px top 7px / 15px 15px no-repeat,
+  var(--rivet) left 7px bottom 7px / 15px 15px no-repeat,var(--rivet) right 7px bottom 7px / 15px 15px no-repeat,
+  linear-gradient(155deg,var(--muted),var(--panel) 46%,var(--muted) 68%,var(--panel));
+ border:4px ridge var(--muted);
+}
+.warrant-sheet {
+ position:relative;
+ isolation:isolate;
+ display:grid;
+ grid-template-columns:clamp(40px,7.5vw,95px) minmax(0,1fr);
+ grid-template-areas:"emblem name" "emblem values" "emblem out";
+ gap:5px clamp(9px,1.5vw,20px);
+ min-height:100%;
+ padding:clamp(11px,1.75vw,24px);
+}
+.warrant-sheet::before {
+ border:3px solid var(--bg);
+ background:var(--card-bg-image),radial-gradient(ellipse at 18% 0%,color-mix(in srgb,var(--muted) 20%,transparent),transparent 47%),var(--paper);
+}
+.warrant-emblem { grid-area:emblem; align-self:center; display:grid; place-items:center; }
+.warrant-emblem svg { width:100%; height:auto; max-width:76px; }
+.diegetic .warrant-sheet h2 {
+ grid-area:name;
+ margin:0;
+ font:800 clamp(1.23rem,2.45vw,2.12rem)/1.08 var(--font-display);
+ overflow-wrap:anywhere;
+}
+.warrant-sheet h2 span { font-weight:600; }
+.warrant-values { grid-area:values; display:grid; gap:4px; }
+.warrant-values .widget-counter {
+ display:grid;
+ grid-template-columns:48px fit-content(47%) minmax(0,1fr) 48px;
+ grid-template-areas:"minus label value plus";
+ align-items:center;
+ gap:clamp(4px,.7vw,10px);
+ min-width:0;
+ padding:0;
+ border:0;
+ font:800 clamp(1.2rem,2.4vw,2.2rem)/1.04 var(--font-display);
+}
+.warrant-values .widget-counter>span { grid-area:label; min-width:0; overflow-wrap:normal; }
+.warrant-values .widget-counter output { grid-area:value; font:inherit; white-space:nowrap; }
+.warrant-values .widget-buttons { display:contents; }
+.warrant-values .widget-buttons button:first-child { grid-area:minus; }
+.warrant-values .widget-buttons button:last-child { grid-area:plus; }
+.diegetic .warrant-values .widget-buttons button {
+ padding:0;
+ color:var(--bg);
+ background:var(--counter-fill);
+ border:4px ridge var(--muted);
+ border-radius:50%;
+ font:800 1.75rem/1 var(--font-display);
+}
+.diegetic .warrant-values .widget-buttons button:disabled { opacity:1; border-style:dashed; }
+.warrant-values [data-counter="range"] { font-size:clamp(.92rem,1.6vw,1.4rem); }
+.warrant-values [data-counter="range"]>span { display:flex; align-items:center; gap:5px; }
+.diegetic .warrant-values [data-counter="range"] .widget-buttons button { border-radius:5px; }
+.warrant-out {
+ grid-area:out;
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px;
+ border-top:1px solid var(--panel);
+ color:var(--paper-accent);
+}
+
+/* Contract folios and phase strip. */
+.diegetic[data-record-table="contract"] .contract-bar {
+ border-block-end:4px double var(--muted);
+ background:var(--panel);
+}
+.diegetic[data-record-table="contract"] .contract-bar nav [aria-current=page] { background:var(--action-fill); border:2px solid var(--muted); }
+.contract-era {
+ display:block;
+ padding:5px 11px;
+ border-inline:3px double var(--muted);
+ color:var(--paper);
+ white-space:nowrap;
+ font:700 clamp(1.12rem,2.08vw,1.85rem)/1 var(--font-display);
+}
+.contract-heading { display:grid; justify-items:center; margin:clamp(13px,1.6vw,26px) 0 10px; }
+.diegetic .contract-heading h1 {
+ position:relative;
+ margin:0;
+ color:var(--paper);
+ border:5px double var(--muted);
+ padding:.18em clamp(23px,4vw,54px);
+ font:700 clamp(1.98rem,4.65vw,4.18rem)/1.02 var(--font-display);
+ text-align:center;
+ text-transform:uppercase;
+ overflow-wrap:anywhere;
+}
+.contract-heading h1::before,.contract-heading h1::after {
+ position:absolute;
+ content:"";
+ width:29px;
+ aspect-ratio:1;
+ inset-block-start:50%;
+ translate:0 -50%;
+ background:var(--tex-filigree) center / contain no-repeat;
+}
+.contract-heading h1::before { inset-inline-start:0; transform:rotate(-45deg); }
+.contract-heading h1::after { inset-inline-end:0; transform:rotate(135deg); }
+.contract-phases { display:flex; justify-content:center; align-items:center; flex-wrap:wrap; gap:4px 14px; margin-bottom:14px; }
+.contract-phases .phase-list {
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:5px 10px;
+ padding:0;
+ list-style:none;
+}
+.contract-phases li { color:var(--text-muted); font:700 clamp(1.01rem,1.55vw,1.32rem)/1.12 var(--font-display); }
+.contract-phases li:not(:last-child)::after {
+ content:"";
+ display:inline-block;
+ width:.42em;
+ height:.42em;
+ margin:0 4px 2px 9px;
+ border-block-start:1px solid var(--paper);
+ border-inline-end:1px solid var(--paper);
+ transform:rotate(45deg);
+}
+.contract-phases .phase-list [aria-current="step"] { color:var(--paper); text-decoration:underline; text-underline-offset:.22em; }
+.contract-phases p { margin:0; }
+.contract-sheet {
+ --text:var(--bg);
+ --secondary:var(--bg);
+ --link-ink:var(--paper-accent);
+ --surface:var(--paper);
+ --edge:var(--muted);
+ position:relative;
+ isolation:isolate;
+ min-width:0;
+ padding:clamp(18px,2.8vw,36px);
+ color:var(--text-on-card);
+ background:
+  radial-gradient(ellipse at 5% 17%,color-mix(in srgb,var(--muted) 22%,transparent),transparent 28%),
+  radial-gradient(ellipse at 96% 97%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 28%),
+  var(--card-bg-image),var(--paper);
+ border:1px solid var(--muted);
+ border-radius:8px 4px 10px 6px;
+ box-shadow:3px 3px 0 var(--panel);
+}
+.contract-sheet::before,.contract-sheet::after {
+ content:"";
+ position:absolute;
+ z-index:-1;
+ inset:8px;
+ background:var(--tex-filigree) top left / clamp(35px,5vw,64px) no-repeat;
+ pointer-events:none;
+}
+.contract-sheet::before { border:5px double var(--panel); }
+.contract-sheet::after { transform:rotate(180deg); }
+.diegetic .contract-sheet h2 {
+ position:relative;
+ margin:0 0 10px;
+ padding-bottom:7px;
+ border-bottom:3px double var(--bg);
+ color:var(--text-on-card);
+ font:700 clamp(1.34rem,2.5vw,2.22rem)/1.12 var(--font-display);
+ text-align:center;
+ overflow-wrap:anywhere;
+}
+.contract-sheet h2 svg { vertical-align:middle; margin-inline-end:.3em; color:var(--paper-accent); }
+.contract-fields { border:1px solid var(--muted); }
+.contract-fields label {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(78px,31%);
+ align-items:center;
+ gap:5px;
+ padding-inline-start:.55em;
+ color:var(--bg);
+ font:700 clamp(.96rem,1.65vw,1.32rem)/1.13 var(--font-body);
+ overflow-wrap:anywhere;
+}
+.contract-fields label+label { border-top:1px solid var(--muted); }
+.diegetic .contract-fields input {
+ min-width:0;
+ width:100%;
+ min-height:48px;
+ margin:0;
+ padding:3px 5px;
+ border:0;
+ border-inline-start:1px solid var(--muted);
+ color:var(--bg);
+ background:color-mix(in srgb,var(--paper) 88%,var(--muted));
+ font:italic 700 clamp(1.17rem,2vw,1.64rem)/1 var(--font-body);
+ text-align:center;
+}
+.diegetic .contract-fields input:focus-visible { outline-offset:-4px; }
+.contract-total {
+ display:flex;
+ justify-content:end;
+ align-items:baseline;
+ gap:.55em;
+ margin-top:7px;
+ color:var(--text-on-card);
+ font:700 clamp(1.35rem,2.55vw,2.27rem)/1 var(--font-display);
+}
+.contract-total output { padding-inline:.25em; border-bottom:3px double var(--bg); font:inherit; overflow-wrap:anywhere; min-width:0; }
+.contract-sheet summary { min-height:48px; padding-block:11px 5px; font-size:.93rem; }
+.contract-sheet details select { min-height:48px; }
+:is(.warrant-actions,.contract-actions) {
+ display:grid;
+ justify-items:center;
+ gap:10px;
+ margin-top:clamp(14px,2vw,25px);
+}
+.diegetic .warrant-actions>.primary,.diegetic .contract-actions>.primary {
+ min-height:59px;
+ padding:.42em clamp(14px,2.75vw,42px);
+ color:var(--paper);
+ background:var(--action-fill);
+ border:5px double var(--muted);
+ font:800 clamp(1.25rem,2.65vw,2.5rem)/1.04 var(--font-display);
+ text-transform:uppercase;
+}
+.diegetic[data-record-table="warrant"] .warrant-actions>.primary { color:var(--bg); background:var(--counter-fill); border:5px ridge var(--muted); }
+.diegetic .contract-actions>.primary { border:5px double var(--paper); border-radius:32px 24px 27px 20px; }
+:is(.warrant-actions,.contract-actions) .inline { justify-content:center; }
+
+/* Library covers. */
+.book-cover:is([data-theme="pathologic"],[data-theme="bang-star-wars"],[data-theme="deal-with-the-devil"]) .ongoing {
+ color:var(--paper);
+ background:var(--action-fill);
+ border-color:var(--paper);
+}
+.book-cover[data-theme="pathologic"] { border:4px double var(--muted); }
+.book-cover[data-theme="pathologic"] .cover-emblem {
+ color:var(--bg);
+ border:4px double var(--bg);
+ background:var(--card-bg-image),repeating-linear-gradient(0deg,var(--paper) 0 16px,var(--muted) 17px,var(--paper) 18px);
+}
+.book-cover[data-theme="bang-star-wars"] { border:5px ridge var(--muted); background:var(--table-bg-image) var(--panel); }
+.book-cover[data-theme="bang-star-wars"] .cover-emblem {
+ color:var(--bg);
+ border:4px ridge var(--muted);
+ background:var(--paper) var(--card-bg-image);
+ clip-path:polygon(11px 0,calc(100% - 11px) 0,100% 11px,100% calc(100% - 11px),calc(100% - 11px) 100%,11px 100%,0 calc(100% - 11px),0 11px);
+}
+.book-cover[data-theme="deal-with-the-devil"] { border:5px double var(--muted); }
+.book-cover[data-theme="deal-with-the-devil"] .cover-emblem {
+ color:var(--bg);
+ border:4px double var(--bg);
+ background:var(--tex-filigree) top left / 58px no-repeat,var(--paper) var(--card-bg-image);
+}
+.book-cover:is([data-theme="pathologic"],[data-theme="bang-star-wars"],[data-theme="deal-with-the-devil"]) .cover-mark { color:var(--bg); }
+
+@media(max-width:840px) {
+ .warrant-heading { grid-template-columns:minmax(0,1fr) auto; }
+ .diegetic .warrant-heading h1 { grid-column:1; justify-self:start; }
+ .warrant-sheet { grid-template-columns:42px minmax(0,1fr); gap:5px 8px; }
+ .warrant-values .widget-counter { font-size:clamp(1.05rem,2.5vw,1.45rem); }
+}
+@media(max-width:690px) {
+ .diegetic:is([data-record-table="warrant"],[data-record-table="contract"]) :is(.warrant-bar,.contract-bar) {
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-areas:"brand tools" "nav nav";
+ }
+ :is(.warrant-bar,.contract-bar) .game-brand { grid-area:brand; justify-self:start; }
+ :is(.warrant-tools,.contract-tools) { grid-area:tools; }
+ :is(.warrant-bar,.contract-bar) nav { grid-area:nav; }
+ .diegetic[data-record-table="warrant"] .warrant-bar nav { justify-content:start; }
+ .warrant-players,.contract-players { grid-template-columns:minmax(0,1fr); }
+ [data-layout="quarantine"] .deck-table__inner::before { --ruled-width:9px; }
+}
+@media(max-width:510px) {
+ .warrant-heading { grid-template-columns:minmax(0,1fr); }
+ .diegetic .warrant-heading h1 { justify-self:stretch; }
+ .diegetic .warrant-heading .warrant-deal { justify-self:center; }
+ .warrant-sheet { grid-template-areas:"emblem name" "values values" "out out"; }
+ [data-layout="quarantine"] .deck-table__actions {
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-areas:"draw draw" "discard undo";
+ }
+ .diegetic [data-layout="quarantine"] .deck-table__secondary .secondary { width:100%; }
+}

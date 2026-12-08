@@ -42,7 +42,9 @@ function setupDeckForm(g){
  const s=session(),catalog=new Map((ctx.defaults?.find(x=>x.id===g.id)?.cards||[]).map(c=>[c.id,c]))
  const mine=g.cards.some(c=>!c.sample&&!isPhysical(c)&&(!catalog.has(c.id)||c.photo||c.effectText!==catalog.get(c.id).effectText))
  const chosen=collectionFor(ctx.db,g)??s?.expansions?.filter(x=>x!=='base')??[]
- const ex=[...new Set([...chosen,...progressionBoxes(g,g.progression?.expansions.findLast(id=>chosen.includes(id)))])]
+ const levels=g.progression?.expansions||[]
+ const level=levels.findLast(id=>s?.expansions?.includes(id))||levels.findLast(id=>chosen.includes(id))
+ const ex=[...new Set([...chosen.filter(id=>!levels.includes(id)),...progressionBoxes(g,level)])]
  const n=Math.min(limit(g,ex),s?.players||Math.max(g.players.min,Math.min(4,g.players.max)))
  const rules=setupRules(g,n,ex,s?.setupOptions)
  const priorDecks=s?.availableDecks??s?.decks.map(d=>d.id)??[]
@@ -50,7 +52,7 @@ function setupDeckForm(g){
  const hint=physicalHint(g,ex,active,!mine)
  return ` <form id="deck-setup" class="panel stack"><h2>Новая партия</h2>
  ${field('Количество игроков','players',n,'number','required min="'+g.players.min+'" max="'+limit(g,ex)+'"')}
- ${g.progression?widgetExpansions(g,ex):extras(g,ex)}
+ ${g.progression?widgetExpansions(g,ex,level):extras(g,ex)}
  ${deckWidgetSetup(g,n,ex,s?.widgets)}
  ${(g.tableCounters||[]).filter(c=>c.setup).map(c=>field(c.name,'counter-'+c.id,c.start,'number',`required min="${c.min}" max="${c.max}"`)).join('')}
  ${g.tableCounters?.some(c=>c.id==='spawn-zones')?check('Повышать счётчик после «Новый раунд»','autoRound','yes',s?.autoRound!==false):''}
@@ -199,7 +201,10 @@ on({
  undo:()=>{const s=session();if(s?.history.length)return save(undo(s),undoMessage(s))},
  mix:()=>confirmAction('Перемешать колоду?',current(session()).name+'. Открытая карта останется на столе.','Перемешать',()=>move('shuffle')),
  count:()=>{const s=session();modal('Количество игроков',field('Участники','count',s.players,'number','required min="'+s.limits.min+'" max="'+s.limits.max+'"')+submit('Применить'),fd=>save(setPlayers(s,+fd.get('count'))))},
- deckMenu:()=>modal('Параметры партии',siteMenuButton()+btn('visits','История партии','history')+btn('mix','Перемешать колоду','shuffle')+(document.fullscreenEnabled?btn('full','Полный экран','expand'):'')+btn('setup','Новая партия','plus')+btn('go','Редактор карт','edit','','admin/'+ctx.id)+btn('endDeck','Завершить партию')+'<p class="muted">Отмена доступна жестом вправо по карте или сочетанием Ctrl + Z (⌘ + Z). Изменения карт применяются в следующей партии.</p>'),
+ deckMenu:()=>modal('Параметры партии',siteMenuButton()+btn('visits','История партии','history')+btn('mix','Перемешать колоду','shuffle')+
+  (session().widgets?btn('gameUtilities','Утилиты','dice'):'')+(document.fullscreenEnabled?btn('full','Полный экран','expand'):'')+
+  btn('setup','Новая партия','plus')+btn('go','Редактор карт','edit','','admin/'+ctx.id)+btn('endDeck','Завершить партию')+
+  '<p class="muted">Отмена доступна жестом вправо по карте или сочетанием Ctrl + Z (⌘ + Z). Изменения карт применяются в следующей партии.</p>'),
  setup:()=>{
   if(deckLayout(ctx.game))return modal('Настройка партии',setupDeckForm(ctx.game),null,{guardEdits:true,returnTo:dialog.open})
   dialog.close()
