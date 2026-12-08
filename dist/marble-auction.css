@@ -40,7 +40,7 @@
   var(--action-fill);
 }
 .marble-table {
- width:min(100% - 2 * var(--comic-gutter),1172px);
+ width:min(100% - 2 * clamp(10px,2vw,30px),1220px);
  margin:clamp(12px,1.45vw,22px) auto 0;
 }
 .marble-heading {
@@ -48,14 +48,14 @@
  grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);
  gap:10px;
  align-items:center;
- margin-bottom:clamp(11px,1.65vw,22px);
+ margin-bottom:clamp(11px,1.4vw,17px);
 }
 .diegetic .marble-heading h1 {
  grid-column:2;
  margin:0;
- padding:.22em clamp(19px,3.6vw,48px);
+ padding:.22em clamp(15px,2.6vw,31px);
  border-radius:4px;
- font:700 clamp(2.6rem,5.2vw,4.25rem)/.89 var(--font-display);
+ font:700 clamp(2.5rem,4.8vw,3.9rem)/.93 var(--font-display);
  text-align:center;
  text-transform:uppercase;
  text-wrap:balance;
@@ -72,7 +72,9 @@
 .marble-table #widget-setup { max-width:825px; margin-inline:auto; }
 .marble-board {
  display:grid;
- grid-template-columns:minmax(0,1fr) minmax(248px,26%);
+ width:min(100%,1100px);
+ margin-inline-start:auto;
+ grid-template-columns:minmax(0,1fr) minmax(225px,22.6%);
  gap:clamp(10px,1.45vw,21px);
  align-items:stretch;
 }
@@ -86,16 +88,18 @@
  isolation:isolate;
  min-width:0;
  margin:0;
- padding:clamp(15px,1.65vw,23px) clamp(12px,1.55vw,21px);
- border:4px ridge var(--muted);
+ padding:clamp(15px,1.6vw,21px) clamp(12px,1.7vw,23px);
+ border:4px ridge color-mix(in srgb,var(--muted) 53%,var(--paper-accent));
  border-radius:9px;
  color:var(--text-on-card);
  background:
   var(--tex-meander) top 5px left / 28px 12px repeat-x,
   var(--tex-meander) bottom 5px left / 28px 12px repeat-x,
+  radial-gradient(ellipse at 1% 12%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 38%),
+  radial-gradient(ellipse at 97% 88%,color-mix(in srgb,var(--muted) 24%,transparent),transparent 38%),
   var(--card-bg-image),var(--paper);
- background-size:24px 12px,24px 12px,330px 240px,64px 64px;
- box-shadow:0 4px 0 var(--bg);
+ background-size:24px 12px,24px 12px,auto,auto,330px 240px,64px 64px;
+ box-shadow:inset 0 0 16px color-mix(in srgb,var(--paper-accent) 16%,transparent),0 4px 0 var(--bg);
 }
 :is(.marble-auction,.marble-metros)::before {
  position:absolute;
@@ -107,45 +111,65 @@
  pointer-events:none;
 }
 .marble-auction { list-style:none; }
-.marble-bid {
+.marble-bid { padding-inline:clamp(4px,.65vw,9px); }
+.marble-bid+.marble-bid { background:var(--tex-meander) top left / 22px 9px repeat-x; padding-top:9px; }
+.diegetic .marble-board summary {
  display:grid;
- grid-template-columns:minmax(130px,.9fr) minmax(0,1fr) minmax(134px,.8fr);
- grid-template-areas:"god player stake";
+ grid-template-columns:auto minmax(0,1fr) auto 12px;
  align-items:center;
- gap:clamp(7px,1.15vw,16px);
- min-height:clamp(64px,5.7vw,77px);
- padding:7px 4px 10px;
+ gap:clamp(6px,1.05vw,13px);
+ min-height:clamp(64px,5.32vw,73px);
+ color:var(--text-on-card);
+ list-style:none;
+ cursor:pointer;
 }
-.marble-bid+.marble-bid { background:var(--tex-meander) top left / 22px 9px repeat-x; padding-top:13px; }
-.diegetic .marble-bid h2 {
- grid-area:god;
+.marble-board summary::-webkit-details-marker { display:none; }
+.marble-board summary::after {
+ justify-self:center;
+ content:"";
+ width:7px;
+ height:7px;
+ border:solid var(--paper-accent);
+ border-width:0 2px 2px 0;
+ transform:rotate(45deg) translateY(-1px);
+}
+.marble-board details[open]>summary::after { transform:rotate(225deg) translateY(-1px); }
+.marble-god {
  display:flex;
  align-items:center;
- gap:clamp(6px,1vw,13px);
+ gap:clamp(5px,1vw,14px);
  min-width:0;
- margin:0;
  color:var(--text-on-card);
- font:700 clamp(1.43rem,2.7vw,2.38rem)/1.04 var(--font-display);
+ font:700 clamp(1.36rem,2.7vw,2.2rem)/1.04 var(--font-display);
+ text-transform:uppercase;
  overflow-wrap:anywhere;
 }
-.marble-bid h2 svg {
+.marble-god svg {
  flex:none;
- width:clamp(24px,3.25vw,40px);
+ width:clamp(24px,3.55vw,47px);
  height:auto;
  color:var(--paper-accent);
 }
-.marble-bid__player {
- grid-area:player;
+.marble-pledge {
+ min-width:0;
+ color:var(--text-on-card);
+ font:600 clamp(1rem,2vw,1.62rem)/1.13 var(--font-body);
+ overflow-wrap:anywhere;
+}
+.marble-pledge::before { content:"· "; }
+.marble-pledge output { font:inherit; color:inherit; }
+.marble-editor {
  display:grid;
  grid-template-columns:minmax(0,1fr) auto;
- align-items:center;
- gap:7px;
+ gap:8px;
+ align-items:end;
+ padding:0 1px 10px;
 }
-.marble-bid__player label { display:block; min-width:0; font-size:0; }
-.diegetic .marble-bid__player select {
+.marble-editor label { display:block; min-width:0; font-size:.9rem; }
+.diegetic .marble-editor select {
  width:100%;
  min-height:48px;
- margin-top:0;
+ margin-top:2px;
  padding:4px 7px;
  border:3px double var(--muted);
  border-radius:4px;
@@ -156,28 +180,16 @@
 .marble-chip {
  display:inline-block;
  flex:none;
- width:28px;
+ width:clamp(22px,3.45vw,43px);
  aspect-ratio:1;
- border:2px dashed var(--paper);
+ border:3px dashed var(--paper);
  border-radius:50%;
  outline:1px solid var(--bg);
  color:var(--bg);
  background:radial-gradient(circle,transparent 50%,color-mix(in srgb,var(--bg) 32%,transparent) 51% 60%,transparent 62%),var(--seat-color,var(--paper));
 }
 .marble-chip:not([style]) { opacity:.58; }
-.marble-bid__stake { grid-area:stake; justify-self:stretch; min-width:0; text-align:center; }
-.marble-bid__stake small { color:var(--text-on-card); font-size:clamp(.92rem,1.4vw,1.13rem); }
-.marble-bid__stake .widget-buttons {
- display:grid;
- grid-template-columns:48px minmax(0,1fr) 48px;
- align-items:center;
- gap:4px;
-}
-.marble-bid__stake output,.marble-city output {
- color:var(--text-on-card);
- font:700 clamp(1.24rem,2.42vw,1.92rem)/1 var(--font-body);
- overflow-wrap:anywhere;
-}
+.marble-editor .widget-buttons,.marble-city .widget-buttons { flex-wrap:nowrap; gap:5px; }
 .diegetic .marble-board .widget-buttons button {
  padding:0;
  min-width:48px;
@@ -190,40 +202,32 @@
 }
 .diegetic .marble-board .widget-buttons button:disabled { opacity:1; border-style:dashed; border-color:var(--muted); }
 .diegetic .marble-metros h2 {
- margin:2px 0 7px;
+ margin:4px 0 6px;
  color:var(--text-on-card);
  font:700 clamp(1.42rem,2.6vw,2.18rem)/1 var(--font-display);
  text-align:center;
  overflow-wrap:anywhere;
 }
-.marble-city { min-width:0; padding:6px 1px; }
+.marble-city { min-width:0; }
 .marble-city+.marble-city { border-top:1px solid var(--muted); }
-.diegetic .marble-city h3 {
+.diegetic .marble-city summary {
+ grid-template-columns:minmax(0,1fr) auto 12px;
+ min-height:48px;
+ gap:5px;
+}
+.marble-city summary>span {
  display:flex;
  align-items:center;
  gap:8px;
  min-width:0;
- margin:0 0 4px;
  color:var(--text-on-card);
  font:700 clamp(1.05rem,1.55vw,1.29rem)/1.1 var(--font-body);
  overflow-wrap:anywhere;
 }
-.marble-city .marble-chip { width:17px; }
-.marble-city .widget-counter {
- grid-template-columns:48px minmax(0,1fr) 48px;
- grid-template-areas:"minus value plus";
- align-items:center;
- justify-items:center;
- gap:3px 5px;
- padding:0;
- border:0;
-}
-.marble-city .widget-counter>span { display:none; }
-.marble-city output { grid-area:value; white-space:nowrap; }
-.marble-city small { grid-column:1/-1; color:var(--paper-accent); font-weight:700; text-align:center; }
-.marble-city .widget-buttons { display:contents; }
-.marble-city .widget-buttons button:first-child { grid-area:minus; }
-.marble-city .widget-buttons button:last-child { grid-area:plus; }
+.marble-city .marble-chip { width:17px; border-width:2px; }
+.marble-city output { color:var(--text-on-card); font:700 clamp(1.12rem,1.85vw,1.55rem)/1 var(--font-body); white-space:nowrap; }
+.marble-city__controls { display:grid; justify-content:center; gap:4px; padding:0 0 6px; }
+.marble-city small { color:var(--paper-accent); font-weight:700; text-align:center; }
 .marble-actions {
  display:grid;
  justify-items:center;
@@ -263,10 +267,15 @@
  .diegetic[data-record-table="marble-auction"] .marble-bar nav { justify-content:start; }
  .marble-heading { grid-template-columns:minmax(0,1fr); justify-items:center; }
  .diegetic .marble-heading :is(h1,.marble-shuffle) { grid-column:1; justify-self:center; }
- .marble-bid {
-  grid-template-columns:minmax(0,1fr) minmax(112px,1fr);
-  grid-template-areas:"god god" "player stake";
+ .diegetic .marble-bid summary {
+  grid-template-columns:minmax(0,1fr) auto 12px;
+  grid-template-areas:"god chip arrow" "pledge chip arrow";
+  align-content:center;
+  gap:4px 8px;
  }
- .marble-bid__player { gap:5px; }
- .marble-bid__player .marble-chip { width:15px; }
+ .marble-bid summary::after { grid-area:arrow; }
+ .marble-god { grid-area:god; }
+ .marble-pledge { grid-area:pledge; }
+ .marble-pledge::before { content:none; }
+ .marble-bid .marble-chip { grid-area:chip; }
 }

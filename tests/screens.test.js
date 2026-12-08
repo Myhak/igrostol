@@ -299,9 +299,11 @@ test('Мраморный аукцион показывает реальные с
  const board=render('game/'+g.id)
  assert.match(board,/Раунд 3/)
  assert.deepEqual([...board.matchAll(/data-auction-god="([^"]+)"/g)].map(match=>match[1]),s.widgets.auction.order)
- assert.match(board,/data-widget-bid="zeus"[\s\S]*value="0" selected>Красный[\s\S]*aria-label="Ставка: Зевс">5<\/output>/)
+ const zeus=board.match(/data-auction-god="zeus"[\s\S]*?<\/li>/)[0]
+ assert.match(zeus,/<details id="marble-god-zeus">[\s\S]*<summary>[\s\S]*aria-label="Ставка: Зевс">5<\/output>[\s\S]*Красный[\s\S]*<\/summary>/)
+ assert.match(zeus,/data-widget-bid="zeus"[\s\S]*value="0" selected>Красный/)
  const apollo=board.match(/data-auction-god="apollo"[\s\S]*?<\/li>/)[0]
- assert.match(apollo,/value="1" selected>Синий[\s\S]*Без ставки/)
+ assert.match(apollo,/Без ставки[\s\S]*value="1" selected>Синий/)
  assert.doesNotMatch(apollo,/data-do="bidStep"/)
  assert.match(board,/marble-metros[\s\S]*Красный[\s\S]*1 \/ 3/)
  ctx.db.trackers[g.id]=makeWidgetSession(g,[{name:'Один'},{name:'Два'},{name:'Три'}])

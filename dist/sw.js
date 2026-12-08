@@ -1,4 +1,4 @@
-const cacheName='igrostol-4b23ec0f96ed883e'
+const cacheName='igrostol-febef416311c218c'
 const files=[
   "./",
   "./app.js",

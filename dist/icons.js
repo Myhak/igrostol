@@ -68,6 +68,9 @@ const paths = {
   trident:'<path d="M12 2v20M9 5l3-3 3 3M4 6v5a4 4 0 0 0 4 4h8a4 4 0 0 0 4-4V6M2 8l2-2 2 2m12 0 2-2 2 2"/>',
   bolt:'<path d="M13 2 4 14h7l-1 8L20 9h-7z"/>',
   owl:'<path d="M4 4l4 2a7 7 0 0 1 8 0l4-2v10a8 7 0 0 1-16 0zm5 10 3 3 3-3m-6 7 1 2m4-2 1 2"/><circle cx="8.5" cy="10.5" r="2"/><circle cx="15.5" cy="10.5" r="2"/>',
+  'aether-gate':'<path d="M3 21h18M5 21V10a7 7 0 0 1 14 0v11M8 21V11a4 4 0 0 1 8 0v10m-4-11v8m-3-4h6M2 10h3m14 0h3M12 1v2"/>',
+  'pocket-watch':'<circle cx="12" cy="14" r="8"/><path d="M9 3h6m-3 0v3m7 2 2-2m-9 4v4l3 2m-7-2h1m7 0h1m-5 4v1"/>',
+  keyhole:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M10 11a3 3 0 1 1 4 0l2 6H8z"/>',
   tracks:'<path d="M8 20q-3 0-2-3l3-5q3-3 6 0l3 5q1 3-2 3l-4-1z"/><circle cx="5" cy="9" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="20" cy="9" r="2"/>'
 }
 export function icon(name,size=22) {

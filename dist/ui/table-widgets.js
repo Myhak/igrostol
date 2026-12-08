@@ -77,25 +77,26 @@ export function newDeckWidgets(g,form,count,boxes){
  for(const row of rows)if(row.actor&&!visibleRoster(g,boxes).some(r=>r.id===row.actor))throw Error('Выберите персонажей из подключённых коробок')
  return initialWidgets(g,rows)
 }
-function counterMarkup(s,def,seat=-1,visual=null){
- const {value,max,alert,danger,goal}=widgetCounter(s,def,seat)
+function counterControls(s,def,seat,{value,max},compact){
  const participant=seat>=0?' · '+nameOf(s.widgets.seats[seat],seat):''
- const steps=counterSteps(def)
- const controls=steps.map(step=>{
+ return counterSteps(def).map(step=>{
   const prefix=step<0?'−':'+',label=prefix+Math.abs(step)
-  return btn('widgetStep',visual&&Math.abs(step)===1?prefix:label,'','',`${def.id}:${seat}:${step}`,
+  return btn('widgetStep',compact&&Math.abs(step)===1?prefix:label,'','',`${def.id}:${seat}:${step}`,
    `aria-label="${e(def.label+' '+label+participant)}" ${(step<0&&value<=def.min||step>0&&value===(max??Number.MAX_SAFE_INTEGER))?'disabled':''}`)
  }).join('')
+}
+function counterMarkup(s,def,seat=-1,visual=null){
+ const counter=widgetCounter(s,def,seat),{value,max,alert,danger,goal}=counter
+ const participant=seat>=0?' · '+nameOf(s.widgets.seats[seat],seat):''
+ const controls=counterControls(s,def,seat,counter,Boolean(visual))
  const icon=visual?.counterIcons?.[def.id],label=visual?.counterLabels?.[def.id]||def.label
- const track=visual?.counterTrack===def.id&&steps.length===2&&max-def.min>0&&max-def.min<=12
+ const track=visual?.counterTrack===def.id&&counterSteps(def).length===2&&max-def.min>0&&max-def.min<=12
  const valueOnly=Array.isArray(visual?.counterValueOnly)&&visual.counterValueOnly.includes(def.id)
  const displayed=valueOnly&&value>0?'+'+value:value
- const goalRatio=visual?.counterGoalRatio&&goal
- const displayedLimit=goalRatio||max
  return `<div class="widget-counter" data-counter="${e(def.id)}" ${track?'data-counter-track':''} ${alert?'data-alert="true"':''} ${danger?'data-danger="true"':''}>
-  <span>${icon?i(icon,21):''}${e(label)}</span><output aria-live="polite" aria-label="${e(def.label+participant+(goalRatio?' · количество и цель':''))}">${displayed}${displayedLimit==null||valueOnly||visual?.matchLayout==='poster'?'':' / '+displayedLimit}</output>
+  <span>${icon?i(icon,21):''}${e(label)}</span><output aria-live="polite" aria-label="${e(def.label+participant)}">${displayed}${max==null||valueOnly||visual?.matchLayout==='poster'?'':' / '+max}</output>
   ${track?`<div class="counter-markers" aria-hidden="true">${Array.from({length:max-def.min},(_,index)=>`<span ${index<value-def.min?'data-filled':''}></span>`).join('')}</div>`:''}
-  ${goal&&(!goalRatio||value>=goal)?`<small>${value>=goal?'Цель достигнута':'Цель · '+goal}</small>`:''}<div class="inline widget-buttons">${controls}</div></div>`
+  ${goal?`<small>${value>=goal?'Цель достигнута':'Цель · '+goal}</small>`:''}<div class="inline widget-buttons">${controls}</div></div>`
 }
 const phaseSteps=(def,p)=>`<ol class="phase-list">${def.steps.map((step,i)=>
  `<li ${!p.done&&p.step===i?'aria-current="step"':''}>${e(step)}</li>`).join('')}</ol>`
@@ -127,20 +128,22 @@ function auctionEntries(g,w){
   if(!god)return []
   const opts=opt('','Свободно')+w.seats.map((seat,i)=>opt(i,nameOf(seat,i),bid?.seat===i)).join('')
   const player=select('Игрок','auction-'+id,opts,`aria-label="${e('Игрок · '+god.name)}" data-widget-bid="${e(id)}"`)
-  const stake=god.fixedLast?'<small>Без ставки</small>':`<div class="inline widget-buttons">${ib('bidStep','minus','Уменьшить ставку: '+god.name,id+':-1',!bid||bid.value<=1?'disabled':'')}
-  <output aria-live="polite" aria-label="${e('Ставка: '+god.name)}">${bid?.value??'—'}</output>${ib('bidStep','plus','Увеличить ставку: '+god.name,id+':1',bid?'':'disabled')}</div>`
-  return [{god,seat:bid?w.seats[bid.seat]:null,player,stake}]
+  const seat=bid?w.seats[bid.seat]:null,amount=`<output aria-live="polite" aria-label="${e('Ставка: '+god.name)}">${bid?.value??'—'}</output>`
+  const less=ib('bidStep','minus','Уменьшить ставку: '+god.name,id+':-1',!bid||bid.value<=1?'disabled':'')
+  const more=ib('bidStep','plus','Увеличить ставку: '+god.name,id+':1',bid?'':'disabled')
+  return [{god,seat,name:seat?nameOf(seat,bid.seat):'',player,amount,less,more}]
  })
 }
 function auctionMarkup(g,w){
  if(!g.auction||!w.auction)return ''
- const rows=auctionEntries(g,w).map(({god,player,stake})=>`<div class="auction-row"><strong>${e(god.name)}</strong>${player}${stake}</div>`).join('')
+ const rows=auctionEntries(g,w).map(({god,player,amount,less,more})=>`<div class="auction-row"><strong>${e(god.name)}</strong>${player}
+  ${god.fixedLast?'<small>Без ставки</small>':`<div class="inline widget-buttons">${less}${amount}${more}</div>`}</div>`).join('')
  return section('Аукцион · раунд '+w.auction.round,rows+btn('widgetCommand','Новый раунд (перемешать богов)','shuffle','','auction-round'))
 }
 function liveActor(g,s,seat,index,label){
  return select(label,'live-actor-'+index,rosterOptions(g,s.expansions,seat.actor),`data-widget-actor="${index}"`)
 }
-const scoreFields=(g,seat,index)=>g.scores.map((label,n)=>field(label,'widget-score-'+index+'-'+n,seat.scores[n],'number',
+const scoreFields=(g,seat,index,labels=g.scores)=>labels.map((label,n)=>field(label,'widget-score-'+index+'-'+n,seat.scores[n],'number',
  `step="1" data-widget-score="${index}:${n}"`)).join('')
 function playerMarkup(g,s){
  const w=s.widgets,counters=(g.counters||[]).filter(c=>c.scope==='player'),hp=counters.find(c=>c.id===g.roleDeal?.healthCounter)
@@ -272,7 +275,7 @@ function contractBar(g,page,s){
  return widgetBar(g,page,'contract',phase?`<strong class="contract-era">${e(g.phases.roundLabel)} ${phase.round} / ${g.phases.rounds}</strong>`:'')
 }
 function atlasBar(g,page,s){
- return widgetBar(g,page,'atlas',widgetCounters(g,s,'header',g.visual))
+ return widgetBar(g,page,'atlas',widgetCounters(g,s,'header',g.visual),{brandIcon:'dice'})
 }
 function storybookBar(g,page){
  return widgetBar(g,page,'storybook','',{table:'Стол'})
@@ -347,20 +350,21 @@ function atlasTable(g,s){
   const marks=Array.from({length:count},(_,cell)=>`<input type="checkbox" data-widget-mark="${index}:${cell}"
    aria-label="${e(name+' · отметка '+(cell+1))}" ${seat.marks?.includes(cell)?'checked':''}>`).join('')
   return `<article class="atlas-sheet">
-   <h2>${e(name)} <span>· ${e(actor?.name||'Фракция не выбрана')}</span></h2>
+   <details class="atlas-casting"><summary title="Изменить фракцию">
+    <h2>${e(name)} <span>· ${e(actor?.name||'Фракция не выбрана')}</span></h2></summary>
+    <div>${liveActor(g,s,seat,index,'Фракция')}
+    ${g.draft?.allowRerollOne?btn('draftLiveOne','Перебросить','shuffle','',index):''}</div></details>
    <div class="atlas-sheet__body">
     ${count?`<fieldset class="atlas-marks"><legend>Отметки</legend><div>${marks}</div></fieldset>`:''}
-    <div class="atlas-points">${scoreFields(g,seat,index)}</div>
+    <div class="atlas-points">${i('aether-gate',50)}${scoreFields(g,seat,index,g.scores.length===1?['Итого']:g.scores)}</div>
    </div>
    ${actor?.note?`<p class="atlas-trait"><strong>Особенность</strong> ${e(actor.note)}</p>`:''}
-   <details class="atlas-casting"><summary>Изменить фракцию</summary>${liveActor(g,s,seat,index,'Фракция')}
-    ${g.draft?.allowRerollOne?btn('draftLiveOne','Перебросить','shuffle','',index):''}</details>
   </article>`
  }).join('')
  const deal=g.draft?w?btn('widgetCommand',g.draft.label,'dice','atlas-draft','draft'):
   btn('draftSetupAll',g.draft.label,'dice','atlas-draft','','form="widget-setup"'):''
  return atlasBar(g,'game',s)+`<section class="atlas-table">
-  <header class="atlas-heading"><h1>${e(copy(g,'header',g.name))}</h1>${g.visual.edition?`<span>${e(g.visual.edition)}</span>`:''}</header>
+  <header class="atlas-heading"><h1>${e(copy(g,'header',g.name))}</h1>${g.visual.edition?`<span>Компаньон<br>${e(g.visual.edition)}</span>`:''}</header>
   ${deal?`<div class="atlas-tools-row">${deal}</div>`:''}
   ${w?`<div class="atlas-players" aria-label="Планшеты участников">${sheets}</div>${tableActions(g,s,'atlas')}`:
    layoutSetup(g,ctx.db.drafts[draftKey(g.id)],Boolean(deal))}
@@ -369,8 +373,9 @@ function atlasTable(g,s){
 const suitLine=()=>`<div class="storybook-suits" aria-hidden="true">${['spade','heart','club','diamond'].map(name=>i(name,16)).join('')}</div>`
 function storybookTable(g,s){
  const w=s?.widgets
- return storybookBar(g,'game')+`<section class="storybook-page">
-  <div class="storybook-corners" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+ return storybookBar(g,'game')+`<div class="storybook-binding"><section class="storybook-page">
+  <div class="storybook-corners" aria-hidden="true">${['cards','pocket-watch','pocket-watch','keyhole'].map(icon=>`<span>${i(icon,31)}</span>`).join('')}</div>
+  <div class="storybook-margins" aria-hidden="true">${suitLine()}${suitLine()}</div>
   ${suitLine()}<header class="storybook-title"><h1>${e(copy(g,'header',g.name))}</h1></header>
   ${w?`<section class="storybook-rulebook" aria-label="Активные правила">
     <div class="storybook-rules">${ruleCards(g,w,true)}</div>
@@ -384,16 +389,27 @@ function storybookTable(g,s){
    </form>`:
    layoutSetup(g,ctx.db.drafts[draftKey(g.id)])}
   ${suitLine()}
- </section>${w?`<div class="storybook-actions inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}${ib('gameUtilities','dice','Утилиты')}</div>`:''}`
+ </section></div>${w?`<div class="storybook-actions inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}${ib('gameUtilities','dice','Утилиты')}</div>`:''}`
 }
 const marbleChip=seat=>`<span class="marble-chip" aria-hidden="true" ${seat?`style="--seat-color:${e(seat.color)}"`:''}></span>`
 function marbleTable(g,s,def){
  const w=s?.widgets
- const gods=w?auctionEntries(g,w).map(({god,seat,player,stake})=>`<li class="marble-bid" data-auction-god="${e(god.id)}">
-  <h2>${i(g.visual.godIcons?.[god.id],35)}${e(god.name)}</h2>
-  <div class="marble-bid__player">${player}${marbleChip(seat)}</div><div class="marble-bid__stake">${stake}</div></li>`).join(''):''
- const metropolises=w?.seats.map((seat,index)=>`<section class="marble-city">
-  <h3>${marbleChip(seat)}${e(nameOf(seat,index))}</h3>${counterMarkup(s,def,index,g.visual)}</section>`).join('')
+ const gods=w?auctionEntries(g,w).map(({god,seat,name,player,amount,less,more})=>`<li class="marble-bid" data-auction-god="${e(god.id)}">
+  <details id="marble-god-${e(god.id)}">
+   <summary><span class="marble-god">${i(g.visual.godIcons?.[god.id],35)}${e(god.name)}</span>
+    <span class="marble-pledge">${god.fixedLast?'Без ставки':`Ставка ${amount}`}${name?` <span>· ${e(name)}</span>`:''}</span>
+    ${marbleChip(seat)}</summary>
+   <div class="marble-editor">${player}${god.fixedLast?'':`<div class="inline widget-buttons">${less}${more}</div>`}</div>
+  </details></li>`).join(''):''
+ const metropolises=w?.seats.map((seat,index)=>{
+  const counter=widgetCounter(s,def,index),{value,goal,max}=counter,name=nameOf(seat,index)
+  return `<details class="marble-city" id="marble-city-${index}">
+   <summary><span>${marbleChip(seat)}${e(name)}</span>
+    <output aria-live="polite" aria-label="${e(def.label+' · '+name)}">${value} / ${goal??max}</output></summary>
+   <div class="marble-city__controls">${goal&&value>=goal?'<small>Цель достигнута</small>':''}
+    <div class="inline widget-buttons">${counterControls(s,def,index,counter,true)}</div></div>
+  </details>`
+ }).join('')
  return marbleBar(g,'game',s)+`<section class="marble-table">
   <header class="marble-heading"><h1>${e(copy(g,'header',g.name))}</h1>
    ${w?btn('widgetCommand','Перемешать богов','shuffle','marble-shuffle','auction-round','title="Новый раунд · сбросить текущие ставки"'):''}</header>
