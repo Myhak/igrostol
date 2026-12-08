@@ -62,7 +62,7 @@
     }
   ],
   "deckPlay": {"phaseCounters": {"round-end": "round"}},
-  "tableCounters": [{"id": "round", "name": "Раунд", "min": 1, "max": 12, "start": 1}],
+  "counters": [{"id":"round","min":1,"max":12,"label":"Раунд","initial":1,"scope":"table","placement":"ledger"}],
   "cards": [
     {
       "id": "one",

@@ -2,7 +2,7 @@ import {ctx,$,e,i,btn,ib,opt,field,select,submit,extras,namesList,heading,modal,
  confirmAction,takeDraftTimers,persistTableInput,gameTools} from './common.js'
 import {copy,mark,matchLayout} from './design.js'
 import {collectionFor} from '../storage/index.js'
-import {hasTableWidgets} from '../engine/widget-config.js'
+import {hasDeckWidgets} from '../engine/widget-config.js'
 import {colors,progressionBoxes,visibleRoster,draftActors,initialWidgets,makeWidgetSession,applyWidget,undoWidget,sheetMarkCount,
  widgetCounter,counterSteps,resultForWidgets,tokenTotals,validateDraftSeats} from '../engine/table-widgets.js'
 import {elapsedTime} from '../engine/records.js'
@@ -42,7 +42,7 @@ function setupSeats(g,count,entries,boxes,required){
  }).join('')}</div>`
 }
 export function deckWidgetSetup(g,count,boxes,prior){
- if(!hasTableWidgets(g)||!g.roster.length)return ''
+ if(!hasDeckWidgets(g)||!g.roster.length)return ''
  return `<h3>Участники</h3>${namesList()}${setupSeats(g,count,prior?.seats,boxes,false)}${g.draft?btn('draftSetupAll',g.draft.label,'shuffle'):''}`
 }
 export function readWidgetSeats(fd,n){
@@ -72,7 +72,7 @@ const layoutSetup=(g,d,draftOutside=false)=>{
 }
 
 export function newDeckWidgets(g,form,count,boxes){
- if(!hasTableWidgets(g))return null
+ if(!hasDeckWidgets(g))return null
  const rows=readWidgetSeats(new FormData(form),count)
  for(const row of rows)if(row.actor&&!visibleRoster(g,boxes).some(r=>r.id===row.actor))throw Error('Выберите персонажей из подключённых коробок')
  validateDraftSeats(g,rows)

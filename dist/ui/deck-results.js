@@ -1,5 +1,6 @@
 import {ctx,e,on,btn,field,check,opt,select,submit,modal,change,confirmAction,remember,requireNames,uid,today,namesList,durationText} from './common.js'
-import {activeHouses,counterValue,outerSeats} from '../engine/decks.js'
+import {activeHouses,outerSeats} from '../engine/decks.js'
+import {tableCounters} from '../engine/counters.js'
 import {elapsedTime,teamResults} from '../engine/records.js'
 import {deckSession} from './deck-actions.js'
 import {widgetCounter,validateDraftSeats} from '../engine/table-widgets.js'
@@ -9,10 +10,9 @@ export const teamOutcomes={win:'Победа команды',loss:'Пораже�
 const options=(values,chosen,hint)=>opt('',hint)+values.map(value=>opt(value,value,value===chosen)).join('')
 function resultForm(g,s){
  const mode=g.resultMode,coop=mode==='cooperative',ship=mode==='factions',houses=mode==='houses',rim=mode==='outer-rim'
- const saved=rim?outerSeats(s):s.widgets?.seats||Array.from({length:s.players},()=>({}))
+ const saved=rim?outerSeats(s):s.widgets?.seats.length?s.widgets.seats:Array.from({length:s.players},()=>({}))
  const names=houses?activeHouses(g,s).map(h=>h.name):[]
- const summary=[...(g.tableCounters||[]).map(def=>({label:def.name,value:counterValue(s,def)})),
-  ...(s.widgets?(g.counters||[]).filter(def=>def.scope!=='player').map(def=>({label:def.label,value:widgetCounter(s,def).value})):[])]
+ const summary=tableCounters(g).map(def=>({label:def.label,value:widgetCounter(s,def).value}))
  const boxes=s.boxLabels||s.expansions.filter(id=>id!=='base').map(id=>g.expansions.find(x=>x.id===id)?.name||id)
  const duration=elapsedTime(s.timers?.game,Date.now())
  const result=coop?select('Исход команды','outcome',opt('','Выберите исход')+Object.entries(teamOutcomes).map(([key,label])=>opt(key,label)).join(''),'required')+

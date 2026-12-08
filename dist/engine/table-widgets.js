@@ -1,10 +1,12 @@
 import {cardFor,shuffle,uniform,undo} from './decks.js'
 import {scored} from './records.js'
+import {clampCounter,readCounter,counterSteps,initialCounters,tableCounters,tableReadings,setCounterReading} from './counters.js'
+export {counterSteps} from './counters.js'
 
 const check=(valid,message)=>{if(!valid)throw Error(message)}
 const defaults=(rows,key)=>Object.fromEntries((rows||[]).map(row=>[row.id,row[key]]))
 const direction=value=>value===1||value===-1
-const playersOf=session=>session.widgets.seats.filter(seat=>!seat.bot).length
+const playersOf=session=>session.widgets?.seats.length?session.widgets.seats.filter(seat=>!seat.bot).length:session.players
 export const colors=['#c94c44','#467bd4','#368e5c','#bc831e','#9258af','#888f9b','#44a5a4']
 export const maxSheetMarks=16
 export function sheetMarkCount(game){
@@ -61,7 +63,7 @@ export function initialWidgets(game,rows,random){
   bot:row.bot===true,counters:defaults(game.counters?.filter(c=>c.scope==='player'),'initial'),scores:(game.scores||[]).map(()=>0)
  }))
  const order=(game.auction?.gods||[]).slice().sort((a,b)=>Number(Boolean(a.fixedLast))-Number(Boolean(b.fixedLast))).map(god=>god.id)
- return {seats,counters:defaults(game.counters?.filter(c=>c.scope!=='player'),'initial'),rules:defaults(game.liveRules,'default'),
+ return {seats,counters:initialCounters(tableCounters(game)),rules:defaults(game.liveRules,'default'),
   fields:Object.fromEntries((game.matchFields||[]).map(f=>[f.id,f.type==='number'?Math.max(0,f.min||0):''])),
   ...(game.phases?{phase:{round:1,step:0,done:false}}:{}),
   ...(game.auction?{auction:{round:1,order,bids:{}}}:{}),
@@ -80,23 +82,21 @@ export function counterMax(session,def){
  return typeof cap==='number'?Math.max(def.min,Math.min(def.max??cap,cap)):def.max
 }
 export function widgetCounter(session,def,seat){
- const counters=def.scope==='player'?session.widgets.seats[seat]?.counters:session.widgets.counters
+ const counters=def.scope==='player'?session.widgets?.seats[seat]?.counters:tableReadings(session)
  const max=counterMax(session,def)
- const value=Math.min(max??Number.MAX_SAFE_INTEGER,Math.max(def.min,counters?.[def.id]??def.initial))
+ const value=readCounter(counters,def,max)
  const danger=def.dangerAt!=null&&value>=def.dangerAt||Boolean(def.cardLimit&&max!=null&&value===max)
- return {value,max,danger,alert:danger||def.warnAt!=null&&value>=def.warnAt,goal:def.goalByPlayers?.[playersOf(session)]}
+ return {value,max,danger,alert:danger||def.warnAt!=null&&value>=def.warnAt||def.warnBelow!=null&&value<=def.warnBelow,
+  goal:def.goalByPlayers?.[playersOf(session)]}
 }
-export const counterSteps=def=>def.steps||[-(def.step||1),def.step||1]
 
-function setCounter(widgets,session,game,{id,seat,step}){
- const def=game.counters?.find(c=>c.id===id),entry=widgets.seats[seat]
+function changeCounter(session,game,{id,seat,step}){
+ const def=game.counters?.find(c=>c.id===id),entry=session.widgets?.seats[seat]
  check(def&&counterSteps(def).includes(step)&&(def.scope!=='player'||entry),'Неверная команда счётчика')
  const {value,max}=widgetCounter(session,def,seat)
- const next=Math.max(def.min,Math.min(max??Number.MAX_SAFE_INTEGER,value+step))
+ const next=clampCounter(def,value+step,max)
  if(value===next)return null
- const counters=def.scope==='player'?entry.counters:widgets.counters
- counters[id]=next
- return [def.label,next]
+ return [def.label,next,setCounterReading(session.widgets,def,next,seat)]
 }
 function nextPhase(widgets,{phases}){
  const p=widgets.phase
@@ -207,18 +207,18 @@ function changeRecords(widgets,session,game,command,random){
  return [field.label,value]
 }
 export function applyWidget(game,session,command,random){
- const widgets=structuredClone(session.widgets)
  const type=command.type
- const info=type==='counter'?setCounter(widgets,session,game,command):
+ const widgets=type==='counter'?session.widgets:structuredClone(session.widgets)
+ const info=type==='counter'?changeCounter(session,game,command):
   type==='phase'?nextPhase(widgets,game):['rule','reset-rules'].includes(type)?changeRule(widgets,game,command):
   ['auction-round','bid-seat','bid-step'].includes(type)?changeAuction(widgets,game,command,random):
   ['role-next','role-reveal'].includes(type)?changeRoles(widgets,game,command):
   ['draft','seat-actor','score','match-field','sheet-mark','winner'].includes(type)?changeRecords(widgets,session,game,command,random):null
  if(!info)return session
- const [label,value]=info
+ const [label,value,next=widgets]=info
  const entry={command:'widget',beforeTable:{field:'widgets',value:session.widgets},events:[{kind:'counter',label,value}]}
  if(session.selected)entry.deck=session.selected
- return {...session,widgets,history:[...session.history,entry]}
+ return {...session,widgets:next,history:[...session.history,entry]}
 }
 export function undoWidget(session){
  if(session.decks)return undo(session)

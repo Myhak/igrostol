@@ -4,13 +4,13 @@ import {ctx,$,table,dialog,on,btn,ib,e,i,uid,modal,change,confirmAction,guard,go
 import {parse,validate,inspect,parseCardImport,appendCardImport,removeCatalogDeck,appendCatalogCards,physicalCardRows,normalizeCard} from '../engine/config.js'
 import {verify} from '../engine/backup.js'
 import {mergeProfiles} from '../engine/records.js'
-import {hasTableWidgets} from '../engine/widget-config.js'
+import {hasDeckWidgets,hasTableWidgets} from '../engine/widget-config.js'
 import {collectionBoxes,collectionFor,setCollection,pruneUnusedPhotos as cleanPhotos,removeGameExpansion} from '../storage/index.js'
 let section='',last='',search=''
 const game=()=>ctx.game||ctx.games[0]
 const raw=(db,id)=>db.games.find(g=>g.id===id)
 const hasDecks=g=>g.decks.length||g.modules.includes('decks')
-const tabs=g=>[...(hasDecks(g)?[['cards','Карты']]:[]),...(g.modules.includes('match-log')||hasTableWidgets(g)&&g.roster.length?[['roster','Персонажи']]:[]),['config','Настройки игры']]
+const tabs=g=>[...(hasDecks(g)?[['cards','Карты']]:[]),...(g.modules.includes('match-log')||(hasDecks(g)?hasDeckWidgets(g):hasTableWidgets(g))&&g.roster.length?[['roster','Персонажи']]:[]),['config','Настройки игры']]
 const report=errors=>errors.length?'<ul class="errors">'+errors.map(x=>'<li>'+e(x)+'</li>').join('')+'</ul>':'<p>Ошибок не найдено.</p>'
 function download(file){
  const url=URL.createObjectURL(file),a=document.createElement('a')
@@ -232,6 +232,10 @@ function fileForm(single){
    const result=validate(data)
    if(!result.game||ctx.games.some(g=>g.id===data.id))throw Error('Проверьте название и уникальность id игры')
    if(Array.isArray(data.cards))data.cards=data.cards.map(normalizeCard)
+   if(Object.hasOwn(data,'tableCounters')){
+    delete data.tableCounters
+    if(result.game.counters)data.counters=result.game.counters
+   }
    return modal('Добавить игру?',e(data.name)+report(result.errors)+submit('Добавить доступные данные')+btn('close','Отмена'),()=>change(db=>db.games.push(data),'admin/'+data.id),{returnTo:true})
   }
   verify(data)
@@ -318,6 +322,10 @@ on({
   if(errors.length){const output=$('#issues');output.innerHTML=report(errors);output.focus();return}
   return change(db=>{
    if(Array.isArray(r.value.cards))r.value.cards=r.value.cards.map(normalizeCard)
+   if(Object.hasOwn(r.value,'tableCounters')){
+    delete r.value.tableCounters
+    if(v.game.counters)r.value.counters=v.game.counters
+   }
    db.games[db.games.findIndex(x=>x.id===g.id)]=r.value
   },null,'Конфигурация сохранена')
  },{guardEdits:true})},

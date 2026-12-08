@@ -1,4 +1,4 @@
-const cacheName='igrostol-1344864fdd104d1a'
+const cacheName='igrostol-52fb8cfe0d0996a8'
 const files=[
   "./",
   "./app.js",
@@ -164,6 +164,7 @@ const files=[
   "./deck-tables.css",
   "./engine/backup.js",
   "./engine/config.js",
+  "./engine/counters.js",
   "./engine/decks.js",
   "./engine/records.js",
   "./engine/table-widgets.js",

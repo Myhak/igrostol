@@ -1,5 +1,5 @@
 import {themedTokens,visualStyle,themeId,mark,matchLayout,trackerLayout,gameName} from './ui/design.js'
-import {upgradeCatalog} from './data/upgrades.js'
+import {migrateCounters,upgradeCatalog} from './data/upgrades.js'
 import {storage} from './storage/index.js'
 import {modules,parse} from './engine/config.js'
 import {ctx,$,table,close,refresh,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions,syncClocks,connectRevisionSync} from './ui/common.js'
@@ -139,13 +139,14 @@ async function boot(){
  ctx.db=record?.state||{version:3,games:[],sessions:{},trackers:{},matches:[],profiles:[],photos:{},drafts:{}}
  ctx.revision=record?.revision||0
  ctx.defaults=defaults.filter(g=>g?.id)
- const upgraded=upgradeCatalog(ctx.db,ctx.defaults)
+ let upgraded=upgradeCatalog(ctx.db,ctx.defaults)
  refresh()
  if(!record&&!ctx.memory){
   for(const g of ctx.games){
    const old=await ctx.store.load(g.id)
    if(old?.state?.version===1)ctx.db.sessions[g.id]=old.state
   }
+  if(migrateCounters(ctx.db))upgraded=true
  }
  if(upgraded&&!ctx.memory){
   try{ctx.revision=await ctx.store.save('table-v3',ctx.db,ctx.revision)}

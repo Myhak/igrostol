@@ -664,77 +664,92 @@
       "entry": "Запись"
     }
   },
-  "catalogVersion": 6,
-  "tableCounters": [
+  "catalogVersion": 7,
+  "counters": [
     {
       "id": "fuel",
       "group": "resources",
-      "name": "Топливо",
       "min": 0,
       "max": 10,
-      "start": 6,
       "setup": true,
-      "warning": 2
+      "label": "Топливо",
+      "initial": 6,
+      "scope": "table",
+      "placement": "ledger",
+      "warnBelow": 2
     },
     {
       "id": "food",
       "group": "resources",
-      "name": "Пища",
       "min": 0,
       "max": 10,
-      "start": 6,
       "setup": true,
-      "warning": 2
+      "label": "Пища",
+      "initial": 6,
+      "scope": "table",
+      "placement": "ledger",
+      "warnBelow": 2
     },
     {
       "id": "sanity",
       "group": "resources",
-      "name": "Рассудок",
       "min": 0,
       "max": 10,
-      "start": 6,
       "setup": true,
-      "warning": 2
+      "label": "Рассудок",
+      "initial": 6,
+      "scope": "table",
+      "placement": "ledger",
+      "warnBelow": 2
     },
     {
       "id": "souls",
       "group": "resources",
-      "name": "Души",
       "min": 0,
       "max": 10,
-      "start": 6,
       "setup": true,
-      "warning": 2
+      "label": "Души",
+      "initial": 6,
+      "scope": "table",
+      "placement": "ledger",
+      "warnBelow": 2
     },
     {
       "id": "distance",
-      "name": "Пройденный путь",
       "min": 0,
       "max": 12,
-      "start": 0
+      "label": "Пройденный путь",
+      "initial": 0,
+      "scope": "table",
+      "placement": "ledger"
     },
     {
       "id": "ritual",
-      "name": "Ритуал",
       "min": 0,
       "max": 5,
-      "start": 0
+      "label": "Ритуал",
+      "initial": 0,
+      "scope": "table",
+      "placement": "ledger"
     },
     {
       "id": "jump",
-      "name": "Продвижение к прыжку",
       "min": 0,
       "max": 3,
-      "start": 0
+      "label": "Продвижение к прыжку",
+      "initial": 0,
+      "scope": "table",
+      "placement": "ledger"
     },
     {
       "id": "hull",
-      "name": "Пробоины корпуса",
       "min": 0,
       "max": 6,
-      "start": 0,
-      "warning": 5,
-      "warningHigh": true
+      "label": "Пробоины корпуса",
+      "initial": 0,
+      "scope": "table",
+      "placement": "ledger",
+      "warnAt": 5
     }
   ],
   "resultMode": "factions",

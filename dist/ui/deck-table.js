@@ -1,6 +1,7 @@
 import {btn,ctx,e,i,ib,modal,on,opt,photo,players,gameTools} from './common.js'
 import {copy as themeCopy,mark,gameName} from './design.js'
-import {counterValue,dangerLevels,roundOptions,phaseCounter,activeSpawn} from '../engine/decks.js'
+import {counterValue,dangerLevels,roundOptions,phaseCounter,activeSpawn,tableCounter} from '../engine/decks.js'
+import {tableCounters} from '../engine/counters.js'
 import {widgetCounter} from '../engine/table-widgets.js'
 import {deckFeatures,deckStatuses,deckCounterExtras} from './deck-actions.js'
 import {counterControls,widgetCounters,widgetPanels} from './table-widgets.js'
@@ -12,7 +13,7 @@ export function deckLayout(game) {
  return layouts.includes(layout) ? layout : ''
 }
 function deckAlert(session,game,deck){
- const def=game?.tableCounters?.find(c=>c.id===deck.trackerAlert)
+ const def=game&&deck.trackerAlert?tableCounter(game,deck.trackerAlert):null
  return def&&counterValue(session,def)===def.max?def:null
 }
 const deckName=(game,deck)=>game?.visual?.deckLabels?.[deck.id]||deck.name
@@ -85,15 +86,15 @@ function toolbar(game,state) {
 }
 
 function counterRows(game,state){
- const counters=game.tableCounters||[]
+ const counters=tableCounters(game)
  if(!state||!counters.length)return ''
  const rows=counters.map(def=>{
-  const value=counterValue(state,def)
-  return `<div class="deck-table__counter" ${(def.warningHigh?value>=def.warning:value<=def.warning)?'data-low':''}>
-   <span>${e(def.name)}</span>
-   ${ib('tableCounter','minus','Уменьшить: '+def.name,def.id+':-1',value<=def.min?'disabled':'')}
-   <output aria-label="${e(def.name)}">${value}</output>
-   ${ib('tableCounter','plus','Увеличить: '+def.name,def.id+':1',value>=def.max?'disabled':'')}
+  const {value,max,alert}=widgetCounter(state,def)
+  return `<div class="deck-table__counter" ${alert?'data-low':''}>
+   <span>${e(def.label)}</span>
+   ${ib('tableCounter','minus','Уменьшить: '+def.label,def.id+':-1',value<=def.min?'disabled':'')}
+   <output aria-label="${e(def.label)}">${value}</output>
+   ${ib('tableCounter','plus','Увеличить: '+def.label,def.id+':1',value>=(max??Number.MAX_SAFE_INTEGER)?'disabled':'')}
   </div>${deckCounterExtras(game,def)}`
  })
  if(deckLayout(game)==='logbook'){

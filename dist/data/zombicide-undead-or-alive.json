@@ -359,24 +359,28 @@
     "sheetLabel": "Листовка шерифа",
     "tableSeal": "Розыск"
   },
-  "catalogVersion": 6,
+  "catalogVersion": 7,
   "dangerTrack": true,
   "resultMode": "cooperative",
-  "tableCounters": [
+  "counters": [
     {
       "id": "spawn-zones",
-      "name": "Зон появления",
       "min": 1,
       "max": 8,
-      "start": 3,
-      "setup": true
+      "setup": true,
+      "label": "Зон появления",
+      "initial": 3,
+      "scope": "table",
+      "placement": "ledger"
     },
     {
       "id": "round",
-      "name": "Раунд",
       "min": 1,
       "max": 30,
-      "start": 1
+      "label": "Раунд",
+      "initial": 1,
+      "scope": "table",
+      "placement": "ledger"
     }
   ],
   "turnReference": [

@@ -4,6 +4,7 @@ import {act,cardFor,counterValue,current,drawSeries,peekKeys,preparePick,restore
  tableCounter,activeSpawn,tableNotices} from '../engine/decks.js'
 import {skillCheck} from '../engine/records.js'
 import {syncCardWidgets} from '../engine/table-widgets.js'
+import {clampCounter} from '../engine/counters.js'
 
 export const deckSession=()=>ctx.db.sessions[ctx.id]
 export const saveDeck=(session,message='',keep=false)=>{
@@ -74,7 +75,7 @@ function spawn(advance){
  const s=deckSession(),feature=activeSpawn(ctx.game,s)
  if(!feature)return
  const n=counterValue(s,counter(feature.zones)),round=counter(feature.round)
- const roundDef=advance&&round&&s.autoRound!==false&&counterValue(s,round)<round.max?round:undefined
+ const roundDef=advance&&round&&s.autoRound!==false&&(round.max==null||counterValue(s,round)<round.max)?round:undefined
  return saveDeck(drawSeries(s,Array.from({length:n},(_,i)=>({deck:feature.deck,page:`Зона ${i+1} из ${n}`})),{roundDef,label:'Фаза появления'}))
 }
 function influenceMarkup(){
@@ -137,7 +138,7 @@ on({
   const def=counter(feature?.counter)
   if(!def||!option)return
   const value=option.value??counterValue(s,def)+option.delta
-  return saveDeck(setCounter(s,def,Math.max(def.min,Math.min(def.max,value))))
+  return saveDeck(setCounter(s,def,clampCounter(def,value)))
  },
  influence:()=>modal('Треки влияния',btn('editHouses','Активные дома','edit')+`<div id="influence-tracks" class="stack">${influenceMarkup()}</div>`,null,returnTo()),
  editHouses:()=>{

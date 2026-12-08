@@ -766,8 +766,7 @@
       "entry": "Протокол"
     }
   },
-  "catalogVersion": 6,
-  "tableCounters": [],
+  "catalogVersion": 7,
   "resultMode": "outer-rim",
   "customDice": [
     {

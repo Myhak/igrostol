@@ -1,4 +1,6 @@
 import {setupRules,limit,validPick,normalizeCard} from './config.js'
+import {tableCounters,tableReadings,legacyCounter,clampCounter,readCounter,counterWidgets,initialCounters,
+ migrateCounterSession,setCounterReading} from './counters.js'
 // Pure session transitions. A physical copy has its own integer key.
 // The last array element is the top of the stack.
 const check = (ok, message) => { if (!ok) throw new Error(message) }
@@ -49,9 +51,8 @@ export function createSession(game, options = {}, random) {
   check(decks.length, 'Выберите хотя бы одну колоду')
   const session={version:1,game:game.id,limits:rules.limits,setupOptions:rules.enabled,availableDecks:rules.decks.map(d=>d.id),players,expansions:[...enabled],cards,copies,decks,selected:decks[0].id,history:[]}
   session.limits.max=Math.min(session.limits.max,...decks.map(d=>d.maxPlayers||100))
-  if(game.tableCounters?.length)session.counterValues=Object.fromEntries(game.tableCounters.map(def=>[
-    def.id,def.setup?counterValue({counterValues:options.counterValues},def):def.start
-  ]))
+  const counters=tableCounters(game)
+  if(counters.length)session.widgets=counterWidgets(null,initialCounters(counters,options.counters??options.counterValues))
   if(game.dangerTrack)session.danger='blue'
   if(game.resultMode==='outer-rim'){
     session.fameGoal=[8,10,12].includes(options.fameGoal)?options.fameGoal:10
@@ -72,22 +73,26 @@ export function setPlayers(s,n) {
   return {...s,players:n}
 }
 export const dangerLevels={blue:'Синий',yellow:'Жёлтый',orange:'Оранжевый',red:'Красный'}
+const counterDefinition=def=>def.initial==null?legacyCounter(def):def
 export function counterValue(s,def){
-  const value=s?.counterValues?.[def.id]
-  return Number.isSafeInteger(value)&&value>=def.min&&value<=def.max?value:def.start
+  return readCounter(tableReadings(s),counterDefinition(def))
 }
+const rememberWidgets=s=>s.widgets??counterWidgets(null,{})
 function tableChange(s,field,value,event){
   return {...s,[field]:value,history:[...s.history,{deck:s.selected,command:event.kind,beforeTable:{field,value:s[field]},events:[event]}]}
 }
 export function adjustCounter(s,def,direction){
   check(direction===1||direction===-1,'Неверное изменение счётчика')
   const old=counterValue(s,def)
-  const value=Math.max(def.min,Math.min(def.max,old+direction*(def.step||1)))
+  const value=clampCounter(def,old+direction*(def.step||1))
   return setCounter(s,def,value)
 }
 export function setCounter(s,def,value){
-  check(Number.isSafeInteger(value)&&value>=def.min&&value<=def.max,'Проверьте пределы счётчика')
-  return value===counterValue(s,def)?s:tableChange(s,'counterValues',{...s.counterValues,[def.id]:value},{kind:'counter',label:def.name,value})
+  def=counterDefinition(def)
+  check(Number.isSafeInteger(value)&&value===clampCounter(def,value),'Проверьте пределы счётчика')
+  if(value===counterValue(s,def))return s
+  if(Object.hasOwn(s,'counterValues'))s=migrateCounterSession(s)
+  return tableChange({...s,widgets:rememberWidgets(s)},'widgets',setCounterReading(s.widgets,def,value),{kind:'counter',label:def.label,value})
 }
 export function setDanger(s,level){
   check(Object.hasOwn(dangerLevels,level),'Неизвестный уровень опасности')
@@ -100,7 +105,7 @@ const seatIdentity=seat=>!seat?{}:{name:String(seat.name||'').trim().slice(0,80)
 export function outerSeats(s){
  return Array.from({length:s.players},(_,index)=>{
   const saved=s.seats?.[index]
-  return {name:'',color:seatColors[index%seatColors.length],fame:saved?.fame??(index===0?Math.min(10,s.counterValues?.fame||0):0),
+  return {name:'',color:seatColors[index%seatColors.length],fame:saved?.fame??(index===0?Math.min(10,s.widgets?.counters.fame??s.counterValues?.fame??0):0),
    reputation:saved?.reputation||{},...seatIdentity(saved)}
  })
 }
@@ -170,11 +175,12 @@ function restoreDeck(deck,before){
 // One press = one undo transaction. Sub-events remain visible in order.
 // The pre-image only stores mutable fields of the affected deck, never card texts.
 export function act(s, command, random) {
+  if(command.reset&&Object.hasOwn(s,'counterValues'))s=migrateCounterSession(s)
   const original = current(s)
   const before = beforeDeck(original)
   const deck = {...original,pile:[...before.pile],discard:[...before.discard]}
   const events = []
-  let counterValues=s.counterValues
+  let widgets=s.widgets
   function mix(recycle) {
     if (recycle) {
       check(!deck.pile.length && deck.discard.length, 'Сброс пока нельзя вернуть')
@@ -257,7 +263,7 @@ export function act(s, command, random) {
       const rest=keys.filter(k=>k!==key).reverse()
       if(rule.restTo==='discard')deck.discard.push(...rest);else deck.pile.unshift(...rest)
       deck.open=key
-      if(reset)counterValues={...counterValues,[reset.id]:reset.start}
+      if(reset){const def=counterDefinition(reset);widgets=setCounterReading(widgets,def,def.initial)}
       events.push({kind:'pick',keys,key,destination:rule.restTo}, {kind:'draw',key,players:s.players})
       break
     }
@@ -271,8 +277,9 @@ export function act(s, command, random) {
     }
     default: throw new Error('Неизвестное действие')
   }
-  const extra=counterValues!==s.counterValues?{counterValues}:{}
-  const counterUndo=counterValues!==s.counterValues?{beforeRound:{decks:[{deck:deck.id,before}],counterValues:s.counterValues,roundSheet:s.roundSheet}}:{}
+  const changed=widgets!==s.widgets
+  const extra=changed?{widgets}:{}
+  const counterUndo=changed?{beforeWidgets:rememberWidgets(s)}:{}
   return {...s,...extra,decks:s.decks.map(d=>d===original?deck:d),
     history:[...s.history,{deck:deck.id,command:command.type,before,events,...counterUndo}]}
 }
@@ -289,6 +296,8 @@ export function commitPick(s,plan,key,reset){
  return {...next,history}
 }
 export function undo(s) {
+  if(Object.hasOwn(s,'counterValues')||s.history.at(-1)?.beforeTable?.field==='counterValues'||
+    Object.hasOwn(s.history.at(-1)?.beforeRound??{},'counterValues'))s=migrateCounterSession(s)
   const last = s.history.at(-1)
   if (!last) return s
   if(last.beforeWidgets)s={...s,widgets:last.beforeWidgets}
@@ -300,12 +309,10 @@ export function undo(s) {
     return restored
   }
   if(last.beforeRound){
-    const {decks,counterValues,roundSheet}=last.beforeRound
+    const {decks,roundSheet}=last.beforeRound
     const saved=new Map(decks.map(d=>[d.deck,d.before]))
     const restored={...s,selected:last.previousSelected||last.deck,history:s.history.slice(0,-1),
       decks:s.decks.map(d=>saved.has(d.id)?restoreDeck(d,saved.get(d.id)):d)}
-    if(counterValues==null)delete restored.counterValues
-    else restored.counterValues=counterValues
     if(roundSheet==null)delete restored.roundSheet
     else restored.roundSheet=roundSheet
     return restored
@@ -358,7 +365,7 @@ export function roundOptions(s){
   const multiple=available.filter(p=>p.decks.length>1)
   return multiple.length?multiple:available
 }
-export const tableCounter=(game,id)=>game.tableCounters?.find(def=>def.id===id)
+export const tableCounter=(game,id)=>tableCounters(game).find(def=>def.id===id)
 export const phaseCounter=(game,phase)=>tableCounter(game,game.deckPlay?.phaseCounters?.[phase])
 export function activeSpawn(game,s){
  const spawn=game.deckPlay?.spawn
@@ -380,14 +387,16 @@ export function nextRound(s,when,roundDef,random){
   return drawSeries(s,schedule(s,when),{roundDef,random})
 }
 export function drawSeries(s,tasks,{roundDef,random,label}={}){
+  if(Object.hasOwn(s,'counterValues'))s=migrateCounterSession(s)
   const before=new Map(),events=[],cards=[]
   let working=s
-  let counterValues=s.counterValues
   if(roundDef){
+    roundDef=counterDefinition(roundDef)
     const value=counterValue(s,roundDef)
-    check(value<roundDef.max,'Достигнут последний раунд')
-    counterValues={...counterValues,[roundDef.id]:Math.min(roundDef.max,value+(roundDef.step||1))}
-    events.push({kind:'counter',label:roundDef.name,value:counterValues[roundDef.id]})
+    const next=clampCounter(roundDef,value+(roundDef.step||1))
+    check(value<next,'Достигнут последний раунд')
+    working={...s,widgets:setCounterReading(s.widgets,roundDef,next)}
+    events.push({kind:'counter',label:roundDef.label,value:next})
   }
   for(const {deck,page} of tasks){
     const selected=select(working,deck),d=current(selected)
@@ -399,9 +408,10 @@ export function drawSeries(s,tasks,{roundDef,random,label}={}){
     working={...next,history:s.history}
   }
   check(cards.length,'Для этого этапа нет карт')
-  const beforeRound={decks:[...before].map(([deck,before])=>({deck,before})),counterValues:s.counterValues,roundSheet:s.roundSheet}
-  return {...working,...(counterValues?{counterValues}:{}),selected:cards[0].deck,roundSheet:{cards,index:0,...(label?{label}:{})},
-    history:[...s.history,{deck:s.selected,command:'round',beforeRound,events,...(label?{label}:{})}]}
+  const beforeRound={decks:[...before].map(([deck,before])=>({deck,before})),roundSheet:s.roundSheet}
+  return {...working,selected:cards[0].deck,roundSheet:{cards,index:0,...(label?{label}:{})},
+    history:[...s.history,{deck:s.selected,command:'round',beforeRound,events,
+     ...(roundDef?{beforeWidgets:rememberWidgets(s)}:{}),...(label?{label}:{})}]}
 }
 export function turnRoundPage(s,direction){
   const sheet=s.roundSheet

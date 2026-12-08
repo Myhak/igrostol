@@ -45,7 +45,7 @@ test('Выбор двух карт из другой колоды с перер�
  const before=select(s,initial.selected),plan=preparePick(s,()=>0)
  const next=commitPick(before,plan,plan.keys[1],def)
  assert.equal(current(next).open,plan.keys[1]);assert.equal(current(next).pile[0],plan.keys[0]);assert.equal(current(next).discard.length,0)
- assert.equal(next.counterValues.travel,0);assert.equal(next.history.length,before.history.length+1);assert.deepEqual(all(next),all(before))
+ assert.equal(next.widgets.counters.travel,0);assert.equal(next.history.length,before.history.length+1);assert.deepEqual(all(next),all(before))
  assert.deepEqual(undo(reload(next)),before)
 })
 test('Именованные страницы зоны и боя сохраняют последовательность и откатывают всю серию',()=>{

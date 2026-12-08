@@ -1,4 +1,5 @@
 import {validateWidgets} from './widget-config.js'
+import {legacyCounter,mergeCounters,tableCounters} from './counters.js'
 export const modules={'decks':'Колоды','match-log':'Журнал','score-tracker':'Счёт'}
 const obj=x=>!!x&&typeof x==='object'&&!Array.isArray(x)
 const str=x=>typeof x==='string'&&!!x.trim()
@@ -51,7 +52,8 @@ export function removeCatalogExpansion(game,id){
 export function pruneFeatureReferences(game){
  const hasDeck=id=>game.decks?.some(deck=>deck.id===id)
  const hasBox=id=>game.expansions?.some(box=>box.id===id)
- const hasCounter=id=>game.tableCounters?.some(counter=>counter.id===id)
+ const counters=tableCounters(game)
+ const hasCounter=id=>counters.some(counter=>counter.id===id)
  const play=game.deckPlay,dungeon=game.trackerFeatures?.dungeon
  if(obj(play)){
   if(play.spawn&&(!hasDeck(play.spawn.deck)||!hasCounter(play.spawn.zones)))delete play.spawn
@@ -72,7 +74,7 @@ export function pruneFeatureReferences(game){
 }
 function validateFeatures(game,errors){
  const references=(rows,field)=>value=>id(value)&&rows.some(row=>row[field]===value)
- const deck=references(game.decks,'id'),box=references(game.expansions,'id'),counter=references(game.tableCounters,'id')
+ const deck=references(game.decks,'id'),box=references(game.expansions,'id'),counter=references(tableCounters(game),'id')
  const tracker=game.trackerFeatures,play=game.deckPlay
  const arrayOf=(rows,validate)=>Array.isArray(rows)&&rows.length>0&&rows.every(validate)
  const optional=(value,check)=>value==null||check(value)
@@ -206,12 +208,15 @@ export function validate(raw){
    ...(d.maxPlayers!=null&&!whole(d.maxPlayers,1,100)?['неверный предел числа игроков']:[])
   ]
  })
- g.tableCounters=unique('tableCounters','Счётчик',c=>{
+ const legacyCounters=unique('tableCounters','Счётчик',c=>{
   const {min,max,start,step=1,warning}=c
   return [min,max,start,step].every(Number.isSafeInteger)&&min>=0&&min<=start&&start<=max&&step>0&&
    (c.warningHigh==null||typeof c.warningHigh==='boolean')&&
    (warning==null||Number.isSafeInteger(warning)&&warning>=min&&warning<=max)?[]:['неверный диапазон']
  })
+ delete g.tableCounters
+ if(legacyCounters.length&&(raw.counters==null||Array.isArray(raw.counters)))
+  g.counters=mergeCounters(raw.counters??[],legacyCounters.map(legacyCounter))
  g.cards=unique('cards','Карта',c=>{
   const problems=[]
   if(c.game!==g.id)problems.push('неверная игра')
@@ -256,8 +261,8 @@ export function validate(raw){
   delete g.adventure;errors.push('Приключения · проверьте злодеев и приспешников')
  }
  g.goal=Number.isInteger(g.goal)&&g.goal>1?g.goal:10
+ validateWidgets(g,{...raw,counters:g.counters},errors,id)
  validateFeatures(g,errors)
- validateWidgets(g,raw,errors,id)
  return {game:g,errors}
 }
 export function limit(g,extras=[]){return Math.max(g.players.max,...(g.expansions||[]).filter(e=>extras.includes(e.id)).map(e=>e.max||0))}

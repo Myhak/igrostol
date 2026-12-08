@@ -1,12 +1,12 @@
 import {deckLinks,deckLayout,themedDeckTable,roundButton,roundNavigation} from './deck-table.js'
 import {mark,visualStyle,copy as themeCopy} from './design.js'
-import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession,adjustCounter,dangerLevels,setDanger,roundOptions,nextRound,turnRoundPage,chooseRoundCard,outerSeats,phaseCounter} from '../engine/decks.js'
+import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession,adjustCounter,dangerLevels,setDanger,roundOptions,nextRound,turnRoundPage,chooseRoundCard,outerSeats,phaseCounter,tableCounter} from '../engine/decks.js'
+import {tableCounters} from '../engine/counters.js'
 import {limit,setupRules,isPhysical} from '../engine/config.js'
 import {collectionFor} from '../storage/index.js'
 import {withSpawnLevels} from '../data/upgrades.js'
 import {ctx,$,table,dialog,change,modal,confirmAction,guard,notify,on,btn,ib,e,i,players,photo,art,thumbnail,heading,banner,extras,field,check,submit,siteMenuButton,gameTools,select as dropdown,opt,namesList,takeDraftTimers} from './common.js'
 import {deckSession as session,saveDeck as save,deckFeatures,exileHistory} from './deck-actions.js'
-import {hasTableWidgets} from '../engine/widget-config.js'
 import {widgetExpansions,readWidgetBoxes,deckWidgetSetup,syncWidgetSetup,newDeckWidgets,widgetPanels} from './table-widgets.js'
 import {progressionBoxes} from '../engine/table-widgets.js'
 import './deck-results.js'
@@ -54,7 +54,7 @@ function setupDeckForm(g,inDialog=false){
  ${field('Количество игроков','players',n,'number','required min="'+g.players.min+'" max="'+limit(g,ex)+'"')}
  ${g.progression?widgetExpansions(g,ex,level):extras(g,ex)}
  ${deckWidgetSetup(g,n,ex,s?.widgets)}
- ${(g.tableCounters||[]).filter(c=>c.setup).map(c=>field(c.name,'counter-'+c.id,c.start,'number',`required min="${c.min}" max="${c.max}"`)).join('')}
+ ${tableCounters(g).filter(c=>c.setup).map(c=>field(c.label,'counter-'+c.id,c.initial,'number',`required min="${c.min}" max="${c.max}"`)).join('')}
  ${g.deckPlay?.spawn?.round?check('Повышать счётчик после «Новый раунд»','autoRound','yes',s?.autoRound!==false):''}
  ${g.resultMode==='outer-rim'?namesList()+dropdown('Цель славы','fameGoal',[8,10,12].map(goal=>opt(goal,goal,goal===(s?.fameGoal||10))).join(''))+
   '<div id="outer-seats">'+setupSeats(s,n)+'</div>':''}
@@ -81,9 +81,9 @@ function readSetup(form){
  const rules=setupRules(g,players,expansions,selected)
  const active=rules.decks.filter(d=>preferences.active.get(d.id)??true).map(d=>d.id)
  const cards=availableCards(g,expansions,active,fd.has('samples'),fd.has('physical'))
- const counterValues=Object.fromEntries((g.tableCounters||[]).filter(c=>c.setup).map(c=>[c.id,Number(fd.get('counter-'+c.id))]))
+ const counters=Object.fromEntries(tableCounters(g).filter(c=>c.setup).map(c=>[c.id,Number(fd.get('counter-'+c.id))]))
  const seats=Array.from({length:Math.max(0,Math.min(g.players.max,players||0))},(_,i)=>({name:fd.get('seat'+i),color:fd.get('color'+i)}))
- return {rules,expansions,players,active,cards,counterValues,samples:fd.has('samples'),fameGoal:Number(fd.get('fameGoal')),seats,autoRound:fd.has('autoRound')}
+ return {rules,expansions,players,active,cards,counters,samples:fd.has('samples'),fameGoal:Number(fd.get('fameGoal')),seats,autoRound:fd.has('autoRound')}
 }
 document.addEventListener('input',ev=>{
  const form=ev.target.closest('#deck-setup');if(!form)return
@@ -92,7 +92,7 @@ document.addEventListener('input',ev=>{
  if(ev.target.name==='players')form.querySelectorAll('#outer-seats .seat').forEach((row,i)=>row.hidden=i>=Number(form.elements.players.value))
  if(['extras','players','widget-level'].includes(ev.target.name))$('#conditions').innerHTML=optionFields(rules)
  if(['extras','players','options','widget-level'].includes(ev.target.name))$('#active-decks').innerHTML=deckFields(rules,active)
- if(hasTableWidgets(g))syncWidgetSetup(g,form,Number(form.elements.players.value),expansions)
+ syncWidgetSetup(g,form,Number(form.elements.players.value),expansions)
  const hint=physicalHint(g,expansions,active,samples)
  $('#physical').hidden=!hint
  $('#physical-hint').innerHTML=hint
@@ -101,15 +101,16 @@ document.addEventListener('input',ev=>{
 document.addEventListener('submit',guard(ev=>{
  if(ev.target.id!=='deck-setup')return
  ev.preventDefault()
- const {rules,expansions,players,active,cards,counterValues,fameGoal,seats,autoRound}=readSetup(ev.target),g=ctx.game
- const s=createSession({...g,cards},{players,expansions,active,setupOptions:rules.enabled,counterValues,fameGoal,seats})
+ const {rules,expansions,players,active,cards,counters,fameGoal,seats,autoRound}=readSetup(ev.target),g=ctx.game
+ const s=createSession({...g,cards},{players,expansions,active,setupOptions:rules.enabled,counters,fameGoal,seats})
  const widgets=newDeckWidgets(g,ev.target,players,expansions)
+ if(widgets)s.widgets={...widgets,counters:s.widgets?.counters??widgets.counters}
  s.decks=s.decks.filter(d=>d.pile.length)
  if(!s.decks.length)throw Error('В выбранных колодах нет карт. Включите примеры или добавьте свои карты.')
  s.selected=s.decks[0].id
  const start=()=>change(db=>{
   const timers=takeDraftTimers(db,g.id)
-  db.sessions[g.id]={...s,boxLabels:g.expansions.filter(box=>expansions.includes(box.id)).map(box=>box.name),...(g.dangerTrack?{autoRound}:{}),...(timers?{timers}:{}),...(widgets?{widgets}:{})}
+  db.sessions[g.id]={...s,boxLabels:g.expansions.filter(box=>expansions.includes(box.id)).map(box=>box.name),...(g.dangerTrack?{autoRound}:{}),...(timers?{timers}:{})}
  },null,'Колоды перемешаны')
  return session()?confirmAction('Начать заново?','Текущая партия и история отмены будут удалены.','Начать',start):start()
 }))
@@ -155,7 +156,8 @@ export function deckScreen(g){
  const logLabel=themeCopy(g,'log','Последние карты')
  const blankLog=themeCopy(g,'emptyLog','Здесь появятся сброшенные карты.')
  const n=d.scenario?.count||1
- return heading(g,s.widgets?players(s.players):'',(s.widgets?'':btn('count',players(s.players),'users'))+ib('deckMenu','more','Параметры партии'))+`
+ const seats=s.widgets?.seats.length
+ return heading(g,seats?players(s.players):'',(seats?'':btn('count',players(s.players),'users'))+ib('deckMenu','more','Параметры партии'))+`
  <div class="layout"><section class="play"><div aria-live="polite">${face(d,c,draws,effect)}</div>
  ${sheet?roundNavigation(s):`<div class="actions">${btn(c?'next':'draw',c?nextLabel:drawLabel,'draw','primary','','data-focus="primaryCard" '+(c?'title="Сбросить карту и открыть следующую"':''))}${btn('discard','Только сбросить','discard','secondary','',c?'':'disabled')}${btn('undo','Отменить','undo','secondary','',s.history.length?'':'disabled')}</div>`}</section>
  <section class="panel decks bg-tracker${s.widgets?' deck-table__ledger':''}"><div class="panel-head"><h2>${i('layers')}${e(themeCopy(g,'decks','Колоды'))}</h2>${ib('mix','shuffle','Перемешать')}</div>
@@ -227,7 +229,7 @@ on({
  },
  endRoundSheet:()=>save(select(session(),session().selected)),
  tableCounter:async key=>{
-  const [id,direction]=key.split(':'),def=ctx.game.tableCounters.find(c=>c.id===id)
+  const [id,direction]=key.split(':'),def=tableCounter(ctx.game,id)
   if(!def)return
   const s=session(),next=adjustCounter(s,def,Number(direction))
   if(next===s)return

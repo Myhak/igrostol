@@ -6,6 +6,10 @@ const keys=(ids,validId)=>Array.isArray(ids)&&ids.length>0&&ids.every(validId)&&
 export function hasTableWidgets(game){
  return Boolean(game&&(game.counters?.length||game.phases||game.draft||game.liveRules?.length||game.auction||game.roleDeal||game.matchFields?.length||game.matchResult||game.progression))
 }
+export function hasDeckWidgets(game){
+ const counters=game.resultMode?game.counters?.filter(def=>def.scope==='player'):game.counters
+ return hasTableWidgets({...game,counters})
+}
 
 export function validateWidgets(game,raw,errors,validId){
  const validate=(key,label,valid)=>{
@@ -19,7 +23,8 @@ export function validateWidgets(game,raw,errors,validId){
  const deckLimit=r=>object(r)&&game.decks.some(d=>d.id===r.deck)&&r.field==='controlLimit'&&(r.reset==null||typeof r.reset==='boolean')
  validate('counters','Счётчики',value=>rows(value,c=>labeled(c)&&bounds(c)&&
   (c.step==null||integer(c.step)&&c.step>0)&&(c.steps==null||Array.isArray(c.steps)&&c.steps.length>0&&c.steps.length<=8&&new Set(c.steps).size===c.steps.length&&c.steps.every(n=>integer(n)&&n!==0))&&
-  ['warnAt','dangerAt','eliminateAt'].every(key=>c[key]==null||within(c,c[key]))&&
+  ['warnAt','warnBelow','dangerAt','eliminateAt'].every(key=>c[key]==null||within(c,c[key]))&&
+  (c.setup==null||typeof c.setup==='boolean'&&c.scope!=='player'&&c.max!=null)&&(c.group==null||text(c.group))&&
   (c.scope==null||['player','table'].includes(c.scope))&&(c.placement==null||['header','ledger'].includes(c.placement))&&
   (c.goalByPlayers==null||object(c.goalByPlayers)&&Object.entries(c.goalByPlayers).every(([n,target])=>/^\d+$/.test(n)&&Number(n)>=1&&within(c,target)))&&
   (c.cardLimit==null||deckLimit(c.cardLimit))))

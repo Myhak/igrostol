@@ -1,9 +1,26 @@
 import {normalizeCard,pruneFeatureReferences} from '../engine/config.js'
+import {legacyCounter,tableCounters,mergeCounters,migrateCounterSession} from '../engine/counters.js'
+
+export function migrateCounters(db){
+ let changed=false
+ for(const game of db.games){
+  if(!Object.hasOwn(game??{},'tableCounters'))continue
+  const old=Array.isArray(game.tableCounters)?game.tableCounters.filter(def=>def?.id):[]
+  if(old.length)game.counters=mergeCounters(Array.isArray(game.counters)?game.counters:[],old.map(legacyCounter))
+  delete game.tableCounters
+  changed=true
+ }
+ for(const [id,session] of Object.entries(db.sessions??{})){
+  const next=migrateCounterSession(session)
+  if(next!==session){db.sessions[id]=next;changed=true}
+ }
+ return changed
+}
 
 // One-time upgrades for installed catalog entries, including older JSON backups.
 // Never replace an active session, a match, an uploaded photo or a custom roster.
 export function upgradeCatalog(db,defaults){
- let changed=false
+ let changed=migrateCounters(db)
  for(const saved of db.games){
   if(!Array.isArray(saved?.cards))continue
   const cards=saved.cards.map(normalizeCard)
@@ -78,8 +95,8 @@ function upgradeAuditCatalog(saved,fresh,version){
   const freshDeck=fresh.decks.find(deck=>deck.id===row.id)
   if(freshDeck?.filterByTag)row.filterByTag??=structuredClone(freshDeck.filterByTag)
  }
- for(const row of saved.tableCounters||[]){
-  const freshCounter=fresh.tableCounters?.find(counter=>counter.id===row.id)
+ for(const row of saved.counters||[]){
+  const freshCounter=fresh.counters?.find(counter=>counter.id===row.id)
   if(freshCounter?.group)row.group??=freshCounter.group
  }
  for(const card of fresh.cards||[]){
@@ -111,8 +128,6 @@ function sameValue(a,b){
 function upgradeFeatures(saved,fresh){
  for(const key of ['customDice','resultMode','baseTiles','adventure'])
   if(fresh[key]!=null)saved[key]??=structuredClone(fresh[key])
- if(!Array.isArray(saved.tableCounters))saved.tableCounters=[]
- for(const def of fresh.tableCounters||[])if(!saved.tableCounters.some(c=>c.id===def.id))saved.tableCounters.push(structuredClone(def))
  for(const key of sampleFixes[saved.id]||[]){
   const target=fresh.cards.find(c=>c.id===key),installed=saved.cards?.find(c=>c.id===key)
   if(!target?.sample||!installed)continue
@@ -124,8 +139,8 @@ function upgradeFeatures(saved,fresh){
  if(saved.id==='outer-rim'){
   const blue=fresh.cards.find(c=>c.id==='outer-rim-1'),installed=saved.cards?.find(c=>c.id==='outer-rim-1')
   if(blue&&sameValue(installed,{...blue,deck:'contact'}))installed.deck=blue.deck
-  const fame={id:'fame',name:'Слава',min:0,max:10,start:0}
-  saved.tableCounters=saved.tableCounters.filter(c=>!sameValue(c,fame))
+  const fame=legacyCounter({id:'fame',name:'Слава',min:0,max:10,start:0})
+  if(saved.counters)saved.counters=saved.counters.filter(c=>!sameValue(c,fame))
   if(!saved.cards?.some(c=>c.deck==='contact'))saved.decks=saved.decks?.filter(d=>d.id!=='contact'||d.name!=='Контакты')
  }
  if(saved.id==='unfathomable'){
@@ -170,8 +185,8 @@ function catalogEntry(rows,def){
 }
 function upgradeDeckCatalog(saved,fresh,ids){
  for(const key of ['expansions','setupOptions','decks','cards'])if(!Array.isArray(saved[key]))saved[key]=[]
- saved.tableCounters=Array.isArray(saved.tableCounters)?saved.tableCounters:[]
- for(const def of fresh.tableCounters||[])if(!saved.tableCounters.some(c=>c.id===def.id))saved.tableCounters.push(structuredClone(def))
+ const counters=tableCounters(fresh)
+ if(counters.length)saved.counters=mergeCounters(saved.counters??[],structuredClone(counters))
  if(fresh.dangerTrack)saved.dangerTrack=true
  const box=id=>{
   const def=fresh.expansions.find(x=>x.id===id)

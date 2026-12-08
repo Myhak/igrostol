@@ -84,10 +84,10 @@ test('Одичалые и опциональный Перевес получаю
  assert.ok(!plain.decks.some(d=>d.id==='tides'))
  assert.equal(tides.decks.find(d=>d.id==='tides').pile.length,24)
  assert.deepEqual([...new Set(tides.cards.filter(c=>c.deck==='tides').map(c=>c.modifier))],[0,1,2,3])
- const [round,threat]=g.tableCounters
+ const [round,threat]=g.counters
  let s=plain
  for(let i=0;i<12;i++){s=adjustCounter(s,round,1);s=adjustCounter(s,threat,1)}
- assert.deepEqual(s.counterValues,{round:10,'wildling-threat':12})
+ assert.deepEqual(s.widgets.counters,{round:10,'wildling-threat':12})
  assert.equal(adjustCounter(s,threat,1),s)
 })
 test('Дополнения открывают отдельные колоды, а счётчики сохраняются и отменяются',()=>{
@@ -96,15 +96,16 @@ test('Дополнения открывают отдельные колоды, �
   assert.ok(!createSession(game).decks.some(d=>d.id===id))
   assert.ok(createSession(game,{expansions:['x1']}).decks.find(d=>d.id===id).pile.length)
  }
- const game=file('unfathomable'),fuel=game.tableCounters.find(c=>c.id==='fuel')
- const session=createSession(game,{counterValues:{fuel:3}})
- assert.deepEqual(session.counterValues,{fuel:3,food:6,sanity:6,souls:6,distance:0,ritual:0,jump:0,hull:0})
+ const game=file('unfathomable'),fuel=game.counters.find(c=>c.id==='fuel')
+ const session=createSession(game,{counters:{fuel:3}})
+ assert.deepEqual(session.widgets.counters,{fuel:3,food:6,sanity:6,souls:6,distance:0,ritual:0,jump:0,hull:0})
  const s=adjustCounter(session,fuel,-1)
  assert.equal(counterValue(s,fuel),2)
  assert.deepEqual(undo(JSON.parse(JSON.stringify(s))),session)
- const old={...session};delete old.counterValues
+ const old={...session};delete old.widgets
  assert.equal(counterValue(old,fuel),6)
- assert.deepEqual(undo(JSON.parse(JSON.stringify(adjustCounter(old,fuel,-1)))),old)
+ const restored=undo(JSON.parse(JSON.stringify(adjustCounter(old,fuel,-1))))
+ assert.deepEqual(restored,{...old,widgets:{seats:[],counters:{},rules:{},fields:{}}})
 })
 test('Оба Зомбицида хранят уровень опасности вместе с прежней историей карт',()=>{
  for(const name of ['game','zombicide-undead-or-alive']){
@@ -204,7 +205,7 @@ test('Разделение встреч переносит штатные кар
 test('Новый раунд открывает Вестерос в порядке колод и отменяется одной транзакцией',()=>{
  for(const [extras,options,expected] of [[[],[],['w0','w1','w2']],[['x1'],opts,['w0','w1','w2','w3']]]){
   const s=act(create(4,extras,options),{type:'draw'})
-  const round=g.tableCounters.find(c=>c.id==='round')
+  const round=g.counters.find(c=>c.id==='round')
   assert.deepEqual(roundOptions(s).map(p=>p.phase),['westeros'])
   const next=nextRound(s,'westeros',round,()=>0)
   assert.equal(next.history.length,s.history.length+1)
@@ -216,9 +217,9 @@ test('Новый раунд открывает Вестерос в порядк�
   assert.deepEqual(visits(flipped).slice(0,expected.length).map(v=>v.deck),[...expected].reverse())
   assert.deepEqual(undo(JSON.parse(JSON.stringify(flipped))),s)
  }
- const legacy=create(4,[],[]);delete legacy.counterValues;delete legacy.availableDecks
- const next=nextRound(legacy,'westeros',g.tableCounters[0],()=>0)
- assert.deepEqual(undo(JSON.parse(JSON.stringify(next))),legacy)
+ const legacy=create(4,[],[]);delete legacy.widgets;delete legacy.availableDecks
+ const next=nextRound(legacy,'westeros',g.counters[0],()=>0)
+ assert.deepEqual(undo(JSON.parse(JSON.stringify(next))),{...legacy,widgets:{seats:[],counters:{},rules:{},fields:{}}})
  assert.equal(roundOptions(createSession(g,{active:['w1']})).length,0)
 })
 test('Сценарий соблюдает число карт из каждой колоды, а утилита не выходит за границы кубика',()=>{

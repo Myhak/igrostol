@@ -3,6 +3,7 @@ import {icon} from '../icons.js'
 import {inspect,matchesExtraSearch} from '../engine/config.js'
 import {rollDice,uniform,rollCustomDice} from '../engine/decks.js'
 import {playerKey,freshTimers,elapsedTime,changeTimer} from '../engine/records.js'
+import {migrateCounters} from '../data/upgrades.js'
 export {icon as i}
 export const $=q=>document.querySelector(q), table=$('#table'),dialog=$('dialog')
 export const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -131,6 +132,7 @@ function reportError(err,prefix=''){
 }
 function applyRevision(record){
  ctx.db=record.state
+ migrateCounters(ctx.db)
  ctx.revision=record.revision
  refresh()
  renderKeepingFocus()
@@ -346,7 +348,8 @@ function utilityPlayers(){
   const inputs=[...form.querySelectorAll('#match .participant input[name^="p"], #start .seat input[name^="n"], input[name^="widget-name-"]:not(:disabled)')]
   if(inputs.length)return inputs.map(input=>input.value.trim())
  }
- const players=active?.widgets?.seats??active?.players??draft?.players??ctx.game.players.min
+ const seats=active?.widgets?.seats
+ const players=seats?.length?seats:active?.players??draft?.players??ctx.game.players.min
  return Array.isArray(players)?players.map(p=>p.name.trim()):Array.from({length:players},()=> '')
 }
 const diceHistory=()=> (utilityHistory.get(ctx.id)||[]).map(row=>'<li>'+e(row)+'</li>').join('')

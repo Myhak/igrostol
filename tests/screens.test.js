@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createSession,act,current,cardFor,select} from '../dist/engine/decks.js'
 import {initialWidgets,makeWidgetSession,syncCardWidgets} from '../dist/engine/table-widgets.js'
-import {hasTableWidgets} from '../dist/engine/widget-config.js'
+import {hasDeckWidgets,hasTableWidgets} from '../dist/engine/widget-config.js'
 const stub=()=>({innerHTML:'',addEventListener(){},removeAttribute(){},setAttribute(){},style:{setProperty(){}},contains(){return false},append(){},showModal(){this.open=true},close(){this.open=false}})
 const nodes=Object.fromEntries(['#table','.bar','dialog','#warning','#toast'].map(n=>[n,stub()]))
 const dialogEvents={}
@@ -82,7 +82,7 @@ test('Главная выводит каталог и фильтрует три 
 })
 
 test('Двенадцать новых игр открывают настройку и действующий стол с виджетами',()=>{
- const added=ctx.games.filter(hasTableWidgets)
+ const added=ctx.games.filter(g=>g.modules.includes('decks')?hasDeckWidgets(g):hasTableWidgets(g))
  assert.equal(added.length,12)
  for(const g of added){
   const setup=render('game/'+g.id),decks=g.modules.includes('decks')
@@ -111,7 +111,7 @@ test('Двенадцать новых игр открывают настройк
 })
 test('Открываются прежние девять игр, редакторы, настройки, журнал и статистика',()=>{
  for(const g of ctx.games){
-  if(!g.visual?.style||hasTableWidgets(g))continue
+  if(!g.visual?.style||(g.modules.includes('decks')?hasDeckWidgets(g):hasTableWidgets(g)))continue
   const fresh=render('game/'+g.id)
   if(g.visual.deckLayout)assert.match(fresh,/class="deck-table"/)
   else if(g.visual.matchLayout)assert.ok(fresh.includes('class="record-match '+g.visual.matchLayout+'-match stack"'))
@@ -136,7 +136,7 @@ test('Трекер показывает уровень, итог, бой и за
  assert.match(render('game/'+g.id),/Конец партии/);assert.match(table.innerHTML,/data-do="fight"/)
 })
 test('Команды стола меняют только выбранную партию, фото выводится без обрезки',async()=>{
- const g=ctx.games[0],s=ctx.db.sessions[g.id]
+ const g=ctx.games.find(game=>game.id==='white-death-demo'),s=ctx.db.sessions[g.id]=act(createSession(g),{type:'draw'})
  const c=s.cards[s.copies[s.decks[0].open]]
  c.photo='snapshot';ctx.db.photos.snapshot='data:image/jpeg;base64,AA=='
  dialog.close()

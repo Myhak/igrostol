@@ -955,7 +955,7 @@
     "choice": "Выбор",
     "physical": "Карта Вестероса"
   },
-  "catalogVersion": 6,
+  "catalogVersion": 7,
   "setupOptions": [
     {
       "id": "targaryen",
@@ -992,21 +992,25 @@
     "tableTitle": "Игра Престолов",
     "sheetLabel": "Хроника Вестероса"
   },
-  "tableCounters": [
+  "counters": [
     {
       "id": "round",
-      "name": "Раунд",
       "min": 1,
       "max": 10,
-      "start": 1
+      "label": "Раунд",
+      "initial": 1,
+      "scope": "table",
+      "placement": "ledger"
     },
     {
       "id": "wildling-threat",
-      "name": "Угроза Одичалых",
       "min": 0,
       "max": 12,
-      "start": 0,
-      "step": 2
+      "step": 2,
+      "label": "Угроза Одичалых",
+      "initial": 0,
+      "scope": "table",
+      "placement": "ledger"
     }
   ],
   "resultMode": "houses",
