@@ -194,7 +194,9 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
 .diegetic :is(.danger,[data-danger],.errors) { color:var(--danger); border-color:var(--danger); }
 .diegetic select { appearance:auto; background-image:none; padding-inline-end:12px; }
 .diegetic input[type="checkbox"] { accent-color:var(--accent); }
+.diegetic input:is([type="checkbox"],[type="radio"]) { background:transparent; border:0; }
 .diegetic :is(button,.modal-body>a) { border-radius:var(--radius-panel); color:var(--text); background:var(--surface); filter:none; }
+.diegetic button:disabled { filter:saturate(.35); }
 .diegetic :is(.icon,.crumb,.subtle,.link,.row,.editrow button,.matchrow,.bar nav button,button.brand) { background:transparent; color:var(--text); }
 .diegetic :is(.primary,.admin-tabs [aria-pressed=true],.filters [aria-pressed=true]) {
  background:var(--accent); border-color:var(--accent); color:var(--accent-ink);

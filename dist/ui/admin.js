@@ -22,7 +22,7 @@ export const dataPage=()=>`<div class="heading"><h1>Данные</h1>${btn('go',
  <p>В одном JSON сохраняются игры, карты, фотографии, ростеры, профили, текущие партии, отмены и журнал. Рейтинги пересчитаются из матчей.</p>
  ${btn('export','Скачать всю базу','download','primary')}${btn('share','Поделиться файлом','share')}${btn('import','Восстановить из JSON','upload')}
  <p class="muted">При восстановлении база этого браузера заменяется целиком. Перед переносом сохраните актуальную копию. Облачный модуль не подключён.</p></section>
- <section class="panel stack"><h2>Игра и документация</h2>${btn('importGame','Добавить игру из JSON','upload')}
+ <section class="panel stack data-docs"><h2>Игра и документация</h2>${btn('importGame','Добавить игру из JSON','upload')}
  <p class="muted">Файл одной игры содержит ссылки на локальные фото. Для переноса самих снимков используйте всю базу.</p>
  <a href="./architecture.html">Инструкции и источники</a><a href="./data/template.json" download>Шаблон новой игры</a><a href="./igrostol.zip" download>Код приложения и тесты</a></section></div>`
 function config(g){

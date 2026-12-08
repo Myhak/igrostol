@@ -73,10 +73,16 @@
 .marble-board {
  display:grid;
  width:min(100%,1100px);
- margin-inline-start:auto;
+ margin-inline:auto;
  grid-template-columns:minmax(0,1fr) minmax(225px,22.6%);
  gap:clamp(10px,1.45vw,21px);
  align-items:stretch;
+}
+@media(min-width:600px) {
+ .marble-table #widget-setup { gap:9px; }
+ .marble-table #widget-setup .widget-seat { padding:8px 12px;gap:8px; }
+ .marble-table #widget-setup .extra-list { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px; }
+ .marble-table #widget-setup .extra-list .check { margin-top:0; }
 }
 :is(.marble-auction,.marble-metros) {
  --text:var(--bg);
@@ -200,7 +206,6 @@
  border-radius:50%;
  font:700 1.1rem/1 var(--font-body);
 }
-.diegetic .marble-board .widget-buttons button:disabled { opacity:1; border-style:dashed; border-color:var(--muted); }
 .diegetic .marble-metros h2 {
  margin:4px 0 6px;
  color:var(--text-on-card);

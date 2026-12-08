@@ -22,7 +22,7 @@ export const src=key=>typeof key==='string'&&/^[\w-]+$/.test(key)?'./assets/'+ke
 export const photo=key=>ctx.db.photos[key]||''
 export const art=(card,g=ctx.game)=>photo(card.photo)||src(card.art||g.cover)
 export const boxNames=(g,ids)=>g.expansions.filter(x=>ids.includes(x.id)).map(x=>x.name)
-export const sources=g=>(g.note?'<p class="muted">'+e(g.note)+'</p>':'')+(g.sources.length?`<details><summary>Источники данных</summary>${g.sources.map(s=>`<p><a target="_blank" rel="noopener" href="${e(s)}">${e(s.replace(/^https:\/\//,'').replace(/\/$/,''))}</a></p>`).join('')}</details>`:'')
+export const sources=g=>(g.note?'<p class="muted">'+e(g.note)+'</p>':'')+(g.sources.length?`<details><summary>Источники данных</summary>${g.sources.map(s=>`<p><a class="source-link" target="_blank" rel="noopener" href="${e(s)}">${e(s.replace(/^https:\/\//,'').replace(/\/$/,''))}</a></p>`).join('')}</details>`:'')
 export const moduleIcon={'decks':'layers','match-log':'book','score-tracker':'trophy'}
 export const modeLabel={'decks':'Колоды','match-log':'Журнал','score-tracker':'Трекер счёта'}
 const siteSections=[['','Игры','grid'],['journal','Журнал','book'],['stats','Статистика','chart'],['admin','Управление','settings'],['data','Данные','download']]
@@ -55,13 +55,14 @@ function resetNotice(){
  clearTimeout(timer)
  for(const id of ['toast','action-error']){const node=notice(id);if(node)node.textContent=''}
 }
-export function notify(text,error=false){
+export function notify(text,error=false,reload=false){
  resetNotice()
  clearTimeout(timer)
  noticeRoute=location.hash
  const t=notice(error?'action-error':'toast')||notice('toast')
  const place=dialog.open?(error&&dialog.querySelector?.('.modal-submit')||dialog.querySelector?.('.modal-issues')||dialog):$('#deck-feedback')||$('#notifications')||document.body
  place.append(t);t.textContent=text
+ if(reload)t.insertAdjacentHTML('beforeend','<div>'+btn('reloadData','Обновить данные','history')+'</div>')
  if(error&&!t.getClientRects?.().length)return
  if(error)t.scrollIntoView?.({block:'nearest'})
  else timer=setTimeout(()=>t.textContent='',4200)
@@ -123,18 +124,56 @@ export function refresh(){
  const r=inspect(ctx.db.games)
  ctx.games=r.games;ctx.errors=[...ctx.loadErrors,...r.errors]
 }
-let writes=Promise.resolve()
+let writes=Promise.resolve(),pendingWrites=0,revisionChannel
+const revisionConflict=err=>err?.code==='revision-conflict'
+function reportError(err,prefix=''){
+ notify(prefix+(err.message||'Не удалось выполнить действие'),true,revisionConflict(err))
+}
+function applyRevision(record){
+ ctx.db=record.state
+ ctx.revision=record.revision
+ refresh()
+ renderKeepingFocus()
+}
+export function connectRevisionSync(){
+ if(ctx.memory||!window.BroadcastChannel)return
+ revisionChannel=new window.BroadcastChannel('igrostol-sync')
+ revisionChannel.onmessage=async({data})=>{
+  if(!Number.isSafeInteger(data)||data<=ctx.revision||pendingWrites||ctx.busy||dialog.open)return
+  const revision=ctx.revision
+  try{
+   const record=await ctx.store.load('table-v3')
+   if(record?.revision>ctx.revision&&ctx.revision===revision&&!pendingWrites&&!ctx.busy&&!dialog.open)applyRevision(record)
+  }catch(err){reportError(err)}
+ }
+ revisionChannel.postMessage(ctx.revision)
+}
+async function reloadData(){
+ if(hasEdits())return confirmAction('Обновить данные?','Несохранённые изменения в открытой форме будут потеряны.','Обновить данные',async()=>{close();await reloadData()})
+ setBusy(true)
+ try{
+  await writes
+  const record=await ctx.store.load('table-v3')
+  if(record){close();applyRevision(record);notify('Данные обновлены.')}
+  else throw Error('Сохранённые данные не найдены')
+ }finally{setBusy(false)}
+}
+on({reloadData})
 function write(value){
  if(ctx.memory)return Promise.resolve()
  const copy={...structuredClone({...value,photos:null}),photos:{...value.photos}}
- const task=writes.then(async()=>{ctx.revision=await ctx.store.save('table-v3',copy,ctx.revision)})
+ pendingWrites++
+ const task=writes.then(async()=>{
+  ctx.revision=await ctx.store.save('table-v3',copy,ctx.revision)
+  revisionChannel?.postMessage(ctx.revision)
+ }).finally(()=>pendingWrites--)
  writes=task.catch(()=>{})
  return task
 }
 export function draft(key,value){
  if(ctx.busy)return
  ctx.db.drafts[key]=value
- write(ctx.db).catch(err=>notify('Черновик не сохранён. '+err.message))
+ write(ctx.db).catch(err=>reportError(err,'Черновик не сохранён. '))
 }
 export function persistTableInput(bucket,id,next){
  const previous=ctx.db[bucket][id]
@@ -188,7 +227,7 @@ export async function change(fn,route=null,message='',returnToForm=false,keepDia
   if(message)notify(message)
  }finally{setBusy(false)}
 }
-export function guard(fn){return async (...args)=>{try{return await fn(...args)}catch(err){notify(err.message||'Не удалось выполнить действие',true)}}}
+export function guard(fn){return async (...args)=>{try{return await fn(...args)}catch(err){reportError(err)}}}
 document.addEventListener('click',guard(ev=>{
  const b=ev.target.closest('[data-do]')
  if(b&&!b.disabled&&!ctx.busy){ev.preventDefault();return ctx.actions[b.dataset.do]?.(b.dataset.k,b)}

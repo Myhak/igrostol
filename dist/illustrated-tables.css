@@ -12,8 +12,10 @@ body[data-deck-table="broadsheet"] { background:var(--table-bg-image),var(--bg-t
 [data-layout="broadsheet"] .artifact-bar .deck-table__game strong { font-size:clamp(1.46rem,3.45vw,3.1rem); }
 .diegetic .artifact-bar .artifact-year {
  grid-area:players;
- flex-direction:row-reverse;
  justify-self:end;
+ display:grid;
+ align-content:center;
+ min-height:48px;
  padding:4px clamp(10px,1.45vw,22px);
  color:var(--bg);
  background:var(--card-bg-image),linear-gradient(168deg,var(--paper),color-mix(in srgb,var(--paper) 78%,var(--muted)));
@@ -22,10 +24,9 @@ body[data-deck-table="broadsheet"] { background:var(--table-bg-image),var(--bg-t
  font:700 clamp(1.17rem,2.25vw,1.7rem)/1 var(--font-display);
  white-space:nowrap;
 }
-.diegetic .artifact-bar .artifact-year:focus-visible { outline-color:var(--paper); }
 .artifact-table[data-layout="broadsheet"] .deck-table__layout {
- gap:clamp(18px,5.2vw,75px);
- margin-inline-start:clamp(18px,8.8vw,145px);
+ gap:clamp(18px,3.6vw,48px);
+ margin-inline:var(--edge-space);
  grid-template-columns:minmax(0,1fr) minmax(272px,27.5%);
 }
 .artifact-table:is([data-layout="broadsheet"],[data-layout="stone-quest"]) .deck-table__inner {
@@ -50,7 +51,7 @@ body[data-deck-table="broadsheet"] { background:var(--table-bg-image),var(--bg-t
  position:relative;
  display:block;
  align-content:center;
- min-height:clamp(59px,6.8vw,94px);
+ min-height:clamp(59px,8.25vw,111px);
  padding-inline-end:calc(clamp(59px,8.25vw,111px) + 12px);
 }
 [data-layout="broadsheet"] .deck-table__artifact {
@@ -148,12 +149,13 @@ body[data-deck-table="stone-quest"] { background:var(--table-bg-image),var(--bg-
  content:"";
  inset:clamp(8px,1.24vw,16px);
  background:
-  var(--tex-filigree) top left / clamp(31px,5.3vw,72px) no-repeat,
-  var(--tex-filigree) top right / clamp(31px,5.3vw,72px) no-repeat;
+  var(--tex-filigree) top left / clamp(24px,3.1vw,40px) no-repeat,
+  var(--tex-filigree) top right / clamp(24px,3.1vw,40px) no-repeat;
  border:5px double var(--panel);
  pointer-events:none;
 }
 [data-layout="stone-quest"] .deck-table__inner::after { border:0; transform:rotate(180deg); }
+[data-layout="stone-quest"] .deck-table__sheet-header { padding-inline:clamp(4px,1vw,15px); }
 [data-layout="stone-quest"] .deck-table__artifact,
 [data-layout="stone-quest"] .deck-table__stamp {
  color:var(--paper);
@@ -380,6 +382,7 @@ body[data-deck-table="stone-quest"] { background:var(--table-bg-image),var(--bg-
 .cinema-tickets {
  display:grid;
  grid-template-columns:repeat(auto-fit,minmax(min(100%,258px),1fr));
+ align-items:start;
  gap:clamp(10px,1.6vw,23px);
 }
 .cinema-ticket {
@@ -463,7 +466,6 @@ body[data-deck-table="stone-quest"] { background:var(--table-bg-image),var(--bg-
  padding:3px 4px;
  font:800 clamp(1.22rem,2.2vw,1.65rem)/1 var(--font-body);
 }
-.cinema-ticket button:disabled,.cinema-actions button:disabled { opacity:1; border-style:dashed; }
 .diegetic .cinema-ticket .cinema-ticket__casting>summary {
  display:grid;
  grid-template-columns:16px minmax(0,1fr) 16px;
@@ -481,7 +483,10 @@ body[data-deck-table="stone-quest"] { background:var(--table-bg-image),var(--bg-
 .cinema-ticket__casting select { min-height:48px; }
 .cinema-ticket__casting button { margin-top:6px; }
 .cinema-ticket__casting p { margin:.4em 0 0; color:var(--bg); font-size:.92rem; }
-.cinema-table #widget-setup { width:min(100%,810px); margin-inline:auto; }
+.cinema-table #widget-setup { width:min(100%,880px); margin-inline:auto;gap:9px; }
+.cinema-table #widget-setup .widget-seat { padding:7px 10px;gap:7px; }
+.cinema-table #widget-setup .widget-seat legend { font-family:var(--font-body); }
+.cinema-table #widget-setup [data-widget-seats] { gap:8px; }
 .cinema-actions { display:grid; justify-items:center; gap:12px; margin-block-start:clamp(13px,2.6vw,34px); }
 .cinema-actions .inline {
  display:grid;
@@ -585,7 +590,8 @@ body[data-deck-table="stone-quest"] { background:var(--table-bg-image),var(--bg-
 @media(max-width:460px) {
  .cinema-marquee {
   padding-inline:clamp(13px,5vw,23px);
-  background-size:13px 10px,13px 10px,100% 11px,100% 11px,auto 36%,auto 37%,5px 5px,auto,auto;
+  padding-bottom:24px;
+  background-size:13px 10px,13px 10px,100% 11px,100% 11px,auto 26%,auto 26%,5px 5px,auto,auto;
  }
  .cinema-marquee h1 { margin-inline:auto; }
  .cinema-ticket { padding-inline:20px; }

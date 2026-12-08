@@ -43,7 +43,7 @@ body[data-deck-table] > #table { width:100%; max-width:none; padding:0; }
 }
 .deck-table__tools { display:flex; grid-area:shortcuts; gap:4px; }
 .deck-table__bar button { padding:5px 8px; gap:4px; line-height:1.18; }
-.deck-table__setup-info { grid-area:session; display:flex; align-items:end; gap:5px; flex-wrap:wrap; }
+.deck-table__setup-info { grid-area:session; display:flex; align-items:center; gap:5px; flex-wrap:wrap; padding-block:8px; }
 .deck-table__setup-info label { color:var(--paper); font-size:.84rem; }
 .deck-table__setup-info select { min-height:48px; padding:5px 3px; }
 .diegetic .deck-table .deck-table__players {
@@ -291,7 +291,7 @@ body[data-deck-table] > #table { width:100%; max-width:none; padding:0; }
  background:var(--bg);
 }
 .deck-table__deck > span { display:grid; gap:2px; min-width:0; overflow-wrap:anywhere; }
-.deck-table__deck strong { font:700 clamp(.99rem,1.55vw,1.4rem)/1.16 var(--font-display); }
+.deck-table__deck strong { font:700 clamp(.99rem,1.55vw,1.4rem)/1.16 var(--font-display); overflow-wrap:break-word; hyphens:auto; }
 .deck-table__deck small { color:var(--text-muted); }
 
 /* Steel, rivets and frost on the field-report table. */
@@ -829,6 +829,7 @@ body[data-deck-table] > #table { width:100%; max-width:none; padding:0; }
 }
 [data-layout="logbook"] .deck-table__links {
  padding:6px;
+ gap:4px;
  border:2px inset var(--steel);
  border-radius:8px;
  background:var(--bg);
@@ -837,6 +838,7 @@ body[data-deck-table] > #table { width:100%; max-width:none; padding:0; }
  border:0;
  border-bottom:1px solid var(--steel);
  background:var(--bg);
+ padding:4px 8px;
 }
 .diegetic [data-layout="logbook"] .deck-table__deck[aria-pressed=true] {
  border-inline-start:5px solid var(--accent);
@@ -844,6 +846,22 @@ body[data-deck-table] > #table { width:100%; max-width:none; padding:0; }
 }
 [data-layout="logbook"] .deck-table__deck strong { font-family:var(--font-body); }
 [data-layout="logbook"] .deck-table__deck svg { color:var(--accent); }
+[data-layout="logbook"] .deck-table__ledger { min-width:0; }
+.deck-table__resources { display:grid;grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+.deck-table__resources .deck-table__counter {
+ grid-template-columns:48px minmax(22px,1fr) 48px;
+ grid-template-areas:"label label label" "minus value plus";
+ padding:2px 0;
+ gap:0;
+}
+.deck-table__resources .deck-table__counter span { grid-area:label;text-align:center; }
+.deck-table__resources .deck-table__counter output { grid-area:value; }
+.deck-table__resources .deck-table__counter button:first-of-type { grid-area:minus; }
+.deck-table__resources .deck-table__counter button:last-of-type { grid-area:plus; }
+.deck-table__navigation { border-bottom:1px solid var(--muted); }
+[data-layout="logbook"] .deck-table__counts { grid-template-columns:repeat(2,minmax(0,1fr));gap:5px; }
+[data-layout="logbook"] .deck-table__counts div { min-height:52px;gap:4px;flex-wrap:wrap; }
+[data-layout="logbook"] .deck-table__counts dd { font-size:1.2rem; }
 
 @media(min-width:921px){
  .diegetic .deck-table .deck-table__sheet.face { min-height:clamp(450px,calc(100svh - 236px),730px); }
@@ -934,12 +952,25 @@ body[data-deck-table] > #table { width:100%; max-width:none; padding:0; }
  .deck-table__bar button svg {width:15px}
  .deck-table__bar .screen-shortcut {display:none}
  .deck-table__setup-info {align-items:center}
- .deck-table__setup-info[data-danger-track] {display:grid;grid-template-columns:auto minmax(80px,1fr) auto}
- .deck-table__setup-info[data-danger-track] .deck-table__notice {grid-column:1/-1}
- .deck-table__danger {min-width:0}
- .deck-table__danger span {position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
- .deck-table__danger select {width:100%}
- .deck-table__setup-info .round-start svg {display:none}
+ [data-layout="chronicle"] { --paper-padding:28px; }
+ [data-layout="chronicle"] .deck-table__inner::before { background-size:10px; }
  .deck-table__notice {font-size:.82rem}
  [data-layout="logbook"] .deck-table__counter span {font-size:.8rem}
+}
+@media(max-width:610px){
+ .deck-table .classic-bar {
+  grid-template-columns:48px minmax(0,1fr) 48px;
+  grid-template-areas:"home title menu" "session session session";
+  gap:3px 7px;
+  min-height:0;
+  padding:3px clamp(6px,2vw,12px);
+  border-block-width:3px;
+ }
+ .classic-bar .deck-table__game strong { font-size:clamp(1rem,4.2vw,1.25rem); }
+ .classic-bar .icon svg { width:22px;height:22px; }
+ .classic-bar .deck-table__tools,.classic-bar .round-start { display:none; }
+ .classic-bar .deck-table__setup-info { padding:0;flex-wrap:nowrap;gap:7px; }
+ .classic-bar .deck-table__danger { display:flex;align-items:center;gap:5px;min-width:0; }
+ .classic-bar .deck-table__danger span { white-space:nowrap; }
+ .classic-bar .deck-table__notice { overflow:hidden;white-space:nowrap;text-overflow:ellipsis; }
 }

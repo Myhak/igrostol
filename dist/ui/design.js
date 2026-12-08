@@ -61,11 +61,15 @@ function tint(base,target,surface,minimum=4.5){
 export function designTokens(theme) {
  const {bg,panel,paper,muted,accent} = theme
  if (![bg,panel,paper,muted,accent].every(value => /^#[0-9a-f]{6}$/i.test(value))) return null
+ const bestInk=(dark,light)=>contrast(dark,accent)>=contrast(light,accent)?dark:light
+ const ink=bestInk(bg,paper)
+ const accentInk=contrast(ink,accent)>=4.5?ink:bestInk('#000000','#ffffff')
  return {
   bg,panel,paper,muted,accent,
   'title-font':theme['title-font'] || 'Table, sans-serif',
   'body-font':theme['body-font'] || 'Table, sans-serif',
-  'accent-ink':contrast(bg,accent)>=contrast(paper,accent) ? bg : paper,
+  'accent-ink':accentInk,
+  'accent-contrast':accentInk,
   'paper-accent':tint(accent,bg,paper),
   'panel-accent':tint(accent,paper,panel),
   'danger-on-panel':tint('#dc6c68',paper,panel),
@@ -185,13 +189,12 @@ export function themedTokens(game) {
  const images = (layers,colors) => layers.map(name=>texture(name,colors[name])).join(', ') || 'none'
  const terminal = style==='terminal'
  const {bg,panel,paper,muted,accent}=palette
- const ink=rules.accessibleAccent?paper:palette['accent-ink']
  const secondary=rules.accessibleAccent?tint(muted,paper,panel,4.8):palette['panel-muted']
  return {
   ...palette,
   'bg-table':palette.bg, 'bg-panel':palette.panel, 'bg-card':terminal?palette.panel:palette.paper,
   'text-on-dark':palette.paper, 'text-on-card':terminal?palette.paper:palette.bg,
-  'panel-muted':secondary, 'text-muted':secondary, 'accent-ink':ink, 'accent-contrast':ink,
+  'panel-muted':secondary, 'text-muted':secondary,
   ...(rules.accessibleAccent?{'action-fill':tint(accent,bg,paper,5.1)}:{}),
   'border-subtle':palette.muted, 'font-display':palette['title-font'], 'font-body':palette['body-font'],
   'table-bg-image':images(rules.table,{...tones,dots:palette.muted}), 'card-bg-image':images(rules.card,tones),
@@ -208,7 +211,7 @@ export function themedTokens(game) {
   ...(style==='stone-quest'?{'art-crypt':texture('crypt',bg),'art-rubble':texture('cryptRubble',bg),'art-etch':texture('cryptEtch',muted)}:{}),
   ...(style==='midnight-cinema'?{'art-claws':texture('clawPrint',bg),'art-phantom':texture('phantom',bg)}:{}),
   ...(style==='stone-quest'||style==='contract'?{'tex-filigree':texture(style==='contract'?'engraving':'filigree',muted)}:{}),
-  ...(style==='warrant'?{'counter-fill':tint(accent,paper,bg,5.1)}:{}),
+  ...(style==='warrant'?{'counter-fill':tint(accent,paper,bg,5.1),'warrant-out-ink':tint(accent,bg,paper,5.5)}:{}),
   ...(style==='atlas'?{'tex-atlas-grid':texture('atlasGrid',muted)}:{}),
   ...(style==='storybook'?{'tex-vine':texture('vine',palette['paper-accent'])}:{}),
   ...(style==='marble'?{'tex-meander':texture('meander',palette['paper-accent']),'tex-meander-light':texture('meander',paper)}:{})

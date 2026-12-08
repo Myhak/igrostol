@@ -49,7 +49,7 @@ export const local={
     store.put({state:rest,photoKeys:Object.keys(photos),revision:revision+1},id)
    }
    tx.oncomplete=()=>{loaded.set(id,{...photos});resolve(revision+1)}
-   tx.onabort=()=>reject(conflict?Error('Данные изменились в другой вкладке. Обновите страницу.'):tx.error||Error('Не удалось сохранить данные'))
+   tx.onabort=()=>reject(conflict?Object.assign(Error('Данные изменились в другой вкладке.'),{code:'revision-conflict'}):tx.error||Error('Не удалось сохранить данные'))
   })
  }
 }

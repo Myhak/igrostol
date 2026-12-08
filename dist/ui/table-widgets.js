@@ -1,4 +1,4 @@
-import {ctx,$,e,i,btn,ib,opt,field,select,submit,extras,namesList,heading,modal,change,on,guard,draft,today,uid,remember,requireNames,
+import {ctx,$,e,i,btn,ib,opt,field,select,submit,extras,namesList,heading,modal,change,on,guard,draft,today,uid,remember,requireNames,notify,
  confirmAction,takeDraftTimers,persistTableInput} from './common.js'
 import {copy,mark,matchLayout} from './design.js'
 import {collectionFor} from '../storage/index.js'
@@ -202,16 +202,16 @@ const portraits={
  detective:'M25 76 10 84 4 98h92L88 84 72 76 59 94 50 79 41 94zM32 56q-8 2-9 16t10 9l7-5m28-20q8 2 9 16t-10 9l-7-5M33 49l5 19 5 5h14l5-5 5-19M40 59l4-2m12 0 4 2m-15 5 5 5 5-5zm3 10 2 4 2-4M19 45q5-5 15-7l7-19 16-2 9 21q10 2 14 7-31 12-61 0zm15-7q14 4 32 0m-42 42 7 9 6-5m39-4-7 9-6-5',
  wolf:'M30 72 13 82 4 98h92L87 82 70 72 58 94 50 80 42 94zm0 0-8 13 13 2m35-15 8 13-13 2M25 43l3-25 17 17h10l17-17 3 25 7 12-10 2 4 6-14 1-7 12H45l-7-12-14-1 4-6-10-2zm9-15-1 12m33-12 1 12M34 50l10 3-4 4m26-7-10 3 4 4m-16 7 6 6 6-6zm-5-5 5 5m17-5-5 5M33 66l3 8m31-8-3 8'
 }
-function widgetBar(g,page,layout,tools,{table='Матч',middle='',stats=true,brandIcon=''}={}){
+function widgetBar(g,page,layout,tools,{table='Матч',middle='',stats=true,brandIcon='',log=copy(g,'log','Журнал')}={}){
  const tab=(id,label,path)=>btn('go',label,'','',path,page===id?'aria-current="page"':'')
  return `<header class="game-bar ${layout}-bar">
   ${btn('go','Игростол',brandIcon,'game-brand','','aria-label="Игростол · Мои игры"')}
-  <nav aria-label="${e(g.name)}">${tab('game',table,'game/'+g.id)}${middle}${tab('journal',copy(g,'log','Журнал'),'journal/'+g.id)}${stats?tab('stats','Статистика','stats/'+g.id):''}</nav>
+  <nav aria-label="${e(g.name)}">${tab('game',table,'game/'+g.id)}${middle}${tab('journal',log,'journal/'+g.id)}${stats?tab('stats','Статистика','stats/'+g.id):''}</nav>
   <div class="${layout}-tools">${tools||ib('siteMenu','grid','Разделы')}</div>
  </header>`
 }
 function posterBar(g,page,s){
- return widgetBar(g,page,'poster',widgetCounters(g,s,'header',g.visual))
+ return widgetBar(g,page,'poster',page==='game'&&s?widgetCounters(g,s,'header',g.visual)+ib('siteMenu','grid','Разделы'):'')
 }
 function posterRoles(g,s,side){
  const seats=s.widgets.seats.map((seat,index)=>({seat,index})).filter(({seat})=>side.roles.includes(seat.actor))
@@ -240,7 +240,7 @@ function posterTable(g,s){
   <div class="poster-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),'','primary')}</div>
   <details class="poster-controls"><summary>Распределение ролей и действия</summary>${playerMarkup(g,s)}
    <div class="inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}
-   ${btn('gameUtilities','Утилиты','dice')}${ib('siteMenu','grid','Разделы')}</div></details>`}
+   ${btn('gameUtilities','Утилиты','dice')}</div></details>`}
  </section>`
 }
 function cinemaBar(g,page,s){
@@ -248,7 +248,7 @@ function cinemaBar(g,page,s){
  const tools=page==='game'&&g.draft
   ? s?btn('widgetCommand',label,'shuffle','cinema-draft','draft'):
    btn('draftSetupAll',label,'shuffle','cinema-draft','','form="widget-setup"'):''
- return widgetBar(g,page,'cinema',tools)
+ return widgetBar(g,page,'cinema',tools,{log:'Журнал'})
 }
 function cinemaTable(g,s,def){
  const title=copy(g,'header',g.name)
@@ -272,7 +272,7 @@ function cinemaTable(g,s,def){
  </section>`
 }
 function warrantBar(g,page){
- return widgetBar(g,page,'warrant','',{table:'Трекер',middle:btn('warrantRoles','Роли'),stats:false})
+ return widgetBar(g,page,'warrant','',{table:'Трекер',middle:btn('warrantRoles','Роли')})
 }
 function contractBar(g,page,s){
  const phase=s?.widgets?.phase
@@ -481,6 +481,18 @@ document.addEventListener('input',ev=>{
  data.players=data.players.map((p,i)=>i<data.count?p:prior[i]||p)
  draft(draftKey(ctx.id),data)
 })
+function cinemaMissingName(form){
+ if(matchLayout(ctx.game)!=='cinema')return false
+ const missing=[...form.querySelectorAll('input[name^="widget-name-"]:not(:disabled)')].find(input=>!input.value.trim())
+ if(!missing)return false
+ notify('Укажите имя каждого игрока, чтобы начать партию.',true)
+ missing.focus()
+ return true
+}
+document.addEventListener('invalid',ev=>{
+ const form=ev.target.form
+ if(form?.id==='widget-setup'&&ev.target.name.startsWith('widget-name-')&&cinemaMissingName(form))ev.preventDefault()
+},true)
 document.addEventListener('submit',guard(async ev=>{
  const form=ev.target
  if(form.id==='storybook-result'){
@@ -490,6 +502,7 @@ document.addEventListener('submit',guard(async ev=>{
  }
  if(form.id!=='widget-setup')return
  ev.preventDefault()
+ if(cinemaMissingName(form))return
  const g=ctx.game,data=readSetup(form),rows=data.players.slice(0,data.count)
  requireNames(rows)
  const s=makeWidgetSession(g,rows,data.extras)
@@ -505,6 +518,7 @@ function draftSetup(button,slot){
  const results=draftActors(game,count,boxes,players.map(p=>p.actor),slot)
  for(const [i,id] of results.entries())form.elements['widget-actor-'+i].value=id
  form.dispatchEvent(new Event('input',{bubbles:true}))
+ if(slot===null)cinemaMissingName(form)
 }
 function privateRoles(show=false){
  const s=session(),w=s.widgets,idx=w.roles.next,seat=w.seats[idx]
@@ -542,7 +556,13 @@ on({
  widgetStep:key=>{const [id,seat,step]=key.split(':');return command('counter',{id,seat:Number(seat),step:Number(step)})},
  ruleStep:key=>{const [id,step]=key.split(':');return command('rule',{id,step:Number(step)})},
  bidStep:key=>{const [id,step]=key.split(':');return command('bid-step',{id,step:Number(step)})},
- widgetCommand:type=>command(type),undoWidget:()=>saveWidget(undoWidget),
+ widgetCommand:type=>{
+  if(type==='draft'&&matchLayout(ctx.game)==='cinema')
+   return confirmAction('Перебросить всех монстров?','Текущий выбор монстров будет заменён.','Перебросить',()=>command(type))
+  if(type==='auction-round'&&Object.keys(session()?.widgets?.auction?.bids||{}).length)
+   return confirmAction('Начать новый раунд?','Текущие ставки будут сброшены.','Начать раунд',()=>command(type))
+  return command(type)
+ },undoWidget:()=>saveWidget(undoWidget),
  privateWidgetRoles:()=>privateRoles(),showWidgetRole:()=>privateRoles(true),warrantRoles,
  passWidgetRole:async()=>{const shown=$('#private-role');if(shown)shown.textContent='';await command('role-next',{},true);privateRoles()},
  revealWidgetRole:key=>confirmAction('Раскрыть роль?','Роль будет видна всем участникам.','Раскрыть',()=>command('role-reveal',{seat:Number(key)})),

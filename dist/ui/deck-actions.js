@@ -70,8 +70,8 @@ function pickFrom(deckId,reset){
  const before=deckSession(),s=before.selected===deckId?before:selectDeck(before,deckId)
  if(before.roundSheet)throw Error('Сначала вернитесь из листа раунда к столу')
  const plan=preparePick(s,undefined,pickRule(ctx.game,current(s)))
- modal('Выберите одну карту',`<p>Остальные карты уйдут ${plan.rule.restTo==='bottom'?'под низ колоды':'в сброс'}.</p><div class="feature-card-list">${plan.keys.map((key,i)=>
-  `<label class="pick-option log stack"><span class="check"><input type="radio" name="card" value="${key}" required>Карта ${i+1}</span>${description(cardFor(s,key))}</label>`).join('')}</div>${submit('Оставить выбранную карту')}`,
+ modal('Выберите одну карту',`<div class="travel-pick stack"><p>Остальные карты уйдут ${plan.rule.restTo==='bottom'?'под низ колоды':'в сброс'}.</p><div class="feature-card-list">${plan.keys.map((key,i)=>
+  `<label class="pick-option log stack"><span class="check"><input type="radio" name="card" value="${key}" required>Карта ${i+1}</span>${description(cardFor(s,key))}</label>`).join('')}</div>${submit('Оставить выбранную карту')}</div>`,
   fd=>saveDeck(commitPick(before,plan,Number(fd.get('card')),reset),'Карта выбрана'),{guardEdits:true,returnTo:dialog.open})
 }
 function spawn(advance){
@@ -91,10 +91,10 @@ function outerMarkup(){
  return `<p>Цель славы · ${goal}</p><div class="feature-card-list">${outerSeats(s).map((p,i)=>{
   const name=p.name||'Игрок '+(i+1)
   return `<section class="panel stack" ${p.fame>=goal?'data-goal':''}><h3><span class="seat-swatch" style="--seat-color:${e(p.color)}"></span> ${e(name)}</h3>
-   <div class="inline">${ib('outerFame','minus','Уменьшить славу '+name,i+':-1',p.fame===0?'disabled':'')}
+   <div class="inline outer-fame">${ib('outerFame','minus','Уменьшить славу '+name,i+':-1',p.fame===0?'disabled':'')}
    <output>Слава ${p.fame}/${goal}</output>${ib('outerFame','plus','Увеличить славу '+name,i+':1',p.fame===max?'disabled':'')}</div>
    ${p.fame>=goal?'<strong class="fame-goal">Цель достигнута</strong>':''}
-   <div class="fields">${Object.entries(outerFactions).map(([id,label])=>select(label,'reputation-'+i+'-'+id,[-1,0,1].map(value=>opt(value,reputationNames[value],value===(p.reputation[id]||0))).join(''),`data-reputation="${i}:${id}"`)).join('')}</div>
+   <div class="fields outer-reputation">${Object.entries(outerFactions).map(([id,label])=>select(label,'reputation-'+i+'-'+id,[-1,0,1].map(value=>opt(value,reputationNames[value],value===(p.reputation[id]||0))).join(''),`data-reputation="${i}:${id}"`)).join('')}</div>
    ${btn('outerEdit','Имя и цвет','edit','',i)}</section>`
  }).join('')}</div>`
 }

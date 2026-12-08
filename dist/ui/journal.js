@@ -64,7 +64,8 @@ function read(form){
 }
 function pointFields(g,p,j,layout,expansions){
  const points=(label,name,value,attrs='')=>field(label,name,value,'number','step="1" placeholder="0" '+attrs)
- const pointsRow=(label,name,value,attrs)=>layout==='ledger'?`<div class="score-row">${points(label,name,value,attrs)}${ib('addPoint','plus','Прибавить 1: '+label,name)}</div>`:points(label,name,value,attrs)
+ const pointsRow=(label,name,value,attrs)=>layout==='ledger'?`<div class="score-row">${points(label,name,value,attrs)}
+  <div class="score-stepper">${ib('addPoint','minus','Убавить 1: '+label,name+':-1')}${ib('addPoint','plus','Прибавить 1: '+label,name)}</div></div>`:points(label,name,value,attrs)
  const fields=g.scores.map((n,k)=>pointsRow(n,'s'+j+'-'+k,p.points[k]??'')).join('')
  const visible=scoreLabels(g,expansions)
  const optional=extraScores(g).map((label,k)=>{
@@ -79,7 +80,7 @@ function pointFields(g,p,j,layout,expansions){
 }
 function healthMarkup(g,p,j,opened=false){
  const fighter=g.roster.find(row=>row.id===p.actor),health=p.health?.fighter===p.actor?p.health:healthFor(fighter)
- const stat=(label,name,value)=>`<div class="live-number">${ib('adjustHealth','minus','Уменьшить: '+label,name+':-1')}${field(label,name,value,'number','min="0" max="999" step="1"')}${ib('adjustHealth','plus','Увеличить: '+label,name+':1')}</div>`
+ const stat=(label,name,value)=>`<div class="live-number">${ib('adjustHealth','minus','Уменьшить: '+label,name+':-1')}${field(label,name,value,'number','min="0" max="999" step="1" placeholder="0"')}${ib('adjustHealth','plus','Увеличить: '+label,name+':1')}</div>`
  return `<details class="health-tracker" data-health-slot="${j}" data-fighter="${e(p.actor)}" ${opened?'open':''}><summary>Бой · Трекер HP</summary>
   <div class="stack">${stat('HP бойца','hp'+j,health.hp)}${health.sidekicks.map((side,k)=>stat('HP · '+side.name,'side'+j+'-'+k,side.hp)).join('')}
   ${stat('Карт в колоде','deck'+j,health.deck)}${stat('Особые жетоны','tokens'+j,health.tokens)}</div></details>`
@@ -136,7 +137,8 @@ function themedMatch(g,layout,info,rows,controls,save,d){
  ${g.caseOptions?.roles?'<p class="case-status" role="status"></p>':''}
  ${scores(g)?scorePrompt:''}
  <div class="record-actions">${save}${controls}</div>
- <div class="record-sources">${sources(g)}</div></form>`
+ <div class="record-sources">${g.caseOptions?.roles?
+  `<p class="muted" data-case-role-hint>${e(g.note)}</p>${sources({...g,note:''})}`:sources(g)}</div></form>`
 }
 function adventureFields(g,d){
  const mode=d.mode||'standard'
@@ -209,6 +211,8 @@ function updateCaseForm(form,rules,d){
   if(required)p.win=win.checked=p.actor===required
  }
  const issue=caseIssue(rules,d.players.map(p=>({...p,role:p.actor})),d.caseFile.outcome)
+ const hint=form.querySelector('[data-case-role-hint]')
+ if(hint)hint.hidden=Object.keys(rules.roles).every(role=>d.players.some(p=>p.actor===role))
  const status=form.querySelector('.case-status')
  const message=issue||(required?'Победитель выбран по исходу партии.':'')
  if(status.textContent!==message)status.textContent=message
@@ -583,9 +587,10 @@ on({
   const [name,shift]=key.split(':'),input=$('#match').elements[name]
   input.value=Math.min(999,Math.max(0,Number(input.value)+Number(shift)));input.dispatchEvent(new Event('input',{bubbles:true}))
  },
- addPoint:name=>{
+ addPoint:key=>{
+  const [name,step='1']=key.split(':')
   const input=$('#match').elements[name]
-  if(!input.disabled){input.value=Number(input.value)+1;input.dispatchEvent(new Event('input',{bubbles:true}))}
+  if(!input.disabled){input.value=Number(input.value)+Number(step);input.dispatchEvent(new Event('input',{bubbles:true}))}
  },
  consumeTile:()=>{
   const d=read($('#match'))

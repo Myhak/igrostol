@@ -4,12 +4,9 @@
  min-block-size:48px;
 }
 .diegetic:is([data-theme="maximum-apocalypse"],[data-theme="defenders-of-the-wild"],[data-theme="sobakistan"],[data-theme="hogwarts-battle"],[data-theme="dungeon-saga-origins"],[data-theme="spooktacular"],[data-theme="pathologic"],[data-theme="bang-star-wars"],[data-theme="deal-with-the-devil"],[data-theme="geroi-3"],[data-theme="fluxx-alice"],[data-theme="cyclades"]) :is(.primary,.filters [aria-pressed=true],.admin-tabs [aria-pressed=true]) {
- background-color:var(--action-fill);
+ background:var(--action-fill);
+ color:var(--paper);
  border-color:var(--paper);
-}
-.diegetic :is(.artifact-table,.poster-table,.poster-bar) button:disabled {
- opacity:1;
- border-style:dashed;
 }
 
 /* Deck tables share a paper sheet and a separate counter rail. */
@@ -216,7 +213,7 @@
  inset:clamp(8px,1.2vw,16px);
  border:6px double color-mix(in srgb,var(--muted) 75%,var(--panel));
  border-radius:17px 22px 15px 27px;
- background:var(--tex-leaves) left top / clamp(30px,6vw,78px) no-repeat;
+ background:var(--tex-leaves) left top / clamp(30px,4vw,42px) no-repeat;
 }
 [data-layout="forest-journal"] .deck-table__inner::after {
  content:"";
@@ -224,10 +221,13 @@
  inset:clamp(8px,1.2vw,16px);
  z-index:-1;
  transform:rotate(180deg);
- background:var(--tex-leaves) left top / clamp(30px,6vw,78px) no-repeat;
+ background:var(--tex-leaves) left top / clamp(30px,4vw,42px) no-repeat;
  pointer-events:none;
 }
 [data-layout="forest-journal"] .deck-table__artifact { transform:rotate(-4deg); border:3px double var(--bg); }
+[data-layout="forest-journal"] .deck-table__sheet-header { padding-inline-start:12px; }
+[data-layout="forest-journal"] .artifact-participants .widget-player { display:flex;flex-direction:column; }
+[data-layout="forest-journal"] .artifact-participants [data-do="draftLiveOne"] { margin-top:auto; }
 [data-layout="forest-journal"] .deck-table__stamp {
  color:var(--paper);
  background:var(--action-fill);
@@ -289,6 +289,7 @@
  color:var(--paper);
 }
 .poster-tools .widget-grid { display:block; }
+.poster-tools { display:flex;align-items:center;gap:7px;justify-content:end; }
 .poster-bar .widget-counter {
  grid-template-columns:auto minmax(1.5ch,auto) auto;
  gap:6px;
@@ -323,10 +324,11 @@
  overflow-wrap:anywhere;
 }
 .poster-file {
+ position:static;
  grid-area:2/3;
- justify-self:center;
+ justify-self:end;
  z-index:1;
- margin:-5px 2px 0;
+ margin:8px 12px 0 0;
  padding:.14em .36em;
  border:4px double currentColor;
  background:var(--bg);
@@ -341,11 +343,11 @@
  width:min(100% - 2 * var(--comic-gutter),790px);
  margin-inline:auto;
 }
-.poster-sides { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(14px,2.5vw,36px); }
+.poster-sides { display:grid; grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:clamp(14px,2.5vw,36px); }
 .poster-side {
  position:relative;
  display:grid;
- align-content:start;
+ grid-template-rows:auto auto 1fr auto auto;
  gap:8px;
  padding:clamp(16px,2vw,26px);
  min-width:0;
@@ -412,6 +414,7 @@
 .poster-token {
  --surface:var(--bg);
  display:grid;
+ grid-template-rows:1fr auto;
  align-items:end;
  gap:4px;
  padding:6px;
@@ -508,7 +511,6 @@
  .artifact-ledger .widget-counter>span svg { width:13px; }
  .artifact-ledger .widget-buttons { grid-column:auto; gap:3px; }
  .poster-title { margin-block:13px 17px; }
- .poster-file { position:absolute; right:2.1%; bottom:-7px; }
  .poster-sides { width:min(100% - 2 * var(--comic-gutter),735px); }
  .poster-side { padding:16px 21px; gap:7px; }
  .poster-side h2 { min-height:1.3em; font-size:clamp(1.9rem,2.65vw,2.78rem); }

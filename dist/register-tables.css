@@ -8,6 +8,7 @@
  border:1px solid var(--metal);
 }
 .artifact-table[data-layout="quarantine"] .artifact-bar { min-height:82px; box-shadow:0 4px 9px var(--bg); }
+.artifact-table[data-layout="quarantine"] .artifact-bar:has(.register-day[open]) { padding-block-end:76px; }
 .artifact-table[data-layout="quarantine"] .deck-table__layout {
  align-items:start;
  gap:clamp(14px,1.8vw,25px);
@@ -79,7 +80,7 @@
 [data-layout="quarantine"] .deck-table__actions>.primary { grid-area:draw; }
 [data-layout="quarantine"] .deck-table__secondary [data-do="discard"] { grid-area:discard; }
 [data-layout="quarantine"] .deck-table__secondary [data-do="undo"] { grid-area:undo; }
-.register-day { grid-area:players; justify-self:end; }
+.register-day { grid-area:players; justify-self:end;position:relative; }
 .diegetic :is(.register-counter,.register-commands,.warrant-range,.contract-casting,.contract-pair)>summary {
  display:flex;
  align-items:center;
@@ -90,6 +91,7 @@
 }
 :is(.register-counter,.register-commands,.warrant-range,.contract-casting,.contract-pair)>summary::-webkit-details-marker { display:none; }
 :is(.register-counter,.register-commands,.warrant-range,.contract-casting,.contract-pair)>summary svg { flex:none; }
+:is(.register-counter,.warrant-range)>summary output { pointer-events:none; }
 :is(.register-counter,.register-commands,.warrant-range,.contract-casting,.contract-pair)[open]>summary svg:last-child { transform:rotate(180deg); }
 .diegetic [data-layout="quarantine"] :is(.register-counter,.register-commands)>summary {
  justify-content:space-between;
@@ -100,11 +102,13 @@
 .diegetic [data-layout="quarantine"] .register-counter[data-alert]>summary { color:var(--danger-on-panel); }
 .register-day .register-buttons {
  position:absolute;
- z-index:2;
+ top:calc(100% + 6px);
+ inset-inline-end:0;
+ z-index:20;
  padding:6px;
  background:var(--panel);
  border:1px solid var(--muted);
- box-shadow:0 5px 9px var(--bg);
+ box-shadow:0 8px 24px var(--bg);
 }
 .artifact-ledger .register-buttons { padding:0 0 6px; }
 .register-buttons button { padding:4px; }
@@ -295,7 +299,6 @@
  font:800 1.75rem/1 var(--font-display);
  aspect-ratio:1;
 }
-.diegetic .warrant-values button:disabled { opacity:1; border-style:dashed; }
 .diegetic .warrant-values .warrant-range>summary {
  width:fit-content;
  color:var(--bg);
@@ -311,7 +314,7 @@
  justify-content:space-between;
  gap:6px;
  border-top:1px solid var(--panel);
- color:var(--paper-accent);
+ color:var(--warrant-out-ink);
 }
 
 /* Contract folios and phase strip. */
@@ -444,17 +447,21 @@
  border:0;
  border-inline-start:1px solid var(--muted);
  color:var(--bg);
- background:color-mix(in srgb,var(--paper) 88%,var(--muted));
+ background:color-mix(in srgb,var(--paper) 74%,var(--muted));
+ box-shadow:inset 0 -2px var(--muted);
+ cursor:text;
+ appearance:textfield;
  font:italic 700 clamp(1.17rem,2vw,1.64rem)/1 var(--font-body);
  text-align:center;
 }
+.contract-fields input::-webkit-inner-spin-button,.contract-fields input::-webkit-outer-spin-button { appearance:none;margin:0; }
 .diegetic .contract-fields input:focus-visible { outline-offset:-4px; }
 .contract-total {
  display:flex;
  justify-content:end;
  align-items:baseline;
  gap:.55em;
- margin-top:7px;
+ margin-block:7px 10px;
  color:var(--text-on-card);
  font:700 clamp(1.35rem,2.55vw,2.27rem)/1 var(--font-display);
 }
@@ -562,6 +569,11 @@
  .diegetic .contract-actions>.primary { font-size:clamp(1.25rem,2.35vw,2.35rem); }
  .diegetic .contract-table .contract-pair>summary { font-size:1.05rem; }
 }
+@media(min-width:600px) {
+ .contract-table #widget-setup { gap:10px; }
+ .contract-table #widget-setup .widget-seat { padding:8px 12px;gap:8px; }
+ .contract-table #widget-setup [data-widget-seats] { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
 @media(max-width:840px) {
  .warrant-heading { grid-template-columns:minmax(0,1fr) auto; }
  .diegetic .warrant-heading h1 { grid-column:1; justify-self:start; }
@@ -587,8 +599,14 @@
   grid-template-rows:auto auto;
   row-gap:4px;
  }
- .register-day .register-buttons { inset-inline-end:14px; }
  [data-layout="quarantine"] .deck-table__inner::before { --ruled-width:9px; }
+}
+@media(max-width:540px) {
+ [data-layout="quarantine"] .deck-table__stamp { transform:rotate(3deg); }
+ [data-layout="quarantine"] .deck-table__sheet-header { margin-bottom:14px; }
+}
+@media(max-width:479px) {
+ .contract-heading { padding-inline:20px; }
 }
 @media(max-width:510px) {
  .warrant-heading { grid-template-columns:minmax(0,1fr); }

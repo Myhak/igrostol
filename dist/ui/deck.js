@@ -4,7 +4,7 @@ import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession,ad
 import {limit,setupRules,isPhysical} from '../engine/config.js'
 import {collectionFor} from '../storage/index.js'
 import {withSpawnLevels} from '../data/upgrades.js'
-import {ctx,$,table,dialog,change,modal,confirmAction,guard,notify,on,btn,ib,e,i,players,photo,art,thumbnail,heading,banner,extras,field,check,submit,siteMenuButton,select as dropdown,opt,namesList,takeDraftTimers} from './common.js'
+import {ctx,$,table,dialog,change,modal,confirmAction,guard,notify,on,btn,ib,e,i,players,photo,art,thumbnail,heading,banner,extras,field,check,submit,siteMenuButton,gameTools,select as dropdown,opt,namesList,takeDraftTimers} from './common.js'
 import {deckSession as session,saveDeck as save,deckFeatures,exileHistory} from './deck-actions.js'
 import {hasTableWidgets} from '../engine/widget-config.js'
 import {widgetExpansions,readWidgetBoxes,deckWidgetSetup,syncWidgetSetup,newDeckWidgets,widgetPanels} from './table-widgets.js'
@@ -38,7 +38,7 @@ export function setupDeck(g){
  ${s?btn('resume','Вернуться в партию','history'):''}</section></div>${setupDeckForm(g)}</div>`
 }
 
-function setupDeckForm(g){
+function setupDeckForm(g,inDialog=false){
  const s=session(),catalog=new Map((ctx.defaults?.find(x=>x.id===g.id)?.cards||[]).map(c=>[c.id,c]))
  const mine=g.cards.some(c=>!c.sample&&!isPhysical(c)&&(!catalog.has(c.id)||c.photo||c.effectText!==catalog.get(c.id).effectText))
  const chosen=collectionFor(ctx.db,g)??s?.expansions?.filter(x=>x!=='base')??[]
@@ -64,7 +64,7 @@ function setupDeckForm(g){
  <div id="physical" class="rule" ${hint?'':'hidden'}>${check('Использовать номера физических карт','physical','yes',true)}<div id="physical-hint">${hint}</div></div>
  <p class="muted">Для каждого хода или раунда открывайте карты по очереди. Счётчик под колодой показывает позицию в серии.</p><p id="available" class="muted" role="status">${readyText(availableCards(g,ex,active,!mine,true))}</p>
  ${s?'<p>Начало новой партии очистит текущую историю этой игры.</p>':''}
- ${submit('Начать партию')}</form>`
+ ${inDialog?`<div class="modal-submit">${submit('Начать партию')}</div>`:submit('Начать партию')}</form>`
 }
 function setupSeats(s,count){
  const prior=s?outerSeats(s):[],seats=outerSeats({players:ctx.game.players.max,seats:prior})
@@ -201,16 +201,16 @@ on({
  undo:()=>{const s=session();if(s?.history.length)return save(undo(s),undoMessage(s))},
  mix:()=>confirmAction('Перемешать колоду?',current(session()).name+'. Открытая карта останется на столе.','Перемешать',()=>move('shuffle')),
  count:()=>{const s=session();modal('Количество игроков',field('Участники','count',s.players,'number','required min="'+s.limits.min+'" max="'+s.limits.max+'"')+submit('Применить'),fd=>save(setPlayers(s,+fd.get('count'))))},
- deckMenu:()=>modal('Параметры партии',siteMenuButton()+btn('visits','История партии','history')+btn('mix','Перемешать колоду','shuffle')+
-  (session().widgets?btn('gameUtilities','Утилиты','dice'):'')+(document.fullscreenEnabled?btn('full','Полный экран','expand'):'')+
+ deckMenu:()=>modal('Параметры партии',siteMenuButton()+btn('visits','История партии','history')+btn('pickDeck','Колоды','layers')+btn('mix','Перемешать колоду','shuffle')+
+  roundButton(ctx.game,session())+gameTools(true)+(document.fullscreenEnabled?btn('full','Полный экран','expand'):'')+
   btn('setup','Новая партия','plus')+btn('go','Редактор карт','edit','','admin/'+ctx.id)+btn('endDeck','Завершить партию')+
   '<p class="muted">Отмена доступна жестом вправо по карте или сочетанием Ctrl + Z (⌘ + Z). Изменения карт применяются в следующей партии.</p>'),
  setup:()=>{
-  if(deckLayout(ctx.game))return modal('Настройка партии',setupDeckForm(ctx.game),null,{guardEdits:true,returnTo:dialog.open})
+  if(deckLayout(ctx.game))return modal('Настройка партии',setupDeckForm(ctx.game,true),null,{guardEdits:true,returnTo:dialog.open})
   dialog.close()
   table.innerHTML=setupDeck(ctx.game)
  },
- pickDeck:()=>modal(themeCopy(ctx.game,'decks','Колоды'),deckLinks(session(),ctx.game)),
+ pickDeck:()=>modal(themeCopy(ctx.game,'decks','Колоды'),deckLinks(session(),ctx.game),null,{returnTo:dialog.open}),
  newRound:()=>{
   const phases=roundOptions(session())
   if(phases.length===1)return ctx.actions.startRound(phases[0].phase)

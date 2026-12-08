@@ -11,10 +11,6 @@
  background:var(--action-fill);
  border:1px solid var(--muted);
 }
-.diegetic :is(.atlas-table,.storybook-page,.atlas-bar) button:disabled {
- opacity:1;
- border-style:dashed;
-}
 
 /* Heroes III: laminated field boards, a draft control, and a round dial. */
 .diegetic[data-record-table="atlas"] .atlas-bar {
@@ -122,7 +118,8 @@
  font:700 clamp(.94rem,1.6vw,1.25rem)/1.15 var(--font-body);
  text-transform:uppercase;
 }
-.atlas-table #widget-setup { max-width:825px; }
+.atlas-table #widget-setup { width:min(100%,825px);margin-inline:auto; }
+.atlas-table:has(#widget-setup) :is(.atlas-heading,.atlas-tools-row) { justify-content:center;text-align:center; }
 .atlas-players {
  display:grid;
  grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));
@@ -217,7 +214,11 @@
  background:transparent;
  font:700 clamp(1.55rem,3vw,2.65rem)/1 var(--font-body);
  text-align:center;
+ appearance:textfield;
 }
+.atlas-points input::-webkit-inner-spin-button,.atlas-points input::-webkit-outer-spin-button { appearance:none;margin:0; }
+.atlas-points label:focus-within { outline:3px solid var(--bg);outline-offset:3px; }
+.diegetic .atlas-points input:focus-visible { outline:none; }
 .atlas-points label::after { content:"ПО"; font-size:.84em; }
 .atlas-trait { margin:0; padding-top:6px; border-top:1px solid var(--muted); font-style:italic; line-height:1.25; }
 .atlas-trait strong { display:block; font-size:.91rem; font-style:normal; }
@@ -392,8 +393,8 @@
  border:5px double color-mix(in srgb,var(--ink) 63%,var(--muted));
  border-radius:9px 7px;
  background:
-  var(--tex-vine) top left / 42px no-repeat,
-  var(--tex-vine) bottom right / 39px no-repeat,
+  var(--tex-vine) left 54px top / 23px no-repeat,
+  var(--tex-vine) right 54px bottom / 22px no-repeat,
   radial-gradient(ellipse at center,transparent 62%,color-mix(in srgb,var(--muted) 26%,transparent)),
   var(--paper);
 }
@@ -431,7 +432,6 @@
  padding:7px clamp(7px,1.2vw,16px);
  border:4px double var(--muted);
  border-radius:5px;
- background:var(--tex-vine) left top / 39px no-repeat;
 }
 .storybook-outcome :is(input,select) { min-width:0; min-height:48px; }
 .diegetic #storybook-result>.primary {
@@ -447,6 +447,7 @@
 }
 .storybook-page #widget-setup { width:min(100%,700px); }
 .diegetic .storybook-page :is(#widget-setup,.widget-seat) { background:var(--paper); }
+.diegetic .storybook-page #widget-setup :is(legend,.primary,h2) { font-family:var(--font-body);font-weight:700; }
 .storybook-actions { justify-content:center; margin-top:17px; }
 
 /* Covers carry the notebook stock and book ornaments into the library. */
@@ -476,12 +477,18 @@
   grid-template-columns:minmax(0,1fr) auto;
   grid-template-areas:"brand tools" "nav nav";
  }
+ .diegetic[data-record-table="atlas"] .atlas-bar { row-gap:10px; }
  :is(.atlas-bar,.storybook-bar) .game-brand { grid-area:brand; }
  :is(.atlas-tools,.storybook-tools) { grid-area:tools; align-self:center; }
  :is(.atlas-bar,.storybook-bar) nav { grid-area:nav; }
- .atlas-tools .widget-counter { --round-dial:78px; }
+ .atlas-tools .widget-counter { --round-dial:60px;min-height:60px;gap:0 2px; }
+ .atlas-tools .widget-counter>span { font-size:.8rem; }
+ .atlas-tools .widget-counter output { padding-inline:5px;font-size:1.05rem; }
  .atlas-tools { translate:none; }
  .storybook-margins { display:none; }
+}
+@media(max-width:540px) {
+ .storybook-page>.storybook-suits { width:calc(100% - 76px); }
 }
 @media(max-width:610px) {
  .atlas-points>svg { display:none; }

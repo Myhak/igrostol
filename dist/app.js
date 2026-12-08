@@ -2,7 +2,7 @@ import {themedTokens,visualStyle,themeId,mark,matchLayout,trackerLayout,gameName
 import {upgradeCatalog} from './data/upgrades.js'
 import {storage} from './storage/index.js'
 import {modules,parse} from './engine/config.js'
-import {ctx,$,table,close,refresh,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions,syncClocks} from './ui/common.js'
+import {ctx,$,table,close,refresh,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions,syncClocks,connectRevisionSync} from './ui/common.js'
 import {deckLayout} from './ui/deck-table.js'
 import {deckScreen} from './ui/deck.js'
 import {journal,matchForm,updateMatch} from './ui/journal.js'
@@ -146,8 +146,9 @@ async function boot(){
  }
  if(upgraded&&!ctx.memory){
   try{ctx.revision=await ctx.store.save('table-v3',ctx.db,ctx.revision)}
-  catch(err){notify('Не удалось сохранить обновление. '+err.message)}
+  catch(err){notify('Не удалось сохранить обновление. '+err.message,true,err.code==='revision-conflict')}
  }
+ connectRevisionSync()
  render()
  if('serviceWorker' in navigator){
   navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).catch(()=>notify('Офлайн-режим недоступен в этом браузере'))

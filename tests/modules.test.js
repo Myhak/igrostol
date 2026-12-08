@@ -333,10 +333,12 @@ test('Пять цветов каждой темы покрывают контр�
    assert.ok((high-low)/(1-Math.abs(high+low-1))<=.67000001,hex)
   }
   for(const [a,b] of [['paper','bg'],['paper','panel'],['panel-muted','panel'],['panel-muted','bg'],
-   ['accent-ink',t['action-fill']?'action-fill':'accent'],['panel-accent','panel'],['paper-accent','paper']]){
+   ['accent-ink','accent'],['accent-contrast','accent'],['panel-accent','panel'],['panel-accent','bg'],['paper-accent','paper']]){
    assert.ok(contrast(t[a],t[b])>=4.5,[game.name,a,b,contrast(t[a],t[b])].join(' · '))
   }
-  if(t['counter-fill'])assert.ok(contrast(t.bg,t['counter-fill'])>=4.5,game.name)
+  if(t['action-fill'])assert.ok(contrast(t.paper,t['action-fill'])>=5.1,game.name)
+  if(t['counter-fill'])assert.ok(contrast(t.bg,t['counter-fill'])>=5,game.name)
+  if(t['warrant-out-ink'])assert.ok(contrast(t.paper,t['warrant-out-ink'])>=5,game.name)
  }
 })
 
