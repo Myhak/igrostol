@@ -97,6 +97,8 @@ export function copy(game,key,fallback) {
 const textures = {
  grain:[64,64,
   '<filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" stitchTiles="stitch" result="g"/><feComposite in="SourceGraphic" in2="g" operator="in"/></filter><path fill="INK" opacity=".045" filter="url(#n)" d="M0 0h64v64H0z"/>'],
+ foxing:[211,173,
+  '<path fill="INK" opacity=".18" d="M9 17l2-1 1 2-2 1zm34 26 3-2 4 1-1 3-5 1zm9 6 2-1 2 2-2 1zm55 68 2-3 4 1 1 4-4 1zm6 7 3-2 2 2-2 2zm48-97 4-1 1 3-3 1zm14 129 2-1 3 2v3l-3-1zm22-68 2-2 1 2-1 2zm-175 48 3-1 2 2-3 2zm6 5 2-1v3l-2-1z"/>'],
  frost:[64,16,
   '<path fill="INK" opacity=".28" d="M0 0h64v2l-8 5-6-4-10 10-8-6-9 7-7-7-8 5-8-7z"/>'],
  icicles:[180,49,
@@ -120,6 +122,7 @@ const textures = {
  posterLine:[48,24,'<path fill="none" stroke="INK" stroke-width="1.6" d="M0 2h48M0 22h48M0 5h48M0 19h48M24 5l9 7-9 7-9-7zm0 4 4 3-4 3-4-3z"/>'],
  stone:[144,78,'<path fill="none" stroke="INK" opacity=".14" d="M0 38h41l7-5 25 2 5 3h66M0 40h42l6-5 25 2 4 3h67M24 0v11l4 5-3 8 5 13m72 2-4 14 4 5-2 20M24 12l-10 8 4 8m84 26 12 4 6 10"/>'],
  filigree:[72,72,'<path fill="none" stroke="INK" stroke-width="2" d="M4 66V4h62M12 57V12h45M8 44 44 8M10 42q4-28 29-31-10 5-17 18zm8 4Q51 42 52 16q-8 13-21 19M10 56q19-2 28-14m12-22 6-9m-38 7 5 5"/>'],
+ engraving:[70,70,'<path fill="none" stroke="INK" stroke-width="1.7" d="M5 64Q0 7 43 7q22 0 19 11-3 10-11 4-4-5 1-7M6 60q17 6 18-8 0-10-7-7-5 3 0 6M9 39q4-20 23-16 8 3 5 9-4 6-10 1M10 24q2-16 17-19m-9 39q10-1 17-8m4-19q10 14 23 13-8-10-23-13zM10 58q23 0 22 10-15 0-22-10z"/>'],
  carpet:[88,88,'<path fill="none" stroke="INK" opacity=".18" stroke-width="2" d="M44 1l43 43-43 43L1 44zm0 9 34 34-34 34L10 44zm0 15 19 19-19 19-19-19zm0 8 11 11-11 11-11-11zM0 12 12 0m64 0 12 12m0 64-12 12m-64 0L0 76"/>'],
  atlasGrid:[28,28,'<path fill="none" stroke="INK" opacity=".26" d="M0 .5h28M.5 0v28"/><path fill="none" stroke="INK" opacity=".1" d="M14.5 0v28M0 14.5h28"/>'],
  vine:[106,106,'<path fill="none" stroke="INK" stroke-width="1.45" d="M68 8Q9 0 9 46q0 25 17 16 9-8 0-12-6-2-5 5M10 70q-2 24 10 29m-7-27q13-5 12 9-10 0-12-9M20 22q16-8 44-1t31-3q3-9-6-10-8 1-4 7M35 17q-4-11 11-12-3 9-11 12zm9 1q6 10 21 5-6-7-21-5zM15 43q14 1 17-14-13 2-17 14zM8 85q-10-6-6-18 8 5 6 18z"/>'],
@@ -152,9 +155,9 @@ const surfaces = {
  broadsheet:{table:['wood'],card:['grain'],accessibleAccent:true},
  'stone-quest':{table:['stone'],card:['grain'],accessibleAccent:true},
  'midnight-cinema':{table:['carpet','grain'],card:['grain'],accessibleAccent:true},
- quarantine:{table:['grain'],card:['grain'],accessibleAccent:true},
- warrant:{table:['grid'],card:['grain'],accessibleAccent:true},
- contract:{table:['grain'],card:['grain'],accessibleAccent:true},
+ quarantine:{table:['grain'],card:['foxing','grain'],accessibleAccent:true},
+ warrant:{table:['grain'],card:['grain'],accessibleAccent:true},
+ contract:{table:['grain'],card:['foxing','grain'],accessibleAccent:true},
  atlas:{table:['grain'],card:['grain'],accessibleAccent:true},
  storybook:{table:['grain'],card:['grain'],accessibleAccent:true},
  marble:{table:['grain'],card:['veins','grain'],accessibleAccent:true}
@@ -165,7 +168,7 @@ export function themedTokens(game) {
  const style = visualStyle(game)
  if (!style || !palette) return game.theme
  const rules = surfaces[style]
- const tones = {grain:palette.bg,frost:palette.muted,snow:palette.paper,wood:palette.muted,dots:palette.bg,lines:palette.bg,hatch:palette.bg,scan:palette.paper,grid:palette.muted,plots:palette.muted,contour:palette.muted,stone:palette.muted,carpet:palette.accent,veins:palette.bg}
+ const tones = {grain:palette.bg,foxing:palette.accent,frost:palette.muted,snow:palette.paper,wood:palette.muted,dots:palette.bg,lines:palette.bg,hatch:palette.bg,scan:palette.paper,grid:palette.muted,plots:palette.muted,contour:palette.muted,stone:palette.muted,carpet:palette.accent,veins:palette.bg}
  const images = (layers,colors) => layers.map(name=>texture(name,colors[name])).join(', ') || 'none'
  const terminal = style==='terminal'
  const {bg,panel,paper,muted,accent}=palette
@@ -185,7 +188,7 @@ export function themedTokens(game) {
   ...(style==='cadastre'?{'tex-wood':texture('wood',palette.muted)}:{}),
   ...(style==='botanical'?{'tex-leaves':texture('leaves',muted)}:{}),
   ...(style==='poster'?{'tex-poster-line':texture('posterLine',accent)}:{}),
-  ...(style==='stone-quest'||style==='contract'?{'tex-filigree':texture('filigree',muted)}:{}),
+  ...(style==='stone-quest'||style==='contract'?{'tex-filigree':texture(style==='contract'?'engraving':'filigree',muted)}:{}),
   ...(style==='warrant'?{'counter-fill':tint(accent,paper,bg,5.1)}:{}),
   ...(style==='atlas'?{'tex-atlas-grid':texture('atlasGrid',muted)}:{}),
   ...(style==='storybook'?{'tex-vine':texture('vine',palette['paper-accent'])}:{}),

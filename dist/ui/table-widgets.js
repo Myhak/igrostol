@@ -77,7 +77,7 @@ export function newDeckWidgets(g,form,count,boxes){
  for(const row of rows)if(row.actor&&!visibleRoster(g,boxes).some(r=>r.id===row.actor))throw Error('Выберите персонажей из подключённых коробок')
  return initialWidgets(g,rows)
 }
-function counterControls(s,def,seat,{value,max},compact){
+export function counterControls(s,def,seat,{value,max},compact){
  const participant=seat>=0?' · '+nameOf(s.widgets.seats[seat],seat):''
  return counterSteps(def).map(step=>{
   const prefix=step<0?'−':'+',label=prefix+Math.abs(step)
@@ -300,19 +300,28 @@ function publicRole(g,w,index){
  return role&&(role.public||w.roles.revealed.includes(index))?role:null
 }
 function tableActions(g,s,layout){
- return `<footer class="${layout}-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),'','primary')}
+ return `<footer class="${layout}-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),layout==='contract'?'seal':'','primary')}
   <div class="inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}
   ${ib('gameUtilities','dice','Утилиты')}</div></footer>`
 }
+function warrantRange(s,def,index){
+ const counter=widgetCounter(s,def,index),value=counter.value>0?'+'+counter.value:counter.value
+ const label=def.label+' · '+nameOf(s.widgets.seats[index],index)
+ return `<details class="warrant-range"><summary>${i('target',23)}<span>Дальность</span>
+  <output aria-live="polite" aria-label="${e(label)}">${value}</output>${i('down',16)}</summary>
+  <div class="inline warrant-range__controls">${counterControls(s,def,index,counter,true)}</div></details>`
+}
 function warrantTable(g,s,health){
- const w=s?.widgets,remaining=(g.counters||[]).filter(c=>c.scope==='player'&&c!==health)
+ const w=s?.widgets,range=g.counters.find(c=>c.id==='range')
+ const remaining=g.counters.filter(c=>c.scope==='player'&&c!==health&&c!==range)
  const seats=w?.seats.map((seat,index)=>{
   const role=publicRole(g,w,index),eliminated=widgetCounter(s,health,index).value<=health.eliminateAt
   const name=nameOf(seat,index)
   return `<article class="warrant-card" ${eliminated?'data-eliminated="true"':''}><div class="warrant-sheet">
-   <div class="warrant-emblem">${i(role?.public?'badge':'hood',76)}</div>
+   <div class="warrant-emblem">${i(role?.public?'marshal-star':'warrant-hood',76)}</div>
    <h2>${e(name)} <span>· ${e(role?.name||'Скрытая роль')}</span></h2>
-   <div class="warrant-values">${[health,...remaining].map(def=>counterMarkup(s,def,index,g.visual)).join('')}</div>
+   <div class="warrant-values">${[health,...remaining].map(def=>counterMarkup(s,def,index,g.visual)).join('')}
+    ${range?warrantRange(s,range,index):''}</div>
    ${eliminated?`<div class="warrant-out"><strong>Выбыл</strong>${!role?btn('revealWidgetRole','Раскрыть роль','eye','',index):''}</div>`:''}
   </div></article>`
  }).join('')
@@ -323,23 +332,29 @@ function warrantTable(g,s,health){
    layoutSetup(g,ctx.db.drafts[draftKey(g.id)])}
  </section>`
 }
+const contractTotal=seat=>seat.scores.reduce((total,value)=>total+value,0)
 function contractTable(g,s){
  const w=s?.widgets,p=w?.phase
  const sheets=w?.seats.map((seat,index)=>{
   const actor=g.roster.find(row=>row.id===seat.actor),icon=actor&&g.visual.roleIcons?.[actor.id]
   const name=nameOf(seat,index)
   return `<article class="contract-sheet">
-   <h2>${icon?i(icon,30):''}${e(name)} <span>· ${e(actor?.name||'Роль не выбрана')}</span></h2>
+   <details class="contract-casting"><summary title="Изменить роль">
+    <h2>${icon?i(icon,30):''}${e(name)} <span>· ${e(actor?.name||'Роль не выбрана')}</span></h2>${i('down',17)}
+   </summary>${liveActor(g,s,seat,index,'Роль')}</details>
    <div class="contract-fields">${scoreFields(g,seat,index)}</div>
-   <div class="contract-total"><span>Итого</span><output aria-live="polite" aria-label="${e('Итого · '+name)}">${seat.scores.reduce((n,value)=>n+value,0)}</output></div>
-   <details><summary>Изменить роль</summary>${liveActor(g,s,seat,index,'Роль')}</details>
+   <div class="contract-total"><span>Итого</span><output aria-live="polite" aria-label="${e('Итого · '+name)}">${contractTotal(seat)}</output></div>
   </article>`
- }).join('')
+ })
+ const others=w?.seats.slice(2).map((seat,index)=>`<span>${e(nameOf(seat,index+2))} <b>${contractTotal(seat)}</b></span>`).join('')
  return contractBar(g,'game',s)+`<section class="contract-table">
   <header class="contract-heading"><h1>${e(copy(g,'header',g.name))}</h1></header>
   ${w?`<section class="contract-phases" aria-label="Фазы эпохи">${phaseSteps(g.phases,p)}
-   ${p.done?'<p role="status">Последняя фаза завершена.</p>':advancePhase(p)}</section>
-   <div class="contract-players" aria-label="Контракты участников">${sheets}</div>${tableActions(g,s,'contract')}`:
+   ${p.done?'<p role="status">Последняя фаза завершена.</p>':ib('widgetCommand','right','Следующая фаза','phase')}</section>
+   <div class="contract-players" aria-label="Контракты участников">${sheets.slice(0,2).join('')}</div>
+   ${others?`<details class="contract-pair"><summary><span>Ещё контракты</span>${others}${i('down',17)}</summary>
+    <div class="contract-players">${sheets.slice(2).join('')}</div></details>`:''}
+   ${tableActions(g,s,'contract')}`:
    layoutSetup(g,ctx.db.drafts[draftKey(g.id)])}
  </section>`
 }

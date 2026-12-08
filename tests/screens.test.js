@@ -225,6 +225,8 @@ test('Медицинский журнал, ордер и контракт пок
  const register=render('game/'+plague.id)
  assert.match(register,/День 5 \/ 12/)
  assert.match(register,/Карантин[\s\S]*Заражено[\s\S]*fieldCharacter[\s\S]*Самозванка/)
+ assert.match(register,/<details class="register-counter register-day" data-counter="day"[\s\S]*data-k="day:-1:1"/)
+ assert.match(register,/data-k="plague" aria-pressed="false"[\s\S]*class="register-stock" aria-label="В колоде 3, в сбросе 0">3<\/span>/)
  ctx.actions.fieldCharacter('bachelor')
  assert.match(dialog.innerHTML,/Бакалавр[\s\S]*Анна/)
  dialog.close()
@@ -240,6 +242,7 @@ test('Медицинский журнал, ордер и контракт пок
  assert.match(warrant,/Игорь[\s\S]*Шериф[\s\S]*4 \/ 5/)
  assert.match(warrant,/data-eliminated="true"[\s\S]*Анна[\s\S]*Скрытая роль[\s\S]*Раскрыть роль/)
  assert.match(warrant,/Дальность[\s\S]*>\+1<\/output>/)
+ assert.match(warrant,/<details class="warrant-range"><summary>[\s\S]*data-k="range:2:-1"/)
  assert.doesNotMatch(warrant,/Бандит|Ренегат|outlaw|renegade/)
  law.widgets.roles.revealed=[1];law.widgets.roles.next=4
  assert.match(render('game/'+bang.id),/Анна[\s\S]*Бандит/)
@@ -256,6 +259,7 @@ test('Медицинский журнал, ордер и контракт пок
  assert.match(contract,/aria-current="step">Инквизиция/)
  assert.equal([...contract.matchAll(/class="contract-sheet"/g)].length,4)
  assert.match(contract,/value="-2" step="1" data-widget-score="0:2"[\s\S]*Итого · Игрок 1">12<\/output>/)
+ assert.match(contract,/<details class="contract-pair"><summary><span>Ещё контракты<\/span><span>Игрок 3 <b>0<\/b>[\s\S]*data-widget-score="3:4"/)
  assert.match(render('stats/'+devil.id),/contract-report/)
  delete ctx.db.trackers[devil.id]
 })

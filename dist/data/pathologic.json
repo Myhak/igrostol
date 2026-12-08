@@ -32,7 +32,7 @@
     "counterSpotlightMax": true,
     "counterOrder": ["infected", "saved", "day"],
     "counterLabels": {"infected": "Заражено", "saved": "Спасено"},
-    "rosterIcons": {"bachelor": "physician", "haruspex": "needle", "changeling": "hood", "plague": "plague-mask"},
+    "rosterIcons": {"bachelor": "physician", "haruspex": "surgeon", "changeling": "hood", "plague": "plague-mask"},
     "mark": "M24 24h86l19 19v45H24zm86 0v19h19M36 61h54m-54 9h45m-45 9h54m10-21h8v6h6v8h-6v6h-8v-6h-6v-8h6zM7 98h146M37 49l8-3 5 4 5-13 6 13h18"
   },
   "turnReference": [
