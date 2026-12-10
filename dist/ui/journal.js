@@ -1,6 +1,6 @@
 import {copy as themeCopy,matchLayout} from './design.js'
 import {ctx,$,on,btn,ib,e,i,uid,today,fmt,modal,change,confirmAction,guard,heading,banner,extras,field,plainField,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,src,renderKeepingFocus,optionSearch,updateOptionPickers,durationText,close} from './common.js'
-import {total,scored,filterMatches,stats,scoreLabels,draftMatch,groupWins,availableMaps,caseIssue,caseWinner,playerKey,strength,healthFor,tournamentPools,teamResults,tileTotal} from '../engine/records.js'
+import {total,scored,filterMatches,stats,scoreLabels,draftMatch,groupWins,availableMaps,caseIssue,caseWinner,playerKey,equipmentStrength,strength,healthFor,tournamentPools,teamResults,tileTotal} from '../engine/records.js'
 import {shipFactions,teamOutcomes} from './deck-results.js'
 import {hasTableWidgets} from '../engine/widget-config.js'
 import {resolveWidgetSide} from '../engine/table-widgets.js'
@@ -19,8 +19,17 @@ const playerPoints=(g,extras,p)=>scoreLabels(g,extras).map(label=>g.scores.inclu
 const hasScores=(g,d)=>d.players.some(p=>playerPoints(g,d.extras,p).some(value=>String(value).trim()!==''))
 const scorePrompt='<p class="empty-score" role="status"></p>'
 const choices=(rows,value,emptyLabel)=>opt('',emptyLabel,!value)+rows.map(n=>opt(n,n,value===n)).join('')
+const validCaseMode=(options,value)=>options.modes?.includes(value)?value:''
 const journalScope=()=>['journal','stats'].includes(ctx.page)?ctx.game:null
+const headerDate=g=>['unmatched','city'].includes(g.id)&&['game','match-log'].includes(ctx.page)
+const fanButton=g=>g.allowFanCharacters===true?btn('fan','Фановый персонаж','plus'):''
+export function matchHeaderDate(g){
+ if(!headerDate(g))return ''
+ const date=ctx.db.drafts[key()]?.date??today()
+ return `<input class="game-navigation-date" data-k="${e(g.id)}" type="date" name="date" value="${e(date)}" form="match" required aria-label="Дата партии" title="Дата партии">`
+}
 const tracksHealth=g=>g?.adventure?.trackHealth!==false
+const tracksTiles=g=>Boolean(g.baseTiles)&&g.trackTiles!==false
 const tileState=d=>({used:0,offset:0,enabled:false,...d?.tiles})
 const remainingTiles=(g,d)=>Math.max(0,tileTotal(g,d.extras)+d.tiles.offset-d.tiles.used)
 const readHealth=(form,fd,j,actor,g)=>{
@@ -37,10 +46,8 @@ function read(form){
   name:f.get('p'+j),actor:f.get('a'+j)||'',win:form.elements.namedItem('w'+j)?.checked||false,points:g.scores.map((_,k)=>f.get('s'+j+'-'+k)||''),
   extraPoints:Object.fromEntries(extraScores(g).map((label,k)=>[label,form.elements.namedItem('x'+j+'-'+k)?.value||'']))
  }))}
- if(g.baseTiles){
-  data.tiles={...tileState(ctx.db.drafts[key()]),enabled:f.has('liveTiles')}
-  data.players.forEach((p,j)=>p.meeple=f.get('meeple'+j)||'')
- }
+ if(tracksTiles(g))data.tiles={...tileState(ctx.db.drafts[key()]),enabled:f.has('liveTiles')}
+ if(g.baseTiles)data.players.forEach((p,j)=>p.meeple=f.get('meeple'+j)||'')
  if(g.adventure){
   data.mode=f.get('matchMode')||'standard'
   data.outcome=f.get('teamOutcome')||'';data.teamWinner=f.get('teamWinner')||''
@@ -58,8 +65,8 @@ function read(form){
  }
  if(g.caseOptions){
   data.customMotive=f.get('motive')==='custom'
-  data.caseFile={motive:f.get('motive')==='custom'?f.get('customMotive')?.trim()||'':f.get('motive')||'',
-   scenario:f.get('scenario')||'',outcome:f.get('outcome')||'',round:ctx.db.drafts[key()]?.caseFile?.round||1}
+  data.caseFile={...ctx.db.drafts[key()]?.caseFile,motive:f.get('motive')==='custom'?f.get('customMotive')?.trim()||'':f.get('motive')||'',
+   mode:validCaseMode(g.caseOptions,f.get('caseMode')),outcome:f.get('outcome')||''}
  }
  return data
 }
@@ -116,17 +123,12 @@ function participants(g,d,layout){
 function themedMatch(g,layout,info,rows,controls,save,d){
  const stamp=layout==='dossier'?'<span class="dossier-stamp">'+e(themeCopy(g,'stamp','Секретно'))+'</span>':''
  const folder=layout==='dossier'?'<span class="dossier-tab">'+e(g.visual.artifact)+'</span>':''
- const round=d.caseFile?.round||1,max=g.caseOptions?.maxRound
  const draftLayout=layout==='comic'&&Boolean(g.maps?.length&&g.adventure)
- const roundControl=max?`<div class="match-round" aria-label="Раунд">
- ${ib('cityRound','minus','Предыдущий раунд','-1',round<=1?'disabled':'')}
- <output aria-label="Раунд">Раунд ${round}/${max}</output>
- ${ib('cityRound','plus','Следующий раунд','1',round>=max?'disabled':'')}</div>`:''
  return `
  <form id="match" class="record-match ${layout}-match stack">${folder}
  <div class="record-title-row"><h1 class="record-title">${e(themeCopy(g,'header',g.name))}</h1>${stamp}</div>
- ${draftLayout?'':`<div class="record-meta">${info}${roundControl}</div>`}
- ${matchDetails(g,d,draftLayout?info:'')}${g.adventure&&!draftLayout?adventureFields(g,d):''}${g.baseTiles?tileFields(g,d):''}${namesList()}<div class="record-panels">${rows}</div>
+ ${!draftLayout&&info?`<div class="record-meta">${info}</div>`:''}
+ ${matchDetails(g,d,draftLayout,draftLayout?info:'')}${g.adventure&&!draftLayout?adventureFields(g,d):''}${tracksTiles(g)?tileFields(g,d):''}${namesList()}<div class="record-panels">${rows}</div>
  ${g.caseOptions?.roles?'<p class="case-status" role="status"></p>':''}
  ${scores(g)?scorePrompt:''}
  <div class="record-actions">${save}${controls}</div>
@@ -152,7 +154,12 @@ function tileFields(g,d){
   <div id="tile-controls" class="inline" ${tiles.enabled?'':'hidden'}>${field('Осталось тайлов','tilesRemaining',shown,'number','min="0" max="10000" step="1"')}
    ${btn('consumeTile','−1 тайл','','','','aria-label="Убрать один тайл"')}</div></section>`
 }
-function matchDetails(g,d,info){
+function caseModes(options,selected){
+ if(!options.modes?.length)return ''
+ return `<fieldset class="case-modes"><legend>Режим игры</legend><div class="case-modes__choices">${options.modes.map(mode=>
+  `<label class="check"><input type="radio" name="caseMode" value="${e(mode)}" ${mode===selected?'checked':''}>${e(mode)}</label>`).join('')}</div></fieldset>`
+}
+function matchDetails(g,d,draftLayout,info){
  if(g.maps?.length){
   const arena=availableMaps(g,d.players.length)
   const invalid=d.map&&!arena.some(m=>m.id===d.map)
@@ -160,28 +167,28 @@ function matchDetails(g,d,info){
   ${optionSearch('Арена','map',opt('','Не указана')+arena.map(m=>opt(m.id,m.name+' · '+m.source,m.id===d.map)).join(''),'Найти арену','aria-describedby="arena-notice"')}
   <p id="arena-notice" class="arena-notice" role="status" ${invalid||d.arenaNotice?'':'hidden'}>Прежняя арена не подходит для этого числа игроков. Выберите другую.</p></div>`
   const draftFields=`<div class="stack">${check('Запретить повторы из предыдущего драфта','noRepeats','yes',d.noRepeats)}
-  <div class="inline draft-actions">${btn('randomDraft','Случайный драфт','shuffle')}${btn('draftPick','Перебросить одного бойца')}${g.adventure?btn('tournamentDraft','Драфт на выбор','shuffle'):''}</div>
+  <div class="inline draft-actions">${btn('randomDraft','Случайный драфт','shuffle')}${btn('draftPick','Перебросить одного бойца')}${g.adventure?btn('tournamentDraft','Драфт на выбор','shuffle'):''}${g.id==='unmatched'?fanButton(g):''}</div>
   ${extras({expansions:collectionBoxes(g)},d.draftSources||[],{name:'matchSource',label:'Наборы для драфта',
    before:check('Ограничить драфт отмеченными наборами','limitDraftSources','yes',Array.isArray(d.draftSources))})}
   </div>`
-  return `<section class="match-details fields">${info?`<div class="stack">${arenaPicker}${draftFields}
-   <div class="record-meta">${info}</div></div>${adventureFields(g,d)}`:arenaPicker+draftFields}</section>`
+  return `<section class="match-details fields">${draftLayout?`${adventureFields(g,d)}<div class="stack">${arenaPicker}${draftFields}
+   ${info?`<div class="record-meta">${info}</div>`:''}</div>`:arenaPicker+draftFields}</section>`
  }
  if(!g.caseOptions)return ''
- const {motives,scenarios,outcomes}=g.caseOptions,details=d.caseFile||{}
+ const {motives,outcomes}=g.caseOptions,details=d.caseFile||{}
  const custom=d.customMotive||(details.motive&&!motives.includes(details.motive))
  return `<section class="match-details fields">
  ${select('Мотив убийцы','motive',choices(motives,custom?'custom':details.motive,'Не указан')+opt('custom','Ввести свой',custom))}
  <div id="custom-motive" ${custom?'':'hidden'}>${field('Свой мотив','customMotive',custom?details.motive:'','text','maxlength="100"')}</div>
- ${select('Сценарий / сложность','scenario',choices(scenarios,details.scenario,'Не указан'))}
+ ${caseModes(g.caseOptions,details.mode)}
  <div class="match-outcome">${select('Исход партии','outcome',choices(outcomes,details.outcome,'Не указан'))}
  <p class="outcome-value" aria-hidden="true" ${details.outcome?'':'hidden'}>${e(details.outcome)}</p></div></section>`
 }
 export function matchForm(g){
  const d=ctx.db.drafts[key()]||initial(g)
  const layout=matchLayout(g)
- const info=field('Дата партии','date',d.date,'date','required')+extras(g,d.extras)+
-  (g.allowFanCharacters===true?btn('fan','Фановый персонаж','plus'):'')
+ const info=(headerDate(g)?'':field('Дата партии','date',d.date,'date','required'))+extras(g,d.extras)+
+  (layout&&g.id==='unmatched'&&g.maps?.length?'':fanButton(g))
  const rows=participants(g,d,layout)
  const canAdd=g.players.max>g.players.min||g.showExpansions!==false&&g.expansions.some(x=>x.max>g.players.min)
  const add=canAdd?`<button type="button" data-do="addSeat" ${d.players.length>=limit(g,d.extras)?'disabled':''}>Добавить игрока</button>`:''
@@ -240,10 +247,6 @@ function updateMeeples(form,g,d){
   if(color)swatch.style.setProperty('--seat-color',color)
   swatch.hidden=!color
  }
- const remaining=remainingTiles(g,d)
- form.querySelector('#tile-controls').hidden=!d.tiles.enabled
- if(document.activeElement!==form.elements.tilesRemaining)form.elements.tilesRemaining.value=remaining
- form.querySelector('[data-do=consumeTile]').disabled=remaining<=0
 }
 export function updateMatch(){
  const form=$('#match');if(!form)return
@@ -269,6 +272,12 @@ export function updateMatch(){
  if(g.caseOptions?.roles)updateCaseForm(form,g.caseOptions,d)
  if(g.adventure)updateAdventureForm(form,d)
  if(g.baseTiles)updateMeeples(form,g,d)
+ if(d.tiles){
+  const remaining=remainingTiles(g,d)
+  form.querySelector('#tile-controls').hidden=!d.tiles.enabled
+  if(document.activeElement!==form.elements.tilesRemaining)form.elements.tilesRemaining.value=remaining
+  form.querySelector('[data-do=consumeTile]').disabled=remaining<=0
+ }
  const scoreStatus=form.querySelector('.empty-score')
  if(scoreStatus){
   const empty=!hasScores(g,d)
@@ -284,14 +293,15 @@ export function updateMatch(){
  })
 }
 document.addEventListener('input',ev=>{
- const form=ev.target.closest('#match');if(!form)return
+ const form=ev.target.closest('#match')||ev.target.form
+ if(form?.id!=='match')return
  if(ev.target.matches('[type=search]'))return
  const g=ctx.game,name=ev.target.name
  if(g.adventure&&tracksHealth(g)&&/^a\d+$/.test(name)){
   const j=Number(name.slice(1)),old=form.querySelector(`[data-health-slot="${j}"]`)
   old.outerHTML=healthMarkup(g,{actor:ev.target.value},j,old.open)
  }
- if(g.baseTiles&&name==='tilesRemaining'){
+ if(tracksTiles(g)&&name==='tilesRemaining'){
   const d=read(form),input=ev.target
   if(input.value&&input.validity.valid){d.tiles.offset=Number(input.value)+d.tiles.used-tileTotal(g,d.extras);draft(key(),d)}
  }
@@ -473,7 +483,7 @@ export const battleLine=b=>`<div class="log"><b>${e(b.name)} · ${e(b.result)}</
 function editMatch(id){
  const m=ctx.db.matches.find(x=>x.id===id),g=m&&ctx.games.find(x=>x.id===m.game)
  if(!m)return
- const labels=m.labels||[],caseOptions=g?.caseOptions,caseFile=m.caseFile||{},mode=g?.resultMode
+ const labels=m.labels||[],caseOptions=g?.caseOptions,caseFile=m.caseFile||{},mode=g?.resultMode,separateEquipment=m.game==='munchkin'
  const rich=!caseOptions,cooperative=Boolean(m.outcome),teams=m.mode==='teams',house=mode==='houses',ship=mode==='factions',rim=mode==='outer-rim'
  const tableRule=g?.matchResult,sideResult=tableRule&&['side','tokens'].includes(tableRule.type)
  const meansChoice=Boolean(tableRule?.chooseWinner),catalog=g?.roleDeal?.roles||g?.roster||[]
@@ -492,14 +502,16 @@ function editMatch(id){
    ${teams?select('Команда','team'+j,['A','B'].map(team=>opt(team,'Команда '+team,p.team===team)).join('')):''}
    ${tracksHealth(g)&&p.health?field('Остаток HP бойца','hp'+j,p.health.hp,'number','min="0" max="999"'):''}
    ${labels.map((label,k)=>field(label,'points'+j+'-'+k,p.points[k],'number','step="1" required')).join('')}
-   ${p.level!=null?field('Уровень','level'+j,p.level,'number','min="1" max="99999" required')+field('Бонусы','bonus'+j,p.bonus,'number','min="-99999" max="99999" required'):''}
+   ${p.level!=null?field('Уровень','level'+j,p.level,'number','min="1" max="99999" required')+
+    field(separateEquipment?'Сила от вещей':'Бонусы','bonus'+j,separateEquipment?equipmentStrength(p):p.bonus,'number',
+     `min="${separateEquipment?0:-99999}" max="99999" required`):''}
    ${labels.length||cooperative||teams||ship||sideResult?'':check('Победитель','win'+j,'yes',p.win)}</fieldset>`
  }).join('')
  const recorded=(rows,value)=>choices([...new Set([...rows,...(value?[value]:[])])],value,'Не указан')
- const dossier=caseOptions?field('Мотив убийцы','motive',caseFile.motive)+
-  select('Сценарий','scenario',recorded(caseOptions.scenarios,caseFile.scenario))+
+ const dossier=caseOptions?field('Мотив убийцы','motive',caseFile.motive,'text','list="case-motives"')+
+  `<datalist id="case-motives">${caseOptions.motives.map(motive=>opt(motive,motive)).join('')}</datalist>`+
+  caseModes(caseOptions,caseFile.mode)+
   select('Исход партии','outcome',recorded(caseOptions.outcomes,caseFile.outcome))+
-  field('Раунд','round',caseFile.round||1,'number',`required min="1" max="${caseOptions.maxRound}"`)+
   '<p class="muted">Если исход определяет победителя, отметки победы обновятся при сохранении.</p>':''
  const arena=arenas.length||m.arena?select('Арена','arena',opt('','Не указана')+
   (m.arena&&!arenas.some(x=>x.id===m.arena.id)?opt('previous',m.arena.name,true):'')+
@@ -522,7 +534,7 @@ function editMatch(id){
    const selectedArena=arenas.find(x=>x.id===fd.get('arena'))
    if(selectedArena)next.arena={id:selectedArena.id,name:selectedArena.name,source:selectedArena.source}
    else if(fd.has('arena')&&fd.get('arena')!=='previous')delete next.arena
-   if(caseOptions)next.caseFile={motive:fd.get('motive').trim(),scenario:fd.get('scenario'),outcome:fd.get('outcome'),round:+fd.get('round')}
+   if(caseOptions)next.caseFile={...caseFile,motive:fd.get('motive').trim(),mode:validCaseMode(caseOptions,fd.get('caseMode')),outcome:fd.get('outcome')}
    if(rich){
     next.note=fd.get('note').trim()
     if(fd.get('firstPlayer')==='')delete next.firstPlayer;else next.firstPlayer=Number(fd.get('firstPlayer'))
@@ -556,7 +568,13 @@ function editMatch(id){
     }
     if(wonSide)result.win=wonSide.roles.includes(result.role)
     if(labels.length)result.points=labels.map((_,k)=>Number(fd.get('points'+j+'-'+k)))
-    if(fd.has('level'+j)){result.level=+fd.get('level'+j);result.bonus=+fd.get('bonus'+j);result.power=strength(result)}
+    if(fd.has('level'+j)){
+     const level=Number(fd.get('level'+j)),bonus=Number(fd.get('bonus'+j))
+     if(!separateEquipment||p.power==null||level!==p.level||bonus!==equipmentStrength(p)){
+      result.level=level;result.bonus=separateEquipment?equipmentStrength({bonus}):bonus
+      result.power=strength(result,separateEquipment)
+     }
+    }
     return result
    })
    requireNames(next.players)
@@ -583,19 +601,13 @@ on({
  },
  consumeTile:()=>{
   const d=read($('#match'))
-  if(remainingTiles(ctx.game,d)>0){d.tiles.used++;draft(key(),d);updateMatch()}
+  if(d.tiles&&remainingTiles(ctx.game,d)>0){d.tiles.used++;draft(key(),d);updateMatch()}
  },
  draftPick:()=>{
   const d=read($('#match'))
   modal('Перебросить бойца',d.players.map((p,k)=>btn('rerollFighter',p.name.trim()||'Игрок '+(k+1),'shuffle','',k)).join(''))
  },
  rerollFighter:k=>{const d=read($('#match'));ctx.actions.close();randomDraft(Number(k),d)},
- cityRound:direction=>{
-  const g=ctx.game,form=$('#match'),d=form?read(form):ctx.db.drafts[key()]||initial(g)
-  const round=Math.max(1,Math.min(g.caseOptions.maxRound,(d.caseFile?.round||1)+Number(direction)))
-  d.caseFile={...d.caseFile,round}
-  draft(key(),d);renderKeepingFocus(['cityRound',String(-Number(direction))])
- },
  clearFilters:()=>{filtersByScope.delete(journalScope()?.id||'');renderKeepingFocus()},
  newMatch:()=>modal('Выберите игру',ctx.games.map(g=>btn('go',g.name,'book','','game/'+g.id)).join('')),
  editMatch,matchDetail:id=>{
@@ -611,7 +623,7 @@ on({
    ${m.note?'<p class="match-note">'+e(m.note)+'</p>':''}
    ${issue?'<p class="case-status">'+e(issue)+'</p>':''}
    ${m.arena?'<p>Арена · '+e(m.arena.name)+' · '+e(m.arena.source)+'</p>':''}
-   ${m.caseFile?'<div class="log">'+[['Мотив',m.caseFile.motive],['Сценарий',m.caseFile.scenario],['Исход',m.caseFile.outcome],['Раунд',m.caseFile.round]]
+   ${m.caseFile?'<div class="log">'+[['Мотив',m.caseFile.motive],['Режим',m.caseFile.mode],['Сценарий (старая запись)',m.caseFile.mode?'':m.caseFile.scenario],['Исход',m.caseFile.outcome]]
     .filter(([,value])=>value).map(([label,value])=>'<div>'+label+' · '+e(value)+'</div>').join('')+'</div>':''}
    ${m.players.map(p=>`<div class="log"><b>${p.win?'★ ':''}${e(p.name)} ${p.total!=null?' · '+e(p.total)+' очк.':''}</b>
    ${p.actor?'<div>'+e(p.actor)+(p.source?' · '+e(p.source):'')+'</div>':''}

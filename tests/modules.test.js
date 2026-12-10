@@ -176,6 +176,12 @@ test('Подмога и разовые бонусы покрывают моди�
  assert.equal(combat(player,{monster:9,helper:3,extra:-1}).need,1)
  assert.equal(strength(player),7)
 })
+test('Сила Манчкина складывается из уровня и вещей, а штраф ограничен нулём',()=>{
+ assert.equal(strength({level:3,bonus:2},true),5)
+ assert.equal(strength({level:4,bonus:2},true),6)
+ assert.equal(strength({level:3,bonus:-6},true),3)
+ assert.deepEqual(combat({level:3,bonus:0},{monster:1,extra:-5},true),{hero:0,enemy:1,delta:-1,win:false,need:4})
+})
 test('Каркассон · пустые категории, отрицательный бонус и два победителя',()=>{
  const r=scored([{points:[4,3,0,'',-1]},{points:[0,0,6,0,0]},{points:[5]}])
  assert.deepEqual(r.map(p=>p.total),[6,6,5]);assert.deepEqual(r.map(p=>p.win),[true,true,false])

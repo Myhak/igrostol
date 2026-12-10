@@ -1,6 +1,7 @@
 import {shuffle,uniform} from './decks.js'
 
-export const strength=p=>Number(p.level)+Number(p.bonus)
+export const equipmentStrength=p=>Math.max(0,Number(p.bonus??0))
+export const strength=(p,separateEquipment=false)=>separateEquipment?Math.max(0,Number(p.level)+equipmentStrength(p)):Number(p.level)+Number(p.bonus)
 export const genderOf=p=>p.gender==='f'?'f':'m'
 export const toggleGender=p=>({...p,gender:genderOf(p)==='f'?'m':'f'})
 export const playerKey=name=>String(name??'').normalize('NFKC').trim().replace(/\s+/gu,' ').toLocaleLowerCase('ru')
@@ -107,9 +108,12 @@ export function groupWins(rows,label){
  }
  return [...groups.values()].sort((a,b)=>b.games-a.games||a.name.localeCompare(b.name,'ru'))
 }
-export function combat(p,{monster=0,modifier=0,monsters,helper=0,extra=0,tie=false}={}){
- const hero=strength(p)+Number(helper)+Number(extra),enemy=(monsters||[{monster,modifier}]).reduce((n,row)=>n+Number(row.monster)+Number(row.modifier),0),delta=hero-enemy
- return {hero,enemy,delta,win:tie?delta>=0:delta>0,need:Math.max(0,(tie?0:1)-delta)}
+export function combat(p,{monster=0,modifier=0,monsters,helper=0,extra=0,tie=false}={},separateEquipment=false){
+ const adjusted=strength(p,separateEquipment)+Number(helper)+Number(extra)
+ const hero=separateEquipment?Math.max(0,adjusted):adjusted
+ const enemy=(monsters||[{monster,modifier}]).reduce((n,row)=>n+Number(row.monster)+Number(row.modifier),0)
+ const delta=hero-enemy,win=tie?delta>=0:delta>0
+ return {hero,enemy,delta,win,need:separateEquipment&&win?0:Math.max(0,(tie?0:1)+enemy-adjusted)}
 }
 export function battleConsequences(session,index,entry,{levels=0,elf=null,clearBonus=false}={}){
  const player=session.players[index],limit=99999

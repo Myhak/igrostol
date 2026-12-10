@@ -64,13 +64,26 @@ export function upgradeCatalog(db,defaults){
    if(draft)draft.extras=[]
   }
   if(fresh.id==='thrones'&&version<2)upgradeWesteros(saved,fresh)
+  if(fresh.id==='maximum-apocalypse'&&version<2)upgradeApocalypse(saved,fresh)
+  if(fresh.id==='pathologic'&&version<2)upgradePathologic(saved)
+  if(fresh.id==='sobakistan'&&version<2&&Array.isArray(saved.counters))saved.counters=saved.counters.filter(counter=>counter.id!=='round')
   const decks=addedDecks[fresh.id]
   if(decks&&version<(fresh.id==='thrones'?3:2))upgradeDeckCatalog(saved,fresh,decks)
   if(fresh.id==='unmatched'&&version<3&&fresh.maps){
    if(!Array.isArray(saved.maps))saved.maps=[]
    for(const map of fresh.maps)catalogEntry(saved.maps,map)
   }
-  if(fresh.id==='city'&&version<4&&fresh.caseOptions)saved.caseOptions={...structuredClone(fresh.caseOptions),...saved.caseOptions}
+  if(fresh.id==='city'&&fresh.caseOptions?.modes){
+   saved.caseOptions={...structuredClone(fresh.caseOptions),...saved.caseOptions,modes:[...fresh.caseOptions.modes]}
+   delete saved.caseOptions.scenarios
+   delete saved.caseOptions.maxRound
+   if(version<7){
+    const obsolete=['Месть','Корысть','Ревность','Сокрытие улик','Власть']
+    const previous=Array.isArray(saved.caseOptions.motives)?saved.caseOptions.motives:[]
+    const custom=previous.filter(motive=>typeof motive==='string'&&!obsolete.includes(motive))
+    saved.caseOptions.motives=[...new Set([...fresh.caseOptions.motives,...custom])]
+   }
+  }
   if(version<3&&(fresh.dangerTrack||fresh.cards?.some(c=>c.legacySpawn))&&Array.isArray(saved.cards))
    saved.cards=saved.cards.map(c=>withSpawnLevels(c,fresh.cards))
   if(fresh.id==='carcassonne'&&version<2&&fresh.expansionScores)saved.expansionScores={...fresh.expansionScores,...saved.expansionScores}
@@ -89,6 +102,7 @@ export function upgradeCatalog(db,defaults){
   }
   if(version<5&&fresh.catalogVersion>=5&&fresh.id!=='city')upgradeFeatures(saved,fresh)
   if(saved.adventure&&fresh.adventure?.trackHealth===false)saved.adventure.trackHealth=false
+  if(fresh.trackTiles===false)saved.trackTiles=false
   if(fresh.deckPlay?.manualDraws&&!saved.deckPlay?.manualDraws){
    const {zones='spawn-zones',round='round'}=saved.deckPlay?.spawn??{}
    saved.deckPlay={...saved.deckPlay,manualDraws:true}
@@ -110,6 +124,36 @@ export function upgradeCatalog(db,defaults){
 function rememberReference(db,game){
  db.catalogReferences??={}
  db.catalogReferences[game.id]=structuredClone(game.turnReference)
+}
+function upgradePathologic(saved){
+ const obsolete=['day','infected','saved'],visual=saved.visual
+ if(Array.isArray(saved.counters))saved.counters=saved.counters.filter(counter=>!obsolete.includes(counter.id))
+ if(obsolete.includes(visual?.counterSpotlight)){
+  delete visual.counterSpotlight
+  delete visual.counterSpotlightMax
+ }
+ if(Array.isArray(visual?.counterOrder))visual.counterOrder=visual.counterOrder.filter(id=>!obsolete.includes(id))
+ if(visual?.counterLabels)for(const id of obsolete)delete visual.counterLabels[id]
+ const oldStep={title:'День и районы',steps:['Отмечайте день, заражённые и спасённые районы по состоянию города.']}
+ if(Array.isArray(saved.turnReference))saved.turnReference=saved.turnReference.filter(row=>!sameValue(row,oldStep))
+}
+function upgradeApocalypse(saved,fresh){
+ saved.deckPlay={...saved.deckPlay,disabledDecks:[...new Set([...(saved.deckPlay?.disabledDecks??[]),...fresh.deckPlay.disabledDecks])]}
+ saved.counters=(saved.counters??[]).filter(counter=>!['day','hunger'].includes(counter.id))
+ saved.expansionGroups??=[...fresh.expansionGroups]
+ saved.expansions??=[]
+ const kaiju=saved.expansions.find(box=>box.id==='x2'&&box.name==='Кайдзю')
+ if(kaiju)kaiju.name=fresh.expansions.find(box=>box.id==='x2').name
+ for(const def of fresh.expansions){
+  if(def.id==='base'&&saved.expansions.some(box=>box.id==='base'))continue
+  const box=saved.expansions.find(box=>box.name===def.name)||catalogEntry(saved.expansions,def)
+  if(def.group)box.group??=def.group
+ }
+ saved.sources=[...new Set([...(saved.sources??[]),...fresh.sources])]
+ const oldStart={title:'Начало хода',steps:['Сверьте день и состояние группы с листом сценария.']}
+ const oldThreat={title:'Появление угрозы',steps:['Откройте карту из колоды монстров, когда этого требует сценарий.']}
+ if(Array.isArray(saved.turnReference))saved.turnReference=saved.turnReference
+  .filter(row=>!sameValue(row,oldThreat)).map(row=>sameValue(row,oldStart)?structuredClone(fresh.turnReference[0]):row)
 }
 const previousInk={
  city:['panel','#3A342C'],'maximum-apocalypse':['muted','#8F8573'],sobakistan:['muted','#8D8677'],

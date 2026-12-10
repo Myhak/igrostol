@@ -567,9 +567,10 @@ export function gameLinks(g){
  return [['game',title,'layers'],['journal','Журнал','book'],['stats','Статистика','chart']].map(([page,label,icon])=>
   btn('go',label,icon,'',page+'/'+g.id,page===section?'aria-current="page"':'')).join('')
 }
-export function gameBar(g,{status='',actions=''}={}){
+export function gameBar(g,{status='',actions='',date=''}={}){
  return `${btn('go','','back','icon game-navigation-home','','aria-label="Мои игры" title="Мои игры" data-home')}<strong class="game-navigation-title">${e(gameName(g))}</strong>
  ${status?`<div class="game-navigation-status">${status}</div>`:''}
+ ${date}
  ${actions?`<div class="game-navigation-actions">${actions}</div>`:''}
  <div class="game-navigation-tools" aria-label="Утилиты игры">${gameTools(true)}</div>
  ${btn('gameSettings','','more','icon game-navigation-settings','','aria-label="Параметры игры" title="Параметры игры" aria-haspopup="dialog"')}`

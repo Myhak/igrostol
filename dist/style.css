@@ -301,6 +301,7 @@ body[data-game-navigation] > header > .bar.game-navigation{
  overflow-wrap:break-word;
 }
 .game-navigation-status{grid-area:status;min-width:0}
+.game-navigation-date{grid-area:status;inline-size:clamp(128px,18vw,168px);max-inline-size:100%;min-block-size:48px}
 .game-navigation-actions{grid-area:actions}
 .game-navigation-tools{grid-area:tools}
 .game-navigation :is(.game-navigation-actions,.game-navigation-tools){display:flex;align-items:center;gap:6px}
@@ -315,8 +316,17 @@ body[data-game-navigation] .game-navigation :is(.game-navigation-home,.game-navi
   grid-template-columns:48px minmax(0,1fr) 48px;grid-template-areas:"home title settings";
   min-height:56px;padding:4px clamp(10px,2.2vw,22px);
  }
+ body[data-game-navigation] > header > .bar.game-navigation:has(>.game-navigation-date){
+  grid-template-columns:48px minmax(0,1fr) auto 48px;grid-template-areas:"home title status settings";
+ }
  .game-navigation :is(.game-navigation-status,.game-navigation-actions,.game-navigation-tools){display:none}
  .mobile-game-state{display:flex;justify-content:flex-end;align-items:center;min-width:0;margin-block:12px}
+}
+@media(max-width:420px){
+ body[data-game-navigation] > header > .bar.game-navigation:has(>.game-navigation-date){
+  grid-template-columns:48px minmax(0,1fr) 48px;grid-template-areas:"home title settings" ". status status";grid-template-rows:auto auto;
+ }
+ .game-navigation-date{justify-self:end}
 }
 .option-picker{min-width:0;display:grid;gap:7px}
 .option-picker-label{font-size:.95rem;font-weight:600}

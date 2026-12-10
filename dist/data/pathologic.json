@@ -19,7 +19,7 @@
     "body-font": "'Lora', serif"
   },
   "designVersion": 1,
-  "catalogVersion": 1,
+  "catalogVersion": 2,
   "visual": {
     "style": "quarantine",
     "deckLayout": "quarantine",
@@ -29,15 +29,10 @@
     "copy": {"header": "Хроника города", "draw": "Тянуть карту", "next": "Тянуть карту", "log": "Хроника города", "decks": "Город и колоды"},
     "deckLabels": {"plague": "Чума", "missions": "Миссии"},
     "deckIcons": {"day-events": "sun", "plague": "plague-mask", "missions": "document"},
-    "counterSpotlight": "day",
-    "counterSpotlightMax": true,
-    "counterOrder": ["infected", "saved", "day"],
-    "counterLabels": {"infected": "Заражено", "saved": "Спасено"},
     "rosterIcons": {"bachelor": "physician", "haruspex": "surgeon", "changeling": "hood", "plague": "plague-mask"},
     "mark": "M24 24h86l19 19v45H24zm86 0v19h19M36 61h54m-54 9h45m-45 9h54m10-21h8v6h6v8h-6v6h-8v-6h-6v-8h6zM7 98h146M37 49l8-3 5 4 5-13 6 13h18"
   },
   "turnReference": [
-    {"title": "День и районы", "steps": ["Отмечайте день, заражённые и спасённые районы по состоянию города."]},
     {"title": "Колоды", "steps": ["Выбирайте события, Чуму или миссии по текущему этапу партии."]}
   ],
   "expansions": [
@@ -244,33 +239,5 @@
   "types": {
     "event": "Пример"
   },
-  "sources": [],
-  "counters": [
-    {
-      "id": "day",
-      "label": "День",
-      "min": 1,
-      "initial": 1,
-      "placement": "ledger",
-      "max": 12,
-      "warnAt": 10
-    },
-    {
-      "id": "infected",
-      "label": "Заражено районов",
-      "min": 0,
-      "initial": 1,
-      "placement": "ledger",
-      "max": 12,
-      "warnAt": 8
-    },
-    {
-      "id": "saved",
-      "label": "Спасено районов",
-      "min": 0,
-      "initial": 0,
-      "placement": "ledger",
-      "max": 12
-    }
-  ]
+  "sources": []
 }

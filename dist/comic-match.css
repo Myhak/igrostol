@@ -85,6 +85,11 @@ body[data-record-table] > #table {
 .comic-match .draft-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:8px}
 .comic-match .draft-actions button{min-height:48px;text-align:center;white-space:normal}
 @media(max-width:720px){.comic-match .draft-actions{grid-template-columns:minmax(0,1fr)}}
+.comic-match .draft-actions:has(>[data-do="fan"]){grid-template-columns:repeat(2,minmax(0,1fr))}
+.comic-match .draft-actions:has(>[data-do="fan"]) button{padding-inline:clamp(7px,1vw,12px);overflow-wrap:break-word}
+@media(min-width:1200px){
+ .comic-match .draft-actions:has(>[data-do="fan"]){grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 .diegetic .comic-match .record-meta :is(input,button),
 .diegetic .comic-match [data-do=addSeat] { border:2px solid var(--muted); border-radius:0; }
 .record-panels {

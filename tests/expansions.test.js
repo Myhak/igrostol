@@ -85,6 +85,70 @@ test('Старая база получает новые настройки од�
  assert.equal(upgradeCatalog(db,defaults),false)
  assert.equal(old.cards.filter(c=>c.deck==='w3'&&isPhysical(c)).length,9)
 })
+test('Установленное досье получает официальные режимы и мотивы, сохраняя старые партии',()=>{
+ const city=file('city'),old=structuredClone(city)
+ old.catalogVersion=5
+ delete old.caseOptions.modes
+ old.caseOptions.scenarios=['Базовый','Сложный']
+ old.caseOptions.maxRound=12
+ old.caseOptions.motives=['Месть','Корысть','Киллер','Свой мотив']
+ const caseFile={scenario:'Сложный',round:7,motive:'Месть'}
+ const db={games:[old],matches:[{game:'city',caseFile}],drafts:{'city-match':{caseFile:{...caseFile}}}}
+ assert.ok(upgradeCatalog(db,[city]))
+ assert.deepEqual(old.caseOptions.modes,['Логика','Интуиция'])
+ assert.deepEqual(old.caseOptions.motives,[...city.caseOptions.motives,'Свой мотив'])
+ assert.equal(Object.hasOwn(old.caseOptions,'maxRound'),false)
+ assert.equal(Object.hasOwn(old.caseOptions,'scenarios'),false)
+ assert.deepEqual(db.matches[0].caseFile,caseFile)
+ assert.deepEqual(db.drafts['city-match'].caseFile,caseFile)
+ assert.equal(upgradeCatalog(db,[city]),false)
+})
+test('Установленный Каркассон отключает счётчик без потери записанных партий',()=>{
+ const carcassonne=file('carcassonne'),old=structuredClone(carcassonne)
+ old.catalogVersion=6
+ delete old.trackTiles
+ const matches=[{game:old.id,tiles:18,players:[{meepleColor:'#3988d5'}]}]
+ const previous=structuredClone(matches)
+ const db={games:[old],matches}
+ assert.ok(upgradeCatalog(db,[carcassonne]))
+ assert.equal(old.trackTiles,false)
+ assert.equal(old.baseTiles,72)
+ assert.deepEqual(matches,previous)
+ assert.equal(upgradeCatalog(db,[carcassonne]),false)
+})
+test('Максимум Апокалипсис пополняет каталог и отключает колоду без потери старой партии',()=>{
+ const fresh=file('maximum-apocalypse'),old=structuredClone(fresh)
+ old.catalogVersion=1
+ delete old.deckPlay
+ old.expansions=old.expansions.slice(0,4)
+ old.expansions.find(box=>box.id==='x2').name='Кайдзю'
+ old.expansions.push({id:'x4',name:'Моя коробка'})
+ old.counters=[{id:'day',initial:1},{id:'hunger',initial:0},{id:'custom',initial:2}]
+ old.decks.push({...old.decks[0],id:'monsters',name:'Монстры'})
+ old.cards.push({...old.cards[0],id:'own-monster',deck:'monsters',photo:'own-photo'})
+ const id=fresh.id,session=createSession(old,{players:4,active:['events','monsters']})
+ const db={games:[old],sessions:{[id]:session},photos:{'own-photo':'data'}}
+ assert.ok(upgradeCatalog(db,[fresh]))
+ assert.equal(old.expansions.find(box=>box.id==='x2').name,'Кайдзю атакуют!')
+ assert.equal(old.expansions.find(box=>box.id==='x4').name,'Моя коробка')
+ assert.ok(old.expansions.some(box=>box.name==='Жукогеддон'))
+ assert.deepEqual(setupRules(old,4).decks.map(deck=>deck.id),['events','scavenge'])
+ assert.deepEqual(old.counters.map(counter=>counter.id),['custom'])
+ assert.equal(old.cards.find(card=>card.id==='own-monster').photo,'own-photo')
+ assert.strictEqual(db.sessions[id],session)
+ assert.equal(upgradeCatalog(db,[fresh]),false)
+})
+test('Установленный Собакистан скрывает счётчик раундов и сохраняет свои счётчики',()=>{
+ const fresh=file('sobakistan'),old=structuredClone(fresh)
+ old.catalogVersion=1
+ old.counters=[{id:'round',label:'Раунд',min:1,initial:1},{id:'custom',label:'Свой счётчик',min:0,initial:0}]
+ const table={widgets:{counters:{round:4,custom:2}}}
+ const db={games:[old],trackers:{[fresh.id]:table}}
+ assert.ok(upgradeCatalog(db,[fresh]))
+ assert.deepEqual(old.counters.map(counter=>counter.id),['custom'])
+ assert.deepEqual(db.trackers[fresh.id],{widgets:{counters:{round:4,custom:2}}})
+ assert.equal(upgradeCatalog(db,[fresh]),false)
+})
 test('Пользовательская четвёртая колода сохраняется без новых дубликатов',()=>{
  const old=structuredClone(g);delete old.catalogVersion
  old.decks[3]={...old.decks[3],id:'custom',name:'Вестерос 4',requiresOption:null}
@@ -311,10 +375,36 @@ test('Новая версия обновляет штатную памятку �
  const sample=fresh.cards.find(card=>card.catalogSince)
  assert.equal(upgradeCatalog(db,[fresh]),true)
  assert.ok(installed.cards.some(card=>card.id===sample.id))
- const edited={...structuredClone(fresh),catalogVersion:2,turnReference:[{title:'День',steps:['Новый шаг']} ]}
+ const edited={...structuredClone(fresh),catalogVersion:fresh.catalogVersion+1,turnReference:[{title:'День',steps:['Новый шаг']} ]}
  assert.equal(upgradeCatalog(db,[edited]),true)
  assert.deepEqual(installed.turnReference,edited.turnReference)
  installed.turnReference=[{title:'Моя памятка',steps:['Мои правила']}]
- assert.equal(upgradeCatalog(db,[{...edited,catalogVersion:3}]),true)
+ assert.equal(upgradeCatalog(db,[{...edited,catalogVersion:edited.catalogVersion+1}]),true)
  assert.equal(installed.turnReference[0].title,'Моя памятка')
+})
+test('Обновление «Мора» удаляет штатные счётчики и сохраняет действующую партию',()=>{
+ const fresh=file('pathologic'),installed=structuredClone(fresh)
+ const obsolete=['day','infected','saved']
+ installed.catalogVersion=1
+ installed.counters=[...obsolete,'custom'].map(id=>({id,label:id,min:0,initial:0}))
+ installed.visual.counterSpotlight='day'
+ installed.visual.counterSpotlightMax=true
+ installed.visual.counterOrder=[...obsolete,'custom']
+ installed.visual.counterLabels={infected:'Заражено',saved:'Спасено',custom:'Запасы'}
+ const customStep={title:'Моя памятка',steps:['Мои правила']}
+ installed.turnReference.unshift(
+  {title:'День и районы',steps:['Отмечайте день, заражённые и спасённые районы по состоянию города.']},
+  customStep
+ )
+ const session=act(createSession(installed),{type:'draw'})
+ session.widgets.counters={day:5,infected:3,saved:2,custom:4}
+ const db={games:[installed],sessions:{pathologic:session}},before=structuredClone(session)
+ assert.equal(upgradeCatalog(db,[fresh]),true)
+ assert.deepEqual(installed.counters.map(row=>row.id),['custom'])
+ assert.equal(installed.visual.counterSpotlight,undefined)
+ assert.deepEqual(installed.visual.counterOrder,['custom'])
+ assert.deepEqual(installed.visual.counterLabels,{custom:'Запасы'})
+ assert.deepEqual(installed.turnReference,[customStep,...fresh.turnReference])
+ assert.deepEqual(db.sessions.pathologic,before)
+ assert.equal(upgradeCatalog(db,[fresh]),false)
 })

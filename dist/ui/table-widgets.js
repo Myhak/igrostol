@@ -248,18 +248,16 @@ function cinemaTable(g,s,def){
  return `<section class="cinema-table">
   <header class="cinema-marquee"><h1>${e(title)}</h1></header>
   ${s?.widgets?`<div class="cinema-tickets" aria-label="Участники">${tickets}</div>
-   <footer class="cinema-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),'','primary')}
-    <div class="inline">${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}${ib('siteMenu','grid','Разделы')}</div></footer>`:
+    <footer class="cinema-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),'','primary')}</footer>`:
    layoutSetup(g,ctx.db.drafts[draftKey(g.id)],true)}
  </section>`
 }
 export function widgetHeaderActions(g,s,report){
  const layout=matchLayout(g)
  if(layout==='warrant')return btn('warrantRoles','Роли')
- if(layout==='cinema'&&!report&&g.draft){
+ if(layout==='cinema'&&!s?.widgets&&!report&&g.draft){
   const label=copy(g,'draft',g.draft.label||'Случайный драфт')
-  return s?btn('widgetCommand',label,'shuffle','cinema-draft','draft'):
-   btn('draftSetupAll',label,'shuffle','cinema-draft','','form="widget-setup"')
+  return btn('draftSetupAll',label,'shuffle','cinema-draft','','form="widget-setup"')
  }
  return ''
 }

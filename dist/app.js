@@ -5,7 +5,8 @@ import {modules,parse} from './engine/config.js'
 import {ctx,$,table,close,refresh,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions,syncClocks,connectRevisionSync,gameBar,gameLinks,gameTools,modal,siteMenuButton} from './ui/common.js'
 import {deckLayout,isArtifactDeckLayout,deckHeaderActions,deckHeaderStatus} from './ui/deck-table.js'
 import {deckScreen} from './ui/deck.js'
-import {journal,matchForm,updateMatch} from './ui/journal.js'
+import {deckSession} from './ui/deck-actions.js'
+import {journal,matchForm,matchHeaderDate,updateMatch} from './ui/journal.js'
 import {tracker} from './ui/tracker.js'
 import {admin,dataPage} from './ui/admin.js'
 import {hasTableWidgets} from './engine/widget-config.js'
@@ -18,10 +19,10 @@ const gameRoutes=['game',...Object.keys(modules),'journal','stats']
 const onDeckTable=g=>g.modules.includes('decks')&&(ctx.page==='decks'||ctx.page==='game'&&g.modules.length===1)
 function headerControls(g){
  if(onDeckTable(g)){
-  const state=ctx.db.sessions[g.id]
+  const state=deckSession(g)
   return deckLayout(g)?{status:deckHeaderStatus(g,state),actions:deckHeaderActions(g,state)}:{}
  }
- if(!hasTableWidgets(g)||g.modules.includes('decks'))return {}
+ if(!hasTableWidgets(g)||g.modules.includes('decks'))return {date:matchHeaderDate(g)}
  const state=ctx.db.trackers[g.id],report=ctx.page==='journal'||ctx.page==='stats'
  return {status:widgetHeaderStatus(g,state,report),actions:widgetHeaderActions(g,state,report)}
 }
@@ -47,7 +48,7 @@ function bar(){
 on({gameSettings:()=>{
  const g=ctx.game,playingDecks=onDeckTable(g)
  if(playingDecks&&ctx.db.sessions[g.id])return ctx.actions.deckMenu()
- const battle=g.modules.includes('score-tracker')&&!g.roleDeal&&ctx.db.trackers[g.id]?.battles&&ctx.actions.pickFighter
+ const battle=g.id!=='munchkin'&&g.modules.includes('score-tracker')&&!g.roleDeal&&ctx.db.trackers[g.id]?.battles&&ctx.actions.pickFighter
  const actions=headerControls(g).actions||''
  const settings=playingDecks&&deckLayout(g)?'':btn('go','Настроить игру','settings','','admin/'+g.id)
  modal('Параметры игры',gameLinks(g)+(playingDecks?btn('setup','Настроить партию','layers'):'')+actions+
@@ -99,7 +100,7 @@ function patchChildren(parent,template){
    if(existing.getAttribute(name)!==value&&!(name==='open'&&existing.tagName==='DETAILS'))existing.setAttribute(name,value)
   }
   if(!existing.hasAttribute('data-live-slot'))patchChildren(existing,desired)
-  if(desired.tagName==='SELECT'||(desired.matches('input[data-widget-field],input[data-widget-score]')&&existing!==document.activeElement)){
+  if(desired.tagName==='SELECT'||(desired.matches('input[data-widget-field],input[data-widget-score],.game-navigation-date')&&existing!==document.activeElement)){
    existing.value=desired.value
   }
   if(desired.matches('input[data-widget-mark]'))existing.checked=desired.checked

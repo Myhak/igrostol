@@ -87,7 +87,7 @@ function validateFeatures(game,errors){
  }
  const condition=c=>obj(c)&&counter(c.counter)&&(Number.isSafeInteger(c.min)||Number.isSafeInteger(c.max))&&
   optional(c.min,Number.isSafeInteger)&&optional(c.max,Number.isSafeInteger)&&(c.min==null||c.max==null||c.min<=c.max)
- if(!optional(play,f=>obj(f)&&optional(f.manualDraws,value=>typeof value==='boolean')&&
+ if(!optional(play,f=>obj(f)&&optional(f.manualDraws,value=>typeof value==='boolean')&&optional(f.disabledDecks,ids=>arrayOf(ids,id))&&
   optional(f.spawn,s=>obj(s)&&deck(s.deck)&&counter(s.zones)&&optional(s.round,counter))&&
   optional(f.jump,j=>obj(j)&&deck(j.deck)&&counter(j.counter))&&optional(f.battleDeck,deck)&&
   optional(f.phaseCounters,p=>obj(p)&&Object.entries(p).every(([phase,value])=>id(phase)&&counter(value)))&&
@@ -282,13 +282,17 @@ export function inspect(raws){
 }
 
 export const isPhysical=c=>Number.isSafeInteger(c?.physicalNumber)&&c.physicalNumber>0&&!c.effectText&&!c.photo&&!c.choices
+export function playableDecks(game,decks=game.decks){
+ const disabled=game?.deckPlay?.disabledDecks
+ return disabled?.length?decks.filter(deck=>!disabled.includes(deck.id)):decks
+}
 export function setupRules(g,players,expansions=[],selected=[]){
  const options=(g.setupOptions||[]).filter(o=>o.expansion==='base'||expansions.includes(o.expansion)).map(o=>{
   const available=players>=o.minPlayers,required=available&&o.requiredFrom!=null&&players>=o.requiredFrom
   return {...o,available,required,enabled:available&&(required||selected.includes(o.id))}
  })
  const enabled=options.filter(o=>o.enabled).map(o=>o.id)
- const decks=g.decks.filter(d=>(!d.expansion||d.expansion==='base'||expansions.includes(d.expansion))&&
+ const decks=playableDecks(g).filter(d=>(!d.expansion||d.expansion==='base'||expansions.includes(d.expansion))&&
   (!d.requiresOption||enabled.includes(d.requiresOption))&&(!d.maxPlayers||players<=d.maxPlayers))
  // Changing the player count mid-session must not silently add or drop a deck.
  const limits={min:g.players.min,max:limit(g,expansions)}

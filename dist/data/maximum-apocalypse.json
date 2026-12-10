@@ -19,7 +19,8 @@
     "body-font": "'PT Sans', sans-serif"
   },
   "designVersion": 1,
-  "catalogVersion": 1,
+  "catalogVersion": 2,
+  "deckPlay": {"disabledDecks": ["monsters"]},
   "visual": {
     "style": "survival",
     "deckLayout": "survival-map",
@@ -28,33 +29,32 @@
     "tableSeal": "Опасность",
     "mark": "M8 72 38 50l36 18 38-21 39 15v31l-40-14-37 22-36-16-30 18zM38 50v35m36-17v33m38-54v32M71 40l15-29 15 29zm15-20v8m0 6v1M17 66l10-10m26-2 13 7m53-9 12 5m-76 40 13 6",
     "copy": {"header": "Карта выживания", "draw": "Тянуть карту", "next": "Тянуть карту", "log": "История карт", "decks": "Колоды"},
-    "deckLabels": {"events": "События", "monsters": "Монстры", "scavenge": "Поиски"},
-    "deckIcons": {"events": "warning", "monsters": "skull", "scavenge": "search"},
-    "counterLabels": {"hunger": "Голод"},
-    "counterIcons": {"day": "sun", "hunger": "rations"}
+    "deckLabels": {"events": "События", "scavenge": "Поиски"},
+    "deckIcons": {"events": "warning", "scavenge": "search"}
   },
   "turnReference": [
-    {"title": "Начало хода", "steps": ["Сверьте день и состояние группы с листом сценария."]},
-    {"title": "Появление угрозы", "steps": ["Откройте карту из колоды монстров, когда этого требует сценарий."]},
+    {"title": "Начало хода", "steps": ["Сверьтесь с листом сценария и откройте карту события, если это нужно."]},
     {"title": "Поиски", "steps": ["Выберите колоду добычи, когда выполняете поиск."]}
   ],
+  "expansionGroups": ["Дополнения", "Самостоятельные наборы", "Миссии и промонаборы"],
   "expansions": [
-    {
-      "id": "base",
-      "name": "Базовая игра"
-    },
-    {
-      "id": "x1",
-      "name": "Готические ужасы"
-    },
-    {
-      "id": "x2",
-      "name": "Кайдзю"
-    },
-    {
-      "id": "x3",
-      "name": "Юрский период"
-    }
+    {"id": "base", "name": "Базовая игра"},
+    {"id": "x1", "name": "Готические ужасы", "group": "Дополнения"},
+    {"id": "x2", "name": "Кайдзю атакуют!", "group": "Дополнения"},
+    {"id": "x3", "name": "Юрский период", "group": "Дополнения"},
+    {"id": "x4", "name": "Жукогеддон", "group": "Дополнения"},
+    {"id": "x5", "name": "Пустоши", "group": "Самостоятельные наборы"},
+    {"id": "x6", "name": "The Few and The Cursed", "group": "Дополнения"},
+    {"id": "x7", "name": "Путешественник во времени", "group": "Дополнения"},
+    {"id": "x8", "name": "Allies of the Rapture", "group": "Дополнения"},
+    {"id": "mission-book", "name": "Сборник миссий", "group": "Миссии и промонаборы"},
+    {"id": "hybrid-missions", "name": "Гибридные миссии", "group": "Миссии и промонаборы"},
+    {"id": "base-allies", "name": "Союзники (базовая игра)", "group": "Миссии и промонаборы"},
+    {"id": "wilds-allies", "name": "Союзники (Пустоши)", "group": "Миссии и промонаборы"},
+    {"id": "rapture", "name": "Судный день", "group": "Миссии и промонаборы"},
+    {"id": "clowns", "name": "Мини-апокалипсис: Клоуны", "group": "Миссии и промонаборы"},
+    {"id": "gremlins", "name": "Мини-апокалипсис: Гремлины", "group": "Миссии и промонаборы"},
+    {"id": "mad-firefighter", "name": "Безумный пожарный", "group": "Миссии и промонаборы"}
   ],
   "decks": [
     {
@@ -65,17 +65,6 @@
       "tone": "neutral",
       "scenario": {
         "when": "turn-start",
-        "count": 1
-      }
-    },
-    {
-      "id": "monsters",
-      "name": "Монстры",
-      "timing": "Появление угрозы",
-      "symbol": "layers",
-      "tone": "neutral",
-      "scenario": {
-        "when": "threat",
         "count": 1
       }
     },
@@ -137,50 +126,6 @@
       "sample": true
     },
     {
-      "id": "monsters-1",
-      "game": "maximum-apocalypse",
-      "deck": "monsters",
-      "name": "Бродячая угроза",
-      "effectText": "Проверьте ближайшую свободную зону появления.",
-      "count": 1,
-      "expansion": "base",
-      "type": "event",
-      "sample": true
-    },
-    {
-      "id": "monsters-2",
-      "game": "maximum-apocalypse",
-      "deck": "monsters",
-      "name": "Силуэт из пыли",
-      "effectText": "Отметьте направление новой угрозы.",
-      "count": 1,
-      "expansion": "base",
-      "type": "event",
-      "sample": true
-    },
-    {
-      "id": "monsters-3",
-      "game": "maximum-apocalypse",
-      "deck": "monsters",
-      "name": "Ночной преследователь",
-      "effectText": "Уточните, кто прикрывает отход.",
-      "count": 1,
-      "expansion": "base",
-      "type": "event",
-      "sample": true
-    },
-    {
-      "id": "monsters-4",
-      "game": "maximum-apocalypse",
-      "deck": "monsters",
-      "name": "Следы когтей",
-      "effectText": "Выберите безопасную позицию перед появлением.",
-      "count": 1,
-      "expansion": "x3",
-      "type": "event",
-      "sample": true
-    },
-    {
       "id": "scavenge-1",
       "game": "maximum-apocalypse",
       "deck": "scavenge",
@@ -230,23 +175,9 @@
   "types": {
     "event": "Пример"
   },
-  "sources": [],
-  "counters": [
-    {
-      "id": "day",
-      "label": "День",
-      "min": 1,
-      "initial": 1,
-      "placement": "ledger"
-    },
-    {
-      "id": "hunger",
-      "label": "Голод группы",
-      "min": 0,
-      "initial": 0,
-      "placement": "ledger",
-      "max": 10,
-      "warnAt": 7
-    }
+  "sources": [
+    "https://www.gaga-games.com/preorder/wastedwilds/",
+    "https://europe.rockmanorgames.com/products/maximum-apocalypse-allies-of-the-rapture",
+    "https://hobbygames.ru/download/rules/Maximum_Apocalypse_List_Missii.pdf"
   ]
 }

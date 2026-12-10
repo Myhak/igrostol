@@ -3,8 +3,9 @@ import {copy as themeCopy,mark} from './design.js'
 import {counterValue,dangerLevels,tableCounter} from '../engine/decks.js'
 import {tableCounters} from '../engine/counters.js'
 import {widgetCounter} from '../engine/table-widgets.js'
-import {deckFeatures,deckStatuses,deckCounterExtras} from './deck-actions.js'
+import {deckActionsButton,deckFeatures,deckStatuses,deckCounterExtras} from './deck-actions.js'
 import {counterControls,widgetCounters,widgetPanels} from './table-widgets.js'
+import {playableDecks} from '../engine/config.js'
 
 const artifacts=['survival-map','forest-journal','broadsheet','stone-quest','quarantine']
 const layouts = ['field-report','wanted','chronicle','terminal','logbook',...artifacts]
@@ -22,7 +23,7 @@ const deckIcon=(game,deck)=>game?.visual?.deckIcons?.[deck.id]||deck.symbol
 
 export function deckLinks(session,game,layout='',decks=session.decks) {
  const compact=['quarantine','broadsheet','stone-quest','logbook'].includes(layout)
- return decks.map(deck => {
+ return playableDecks(game,decks).map(deck => {
   const alert=deckAlert(session,game,deck)
   const name=`<strong>${e(deckName(game,deck))}</strong>`
   const stock=`В колоде ${deck.pile.length}, в сбросе ${deck.discard.length}`
@@ -51,11 +52,10 @@ function artifactStatus(game,state){
  const year=deckLayout(game)==='broadsheet'?yearLabel(game,state):''
  const def=game.counters?.find(c=>c.id===game.visual.counterSpotlight)
  const counter=state?.widgets&&def?widgetCounter(state,def,-1):null
- const register=deckLayout(game)==='quarantine'
+ if(deckLayout(game)==='quarantine')return counter?registerCounter(game,state,def,true):''
  const status=counter?(game.visual.counterLabels?.[def.id]||def.label)+' '+counter.value+
   (game.visual.counterSpotlightMax&&counter.max!=null?' / '+counter.max:''):state?players(state.players):''
  if(year)return `<span class="artifact-year">${e(year)}</span>`
- if(counter&&register)return registerCounter(game,state,def,true)
  return status?`<div class="artifact-players">${counter?'':i('users',22)}${e(status)}</div>`:''
 }
 
@@ -102,7 +102,7 @@ function counterRows(game,state){
 
 function ledgerDecks(game,state){
  const hidden=new Set(game.decks.filter(d=>d.hideFromLedger).map(d=>d.id))
- return (state?.decks??game.decks.filter(d=>!d.requiresOption&&!d.expansion)).filter(d=>!hidden.has(d.id))
+ return playableDecks(game,state?.decks??game.decks.filter(d=>!d.requiresOption&&!d.expansion)).filter(d=>!hidden.has(d.id))
 }
 function ledger(game,state,deck) {
  const label = 'Колоды'
@@ -115,6 +115,7 @@ function ledger(game,state,deck) {
   ${deck?`<dl class="deck-table__counts"><div><dt>В колоде</dt><dd>${deck.pile.length}</dd></div><div><dt>В сбросе</dt><dd>${deck.discard.length}</dd></div></dl>`:''}
   ${state?`<div class="deck-table__links">${list}</div>`:`<ul class="deck-table__links">${list}</ul>`}
   ${logbook?'':counterRows(game,state)}
+  ${state?deckActionsButton(state):''}
  </aside>`
 }
 function artifactLedger(game,state,deck){
@@ -125,7 +126,7 @@ function artifactLedger(game,state,deck){
   .map(d=>`<li>${i(deckIcon(game,d),20)}${e(deckName(game,d))}</li>`).join('')
  const factions=Object.entries(game.visual.factionIcons||{})
  const roles=game.visual.rosterIcons?game.roster.filter(row=>Object.hasOwn(game.visual.rosterIcons,row.id)):[]
- const counters=register&&state?.widgets?game.counters.filter(def=>def.id!==game.visual.counterSpotlight)
+ const counters=register&&state?.widgets?(game.counters??[]).filter(def=>def.id!==game.visual.counterSpotlight)
   .map(def=>registerCounter(game,state,def)).join(''):widgetCounters(game,state,'ledger',game.visual)
  const commands=state?deckFeatures(game,state):''
  const stock=deck&&!register?`<p class="artifact-stock">В колоде <b>${deck.pile.length}</b> <span aria-hidden="true">·</span> В сбросе <b>${deck.discard.length}</b></p>`:''
@@ -138,6 +139,7 @@ function artifactLedger(game,state,deck){
   ${illustrated?stock:''}
   ${factions.length?`<h3>Фракции</h3><div class="field-factions">${factions.map(([name,icon])=>btn('fieldFaction',name,icon,'',name)).join('')}</div>`:''}
   ${(register||illustrated)&&commands?`<details class="${register?'register':'artifact'}-commands"><summary>Действия партии${i('down',17)}</summary><div class="stack">${commands}</div></details>`:commands}
+  ${state?deckActionsButton(state):''}
  </aside>`
 }
 on({fieldCharacter:id=>{

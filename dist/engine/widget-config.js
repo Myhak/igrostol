@@ -8,7 +8,8 @@ export function hasTableWidgets(game){
 }
 export function hasDeckWidgets(game){
  const counters=game.resultMode?game.counters?.filter(def=>def.scope==='player'):game.counters
- return hasTableWidgets({...game,counters})
+ const roleIcons=game.visual?.rosterIcons
+ return hasTableWidgets({...game,counters})||Boolean(roleIcons&&game.roster?.some(row=>Object.hasOwn(roleIcons,row.id)))
 }
 
 export function validateWidgets(game,raw,errors,validId){

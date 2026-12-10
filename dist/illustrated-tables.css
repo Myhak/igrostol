@@ -487,13 +487,7 @@ body[data-deck-table="stone-quest"] { background:var(--table-bg-image),var(--bg-
 .cinema-table #widget-setup .widget-seat { padding:7px 10px;gap:7px; }
 .cinema-table #widget-setup .widget-seat legend { font-family:var(--font-body); }
 .cinema-table #widget-setup [data-widget-seats] { gap:8px; }
-.cinema-actions { display:grid; justify-items:center; gap:12px; margin-block-start:clamp(13px,2.6vw,34px); }
-.cinema-actions .inline {
- display:grid;
- grid-template-columns:minmax(0,1fr) 48px;
- justify-content:center;
- gap:7px;
-}
+.cinema-actions { display:grid; justify-items:center; margin-block-start:clamp(13px,2.6vw,34px); }
 .diegetic .cinema-actions>.primary {
  min-height:59px;
  padding:.49em clamp(12px,2.8vw,41px);

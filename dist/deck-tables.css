@@ -949,6 +949,8 @@ body[data-deck-table] > #table { width:100%; max-width:none; padding:0; }
 .round-pages { display:flex; align-items:center; gap:12px; }
 .deck-table__round button { min-width:48px; min-height:48px; }
 .deck-table__recent { margin:18px var(--edge-space); }
+.deck-table__deck-actions { inline-size:100%;min-block-size:48px;white-space:normal; }
+.decks > .deck-table__deck-actions { margin-block-start:8px; }
 .deck-feature-actions {justify-content:center;gap:6px;min-width:0}
 .deck-feature-actions button {min-height:48px;max-width:100%;white-space:normal}
 .deck-statuses:not(:empty) {margin:10px var(--edge-space);display:grid;gap:6px}

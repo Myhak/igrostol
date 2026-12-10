@@ -5,8 +5,17 @@ import {act,cardFor,counterValue,current,drawSeries,peekKeys,preparePick,restore
 import {skillCheck} from '../engine/records.js'
 import {syncCardWidgets} from '../engine/table-widgets.js'
 import {clampCounter} from '../engine/counters.js'
+import {playableDecks} from '../engine/config.js'
 
-export const deckSession=()=>ctx.db.sessions[ctx.id]
+export function deckSession(game=ctx.game){
+ const state=game&&ctx.db.sessions[game.id]
+ if(!state||!game.deckPlay?.disabledDecks?.length)return state
+ const active=playableDecks(game,state.decks)
+ if(!active.length)return null
+ const selected=active.find(deck=>deck.id===state.selected)
+ const sheetAvailable=state.roundSheet?.cards.every(page=>active.some(deck=>deck.id===page.deck))
+ return selected&&(!state.roundSheet||sheetAvailable)?state:selectDeck(state,selected?.id||active[0].id)
+}
 export const saveDeck=(session,message='',keep=false)=>{
  const id=ctx.id,next=syncCardWidgets(ctx.game,deckSession(),session)
  return change(db=>db.sessions[id]=next,null,message,false,keep)
@@ -17,9 +26,12 @@ const destinationOptions=chosen=>Object.entries(destinations).map(([key,label])=
 const pickRule=(game,deck)=>deck.scenario.pick||game.decks.find(d=>d.id===deck.id)?.scenario.pick
 const returnTo=()=>({returnTo:dialog.open})
 
+export const deckActionsButton=state=>btn('deckActions','Действия с колодой','layers','deck-table__deck-actions','',
+ 'aria-haspopup="dialog"'+(state.roundSheet?' disabled':''))
+
 export function deckFeatures(g,s){
  const d=current(s),blocked=Boolean(s.roundSheet),has=id=>s.decks.some(deck=>deck.id===id)
- const controls=[btn('deckActions','Действия с колодой','layers','','',blocked?'disabled':'')]
+ const controls=[]
  if(activeSpawn(g,s))controls.push(btn('spawnPhase','Фаза появления','draw'))
  if(g.resultMode==='houses'){
   if(has(g.deckPlay?.battleDeck))controls.push(btn('tidesFight','Бой (2 карты)','draw'))
@@ -32,7 +44,7 @@ export function deckFeatures(g,s){
  }
  const rule=pickRule(g,d)
  if(rule&&!blocked)controls.push(btn('pickCards',`Тянуть ${rule.draw} на выбор`,'draw','','',d.open==null?'':'disabled'))
- return `<div class="deck-feature-actions inline">${controls.join('')}</div>`
+ return controls.length?`<div class="deck-feature-actions inline">${controls.join('')}</div>`:''
 }
 export function deckCounterExtras(game,def){
  const outcome=game.deckPlay?.counterOutcome
@@ -46,8 +58,9 @@ export function deckStatuses(g,s){
 }
 export function exileHistory(s){
  const rows=s.decks.flatMap(d=>(d.exiled||[]).map(key=>({d,key,card:cardFor(s,key)})))
+ const active=playableDecks(ctx.game,s.decks)
  return rows.length?'<h3>Изъятые карты</h3>'+rows.map(({d,key,card})=>`<div class="log stack"><strong>${e(card.name)}</strong><small>${e(d.name)}</small>
-  <div class="inline">${Object.entries(destinations).map(([where,label])=>btn('returnExile',label,'','',`${d.id}:${key}:${where}`)).join('')}</div></div>`).join(''):'<p>Изъятых карт нет.</p>'
+  ${active.includes(d)?`<div class="inline">${Object.entries(destinations).map(([where,label])=>btn('returnExile',label,'','',`${d.id}:${key}:${where}`)).join('')}</div>`:''}</div>`).join(''):'<p>Изъятых карт нет.</p>'
 }
 const description=card=>`<strong>${e(card.name)}</strong>${card.photo&&photo(card.photo)?`<img class="scan" alt="Фото карты" src="${e(photo(card.photo))}">`:''}
  ${card.physicalNumber?'<small>Физическая карта № '+card.physicalNumber+'</small>':''}${card.effectText?'<p>'+e(card.effectText)+'</p>':''}`
@@ -127,7 +140,8 @@ on({
  drawTagged:tag=>saveDeck(act(deckSession(),{type:'draw',tag})),
  returnExile:key=>{
   const [deck,copy,destination]=key.split(':')
-  return saveDeck(restoreExiled(deckSession(),deck,Number(copy),destination),'Карта возвращена')
+  const s=deckSession()
+  if(s&&playableDecks(ctx.game,s.decks).some(d=>d.id===deck))return saveDeck(restoreExiled(s,deck,Number(copy),destination),'Карта возвращена')
  },
  pickCards:()=>pickFrom(deckSession().selected),
  spawnPhase:spawn,

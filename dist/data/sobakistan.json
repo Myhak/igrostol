@@ -19,7 +19,7 @@
     "body-font": "'PT Sans', sans-serif"
   },
   "designVersion": 1,
-  "catalogVersion": 1,
+  "catalogVersion": 2,
   "visual": {
     "style": "poster",
     "matchLayout": "poster",
@@ -71,16 +71,6 @@
     "https://hobbygames.ru/sobakistan-ishhejki/rules"
   ],
   "characters": true,
-  "counters": [
-    {
-      "id": "round",
-      "label": "Раунд",
-      "min": 1,
-      "initial": 1,
-      "max": 12,
-      "placement": "header"
-    }
-  ],
   "matchFields": [
     {
       "id": "hound-evidence",

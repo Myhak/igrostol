@@ -17,16 +17,13 @@ const roundTrip=value=>JSON.parse(JSON.stringify(value))
 const step=(game,state,id,step=1,seat=-1)=>applyWidget(game,state,{type:'counter',id,step,seat})
 const blank=()=>({version:3,games,profiles:[],sessions:{},trackers:{},matches:[],photos:{},drafts:{}})
 
-test('Пределы здоровья, дня и районов выдерживают сохранение, чтение и отмену',()=>{
- for(const [file,id,max,actor] of [['dungeon-saga-origins','bossHp',20],['pathologic','day',12,'bachelor'],['pathologic','infected',12,'haruspex']]){
-  const g=load(file),def=g.counters.find(c=>c.id===id),initial={...createSession(g),widgets:initialWidgets(g,rows(2,[actor]))}
-  let s=initial
-  for(let i=0;i<25;i++)s=step(g,s,id)
-  assert.equal(widgetCounter(s,def,-1).value,max)
-  assert.equal(step(g,s,id),s)
-  assert.equal(widgetCounter(undoWidget(roundTrip(s)),def,-1).value,max-1)
-  assert.equal(s.widgets.seats[0].actor,actor||'')
- }
+test('Предел здоровья босса выдерживает сохранение, чтение и отмену',()=>{
+ const g=load('dungeon-saga-origins'),def=g.counters.find(c=>c.id==='bossHp')
+ let s={...createSession(g),widgets:initialWidgets(g,rows(2))}
+ for(let i=0;i<25;i++)s=step(g,s,def.id)
+ assert.equal(widgetCounter(s,def,-1).value,20)
+ assert.equal(step(g,s,def.id),s)
+ assert.equal(widgetCounter(undoWidget(roundTrip(s)),def,-1).value,19)
  const db=blank()
  db.drafts['pathologic-timers']={players:[],extras:[],timers:freshTimers()}
  assert.deepEqual(verify(roundTrip(db)),[])
@@ -43,7 +40,8 @@ test('Ручной выбор сохраняет уникальных персо
 })
 
 test('Счётчики соблюдают пределы, выделяют порог угрозы и точно отменяются в партии с колодой',()=>{
- const g=load('maximum-apocalypse'),def=g.counters.find(c=>c.id==='hunger')
+ const def={id:'hunger',label:'Голод',min:0,initial:0,max:10,warnAt:7}
+ const g={...load('maximum-apocalypse'),counters:[{id:'day',label:'День',min:1,initial:1},def]}
  let state={...createSession(g),widgets:initialWidgets(g,rows(1))}
  const first=state
  assert.equal(step(g,state,'hunger',-1),state)
