@@ -22,6 +22,13 @@ function render(hash){
  const text=table.innerHTML
  assert.ok(!text.includes('undefined'),hash);return text
 }
+const navigation=()=>nodes['.bar'].innerHTML
+function settings(){
+ ctx.actions.gameSettings()
+ const html=dialog.innerHTML
+ dialog.close()
+ return html
+}
 test('Редактор журнала пересчитывает очки, стороны, команды и результат досье',async()=>{
  const previous=ctx.db.matches,NativeFormData=globalThis.FormData
  globalThis.FormData=class extends NativeFormData{constructor(form){super();for(const [key,value] of Object.entries(form.values))this.set(key,value)}}
@@ -147,6 +154,40 @@ test('Команды стола меняют только выбранную п�
  await ctx.actions.undo()
  assert.deepEqual(ctx.db.sessions[g.id],snapshot)
 })
+test('Белая смерть показывает колоды и выбор числа игроков без счётчиков появления',()=>{
+ const g=ctx.games.find(game=>game.id==='white-death-demo')
+ const previous=ctx.db.sessions[g.id]
+ ctx.db.sessions[g.id]=act(select(createSession(g,{players:4,ordered:true}),'spawn'),{type:'draw'})
+ try{
+  const html=render('game/'+g.id)
+  assert.match(html,/data-do="switch" data-k="spawn"/)
+  assert.match(html,/Зомби по уровням опасности/)
+  assert.doesNotMatch(html,/aria-current="true"|data-do="(?:tableCounter|newRound|spawnRound|spawnPhase)"|name="deck-danger"/)
+  ctx.actions.deckMenu()
+  assert.doesNotMatch(dialog.innerHTML,/Новый раунд|Фаза появления/)
+  ctx.actions.setup()
+  assert.doesNotMatch(dialog.innerHTML,/name="(?:counter-spawn-zones|autoRound)"/)
+  ctx.actions.count()
+  assert.match(dialog.innerHTML,/data-k="count:-1"[\s\S]*name="count"[\s\S]*data-k="count:1"/)
+ }finally{dialog.close();ctx.db.sessions[g.id]=previous}
+})
+test('Живыми или мёртвыми скрывает счётчики и наградное оружие в колонке колод',()=>{
+ const g=ctx.games.find(game=>game.id==='zombicide-undead-or-alive'),previous=ctx.db.sessions[g.id]
+ delete ctx.db.sessions[g.id]
+ try{
+  assert.doesNotMatch(render('game/'+g.id),/Наградное оружие/)
+  const s=createSession(g,{players:4,ordered:true})
+  delete s.decks.find(d=>d.id==='bounty').hideFromLedger
+  ctx.db.sessions[g.id]=act(select(s,'spawn'),{type:'draw'})
+  const html=render('game/'+g.id)
+  assert.match(html,/Зомби по уровням опасности/)
+  assert.doesNotMatch(html,/aria-current="true"|data-k="bounty"|data-do="(?:tableCounter|newRound|spawnRound|spawnPhase)"|name="deck-danger"/)
+  ctx.actions.deckMenu()
+  assert.doesNotMatch(dialog.innerHTML,/Новый раунд|Фаза появления/)
+  ctx.actions.pickDeck()
+  assert.match(dialog.innerHTML,/data-k="bounty"/)
+ }finally{dialog.close();ctx.db.sessions[g.id]=previous}
+})
 test('Дополнения скрыты в двух журналах, фановый персонаж доступен только в Unmatched',()=>{
  for(const id of ['unmatched','city','carcassonne']){
   const match=render('game/'+id)
@@ -234,6 +275,9 @@ test('Газета Хогвартса, гримуар и кинобилеты о
  const revealed=act(location,{type:'draw'})
  ctx.db.sessions[hogwarts.id]=syncCardWidgets(hogwarts,location,revealed)
  const newspaper=render('game/'+hogwarts.id)
+ assert.match(nodes['.bar'].className,/deck-table__bar artifact-bar/)
+ assert.match(navigation(),/artifact-year[^>]*>Год 5/)
+ assert.doesNotMatch(newspaper,/deck-table__bar/)
  assert.match(newspaper,/artifact-year[^>]*>[\s\S]*Год 5/)
  assert.match(newspaper,/class="deck-table__stamp" aria-hidden="true"><span>Год<\/span><b>5<\/b>/)
  assert.match(newspaper,/data-sheet-deck="locations"/)
@@ -252,7 +296,8 @@ test('Газета Хогвартса, гримуар и кинобилеты о
  assert.match(grimoire,/data-sheet-deck="traps"[\s\S]*>Ловушка</)
  assert.match(grimoire,/data-counter="bossHp"[\s\S]*10 \/ 20/)
  assert.match(grimoire,/<details class="quest-counter" data-counter="bossHp">[\s\S]*data-k="bossHp:-1:-1"/)
- assert.match(grimoire,/<details class="artifact-commands">[\s\S]*data-do="newRound"/)
+ assert.match(grimoire,/<details class="artifact-commands">[\s\S]*data-do="deckActions"/)
+ assert.doesNotMatch(grimoire,/Новый раунд|data-do="newRound"/)
  delete ctx.db.sessions[dungeon.id]
 
  const cinema=ctx.games.find(g=>g.id==='spooktacular')
@@ -260,6 +305,10 @@ test('Газета Хогвартса, гримуар и кинобилеты о
  show.widgets.seats[0].counters.fear=24
  ctx.db.trackers[cinema.id]=show
  const tickets=render('score-tracker/'+cinema.id)
+ assert.match(nodes['.bar'].className,/game-bar cinema-bar/)
+ assert.match(navigation(),/data-do="widgetCommand"[^>]*data-k="draft"/)
+ assert.match(settings(),/data-do="widgetCommand"[^>]*data-k="draft"/)
+ assert.doesNotMatch(tickets,/class="game-context"/)
  assert.equal([...tickets.matchAll(/class="cinema-ticket"/g)].length,2)
  assert.match(tickets,/Мария[\s\S]*Рик из Морга[\s\S]*>24<[\s\S]*fear:0:5[\s\S]*Электрон/)
  assert.match(tickets,/<summary title="Сменить монстра"><h2><span>Мария<\/span><small>Рик из Морга<\/small>/)
@@ -370,13 +419,14 @@ test('Мраморный аукцион показывает реальные с
  assert.doesNotMatch(apollo,/data-do="bidStep"/)
  assert.match(board,/marble-metros[\s\S]*Красный[\s\S]*1 \/ 3/)
  ctx.actions.widgetCommand('auction-round')
- assert.match(dialog.innerHTML,/Начать новый раунд\?[\s\S]*Текущие ставки будут сброшены/)
+ assert.match(dialog.innerHTML,/Перемешать богов\?[\s\S]*Текущие ставки будут сброшены/)
  assert.equal(s.widgets.auction.bids.zeus.value,5)
  dialog.close()
  ctx.db.trackers[g.id]=makeWidgetSession(g,[{name:'Один'},{name:'Два'},{name:'Три'}])
  assert.match(render('game/'+g.id),/marble-metros[\s\S]*0 \/ 2/)
  assert.match(render('journal/'+g.id),/marble-auction-report/)
- assert.match(render('stats/'+g.id),/aria-current="page">Статистика/)
+ render('stats/'+g.id)
+ assert.match(settings(),/data-k="stats\/cyclades" aria-current="page"/)
  delete ctx.db.trackers[g.id]
 })
 
@@ -390,7 +440,12 @@ test('Тематические столы показывают текущие к
   assert.ok(intro.includes('data-layout="'+layout+'"'))
   assert.match(intro,/Настроить партию/)
   assert.match(intro,/class="deck-table__emblem"/)
-  assert.ok(intro.includes(g.visual.tableTitle))
+  assert.match(nodes['.bar'].className,/deck-table__bar classic-bar/)
+  assert.ok(navigation().includes(`data-k="admin/${id}"`))
+  assert.match(navigation(),/Карты/)
+  assert.match(settings(),/Карты/)
+  assert.doesNotMatch(intro,/deck-table__bar/)
+  assert.ok(navigation().includes(g.visual.tableTitle))
   assert.doesNotMatch(intro,/assets\/references\//)
   ctx.actions.setup()
   assert.match(dialog.innerHTML,/id="deck-setup"/)
@@ -401,6 +456,10 @@ test('Тематические столы показывают текущие к
   const table=render('game/'+id)
   assert.match(table,/data-do="next"/)
   assert.match(table,/data-do="undo"/)
+  assert.match(navigation(),/data-do="count"[\s\S]*data-do="visits"[\s\S]*data-do="pickDeck"/)
+  assert.match(table,/mobile-game-state deck-mobile-state/)
+  assert.doesNotMatch(table,/deck-table__bar/)
+  assert.doesNotMatch(table,/Новый раунд|data-do="(?:newRound|startRound|spawnRound)"/)
   assert.match(table,/В колоде/)
   assert.match(table,/В сбросе/)
   const deck=current(ctx.db.sessions[id])
@@ -412,6 +471,16 @@ test('Тематические столы показывают текущие к
   }
   assert.ok(table.includes('<dt>В колоде</dt><dd>'+deck.pile.length+'</dd>'))
   assert.ok(table.includes('<dt>В сбросе</dt><dd>'+deck.discard.length+'</dd>'))
+  if(id==='thrones'){
+   assert.doesNotMatch(table,/Дозор победил|Одичалые победили/)
+   assert.match(navigation(),/data-do="gameSettings"[^>]*aria-label="Параметры игры"/)
+   assert.match(table,/data-k="wildling-threat:1"/)
+  }
+  assert.doesNotMatch(navigation(),/data-k="(?:game|journal|stats)\//)
+  ctx.actions.deckMenu()
+  assert.match(dialog.innerHTML,/data-k="journal\//)
+  assert.doesNotMatch(dialog.innerHTML,/Новый раунд|data-do="(?:newRound|startRound|spawnRound)"/)
+  dialog.close()
   ctx.actions.pickDeck()
   assert.match(dialog.innerHTML,/data-do="switch"/)
   dialog.close()
@@ -421,13 +490,16 @@ test('Тематические столы показывают текущие к
 })
 test('Комиксная форма сохраняет поля матча, а её вкладки показывают только выбранную игру',()=>{
  const match=render('game/unmatched')
- assert.match(match,/class="game-bar"/)
- assert.match(match,/data-k="match-log\/unmatched" aria-current="page"/)
+ assert.doesNotMatch(navigation(),/data-k="(?:game|journal|stats)\//)
+ assert.match(settings(),/data-k="game\/unmatched" aria-current="page"/)
  assert.equal(match.match(/class="participant bg-card"/g).length,2)
  for(const name of ['date','p0','p1','a0','a1','w0','w1'])assert.ok(match.includes('name="'+name+'"'),name)
  assert.match(match,/list="names"/)
  assert.match(match,/Сохранить партию/)
  assert.match(match,/name="map"/)
+ assert.match(match,/name="map"[\s\S]*data-do="randomDraft"[\s\S]*name="date"[\s\S]*data-do="fan"[\s\S]*name="matchMode"/)
+ assert.equal((match.match(/class="option-picker"/g)||[]).length,3)
+ assert.doesNotMatch(match,/Бой · Трекер HP/)
  assert.match(match,/Случайный драфт/)
  const before=ctx.db.matches
  const players=[{name:'Профиль',actor:'Персонаж',source:'Коробка',win:true}]
@@ -437,11 +509,11 @@ test('Комиксная форма сохраняет поля матча, а �
  ]
  try{
   const history=render('journal/unmatched')
-  assert.match(history,/data-k="journal\/unmatched" aria-current="page"/)
+  assert.match(settings(),/data-k="journal\/unmatched" aria-current="page"/)
   assert.match(history,/Матч в Unmatched/)
   assert.doesNotMatch(history,/Матч в другой игре|name="game"/)
   const stats=render('stats/unmatched')
-  assert.match(stats,/data-k="stats\/unmatched" aria-current="page"/)
+  assert.match(settings(),/data-k="stats\/unmatched" aria-current="page"/)
   assert.match(stats,/Рейтинг игроков/)
   assert.doesNotMatch(stats,/Матч в другой игре/)
   assert.match(render('journal'),/Матч в другой игре/)
@@ -459,8 +531,8 @@ test('Досье показывает поля двух ролей и вклад
  for(let n=0;n<15;n++)ctx.actions.cityRound('1')
  assert.match(table.innerHTML,/Раунд 12\/12/)
  delete ctx.db.drafts['city-match']
- assert.match(render('journal/city'),/data-k="journal\/city" aria-current="page"/)
- assert.match(render('stats/city'),/data-k="stats\/city" aria-current="page"/)
+ render('journal/city');assert.match(settings(),/data-k="journal\/city" aria-current="page"/)
+ render('stats/city');assert.match(settings(),/data-k="stats\/city" aria-current="page"/)
 })
 test('Листы Каркассона показывают категории, дополнения и итог текущего черновика',()=>{
  const prev=ctx.db.drafts['carcassonne-match']
@@ -490,7 +562,7 @@ test('Пергаментный трекер использует живую си
  delete ctx.db.trackers.munchkin
  try{
   const start=render('game/munchkin')
-  assert.match(start,/data-do="pickFighter" data-k="" disabled/)
+  assert.doesNotMatch(start,/data-do="pickFighter"/)
   assert.match(start,/data-do="addPlayer"/)
   const players=[{name:'Мила',level:5,bonus:9,color:'#ed6655'},{name:'Андрей',level:1,bonus:0,color:'#3988d5'}]
   ctx.db.trackers.munchkin={goal:10,players,boxes:[],battles:[]}
@@ -509,7 +581,7 @@ test('Пергаментный трекер использует живую си
   dialog.close()
   await ctx.actions.toggleGender('0')
   assert.equal(ctx.db.trackers.munchkin.players[0].gender,'f')
-  assert.match(render('journal/munchkin'),/data-k="stats\/munchkin"/)
+  render('journal/munchkin');assert.match(settings(),/data-k="stats\/munchkin"/)
  }finally{
   if(prev)ctx.db.trackers.munchkin=prev
   else delete ctx.db.trackers.munchkin

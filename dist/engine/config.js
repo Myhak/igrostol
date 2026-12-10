@@ -87,7 +87,8 @@ function validateFeatures(game,errors){
  }
  const condition=c=>obj(c)&&counter(c.counter)&&(Number.isSafeInteger(c.min)||Number.isSafeInteger(c.max))&&
   optional(c.min,Number.isSafeInteger)&&optional(c.max,Number.isSafeInteger)&&(c.min==null||c.max==null||c.min<=c.max)
- if(!optional(play,f=>obj(f)&&optional(f.spawn,s=>obj(s)&&deck(s.deck)&&counter(s.zones)&&optional(s.round,counter))&&
+ if(!optional(play,f=>obj(f)&&optional(f.manualDraws,value=>typeof value==='boolean')&&
+  optional(f.spawn,s=>obj(s)&&deck(s.deck)&&counter(s.zones)&&optional(s.round,counter))&&
   optional(f.jump,j=>obj(j)&&deck(j.deck)&&counter(j.counter))&&optional(f.battleDeck,deck)&&
   optional(f.phaseCounters,p=>obj(p)&&Object.entries(p).every(([phase,value])=>id(phase)&&counter(value)))&&
   optional(f.counterOutcome,o=>obj(o)&&counter(o.counter)&&arrayOf(o.options,row=>obj(row)&&str(row.label)&&
@@ -205,6 +206,7 @@ export function validate(raw){
    ...(!str(when)||!whole(count,1,100)?['задайте момент и число карт от 1 до 100']:[]),
    ...(pick!=null&&!validPick(pick)?['для выбора укажите 2–100 карт, одну оставляемую карту и направление для остатка']:[]),
    ...(d.filterByTag!=null&&(!obj(d.filterByTag)||!str(d.filterByTag.label))?['для фильтра по тегу укажите подпись']:[]),
+   ...(d.hideFromLedger!=null&&typeof d.hideFromLedger!=='boolean'?['укажите true или false для скрытия с игрового стола']:[]),
    ...(d.maxPlayers!=null&&!whole(d.maxPlayers,1,100)?['неверный предел числа игроков']:[])
   ]
  })
@@ -257,7 +259,8 @@ export function validate(raw){
   whole(d.max,1,20)?[]:['проверьте грани и число кубиков'])
  if(raw.resultMode!=null&&!resultModes.includes(raw.resultMode)){delete g.resultMode;errors.push('Неизвестный режим итогов партии')}
  if(raw.baseTiles!=null&&!whole(raw.baseTiles,1,10000)){delete g.baseTiles;errors.push('Неверное базовое число тайлов')}
- if(raw.adventure!=null&&(!obj(raw.adventure)||!textList(raw.adventure.villains)||!raw.adventure.villains.length||!textList(raw.adventure.minions))){
+ if(raw.adventure!=null&&(!obj(raw.adventure)||!textList(raw.adventure.villains)||!raw.adventure.villains.length||!textList(raw.adventure.minions)||
+  raw.adventure.trackHealth!=null&&typeof raw.adventure.trackHealth!=='boolean')){
   delete g.adventure;errors.push('Приключения · проверьте злодеев и приспешников')
  }
  g.goal=Number.isInteger(g.goal)&&g.goal>1?g.goal:10

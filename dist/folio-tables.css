@@ -32,7 +32,7 @@
  border-radius:6px;
  font:700 clamp(.9rem,1.7vw,1.42rem)/1.1 var(--font-body);
 }
-.atlas-tools { translate:0 10px; }
+.game-navigation .atlas-tools .widget-counter{--round-dial:72px}
 .atlas-tools .widget-grid { display:block; }
 .atlas-tools .widget-counter {
  --round-dial:92px;

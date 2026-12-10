@@ -9,6 +9,22 @@ import {upgradeCatalog,withSpawnLevels} from '../dist/data/upgrades.js'
 const file=name=>JSON.parse(readFileSync(new URL('../dist/data/'+name+'.json',import.meta.url)))
 const g=file('thrones'), opts=['targaryen']
 const create=(players,expansions,setupOptions)=>createSession(g,{players,expansions,setupOptions,ordered:true})
+test('Обновление Unmatched удаляет сохранённый HP только у отключённого трекера',()=>{
+ const fresh=file('unmatched'),old=structuredClone(fresh),custom={...structuredClone(old),id:'custom-adventure'}
+ old.catalogVersion=6
+ delete old.adventure.trackHealth;delete custom.adventure.trackHealth
+ const player={name:'Маша',health:{hp:9,sidekicks:[{name:'Помощник',hp:2}],deck:10,tokens:3},win:true,points:[5]}
+ const matches=[{game:old.id,players:[structuredClone(player)]},{game:custom.id,players:[structuredClone(player)]}]
+ const drafts={[old.id+'-match']:{players:[structuredClone(player)]}}
+ const db={games:[old,custom],matches,drafts}
+ assert.ok(upgradeCatalog(db,[fresh]))
+ assert.equal(old.adventure.trackHealth,false)
+ assert.equal(Object.hasOwn(matches[0].players[0],'health'),false)
+ assert.equal(Object.hasOwn(drafts[old.id+'-match'].players[0],'health'),false)
+ assert.deepEqual(matches[0].players[0].points,[5])
+ assert.deepEqual(matches[1].players[0],player)
+ assert.equal(upgradeCatalog(db,[fresh]),false)
+})
 for(const [players,extras,choice,expected] of [
  [4,[],opts,false],[4,['x2'],opts,false],[3,['x1'],opts,false],
  [4,['x1'],[],false],[4,['x1'],opts,true],[7,['x1'],[],false],
@@ -90,6 +106,19 @@ test('Одичалые и опциональный Перевес получаю
  assert.deepEqual(s.widgets.counters,{round:10,'wildling-threat':12})
  assert.equal(adjustCounter(s,threat,1),s)
 })
+test('Обновление Вестероса убирает штатные кнопки исхода, сохраняя значение угрозы',()=>{
+ const old=structuredClone(g),freshOptions=[{label:'Дозор победил → 0',value:0},{label:'Одичалые победили → −2',delta:-2}]
+ old.catalogVersion=7
+ old.deckPlay.counterOutcome={counter:'wildling-threat',options:freshOptions}
+ const threat=old.counters.find(def=>def.id==='wildling-threat')
+ const session=adjustCounter(createSession(old,{players:4,ordered:true}),threat,1)
+ const before=counterValue(session,threat)
+ const db={games:[old],sessions:{[old.id]:session}}
+ assert.ok(upgradeCatalog(db,[g]))
+ assert.equal(old.deckPlay.counterOutcome,undefined)
+ assert.equal(counterValue(db.sessions[old.id],threat),before)
+ assert.deepEqual(validate(old).errors,[])
+})
 test('Дополнения открывают отдельные колоды, а счётчики сохраняются и отменяются',()=>{
  for(const [name,id] of [['unfathomable','boons-banes'],['outer-rim','ambitions']]){
   const game=file(name)
@@ -107,17 +136,30 @@ test('Дополнения открывают отдельные колоды, �
  const restored=undo(JSON.parse(JSON.stringify(adjustCounter(old,fuel,-1))))
  assert.deepEqual(restored,{...old,widgets:{seats:[],counters:{},rules:{},fields:{}}})
 })
-test('Оба Зомбицида хранят уровень опасности вместе с прежней историей карт',()=>{
- for(const name of ['game','zombicide-undead-or-alive']){
-  const game=file(name)
-  assert.equal(createSession(game,{expansions:['x1']}).cards.some(c=>c.deck==='abominations'&&c.expansion==='x1'),true)
-  assert.ok(game.cards.some(c=>c.deck==='spawn'&&c.levels?.red>c.levels?.blue))
-  const state=act(createSession(game),{type:'draw'})
-  const red=setDanger(state,'red')
-  assert.equal(red.danger,'red')
-  assert.deepEqual(visits(red),visits(state))
-  assert.deepEqual(undo(JSON.parse(JSON.stringify(red))),state)
+for(const name of ['game','zombicide-undead-or-alive'])test(`${name} открывает карты вручную и сохраняет старую партию и историю`,()=>{
+ const fresh=file(name),old=structuredClone(fresh),bounty=old.decks.find(d=>d.id==='bounty')
+ old.catalogVersion=7;old.dangerTrack=true
+ if(bounty)delete bounty.hideFromLedger
+ old.deckPlay={spawn:{deck:'spawn',zones:'spawn-zones',round:'round'}}
+ old.counters=[{id:'spawn-zones',label:'Зоны',min:1,max:8,initial:3},{id:'round',label:'Раунд',min:1,max:30,initial:1},
+  {id:'custom',label:'Свой счётчик',min:0,max:10,initial:2}]
+ const initial=createSession(old,{ordered:true}),red=setDanger(act(initial,{type:'draw'}),'red')
+ const db={games:[old],sessions:{[fresh.id]:red}}
+ assert.ok(upgradeCatalog(db,[fresh]))
+ assert.deepEqual(validate(old).errors,[])
+ assert.deepEqual(old.deckPlay,{manualDraws:true})
+ assert.deepEqual(old.counters.map(def=>def.id),['custom'])
+ assert.equal(db.sessions[fresh.id],red)
+ assert.deepEqual(visits(red),visits(undo(JSON.parse(JSON.stringify(red)))))
+ if(bounty){
+  assert.equal(bounty.hideFromLedger,true)
+  assert.ok(red.decks.some(d=>d.id==='bounty'&&!d.hideFromLedger&&d.pile.length))
  }
+ const next=act(select(createSession(old,{expansions:['x1'],ordered:true}),'spawn'),{type:'draw'})
+ assert.equal(next.danger,undefined)
+ assert.equal(next.history.length,1)
+ assert.ok(next.cards.some(c=>c.deck==='abominations'&&c.expansion==='x1'))
+ assert.ok(next.cards.some(c=>c.deck==='spawn'&&c.levels?.red>c.levels?.blue))
 })
 test('Новые отметки примеров добавляются к штатным копиям, сохраняя пользовательские правки',()=>{
  for(const [name,prefix] of [['game','abominations'],['zombicide-undead-or-alive','abominations'],['outer-rim','nav-encounter'],['unfathomable','waypoints']]){

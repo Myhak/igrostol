@@ -1,5 +1,5 @@
-import {ctx,$,e,i,btn,ib,opt,field,select,submit,extras,namesList,heading,modal,change,on,guard,draft,today,uid,remember,requireNames,notify,
- confirmAction,takeDraftTimers,persistTableInput,gameTools} from './common.js'
+import {ctx,$,e,i,btn,ib,opt,field,plainField,numberStepper,select,submit,extras,namesList,heading,modal,close,change,on,guard,draft,today,uid,remember,requireNames,notify,
+ confirmAction,takeDraftTimers,persistTableInput} from './common.js'
 import {copy,mark,matchLayout} from './design.js'
 import {collectionFor} from '../storage/index.js'
 import {hasDeckWidgets} from '../engine/widget-config.js'
@@ -143,12 +143,12 @@ function auctionMarkup(g,w){
  if(!g.auction||!w.auction)return ''
  const rows=auctionEntries(g,w).map(({god,player,amount,less,more})=>`<div class="auction-row"><strong>${e(god.name)}</strong>${player}
   ${god.fixedLast?'<small>Без ставки</small>':`<div class="inline widget-buttons">${less}${amount}${more}</div>`}</div>`).join('')
- return section('Аукцион · раунд '+w.auction.round,rows+btn('widgetCommand','Новый раунд (перемешать богов)','shuffle','','auction-round'))
+ return section('Аукцион · раунд '+w.auction.round,rows+btn('widgetCommand','Перемешать богов','shuffle','','auction-round'))
 }
 function liveActor(g,s,seat,index,label){
  return select(label,'live-actor-'+index,rosterOptions(g,s.expansions,seat.actor),`data-widget-actor="${index}"`)
 }
-const scoreFields=(g,seat,index,labels=g.scores)=>labels.map((label,n)=>field(label,'widget-score-'+index+'-'+n,seat.scores[n],'number',
+const scoreFields=(g,seat,index,labels=g.scores,renderField=field)=>labels.map((label,n)=>renderField(label,'widget-score-'+index+'-'+n,seat.scores[n],'number',
  `step="1" data-widget-score="${index}:${n}"`)).join('')
 function playerMarkup(g,s){
  const w=s.widgets,counters=(g.counters||[]).filter(c=>c.scope==='player'),hp=counters.find(c=>c.id===g.roleDeal?.healthCounter)
@@ -203,18 +203,6 @@ const portraits={
  detective:'M25 76 10 84 4 98h92L88 84 72 76 59 94 50 79 41 94zM32 56q-8 2-9 16t10 9l7-5m28-20q8 2 9 16t-10 9l-7-5M33 49l5 19 5 5h14l5-5 5-19M40 59l4-2m12 0 4 2m-15 5 5 5 5-5zm3 10 2 4 2-4M19 45q5-5 15-7l7-19 16-2 9 21q10 2 14 7-31 12-61 0zm15-7q14 4 32 0m-42 42 7 9 6-5m39-4-7 9-6-5',
  wolf:'M30 72 13 82 4 98h92L87 82 70 72 58 94 50 80 42 94zm0 0-8 13 13 2m35-15 8 13-13 2M25 43l3-25 17 17h10l17-17 3 25 7 12-10 2 4 6-14 1-7 12H45l-7-12-14-1 4-6-10-2zm9-15-1 12m33-12 1 12M34 50l10 3-4 4m26-7-10 3 4 4m-16 7 6 6 6-6zm-5-5 5 5m17-5-5 5M33 66l3 8m31-8-3 8'
 }
-function widgetBar(g,page,layout,tools,{table='Матч',middle='',stats=true,brandIcon='',log=copy(g,'log','Журнал')}={}){
- const tab=(id,label,path)=>btn('go',label,'','',path,page===id?'aria-current="page"':'')
- return `<header class="game-bar ${layout}-bar">
-  ${btn('go','Игростол',brandIcon,'game-brand','','aria-label="Игростол · Мои игры"')}
-  <nav aria-label="${e(g.name)}">${tab('game',table,'game/'+g.id)}${middle}${tab('journal',log,'journal/'+g.id)}${stats?tab('stats','Статистика','stats/'+g.id):''}</nav>
-  <div class="${layout}-tools">${tools||ib('siteMenu','grid','Разделы')}</div>
-  ${page==='game'?`<div class="widget-utilities" aria-label="Утилиты стола">${gameTools()}</div>`:''}
- </header>`
-}
-function posterBar(g,page,s){
- return widgetBar(g,page,'poster',page==='game'&&s?widgetCounters(g,s,'header',g.visual)+ib('siteMenu','grid','Разделы'):'')
-}
 function posterRoles(g,s,side){
  const seats=s.widgets.seats.map((seat,index)=>({seat,index})).filter(({seat})=>side.roles.includes(seat.actor))
  return seats.length?seats.map(({seat,index})=>`<li><span>${e(g.roster.find(row=>row.id===seat.actor)?.name||'Игрок')}</span><strong>${e(nameOf(seat,index))}</strong></li>`).join(''):'<li>Роли не назначены</li>'
@@ -223,9 +211,8 @@ function posterSide(g,s,side,total){
  const portrait=Object.hasOwn(portraits,g.visual.sideMarks?.[side.id])?portraits[g.visual.sideMarks[side.id]]:''
  const fields=side.fields.map(id=>{
   const def=g.matchFields.find(field=>field.id===id),icon=g.visual.fieldIcons?.[id]
-  return `<label class="poster-token"><span>${e(g.visual.fieldLabels?.[id]||def.label)}</span><span class="poster-token__value">
-   <input type="number" step="1" ${def.min==null?'':`min="${def.min}"`} name="widget-field-${e(id)}" aria-label="${e(def.label)}"
-   data-widget-field="${e(id)}" value="${e(s.widgets.fields[id])}">${icon?i(icon,28):''}</span></label>`
+  return `<div class="poster-token"><span>${e(g.visual.fieldLabels?.[id]||def.label)} ${icon?i(icon,20):''}</span>
+   ${numberStepper(def.label,'widget-field-'+id,s.widgets.fields[id],`step="1" ${def.min==null?'':`min="${def.min}"`} data-widget-field="${e(id)}"`)}</div>`
  }).join('')
  return `<section class="poster-side" data-poster-side="${e(side.id)}"><h2>${e(side.label)}</h2>
   ${portrait?`<svg class="poster-portrait" viewBox="0 12 100 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${portrait}"/></svg>`:''}
@@ -236,20 +223,14 @@ function posterSide(g,s,side,total){
 function posterTable(g,s){
  const file=ctx.db.matches.filter(m=>m.game===g.id).length+1
  const totals=s?.widgets?tokenTotals(g,s.widgets):[]
- return posterBar(g,'game',s)+`<section class="poster-table">
+ return `<section class="poster-table">
+  ${widgetMobileState(g,s)}
   <header class="poster-title"><h1>${e(copy(g,'header',g.name))}</h1><span class="poster-file">Дело № ${file}</span></header>
   ${!s?.widgets?layoutSetup(g,ctx.db.drafts[draftKey(g.id)]):`<div class="poster-sides">${g.matchResult.sides.map((side,index)=>posterSide(g,s,side,totals[index].total)).join('')}</div>
   <div class="poster-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),'','primary')}</div>
   <details class="poster-controls"><summary>Распределение ролей и действия</summary>${playerMarkup(g,s)}
    ${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}</details>`}
  </section>`
-}
-function cinemaBar(g,page,s){
- const label=copy(g,'draft',g.draft?.label||'Случайный драфт')
- const tools=page==='game'&&g.draft
-  ? s?btn('widgetCommand',label,'shuffle','cinema-draft','draft'):
-   btn('draftSetupAll',label,'shuffle','cinema-draft','','form="widget-setup"'):''
- return widgetBar(g,page,'cinema',tools,{log:'Журнал'})
 }
 function cinemaTable(g,s,def){
  const title=copy(g,'header',g.name)
@@ -264,7 +245,7 @@ function cinemaTable(g,s,def){
    ${counterMarkup(s,def,index)}
   </div></article>`
  }).join('')
- return cinemaBar(g,'game',s)+`<section class="cinema-table">
+ return `<section class="cinema-table">
   <header class="cinema-marquee"><h1>${e(title)}</h1></header>
   ${s?.widgets?`<div class="cinema-tickets" aria-label="Участники">${tickets}</div>
    <footer class="cinema-actions">${btn('finishWidgetTable',copy(g,'save','Завершить партию'),'','primary')}
@@ -272,33 +253,31 @@ function cinemaTable(g,s,def){
    layoutSetup(g,ctx.db.drafts[draftKey(g.id)],true)}
  </section>`
 }
-function warrantBar(g,page){
- return widgetBar(g,page,'warrant','',{table:'Трекер',middle:btn('warrantRoles','Роли')})
-}
-function contractBar(g,page,s){
- const phase=s?.widgets?.phase
- return widgetBar(g,page,'contract',phase?`<strong class="contract-era">${e(g.phases.roundLabel)} ${phase.round} / ${g.phases.rounds}</strong>`:'')
-}
-function atlasBar(g,page,s){
- return widgetBar(g,page,'atlas',widgetCounters(g,s,'header',g.visual),{brandIcon:'dice'})
-}
-function storybookBar(g,page){
- return widgetBar(g,page,'storybook','',{table:'Стол'})
-}
-function marbleBar(g,page,s){
- const round=s?.widgets?.auction?.round
- return widgetBar(g,page,'marble',round?`<strong class="marble-round">Раунд ${round}</strong>`:'',{table:'Аукцион',brandIcon:'amphora'})
-}
-export function widgetReportBar(g,page,s){
+export function widgetHeaderActions(g,s,report){
  const layout=matchLayout(g)
- if(layout==='poster')return posterBar(g,page,s)
- if(layout==='cinema')return cinemaBar(g,page)
- if(layout==='warrant')return warrantBar(g,page)
- if(layout==='contract')return contractBar(g,page,s)
- if(layout==='atlas')return atlasBar(g,page)
- if(layout==='storybook')return storybookBar(g,page)
- if(layout==='marble-auction')return marbleBar(g,page,s)
+ if(layout==='warrant')return btn('warrantRoles','Роли')
+ if(layout==='cinema'&&!report&&g.draft){
+  const label=copy(g,'draft',g.draft.label||'Случайный драфт')
+  return s?btn('widgetCommand',label,'shuffle','cinema-draft','draft'):
+   btn('draftSetupAll',label,'shuffle','cinema-draft','','form="widget-setup"')
+ }
  return ''
+}
+export function widgetHeaderStatus(g,s,report=false){
+ const layout=matchLayout(g)
+ if(!report&&(layout==='poster'||layout==='atlas')){
+  const counters=widgetCounters(g,s,'header',g.visual)
+  return counters?`<div class="${layout}-tools">${counters}</div>`:''
+ }
+ if(layout==='contract'&&s?.widgets?.phase){
+  return `<strong class="contract-era">${e(g.phases.roundLabel)} ${s.widgets.phase.round} / ${g.phases.rounds}</strong>`
+ }
+ if(layout==='marble-auction'&&s?.widgets?.auction?.round)return `<strong class="marble-round">Раунд ${s.widgets.auction.round}</strong>`
+ return ''
+}
+export function widgetMobileState(g,s,report=false){
+ const status=widgetHeaderStatus(g,s,report)
+ return status?`<div class="mobile-game-state">${status}</div>`:''
 }
 function publicRole(g,w,index){
  const role=g.roleDeal.roles.find(row=>row.id===w.roles?.assignments[index])
@@ -329,7 +308,7 @@ function warrantTable(g,s,health){
    ${eliminated?`<div class="warrant-out"><strong>Выбыл</strong>${!role?btn('revealWidgetRole','Раскрыть роль','eye','',index):''}</div>`:''}
   </div></article>`
  }).join('')
- return warrantBar(g,'game')+`<section class="warrant-table">
+ return `<section class="warrant-table">
   <header class="warrant-heading"><h1>${e(copy(g,'header',g.name))}</h1>
    ${w?.roles?.next<w?.seats.length?btn('privateWidgetRoles','Раздать роли','lock','warrant-deal'):''}</header>
   ${w?`<div class="warrant-players" aria-label="Участники">${seats}</div>${tableActions(g,s,'warrant')}`:
@@ -346,12 +325,13 @@ function contractTable(g,s){
    <details class="contract-casting"><summary title="Изменить роль">
     <h2>${icon?i(icon,30):''}${e(name)} <span>· ${e(actor?.name||'Роль не выбрана')}</span></h2>${i('down',17)}
    </summary>${liveActor(g,s,seat,index,'Роль')}</details>
-   <div class="contract-fields">${scoreFields(g,seat,index)}</div>
+ <div class="contract-fields">${scoreFields(g,seat,index,g.scores,plainField)}</div>
    <div class="contract-total"><span>Итого</span><output aria-live="polite" aria-label="${e('Итого · '+name)}">${contractTotal(seat)}</output></div>
   </article>`
  })
  const others=w?.seats.slice(2).map((seat,index)=>`<span>${e(nameOf(seat,index+2))} <b>${contractTotal(seat)}</b></span>`).join('')
- return contractBar(g,'game',s)+`<section class="contract-table">
+ return `<section class="contract-table">
+  ${widgetMobileState(g,s)}
   <header class="contract-heading"><h1>${e(copy(g,'header',g.name))}</h1></header>
   ${w?`<section class="contract-phases" aria-label="Фазы эпохи">${phaseSteps(g.phases,p)}
    ${p.done?'<p role="status">Последняя фаза завершена.</p>':ib('widgetCommand','right','Следующая фаза','phase')}</section>
@@ -375,14 +355,15 @@ function atlasTable(g,s){
     ${g.draft?.allowRerollOne?btn('draftLiveOne','Перебросить','shuffle','',index):''}</div></details>
    <div class="atlas-sheet__body">
     ${count?`<fieldset class="atlas-marks"><legend>Отметки</legend><div>${marks}</div></fieldset>`:''}
-    <div class="atlas-points">${i('aether-gate',50)}${scoreFields(g,seat,index,g.scores.length===1?['Итого']:g.scores)}</div>
+ <div class="atlas-points">${i('aether-gate',50)}${scoreFields(g,seat,index,g.scores.length===1?['Итого']:g.scores,plainField)}</div>
    </div>
    ${actor?.note?`<p class="atlas-trait"><strong>Особенность</strong> ${e(actor.note)}</p>`:''}
   </article>`
  }).join('')
  const deal=g.draft?w?btn('widgetCommand',g.draft.label,'dice','atlas-draft','draft'):
   btn('draftSetupAll',g.draft.label,'dice','atlas-draft','','form="widget-setup"'):''
- return atlasBar(g,'game',s)+`<section class="atlas-table">
+ return `<section class="atlas-table">
+  ${widgetMobileState(g,s)}
   <header class="atlas-heading"><h1>${e(copy(g,'header',g.name))}</h1>${g.visual.edition?`<span>Компаньон<br>${e(g.visual.edition)}</span>`:''}</header>
   ${deal?`<div class="atlas-tools-row">${deal}</div>`:''}
   ${w?`<div class="atlas-players" aria-label="Планшеты участников">${sheets}</div>${tableActions(g,s,'atlas')}`:
@@ -392,7 +373,7 @@ function atlasTable(g,s){
 const suitLine=()=>`<div class="storybook-suits" aria-hidden="true">${['spade','heart','club','diamond'].map(name=>i(name,16)).join('')}</div>`
 function storybookTable(g,s){
  const w=s?.widgets
- return storybookBar(g,'game')+`<div class="storybook-binding"><section class="storybook-page">
+ return `<div class="storybook-binding"><section class="storybook-page">
   <div class="storybook-corners" aria-hidden="true">${['cards','pocket-watch','pocket-watch','keyhole'].map(icon=>`<span>${i(icon,31)}</span>`).join('')}</div>
   <div class="storybook-margins" aria-hidden="true">${suitLine()}${suitLine()}</div>
   ${suitLine()}<header class="storybook-title"><h1>${e(copy(g,'header',g.name))}</h1></header>
@@ -429,9 +410,10 @@ function marbleTable(g,s,def){
     <div class="inline widget-buttons">${counterControls(s,def,index,counter,true)}</div></div>
   </details>`
  }).join('')
- return marbleBar(g,'game',s)+`<section class="marble-table">
+ return `<section class="marble-table">
+  ${widgetMobileState(g,s)}
   <header class="marble-heading"><h1>${e(copy(g,'header',g.name))}</h1>
-   ${w?btn('widgetCommand','Перемешать богов','shuffle','marble-shuffle','auction-round','title="Новый раунд · сбросить текущие ставки"'):''}</header>
+   ${w?btn('widgetCommand','Перемешать богов','shuffle','marble-shuffle','auction-round','title="Перемешать богов и сбросить текущие ставки"'):''}</header>
   ${w?`<div class="marble-board">
    <ol class="marble-auction" aria-label="Порядок богов и ставки">${gods}</ol>
    <aside class="marble-metros"><h2>${e(def.label)}</h2>${metropolises}</aside>
@@ -439,7 +421,7 @@ function marbleTable(g,s,def){
  </section>`
 }
 export function widgetTable(game){
- const s=ctx.db.trackers[game.id],journal=btn('go','Журнал','book','','journal/'+game.id)+btn('go','Статистика','chart','','stats/'+game.id)
+ const s=ctx.db.trackers[game.id]
  const layout=matchLayout(game)
  if(layout==='poster'&&game.matchResult?.type==='tokens')return posterTable(game,s)
  if(layout==='cinema'){
@@ -457,8 +439,8 @@ export function widgetTable(game){
   const def=game.counters?.find(c=>c.scope==='player'&&c.id===game.matchResult?.counter)
   if(def)return marbleTable(game,s,def)
  }
- if(!s?.widgets)return heading(game,'',journal)+layoutSetup(game,ctx.db.drafts[draftKey(game.id)])
- const actions=journal+btn('finishWidgetTable','Завершить партию','trophy','primary')
+ if(!s?.widgets)return heading(game,'')+layoutSetup(game,ctx.db.drafts[draftKey(game.id)])
+ const actions=btn('finishWidgetTable','Завершить партию','trophy','primary')
  return heading(game,'',actions)+`<div class="stack">${widgetPanels(game,s)}${widgetPanels(game,s,'ledger')}${btn('undoWidget','Отменить действие','undo','','',s.history.length?'':'disabled')}</div>`
 }
 
@@ -514,6 +496,7 @@ document.addEventListener('submit',guard(async ev=>{
 }))
 function draftSetup(button,slot){
  const form=button.form||button.closest('form'),game=ctx.game,count=countOf(form),fd=new FormData(form)
+ if(button.closest('dialog'))close()
  const boxes=readWidgetBoxes(game,fd),players=readWidgetSeats(fd,count)
  const results=draftActors(game,count,boxes,players.map(p=>p.actor),slot)
  for(const [i,id] of results.entries())form.elements['widget-actor-'+i].value=id
@@ -565,7 +548,7 @@ on({
   if(type==='draft'&&matchLayout(ctx.game)==='cinema')
    return confirmAction('Перебросить всех монстров?','Текущий выбор монстров будет заменён.','Перебросить',()=>command(type))
   if(type==='auction-round'&&Object.keys(session()?.widgets?.auction?.bids||{}).length)
-   return confirmAction('Начать новый раунд?','Текущие ставки будут сброшены.','Начать раунд',()=>command(type))
+   return confirmAction('Перемешать богов?','Текущие ставки будут сброшены.','Перемешать',()=>command(type))
   return command(type)
  },undoWidget:()=>saveWidget(undoWidget),
  privateWidgetRoles:()=>privateRoles(),showWidgetRole:()=>privateRoles(true),warrantRoles,

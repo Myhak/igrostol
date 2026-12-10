@@ -1,8 +1,8 @@
 import {copy as themeCopy,trackerLayout} from './design.js'
-import {ctx,$,on,btn,ib,e,i,uid,today,modal,change,guard,heading,banner,extras,field,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,confirmAction,markDialogDirty,takeDraftTimers,photo} from './common.js'
+import {ctx,$,on,btn,ib,e,i,uid,today,modal,change,guard,heading,banner,extras,field,plainField,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,confirmAction,markDialogDirty,takeDraftTimers,photo} from './common.js'
 import {strength,combat,genderOf,toggleGender,rollEscape,battleConsequences,elapsedTime,playerKey} from '../engine/records.js'
 import {createSession,cardFor,current as currentDeck,select as selectDeck,act,undo} from '../engine/decks.js'
-import {battleLine,recordBar} from './journal.js'
+import {battleLine} from './journal.js'
 import {collectionFor} from '../storage/index.js'
 const colors=['#ed6655','#3988d5','#379056','#e39b16','#9a59c8','#15a5a0','#de5998','#57586a']
 const seat=j=>({name:'',color:colors[j%colors.length]})
@@ -46,7 +46,7 @@ function start(g){
  ${d.players.map((p,j)=>`<div class="seat">${field('Цвет','c'+j,p.color,'color')}${field('Игрок '+(j+1),'n'+j,p.name,'text','required list="names" maxlength="80"')}${d.players.length>g.players.min?ib('removePlayer','minus','Убрать игрока',j):''}</div>`).join('')}
  ${d.players.length<g.players.max?btn('addPlayer','Добавить игрока','plus'):''}${submit('Начать партию')}</section></form>`
  const goal='Победа на уровне '+g.goal
- return layout?dungeon(g,goal,content):heading(g,goal,btn('go','Настройки','settings','','admin/'+g.id))+content
+ return layout?dungeon(g,goal,content):heading(g,goal)+content
 }
 function adjust(p,k,attr,label){
  const value=attr==='power'?strength(p):p[attr], [min,max]=bounds(p,attr)
@@ -54,7 +54,7 @@ function adjust(p,k,attr,label){
  <button class="bg-tracker__value" data-do="number" data-k="${k}:${attr}" ${String(value).length>3?'data-wide-number':''} aria-label="${e(label+' '+value+' · Ввести вручную')}" title="Ввести вручную">${value}</button>${ib('adjust','plus','Увеличить · '+label,k+':'+attr+':1',value>=max?'disabled':'')}</div>`
 }
 function dungeon(g,meta,content){
- return recordBar(g,'score-tracker')+`<section class="dungeon-table stack">
+ return `<section class="dungeon-table stack">
  <header class="dungeon-title"><h1>${e(themeCopy(g,'header',g.name))}</h1><p>${e(meta)}</p></header>${content}</section>`
 }
 function dungeonCards(s){
@@ -153,7 +153,7 @@ function fight(k){
  const t=current(),p=t.players[k],escape=ctx.game.playerGender
   ? `<fieldset class="escape-roll"><legend>Смывка d6</legend>
     <div class="escape-steps">${ib('escapeModifier','minus','Уменьшить модификатор смывки','-1')}
-    ${field('Модификатор','escapeModifier',0,'number','min="-99" max="99" required')}
+    ${plainField('Модификатор','escapeModifier',0,'number','min="-99" max="99" required')}
     ${ib('escapeModifier','plus','Увеличить модификатор смывки','1')}</div>
     ${btn('rollEscape','Бросить d6','dice','secondary')}<output class="escape-result" aria-live="polite"></output>
    </fieldset>`:''

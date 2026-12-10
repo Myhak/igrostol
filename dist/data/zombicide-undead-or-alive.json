@@ -1,10 +1,6 @@
 {
   "deckPlay": {
-    "spawn": {
-      "deck": "spawn",
-      "zones": "spawn-zones",
-      "round": "round"
-    }
+    "manualDraws": true
   },
   "id": "zombicide-undead-or-alive",
   "name": "Zombicide: Undead or Alive",
@@ -80,6 +76,7 @@
     {
       "id": "bounty",
       "name": "Наградное оружие",
+      "hideFromLedger": true,
       "symbol": "star",
       "tone": "ice",
       "timing": "Награда",
@@ -359,30 +356,8 @@
     "sheetLabel": "Листовка шерифа",
     "tableSeal": "Розыск"
   },
-  "catalogVersion": 7,
-  "dangerTrack": true,
+  "catalogVersion": 8,
   "resultMode": "cooperative",
-  "counters": [
-    {
-      "id": "spawn-zones",
-      "min": 1,
-      "max": 8,
-      "setup": true,
-      "label": "Зон появления",
-      "initial": 3,
-      "scope": "table",
-      "placement": "ledger"
-    },
-    {
-      "id": "round",
-      "min": 1,
-      "max": 30,
-      "label": "Раунд",
-      "initial": 1,
-      "scope": "table",
-      "placement": "ledger"
-    }
-  ],
   "turnReference": [
     {
       "title": "Фаза игроков",

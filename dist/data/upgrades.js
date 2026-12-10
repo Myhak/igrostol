@@ -17,6 +17,18 @@ export function migrateCounters(db){
  return changed
 }
 
+export function removeUntrackedHealth(db){
+ const ids=new Set(db.games.filter(g=>g?.adventure?.trackHealth===false).map(g=>g.id))
+ if(!ids.size)return false
+ const matches=(db.matches||[]).filter(match=>ids.has(match.game))
+ const drafts=[...ids].map(id=>db.drafts?.[id+'-match'])
+ let changed=false
+ for(const row of [...matches,...drafts])for(const player of row?.players||[]){
+  if(Object.hasOwn(player,'health')){delete player.health;changed=true}
+ }
+ return changed
+}
+
 // One-time upgrades for installed catalog entries, including older JSON backups.
 // Never replace an active session, a match, an uploaded photo or a custom roster.
 export function upgradeCatalog(db,defaults){
@@ -59,7 +71,8 @@ export function upgradeCatalog(db,defaults){
    for(const map of fresh.maps)catalogEntry(saved.maps,map)
   }
   if(fresh.id==='city'&&version<4&&fresh.caseOptions)saved.caseOptions={...structuredClone(fresh.caseOptions),...saved.caseOptions}
-  if(fresh.dangerTrack&&version<3&&Array.isArray(saved.cards))saved.cards=saved.cards.map(c=>withSpawnLevels(c,fresh.cards))
+  if(version<3&&(fresh.dangerTrack||fresh.cards?.some(c=>c.legacySpawn))&&Array.isArray(saved.cards))
+   saved.cards=saved.cards.map(c=>withSpawnLevels(c,fresh.cards))
   if(fresh.id==='carcassonne'&&version<2&&fresh.expansionScores)saved.expansionScores={...fresh.expansionScores,...saved.expansionScores}
   if(fresh.id==='munchkin'&&version<2&&fresh.expansionGroups){
    saved.playerGender??=fresh.playerGender
@@ -75,11 +88,24 @@ export function upgradeCatalog(db,defaults){
    if(box&&corrected)box.name=corrected.name
   }
   if(version<5&&fresh.catalogVersion>=5&&fresh.id!=='city')upgradeFeatures(saved,fresh)
+  if(saved.adventure&&fresh.adventure?.trackHealth===false)saved.adventure.trackHealth=false
+  if(fresh.deckPlay?.manualDraws&&!saved.deckPlay?.manualDraws){
+   const {zones='spawn-zones',round='round'}=saved.deckPlay?.spawn??{}
+   saved.deckPlay={...saved.deckPlay,manualDraws:true}
+   delete saved.deckPlay.spawn
+   delete saved.dangerTrack
+   if(saved.counters)saved.counters=saved.counters.filter(def=>def.id!==zones&&def.id!==round)
+  }
+  const outcome=saved.deckPlay?.counterOutcome
+  if(saved.id==='thrones'&&fresh.catalogVersion>=8&&outcome?.counter==='wildling-threat'&&Array.isArray(outcome.options)){
+   outcome.options=outcome.options.filter(option=>!['Дозор победил → 0','Одичалые победили → −2'].includes(option?.label))
+   if(!outcome.options.length)delete saved.deckPlay.counterOutcome
+  }
   upgradeAuditCatalog(saved,fresh,version)
   saved.catalogVersion=fresh.catalogVersion
   changed=true
  }
- return changed
+ return removeUntrackedHealth(db)||changed
 }
 function rememberReference(db,game){
  db.catalogReferences??={}
@@ -94,6 +120,7 @@ function upgradeAuditCatalog(saved,fresh,version){
  for(const row of saved.decks||[]){
   const freshDeck=fresh.decks.find(deck=>deck.id===row.id)
   if(freshDeck?.filterByTag)row.filterByTag??=structuredClone(freshDeck.filterByTag)
+  if(freshDeck?.hideFromLedger)row.hideFromLedger??=true
  }
  for(const row of saved.counters||[]){
   const freshCounter=fresh.counters?.find(counter=>counter.id===row.id)

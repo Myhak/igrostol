@@ -1,10 +1,10 @@
-import {copy as themeCopy,matchLayout,trackerLayout} from './design.js'
-import {ctx,$,on,btn,ib,e,i,uid,today,fmt,modal,change,confirmAction,guard,heading,gameBar,gameTools,banner,extras,field,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,src,renderKeepingFocus,optionSearch,durationText,close} from './common.js'
+import {copy as themeCopy,matchLayout} from './design.js'
+import {ctx,$,on,btn,ib,e,i,uid,today,fmt,modal,change,confirmAction,guard,heading,banner,extras,field,plainField,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,src,renderKeepingFocus,optionSearch,updateOptionPickers,durationText,close} from './common.js'
 import {total,scored,filterMatches,stats,scoreLabels,draftMatch,groupWins,availableMaps,caseIssue,caseWinner,playerKey,strength,healthFor,tournamentPools,teamResults,tileTotal} from '../engine/records.js'
 import {shipFactions,teamOutcomes} from './deck-results.js'
 import {hasTableWidgets} from '../engine/widget-config.js'
 import {resolveWidgetSide} from '../engine/table-widgets.js'
-import {widgetReportBar} from './table-widgets.js'
+import {widgetMobileState} from './table-widgets.js'
 import {limit} from '../engine/config.js'
 import {collectionBoxes,collectionFor} from '../storage/index.js'
 const empty=()=>({name:'',actor:'',points:[],win:false})
@@ -19,7 +19,8 @@ const playerPoints=(g,extras,p)=>scoreLabels(g,extras).map(label=>g.scores.inclu
 const hasScores=(g,d)=>d.players.some(p=>playerPoints(g,d.extras,p).some(value=>String(value).trim()!==''))
 const scorePrompt='<p class="empty-score" role="status"></p>'
 const choices=(rows,value,emptyLabel)=>opt('',emptyLabel,!value)+rows.map(n=>opt(n,n,value===n)).join('')
-const journalScope=()=>['journal','stats'].includes(ctx.page) && (matchLayout(ctx.game)||trackerLayout(ctx.game)||ctx.game?.modules.includes('decks')||hasTableWidgets(ctx.game)) ? ctx.game : null
+const journalScope=()=>['journal','stats'].includes(ctx.page)?ctx.game:null
+const tracksHealth=g=>g?.adventure?.trackHealth!==false
 const tileState=d=>({used:0,offset:0,enabled:false,...d?.tiles})
 const remainingTiles=(g,d)=>Math.max(0,tileTotal(g,d.extras)+d.tiles.offset-d.tiles.used)
 const readHealth=(form,fd,j,actor,g)=>{
@@ -46,7 +47,7 @@ function read(form){
   data.villain=f.get('villain')||'';data.minions=f.getAll('minions');data.firstPlayer=f.get('firstPlayer')??''
   data.players.forEach((p,j)=>{
    p.team=f.get('team'+j)||(j%2?'B':'A')
-   p.health=readHealth(form,f,j,p.actor,g)
+   if(tracksHealth(g))p.health=readHealth(form,f,j,p.actor,g)
   })
  }
  if(g.maps?.length){
@@ -63,7 +64,7 @@ function read(form){
  return data
 }
 function pointFields(g,p,j,layout,expansions){
- const points=(label,name,value,attrs='')=>field(label,name,value,'number','step="1" placeholder="0" '+attrs)
+ const points=(label,name,value,attrs='')=>(layout==='ledger'?plainField:field)(label,name,value,'number','step="1" placeholder="0" '+attrs)
  const pointsRow=(label,name,value,attrs)=>layout==='ledger'?`<div class="score-row">${points(label,name,value,attrs)}
   <div class="score-stepper">${ib('addPoint','minus','Убавить 1: '+label,name+':-1')}${ib('addPoint','plus','Прибавить 1: '+label,name)}</div></div>`:points(label,name,value,attrs)
  const fields=g.scores.map((n,k)=>pointsRow(n,'s'+j+'-'+k,p.points[k]??'')).join('')
@@ -80,7 +81,7 @@ function pointFields(g,p,j,layout,expansions){
 }
 function healthMarkup(g,p,j,opened=false){
  const fighter=g.roster.find(row=>row.id===p.actor),health=p.health?.fighter===p.actor?p.health:healthFor(fighter)
- const stat=(label,name,value)=>`<div class="live-number">${ib('adjustHealth','minus','Уменьшить: '+label,name+':-1')}${field(label,name,value,'number','min="0" max="999" step="1" placeholder="0"')}${ib('adjustHealth','plus','Увеличить: '+label,name+':1')}</div>`
+ const stat=(label,name,value)=>`<div class="live-number">${ib('adjustHealth','minus','Уменьшить: '+label,name+':-1')}${plainField(label,name,value,'number','min="0" max="999" step="1" placeholder="0"')}${ib('adjustHealth','plus','Увеличить: '+label,name+':1')}</div>`
  return `<details class="health-tracker" data-health-slot="${j}" data-fighter="${e(p.actor)}" ${opened?'open':''}><summary>Бой · Трекер HP</summary>
   <div class="stack">${stat('HP бойца','hp'+j,health.hp)}${health.sidekicks.map((side,k)=>stat('HP · '+side.name,'side'+j+'-'+k,side.hp)).join('')}
   ${stat('Карт в колоде','deck'+j,health.deck)}${stat('Особые жетоны','tokens'+j,health.tokens)}</div></details>`
@@ -105,35 +106,27 @@ function participants(g,d,layout){
   const remove=d.players.length>1&&(g.adventure||d.players.length>g.players.min)?btn('removeSeat','Убрать игрока','minus','subtle',j,
    d.players.length<=matchMinimum(g,d)?'disabled':''):''
   const team=g.adventure?`<div data-match-mode="teams" ${d.mode==='teams'?'':'hidden'}>${select('Команда','team'+j,['A','B'].map(t=>opt(t,'Команда '+t,t===(p.team||(j%2?'B':'A')))).join(''))}</div>`:''
-  const fields=name+role+(g.baseTiles?meeple(g,p,j):'')+team+result+(g.adventure?healthMarkup(g,p,j):'')+remove
+  const fields=name+role+(g.baseTiles?meeple(g,p,j):'')+team+result+(g.adventure&&tracksHealth(g)?healthMarkup(g,p,j):'')+remove
   const body=layout==='dossier'
    ? `<div class="dossier-record"><div class="dossier-photo" aria-hidden="true"><img src="${src(g.cover)}" alt=""></div><div class="stack">${fields}</div></div>`
    : fields
   return `<fieldset class="participant bg-card"><legend>${index}Игрок ${j+1}</legend>${body}</fieldset>`
  }).join('')
 }
-export function recordBar(g,section,additional=''){
- const tracker=section==='score-tracker'||!matchLayout(g)&&trackerLayout(g)
- const tab=(page,label)=>btn('go',label,'','',page+'/'+g.id,page===section?'aria-current="page"':'')
- const tabs=tracker
-  ? [tab('score-tracker','Трекер'),btn('pickFighter','Бой','','','',ctx.db.trackers[g.id]?'':'disabled'),tab('journal','Журнал'),tab('stats','Статистика')]
-  : [tab('match-log','Матч'),tab('journal','Журнал'),tab('stats','Статистика')]
- const tools=tracker?ib('go','settings','Настройки','admin/'+g.id):''
- return gameBar(g,tabs,tools+additional+(['match-log','score-tracker'].includes(section)?gameTools():''))
-}
 function themedMatch(g,layout,info,rows,controls,save,d){
  const stamp=layout==='dossier'?'<span class="dossier-stamp">'+e(themeCopy(g,'stamp','Секретно'))+'</span>':''
  const folder=layout==='dossier'?'<span class="dossier-tab">'+e(g.visual.artifact)+'</span>':''
  const round=d.caseFile?.round||1,max=g.caseOptions?.maxRound
+ const draftLayout=layout==='comic'&&Boolean(g.maps?.length&&g.adventure)
  const roundControl=max?`<div class="match-round" aria-label="Раунд">
  ${ib('cityRound','minus','Предыдущий раунд','-1',round<=1?'disabled':'')}
  <output aria-label="Раунд">Раунд ${round}/${max}</output>
  ${ib('cityRound','plus','Следующий раунд','1',round>=max?'disabled':'')}</div>`:''
- return recordBar(g,'match-log')+`
+ return `
  <form id="match" class="record-match ${layout}-match stack">${folder}
  <div class="record-title-row"><h1 class="record-title">${e(themeCopy(g,'header',g.name))}</h1>${stamp}</div>
- <div class="record-meta">${info}${roundControl}${layout==='ledger'?'':btn('go','Настроить','settings','subtle','admin/'+g.id)}</div>
- ${matchDetails(g,d)}${g.adventure?adventureFields(g,d):''}${g.baseTiles?tileFields(g,d):''}${namesList()}<div class="record-panels">${rows}</div>
+ ${draftLayout?'':`<div class="record-meta">${info}${roundControl}</div>`}
+ ${matchDetails(g,d,draftLayout?info:'')}${g.adventure&&!draftLayout?adventureFields(g,d):''}${g.baseTiles?tileFields(g,d):''}${namesList()}<div class="record-panels">${rows}</div>
  ${g.caseOptions?.roles?'<p class="case-status" role="status"></p>':''}
  ${scores(g)?scorePrompt:''}
  <div class="record-actions">${save}${controls}</div>
@@ -159,18 +152,20 @@ function tileFields(g,d){
   <div id="tile-controls" class="inline" ${tiles.enabled?'':'hidden'}>${field('Осталось тайлов','tilesRemaining',shown,'number','min="0" max="10000" step="1"')}
    ${btn('consumeTile','−1 тайл','','','','aria-label="Убрать один тайл"')}</div></section>`
 }
-function matchDetails(g,d){
+function matchDetails(g,d,info){
  if(g.maps?.length){
   const arena=availableMaps(g,d.players.length)
   const invalid=d.map&&!arena.some(m=>m.id===d.map)
-  return `<section class="match-details fields"><div class="stack">
+  const arenaPicker=`<div class="stack">
   ${optionSearch('Арена','map',opt('','Не указана')+arena.map(m=>opt(m.id,m.name+' · '+m.source,m.id===d.map)).join(''),'Найти арену','aria-describedby="arena-notice"')}
-  <p id="arena-notice" class="arena-notice" role="status" ${invalid||d.arenaNotice?'':'hidden'}>Прежняя арена не подходит для этого числа игроков. Выберите другую.</p></div>
-  <div class="stack">${check('Запретить повторы из предыдущего драфта','noRepeats','yes',d.noRepeats)}
-  <div class="inline">${btn('randomDraft','Случайный драфт','shuffle')}${btn('draftPick','Перебросить одного бойца')}${g.adventure?btn('tournamentDraft','Драфт на выбор','shuffle'):''}</div>
+  <p id="arena-notice" class="arena-notice" role="status" ${invalid||d.arenaNotice?'':'hidden'}>Прежняя арена не подходит для этого числа игроков. Выберите другую.</p></div>`
+  const draftFields=`<div class="stack">${check('Запретить повторы из предыдущего драфта','noRepeats','yes',d.noRepeats)}
+  <div class="inline draft-actions">${btn('randomDraft','Случайный драфт','shuffle')}${btn('draftPick','Перебросить одного бойца')}${g.adventure?btn('tournamentDraft','Драфт на выбор','shuffle'):''}</div>
   ${extras({expansions:collectionBoxes(g)},d.draftSources||[],{name:'matchSource',label:'Наборы для драфта',
    before:check('Ограничить драфт отмеченными наборами','limitDraftSources','yes',Array.isArray(d.draftSources))})}
-  </div></section>`
+  </div>`
+  return `<section class="match-details fields">${info?`<div class="stack">${arenaPicker}${draftFields}
+   <div class="record-meta">${info}</div></div>${adventureFields(g,d)}`:arenaPicker+draftFields}</section>`
  }
  if(!g.caseOptions)return ''
  const {motives,scenarios,outcomes}=g.caseOptions,details=d.caseFile||{}
@@ -185,8 +180,7 @@ function matchDetails(g,d){
 export function matchForm(g){
  const d=ctx.db.drafts[key()]||initial(g)
  const layout=matchLayout(g)
- const info=field('Дата партии','date',d.date,'date','required')+
-  (layout==='ledger'?btn('go','Настроить','settings','subtle','admin/'+g.id):'')+extras(g,d.extras)+
+ const info=field('Дата партии','date',d.date,'date','required')+extras(g,d.extras)+
   (g.allowFanCharacters===true?btn('fan','Фановый персонаж','plus'):'')
  const rows=participants(g,d,layout)
  const canAdd=g.players.max>g.players.min||g.showExpansions!==false&&g.expansions.some(x=>x.max>g.players.min)
@@ -195,7 +189,7 @@ export function matchForm(g){
  ${g.caseOptions?.roles?'':'<p class="muted">'+(scores(g)?'Пустое поле считается нулём. При равном лучшем счёте победят все лидеры.':'Отметьте одного или нескольких победителей.')+'</p>'}`
  const save=submit(themeCopy(g,'save','Сохранить матч'))
  if(layout)return themedMatch(g,layout,info,rows,controls,save,d)
- return heading(g,'Запись матча',btn('go','Журнал','book','','journal')+btn('go','Настроить','settings','','admin/'+g.id))+`
+ return heading(g,'Запись матча')+`
  <form id="match" class="split"><div class="stack">${banner(g)}<section class="panel stack">
  ${info}${sources(g)}</section></div><section class="panel stack"><h2>Игроки и результат</h2>${namesList()}
  ${rows}${g.caseOptions?.roles?'<p class="case-status" role="status"></p>':''}${scores(g)?scorePrompt:''}${controls}${save}</section></form>`
@@ -253,6 +247,7 @@ function updateMeeples(form,g,d){
 }
 export function updateMatch(){
  const form=$('#match');if(!form)return
+ updateOptionPickers(form)
  const d=read(form),g=ctx.game
  const add=form.querySelector('[data-do=addSeat]')
  if(add)add.disabled=d.players.length>=limit(g,d.extras)
@@ -292,7 +287,7 @@ document.addEventListener('input',ev=>{
  const form=ev.target.closest('#match');if(!form)return
  if(ev.target.matches('[type=search]'))return
  const g=ctx.game,name=ev.target.name
- if(g.adventure&&/^a\d+$/.test(name)){
+ if(g.adventure&&tracksHealth(g)&&/^a\d+$/.test(name)){
   const j=Number(name.slice(1)),old=form.querySelector(`[data-health-slot="${j}"]`)
   old.outerHTML=healthMarkup(g,{actor:ev.target.value},j,old.open)
  }
@@ -430,13 +425,13 @@ function supplementalStats(rows,game){
   name,games,[...wins].sort((a,b)=>b[1]-a[1]).map(([actor,count])=>actor+' · '+count).join(', ')||'—'
  ])):'')+city('Победы по мотивам','motive')+city('Победы по исходам','outcome')
 }
-function expandedStats(s){
+function expandedStats(s,showHealth){
  return `${s.cooperative?`<h3>Кооператив</h3><p>Победы команды · ${s.cooperative.wins} из ${s.cooperative.games} (${s.cooperative.rate}%)</p>`:''}
   ${s.factions.length?'<h3>Победы фракций</h3>'+grid(['Фракция','Победы'],s.factions):''}
   <h3>По числу игроков</h3>${grid(['Игроков','Партий','Побед, %'],s.byCount.map(row=>[row.size,row.games,row.rate+'%']))}
   ${s.months.length?'<h3>Партии по месяцам</h3>'+grid(['Месяц','Партий'],s.months.map(([month,number])=>[month.split('-').reverse().join('.'),number])):''}
   ${s.first.length?'<h3>Победы с первого хода</h3>'+grid(['Игрок','Начал','Побед, %'],s.first.map(p=>[p.name,p.games,p.rate+'%'])):''}
-  ${s.health.length?'<h3>Остаток HP</h3>'+grid(['Игрок','Партий','Средний HP'],s.health.map(p=>[p.name,p.games,p.average.toFixed(1)])):''}`
+  ${showHealth&&s.health.length?'<h3>Остаток HP</h3>'+grid(['Игрок','Партий','Средний HP'],s.health.map(p=>[p.name,p.games,p.average.toFixed(1)])):''}`
 }
 function report(rows,f){
  const title=rows[0].title,game=ctx.games.find(g=>g.id===rows[0].game)
@@ -456,7 +451,7 @@ function report(rows,f){
  const pairs=s.pairs.filter(p=>[f.a,f.b].every(value=>!value||[p.nameA,p.nameB].map(playerKey).includes(value))&&(!f.a||f.a!==f.b))
  return `<section class="panel stack"><h2>${e(title)}</h2>${warning}<p>Партий · ${s.count}${s.average==null?'':' · Средний уровень победителя · '+s.average.toFixed(1)}</p>
  <h3>Рейтинг игроков</h3>${grid(['Игрок','Победы','Поражения','Победы, %'],s.people.map(p=>[p.name,p.wins,p.losses,p.rate+'%']))}
- ${game?.caseOptions?'':'<h3>Серии побед</h3>'+grid(['Игрок','Текущая','Лучшая'],s.people.map(p=>[p.name,p.current,p.best]))+expandedStats(s)}${sideReport}
+ ${game?.caseOptions?'':'<h3>Серии побед</h3>'+grid(['Игрок','Текущая','Лучшая'],s.people.map(p=>[p.name,p.current,p.best]))+expandedStats(s,tracksHealth(game))}${sideReport}
  ${s.actors.length?'<h3>'+(game?.resultMode==='houses'?'Дома Вестероса':e(game?.actorStatsLabel||'Персонажи'))+'</h3><p class="muted">Частота показывает долю выборов. Победы рассчитаны по участиям.</p>'+grid([game?.resultMode==='houses'?'Дом':'Персонаж','Выборы','Частота','Победы',...(scoreByActor?['Средний счёт']:[])],s.actors.map(r=>[r.name,r.games,r.frequency+'%',r.rate+'%',...(scoreByActor?[r.averageScore?.toFixed(1)??'—']:[])])):''}
  ${supplementalStats(rows,game)}<h3>Личные встречи</h3><p class="muted">Счёт показывает победы каждого участника над соперником. Общие победы и поражения вынесены отдельно.</p><div class="fields opponents">${select('Первый игрок','a',choices(f.a))}${select('Второй игрок','b',choices(f.b))}</div>
  ${pairs.length?grid(['Игрок А','А : Б','Игрок Б','Оба выиграли','Оба проиграли'],pairs.map(p=>[p.a,p.left+' : '+p.right,p.b,p.shared,p.neither])):'Нет встреч для этой пары.'}</section>`
@@ -465,20 +460,13 @@ export function journal(page){
  const scope=journalScope(),f=currentFilters(scope),layout=matchLayout(scope)
  const history=page==='journal',rows=filterMatches(ctx.db.matches,f).sort((a,b)=>b.date.localeCompare(a.date))
  const title=history?'Журнал':'Статистика'
- let actions=btn('newMatch','Записать матч','plus','primary')
- if(['cinema','contract','atlas','storybook','marble-auction'].includes(layout))actions=''
- else if(scope&&(scope.modules.includes('decks')||hasTableWidgets(scope)))actions=btn('go','К столу','layers','','game/'+scope.id)+
-  btn('go',history?'Статистика':'Журнал',history?'chart':'book','', (history?'stats':'journal')+'/'+scope.id)
- else if(scope){
-  actions=matchLayout(scope)?btn('go','Записать матч','plus','primary','match-log/'+scope.id):
-   btn('go','К трекеру','trophy','primary','score-tracker/'+scope.id)
- }
+ const actions=!scope?btn('newMatch','Записать матч','plus','primary'):
+  history&&scope.modules.includes('match-log')&&!hasTableWidgets(scope)?btn('go','Записать матч','plus','primary','game/'+scope.id):''
  const content=`<div class="heading"><h1>${scope?e(scope.name)+' · ':''}${title}</h1><div class="inline">${actions}</div></div><div class="stack">${filters(f,scope)}
  ${invalidDates(f)?'<p id="filter-date-error" class="errors panel" role="alert">Начальная дата позже конечной. Укажите правильный диапазон.</p>':
   !rows.length?'<section class="panel blank">'+i(history?'book':'chart',42)+'<h2>Нет подходящих партий</h2><p>Запишите матч или измените фильтры.</p></section>':history?'<section class="panel">'+rows.map(card).join('')+'</section>':[...new Set(rows.map(m=>m.game))].map(id=>report(rows.filter(m=>m.game===id),f)).join('')}</div>`
- const widgetNavigation=scope&&widgetReportBar(scope,page,ctx.db.trackers[scope.id])
- if(widgetNavigation)return widgetNavigation+`<section class="record-report ${layout}-report">${content}</section>`
- return scope&&!scope.modules.includes('decks')&&!hasTableWidgets(scope)?recordBar(scope,page)+'<section class="record-report">'+content+'</section>':content
+ if(!scope)return content
+ return `<section class="record-report${layout?' '+layout+'-report':''}">${widgetMobileState(scope,ctx.db.trackers[scope.id],true)}${content}</section>`
 }
 export const battleLine=b=>`<div class="log"><b>${e(b.name)} · ${e(b.result)}</b><div>Игрок ${e(b.hero)} · ${b.monsters?.length>1?'Монстры':'Монстр'} ${e(b.enemy)}</div><small>Подмога ${e(b.helper)} ${e(b.ally)} · Разовые эффекты ${e(b.extra)}${b.monsters?'':' · Модификатор монстра '+e(b.modifier)}</small>
  ${b.monsters?.length?'<ul>'+b.monsters.map((row,i)=>'<li>Монстр '+(i+1)+' · '+e(row.monster)+' · поправка '+e(row.modifier)+'</li>').join('')+'</ul>':''}</div>`
@@ -502,7 +490,7 @@ function editMatch(id){
    ${rim?field('Корабль','ship'+j,p.ship)+field('Амбиция','ambition'+j,p.ambition)+field('Слава','fame'+j,p.fame,'number','min="0" max="'+Math.max(10,m.fameGoal||10)+'" required'):''}
    ${p.survived==null?'':check('Выжил','survived'+j,'yes',p.survived)}
    ${teams?select('Команда','team'+j,['A','B'].map(team=>opt(team,'Команда '+team,p.team===team)).join('')):''}
-   ${p.health?field('Остаток HP бойца','hp'+j,p.health.hp,'number','min="0" max="999"'):''}
+   ${tracksHealth(g)&&p.health?field('Остаток HP бойца','hp'+j,p.health.hp,'number','min="0" max="999"'):''}
    ${labels.map((label,k)=>field(label,'points'+j+'-'+k,p.points[k],'number','step="1" required')).join('')}
    ${p.level!=null?field('Уровень','level'+j,p.level,'number','min="1" max="99999" required')+field('Бонусы','bonus'+j,p.bonus,'number','min="-99999" max="99999" required'):''}
    ${labels.length||cooperative||teams||ship||sideResult?'':check('Победитель','win'+j,'yes',p.win)}</fieldset>`
@@ -560,7 +548,8 @@ function editMatch(id){
     if(rim){result.ship=fd.get('ship'+j).trim();result.ambition=fd.get('ambition'+j).trim();result.fame=Number(fd.get('fame'+j))}
     if(p.survived!=null)result.survived=fd.has('survived'+j)
     if(teams)result.team=fd.get('team'+j)
-    if(p.health){const hp=fd.get('hp'+j);result.health={...p.health,hp:hp===''?null:Number(hp)}}
+    if(!tracksHealth(g))delete result.health
+    else if(p.health){const hp=fd.get('hp'+j);result.health={...p.health,hp:hp===''?null:Number(hp)}}
     if(caseOptions){
      result.role=caseRole(g,result)
      if(required)result.win=result.role===required
@@ -611,7 +600,7 @@ on({
  newMatch:()=>modal('Выберите игру',ctx.games.map(g=>btn('go',g.name,'book','','game/'+g.id)).join('')),
  editMatch,matchDetail:id=>{
   const m=ctx.db.matches.find(m=>m.id===id)
-  const issue=storedCaseIssue(ctx.games.find(g=>g.id===m.game),m)
+  const game=ctx.games.find(g=>g.id===m.game),issue=storedCaseIssue(game,m)
   modal(m.title,`<p>${fmt(m.date)}${m.boxes.length?' · '+e(m.boxes.join(', ')):''}</p>
    ${[
     ['Исход',teamOutcomes[m.outcome]],['Фракция',m.faction],['Миссия',m.mission],['Злодей',m.adventure?.villain],
@@ -629,7 +618,7 @@ on({
    ${p.level!=null?'<div>Уровень '+e(p.level)+' · Сила '+e(p.power)+'</div>':''}
    ${[p.meepleName,p.team?'Команда '+p.team:'',p.faction,p.ship,p.ambition,p.fame==null?'':'Слава '+p.fame,p.survived==null?'':p.survived?'Выжил':'Выбыл'].filter(Boolean).map(value=>'<div>'+e(value)+'</div>').join('')}
    ${/^#[\da-f]{6}$/i.test(p.color||'')?'<span class="seat-swatch" title="Цвет игрока" style="--seat-color:'+e(p.color)+'"></span>':''}
-   ${p.health?'<div>HP · '+e(p.health.hp??'—')+(p.health.sidekicks.length?' · '+e(p.health.sidekicks.map(side=>side.name+' '+(side.hp??'—')).join(', ')):'')+'</div>':''}
+   ${tracksHealth(game)&&p.health?'<div>HP · '+e(p.health.hp??'—')+(p.health.sidekicks.length?' · '+e(p.health.sidekicks.map(side=>side.name+' '+(side.hp??'—')).join(', ')):'')+'</div>':''}
    ${(m.labels||[]).map((n,k)=>'<div>'+e(n)+' · '+e(p.points[k])+'</div>').join('')}</div>`).join('')}
    ${m.battles?.length?'<h3>Бои</h3>'+m.battles.map(battleLine).join(''):''}${btn('editMatch','Редактировать матч','edit','',id)}${btn('deleteMatch','Удалить запись','trash','danger',id)}`)
  },deleteMatch:id=>confirmAction('Удалить матч?','Рейтинг пересчитается. Отменить удаление нельзя.','Удалить',()=>change(db=>db.matches=db.matches.filter(m=>m.id!==id)))

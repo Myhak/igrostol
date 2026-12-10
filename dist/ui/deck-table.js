@@ -1,6 +1,6 @@
-import {btn,ctx,e,i,ib,modal,on,opt,photo,players,gameTools} from './common.js'
-import {copy as themeCopy,mark,gameName} from './design.js'
-import {counterValue,dangerLevels,roundOptions,phaseCounter,activeSpawn,tableCounter} from '../engine/decks.js'
+import {btn,ctx,e,i,ib,modal,on,opt,photo,players} from './common.js'
+import {copy as themeCopy,mark} from './design.js'
+import {counterValue,dangerLevels,tableCounter} from '../engine/decks.js'
 import {tableCounters} from '../engine/counters.js'
 import {widgetCounter} from '../engine/table-widgets.js'
 import {deckFeatures,deckStatuses,deckCounterExtras} from './deck-actions.js'
@@ -12,6 +12,7 @@ export function deckLayout(game) {
  const layout = game?.visual?.deckLayout
  return layouts.includes(layout) ? layout : ''
 }
+export const isArtifactDeckLayout=layout=>artifacts.includes(layout)
 function deckAlert(session,game,deck){
  const def=game&&deck.trackerAlert?tableCounter(game,deck.trackerAlert):null
  return def&&counterValue(session,def)===def.max?def:null
@@ -19,9 +20,9 @@ function deckAlert(session,game,deck){
 const deckName=(game,deck)=>game?.visual?.deckLabels?.[deck.id]||deck.name
 const deckIcon=(game,deck)=>game?.visual?.deckIcons?.[deck.id]||deck.symbol
 
-export function deckLinks(session,game,layout='') {
+export function deckLinks(session,game,layout='',decks=session.decks) {
  const compact=['quarantine','broadsheet','stone-quest','logbook'].includes(layout)
- return session.decks.map(deck => {
+ return decks.map(deck => {
   const alert=deckAlert(session,game,deck)
   const name=`<strong>${e(deckName(game,deck))}</strong>`
   const stock=`В колоде ${deck.pile.length}, в сбросе ${deck.discard.length}`
@@ -46,43 +47,33 @@ function yearLabel(game,state){
  const selected=years.findLast(id=>state?.expansions?.includes(id))||years[0]
  return game.expansions.find(expansion=>expansion.id===selected)?.name||''
 }
-function artifactToolbar(game,state,year){
+function artifactStatus(game,state){
+ const year=deckLayout(game)==='broadsheet'?yearLabel(game,state):''
  const def=game.counters?.find(c=>c.id===game.visual.counterSpotlight)
  const counter=state?.widgets&&def?widgetCounter(state,def,-1):null
  const register=deckLayout(game)==='quarantine'
  const status=counter?(game.visual.counterLabels?.[def.id]||def.label)+' '+counter.value+
   (game.visual.counterSpotlightMax&&counter.max!=null?' / '+counter.max:''):state?players(state.players):''
- const settings=ib(state?'deckMenu':'setup','settings',state?'Параметры партии':'Настройка партии')
- const reference=game.turnReference?.length?ib('turnReference','book','Памятка по ходу'):''
- return `<header class="deck-table__bar artifact-bar" aria-label="Управление партией">
-  ${ib('go','back','Мои игры','','data-home')}
-  <div class="deck-table__game"><strong>${e(themeCopy(game,'toolbar',gameName(game)))}</strong></div>
-  ${year?`<span class="artifact-year">${e(year)}</span>`:
-   counter&&register?registerCounter(game,state,def,true):
-   status?`<div class="artifact-players">${counter?'':i('users',22)}${e(status)}</div>`:''}
-  <div class="artifact-tools">${year||deckLayout(game)==='stone-quest'?reference+settings:settings+reference}</div>
-  <div class="artifact-utilities" aria-label="Утилиты стола">${gameTools()}</div>
- </header>`
+ if(year)return `<span class="artifact-year">${e(year)}</span>`
+ if(counter&&register)return registerCounter(game,state,def,true)
+ return status?`<div class="artifact-players">${counter?'':i('users',22)}${e(status)}</div>`:''
 }
 
-function toolbar(game,state) {
- const ready = Boolean(state)
- const settings = btn(ready?'deckMenu':'setup','',ready?'more':'settings','deck-table__menu icon','',
-  ready?'aria-label="Параметры партии" title="Параметры партии"':'aria-label="Настройка партии" title="Настройка партии"')
- const shortcuts = ready
-  ? btn('visits','История','history')+btn('pickDeck','Колоды','layers')
-  : btn('go','Карты','cards','','admin/'+game.id)
- const round=ready?roundButton(game,state):''
- const alert=ready&&state.decks.map(deck=>deckAlert(state,game,deck)).find(Boolean)
- return `<header class="deck-table__bar classic-bar" aria-label="Управление партией">
-  ${btn('go','','back','deck-table__home icon','','aria-label="Мои игры" title="Мои игры"')}
-  <div class="deck-table__game"><strong>${e(gameName(game))}</strong></div>
-  ${settings}
-  ${ready?`<div class="deck-table__setup-info" ${game.dangerTrack?'data-danger-track':''}>${btn('count',players(state.players),'','deck-table__players')}${
+export function deckHeaderStatus(game,state) {
+ if(isArtifactDeckLayout(deckLayout(game)))return artifactStatus(game,state)
+ if(!state)return ''
+ const alert=state.decks.map(deck=>deckAlert(state,game,deck)).find(Boolean)
+ return `<div class="deck-table__setup-info" ${game.dangerTrack?'data-danger-track':''}>${btn('count',players(state.players),'','deck-table__players')}${
    game.dangerTrack?`<label class="deck-table__danger"><span>Опасность:</span><select name="deck-danger">${Object.entries(dangerLevels).map(([key,label])=>opt(key,label,key===state.danger||key==='blue'&&!state.danger)).join('')}</select></label>`:''}
-   ${round}<span role="status" class="deck-table__notice" ${alert?'':'hidden'}>${alert?e(alert.name+' · '+alert.max):''}</span></div>`:''}
-  <div class="deck-table__tools">${shortcuts}${gameTools(true)}</div>
- </header>`
+   <span role="status" class="deck-table__notice" ${alert?'':'hidden'}>${alert?e(alert.label+' · '+alert.max):''}</span></div>`
+}
+
+export function deckHeaderActions(game,state) {
+ const reference=isArtifactDeckLayout(deckLayout(game))&&game.turnReference?.length?
+  btn('turnReference','Памятка','book','','','aria-label="Памятка по ходу"'):''
+ const shortcuts=state?btn('visits','История','history','','','aria-label="История партии"')+btn('pickDeck','Колоды','layers'):
+  btn('go','Карты','cards','','admin/'+game.id)
+ return reference+shortcuts
 }
 
 function counterRows(game,state){
@@ -100,16 +91,23 @@ function counterRows(game,state){
  if(deckLayout(game)==='logbook'){
   const resources=[],other=[]
   counters.forEach((def,index)=>(def.group==='resources'?resources:other).push(rows[index]))
-  return `<div class="deck-table__resources" role="group" aria-label="Ресурсы корабля">${resources.join('')}</div>
-   ${other.length?`<details class="deck-table__navigation"><summary>Путь и состояние корабля</summary><div class="deck-table__counters">${other.join('')}</div></details>`:''}`
+  return `<div class="deck-table__counter-grid" role="group" aria-label="Ресурсы корабля">${resources.join('')}</div>
+   ${other.length?`<section class="deck-table__ship-status" aria-labelledby="ship-status-heading">
+    <h3 id="ship-status-heading">Путь и состояние корабля</h3>
+    <div class="deck-table__counter-grid">${other.join('')}</div>
+   </section>`:''}`
  }
  return `<div class="deck-table__counters" aria-label="Счётчики партии">${rows.join('')}</div>`
 }
 
+function ledgerDecks(game,state){
+ const hidden=new Set(game.decks.filter(d=>d.hideFromLedger).map(d=>d.id))
+ return (state?.decks??game.decks.filter(d=>!d.requiresOption&&!d.expansion)).filter(d=>!hidden.has(d.id))
+}
 function ledger(game,state,deck) {
  const label = 'Колоды'
- const logbook=deckLayout(game)==='logbook'
- const list = state ? deckLinks(state,game,logbook?'logbook':'') : game.decks.filter(d=>!d.requiresOption&&!d.expansion)
+ const logbook=deckLayout(game)==='logbook',visible=ledgerDecks(game,state)
+ const list = state ? deckLinks(state,game,logbook?'logbook':'',visible) : visible
   .map(d=>`<li>${i(d.symbol,20)}${e(d.name)}</li>`).join('')
  return `<aside class="deck-table__ledger" aria-label="${e(label)}">
   <h2>${e(label)}</h2>
@@ -122,13 +120,14 @@ function ledger(game,state,deck) {
 function artifactLedger(game,state,deck){
  const label=themeCopy(game,'decks','Колоды'),forest=Boolean(game.visual.factionIcons)
  const layout=deckLayout(game),register=layout==='quarantine',illustrated=layout==='broadsheet'||layout==='stone-quest'
- const list=state?deckLinks(state,game,layout):game.decks.filter(d=>!d.requiresOption&&!d.expansion)
+ const visible=ledgerDecks(game,state)
+ const list=state?deckLinks(state,game,layout,visible):visible
   .map(d=>`<li>${i(deckIcon(game,d),20)}${e(deckName(game,d))}</li>`).join('')
  const factions=Object.entries(game.visual.factionIcons||{})
  const roles=game.visual.rosterIcons?game.roster.filter(row=>Object.hasOwn(game.visual.rosterIcons,row.id)):[]
  const counters=register&&state?.widgets?game.counters.filter(def=>def.id!==game.visual.counterSpotlight)
   .map(def=>registerCounter(game,state,def)).join(''):widgetCounters(game,state,'ledger',game.visual)
- const commands=state?roundButton(game,state)+deckFeatures(game,state):''
+ const commands=state?deckFeatures(game,state):''
  const stock=deck&&!register?`<p class="artifact-stock">В колоде <b>${deck.pile.length}</b> <span aria-hidden="true">·</span> В сбросе <b>${deck.discard.length}</b></p>`:''
  return `<aside class="deck-table__ledger artifact-ledger" aria-label="${e(label)}">
   <h2>${forest?i('settings',23):''}${e(label)}</h2>
@@ -157,12 +156,6 @@ on({fieldCharacter:id=>{
  }).join('')
  if(rows)modal('Фракция · '+name,`<ul>${rows}</ul>`)
 }})
-export function roundButton(game,state){
- const phases=roundOptions(state),round=phases.length===1&&phaseCounter(game,phases[0].phase)
- if(activeSpawn(game,state))return btn('spawnRound','Новый раунд','draw','secondary round-start')
- const disabled=round&&counterValue(state,round)>=round.max
- return phases.length?btn('newRound','Новый раунд','draw','secondary round-start','',disabled?'disabled':''):''
-}
 export function roundNavigation(state){
  const {cards,index,label}=state.roundSheet
  return `<footer class="deck-table__round" aria-label="${e(label||'Лист раунда')}">
@@ -188,7 +181,7 @@ function commands(game,state,card) {
 
 export function themedDeckTable(game,state,deck,card,draws,effect,recent='') {
  const layout = deckLayout(game)
- const artifactLayout=artifacts.includes(layout)
+ const artifactLayout=isArtifactDeckLayout(layout)
  const newspaper=layout==='broadsheet',engraving=newspaper||layout==='stone-quest'
  const year=newspaper?yearLabel(game,state):''
  const name=deck?deckName(game,deck):''
@@ -203,8 +196,9 @@ export function themedDeckTable(game,state,deck,card,draws,effect,recent='') {
   : engraving?`<div class="deck-table__engraving" aria-hidden="true"></div>`:
    !card||layout==='forest-journal'?mark(game,'deck-table__emblem'):''
  const imageFirst=newspaper||!artifactLayout||Boolean(scan)
+ const status=deckHeaderStatus(game,state)
  return `<section class="deck-table${artifactLayout?' artifact-table':''}" data-layout="${layout}">
-  ${artifactLayout?artifactToolbar(game,state,year):toolbar(game,state)}
+  ${status?`<div class="mobile-game-state deck-mobile-state">${status}</div>`:''}
   ${state?deckStatuses(game,state):''}
   <div class="deck-table__layout">
    <article class="deck-table__sheet face" aria-label="Игровая карта" ${engraving&&deck?`data-sheet-deck="${e(deck.id)}"`:''}>

@@ -368,6 +368,7 @@ export function roundOptions(s){
 export const tableCounter=(game,id)=>tableCounters(game).find(def=>def.id===id)
 export const phaseCounter=(game,phase)=>tableCounter(game,game.deckPlay?.phaseCounters?.[phase])
 export function activeSpawn(game,s){
+ if(game.deckPlay?.manualDraws)return null
  const spawn=game.deckPlay?.spawn
  return spawn&&tableCounter(game,spawn.zones)&&s.decks.some(deck=>deck.id===spawn.deck)?spawn:null
 }

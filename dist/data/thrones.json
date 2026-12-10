@@ -3,20 +3,7 @@
     "phaseCounters": {
       "westeros": "round"
     },
-    "battleDeck": "tides",
-    "counterOutcome": {
-      "counter": "wildling-threat",
-      "options": [
-        {
-          "label": "Дозор победил → 0",
-          "value": 0
-        },
-        {
-          "label": "Одичалые победили → −2",
-          "delta": -2
-        }
-      ]
-    }
+    "battleDeck": "tides"
   },
   "id": "thrones",
   "name": "Игра Престолов",
@@ -955,7 +942,7 @@
     "choice": "Выбор",
     "physical": "Карта Вестероса"
   },
-  "catalogVersion": 7,
+  "catalogVersion": 8,
   "setupOptions": [
     {
       "id": "targaryen",

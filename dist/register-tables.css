@@ -8,7 +8,6 @@
  border:1px solid var(--metal);
 }
 .artifact-table[data-layout="quarantine"] .artifact-bar { min-height:82px; box-shadow:0 4px 9px var(--bg); }
-.artifact-table[data-layout="quarantine"] .artifact-bar:has(.register-day[open]) { padding-block-end:76px; }
 .artifact-table[data-layout="quarantine"] .deck-table__layout {
  align-items:start;
  gap:clamp(14px,1.8vw,25px);

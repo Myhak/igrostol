@@ -896,7 +896,7 @@
     "choice": "Выбор"
   },
   "note": "78 бойцов из 27 наборов. Брюс Ли доступен в двух коробках. В статистике обе версии объединены. Тандемы выбираются одной строкой.",
-  "catalogVersion": 6,
+  "catalogVersion": 7,
   "showExpansions": false,
   "allowFanCharacters": true,
   "showCharacterSource": true,
@@ -1131,6 +1131,7 @@
     }
   ],
   "adventure": {
+    "trackHealth": false,
     "villains": [
       "Человек-мотылёк",
       "Марсианский захватчик",

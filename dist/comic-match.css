@@ -1,4 +1,3 @@
-body[data-record-table] > header { display:none; }
 body[data-record-table] > #table {
  --comic-gutter:clamp(13px,3.1vw,49px);
  --plate-shadow:clamp(3px,.45vw,7px);
@@ -80,11 +79,12 @@ body[data-record-table] > #table {
 }
 .record-meta > label { flex:0 1 12rem; }
 .record-meta { align-items:start; }
-.comic-match .match-variants:has([data-match-mode="cooperative"]:not([hidden])) {
- grid-column:1/-1;
- width:min(100%,760px);
- margin-inline:auto;
-}
+.comic-match .record-meta{align-items:end}
+.comic-match .match-variants{min-width:0;margin:0;align-self:start}
+.comic-match > .match-variants{grid-column:1}
+.comic-match .draft-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;gap:8px}
+.comic-match .draft-actions button{min-height:48px;text-align:center;white-space:normal}
+@media(max-width:720px){.comic-match .draft-actions{grid-template-columns:minmax(0,1fr)}}
 .diegetic .comic-match .record-meta :is(input,button),
 .diegetic .comic-match [data-do=addSeat] { border:2px solid var(--muted); border-radius:0; }
 .record-panels {
@@ -124,12 +124,12 @@ body[data-record-table] > #table {
  font-family:var(--font-display);
  font-weight:400;
 }
-.diegetic .comic-match .participant :is(input:not([type=checkbox]),select) {
+.diegetic .comic-match .participant :is(input:not([type=checkbox]),select,.option-picker summary) {
  border:3px solid var(--ink);
  border-radius:3px;
  font-size:clamp(1rem,1.6vw,1.3rem);
 }
-.comic-match .participant label { font-size:clamp(.95rem,1.4vw,1.16rem); }
+.comic-match .participant :is(label,.option-picker-label) { font-size:clamp(.95rem,1.4vw,1.16rem); }
 .record-actions { align-items:center; padding-top:7px; }
 .diegetic .comic-match .record-actions > .primary {
  min-height:clamp(56px,5.7vw,82px);
@@ -154,6 +154,7 @@ body[data-record-table] > #table {
 @media(min-width:1100px){
  .comic-match { grid-template-columns:max-content minmax(0,1fr); }
  .comic-match .record-meta { justify-content:flex-end; align-self:center; }
+ .comic-match .match-details .record-meta { justify-content:flex-start;align-self:start; }
  .comic-match :is(.record-panels,.record-actions,.record-sources) { grid-column:1/-1; }
 }
 @media(max-width:720px){

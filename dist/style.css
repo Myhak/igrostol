@@ -194,6 +194,21 @@ h3{margin:0;font-size:1.1rem;line-height:1.3}
 .banner{width:100%;aspect-ratio:1.95;object-fit:cover;object-position:50% 40%;border:1px solid var(--edge);border-radius:var(--radius)}
 label{display:grid;gap:7px;font-weight:600;min-width:0;font-size:.95rem}
 input,select,textarea{font:inherit;font-size:1rem;font-weight:400;min-height:46px;padding:10px 12px;border:1px solid var(--edge);border-radius:9px;min-width:0;width:100%;color:var(--text);background:var(--bg)}
+.number-field{display:grid;min-width:0;gap:7px;container-type:inline-size}
+.inline>.number-field{flex:1 1 176px}
+.number-stepper{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:stretch;gap:6px;min-width:0}
+.number-stepper input{min-block-size:48px;text-align:center;font-variant-numeric:tabular-nums;appearance:textfield}
+.number-stepper .icon{min-inline-size:48px;min-block-size:48px;padding:0;border:1px solid var(--edge);color:var(--text);background:var(--surface,var(--panel))}
+.number-stepper .icon svg{width:24px;height:24px}
+.number-stepper .icon:disabled{opacity:.46;cursor:not-allowed}
+:is(.number-stepper,.live-number,.score-row) input::-webkit-inner-spin-button,
+:is(.number-stepper,.live-number,.score-row) input::-webkit-outer-spin-button{appearance:none;margin:0}
+:is(.live-number,.score-row) input[type=number]{appearance:textfield}
+.fields:has(>.number-field){grid-template-columns:repeat(auto-fit,minmax(min(100%,176px),1fr))}
+@container (max-width:153px){
+ .number-stepper{grid-template-columns:repeat(2,minmax(48px,1fr))}
+ .number-stepper input{grid-area:1/1/2/-1}
+}
 input::placeholder,textarea::placeholder{color:var(--muted)}
 select{appearance:auto;padding-inline-end:12px;cursor:pointer;text-overflow:ellipsis}
 textarea{resize:vertical}
@@ -258,15 +273,64 @@ dialog #deck-setup{padding:0;border:0;background:transparent}
 #action-error button{margin-block-start:8px}
 .pick-option .check{white-space:nowrap}
 .diegetic .travel-pick .primary{font-family:var(--font-body);font-weight:700}
-.outer-fame{flex-wrap:nowrap}
-.outer-fame output,.outer-reputation select{white-space:nowrap}
-.outer-reputation select{text-overflow:ellipsis}
+.outer-fame{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:6px}
+.outer-fame .icon{min-block-size:48px;border:1px solid var(--edge)}
+.outer-fame output{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:0 .4em;min-width:0;text-align:center;line-height:1.2;font-variant-numeric:tabular-nums}
+.outer-fame output>*{white-space:nowrap}
+.outer-reputation select{white-space:nowrap;text-overflow:ellipsis}
 .modal-submit label{font-size:.9rem}
 .modal-submit .check{font-weight:400}
 [data-saving] :is([data-do],button[type=submit]){cursor:progress}
 .feature-card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
 .feature-card-list>*{min-width:0;margin:0}
 .feature-card-list .panel[data-goal]{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:-2px}
+body[data-game-navigation] > header{background:none;border:0}
+body[data-game-navigation] > header > .bar.game-navigation{
+ position:relative;z-index:2;
+ display:grid;grid-template-columns:48px minmax(0,1fr) auto auto auto 48px;
+ grid-template-areas:"home title status actions tools settings";grid-template-rows:auto;
+ align-items:center;gap:8px;width:min(100%,1680px);min-height:64px;height:auto;
+ padding:8px clamp(14px,2.2vw,34px);
+}
+.game-navigation:not(.deck-table__bar,.game-bar){background:var(--bar);border-bottom:1px solid var(--edge)}
+.game-navigation-home{grid-area:home}
+.game-navigation-settings{grid-area:settings}
+.game-navigation-title{
+ grid-area:title;min-width:0;color:var(--text);
+ font:700 clamp(1.05rem,2.1vw,1.6rem)/1.15 var(--font-display,var(--title-font,inherit));
+ overflow-wrap:break-word;
+}
+.game-navigation-status{grid-area:status;min-width:0}
+.game-navigation-actions{grid-area:actions}
+.game-navigation-tools{grid-area:tools}
+.game-navigation :is(.game-navigation-actions,.game-navigation-tools){display:flex;align-items:center;gap:6px}
+.game-navigation :is(.game-navigation-actions,.game-navigation-tools)>button{white-space:nowrap;min-block-size:48px}
+body[data-game-navigation] .game-navigation :is(.game-navigation-home,.game-navigation-settings){
+ inline-size:48px;block-size:48px;padding:0;
+ background:var(--panel);color:var(--text);border:1px solid var(--edge);
+}
+.mobile-game-state{display:none}
+@media(max-width:1020px){
+ body[data-game-navigation] > header > .bar.game-navigation{
+  grid-template-columns:48px minmax(0,1fr) 48px;grid-template-areas:"home title settings";
+  min-height:56px;padding:4px clamp(10px,2.2vw,22px);
+ }
+ .game-navigation :is(.game-navigation-status,.game-navigation-actions,.game-navigation-tools){display:none}
+ .mobile-game-state{display:flex;justify-content:flex-end;align-items:center;min-width:0;margin-block:12px}
+}
+.option-picker{min-width:0;display:grid;gap:7px}
+.option-picker-label{font-size:.95rem;font-weight:600}
+.option-picker details summary{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;min-height:48px;border:1px solid var(--edge);border-radius:var(--radius-field,0px);background:var(--surface,var(--bg));color:var(--text);list-style:none}
+.option-picker summary::-webkit-details-marker{display:none}
+.option-picker summary > *{color:var(--text)}
+.option-picker summary [data-option-placeholder]{color:var(--secondary)}
+.option-picker summary svg{flex:none}
+.option-picker details[open] summary svg{transform:rotate(180deg)}
+.option-picker-panel{display:grid;gap:8px;padding:8px;border:1px solid var(--edge);border-top:0;background:var(--surface,var(--panel))}
+.option-picker-list{display:grid;gap:4px;max-block-size:240px;overflow:auto;overscroll-behavior:contain}
+.option-picker-list button{justify-content:flex-start;text-align:start;min-height:48px;white-space:normal}
+.option-picker-list [aria-current="true"]{font-weight:700;border-color:var(--accent);background:var(--hover)}
+.option-picker-clear{justify-self:start;min-height:48px}
 .fame-goal{color:var(--link-ink,var(--accent))}
 .seat-swatch{display:inline-block;width:20px;height:20px;border:2px solid currentColor;border-radius:50%;background:var(--seat-color);flex:none;vertical-align:middle}
 .feature-card-list fieldset,.monster-row,.health-tracker{border:1px solid var(--edge);padding:10px;border-radius:6px}

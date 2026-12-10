@@ -10,7 +10,7 @@ body[data-deck-table="broadsheet"] { background:var(--table-bg-image),var(--bg-t
 [data-layout="stone-quest"] .artifact-ledger h2 { font-size:clamp(1.35rem,2.05vw,1.9rem); }
 [data-layout="broadsheet"] .artifact-bar .deck-table__game { text-align:start; }
 [data-layout="broadsheet"] .artifact-bar .deck-table__game strong { font-size:clamp(1.46rem,3.45vw,3.1rem); }
-.diegetic .artifact-bar .artifact-year {
+.diegetic .artifact-year {
  grid-area:players;
  justify-self:end;
  display:grid;
@@ -334,7 +334,7 @@ body[data-deck-table="stone-quest"] { background:var(--table-bg-image),var(--bg-
  border:4px double var(--paper);
  border-radius:7px 4px;
 }
-.diegetic .cinema-tools .cinema-draft {
+.diegetic .cinema-bar .cinema-draft {
  background:var(--card-bg-image),var(--paper);
  border:5px double var(--panel);
  color:var(--bg);

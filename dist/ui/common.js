@@ -1,9 +1,9 @@
-import {visualStyle,mark,copy as themeCopy} from './design.js'
+import {visualStyle,mark,copy as themeCopy,gameName,matchLayout} from './design.js'
 import {icon} from '../icons.js'
 import {inspect,matchesExtraSearch} from '../engine/config.js'
 import {rollDice,uniform,rollCustomDice} from '../engine/decks.js'
 import {playerKey,freshTimers,elapsedTime,changeTimer} from '../engine/records.js'
-import {migrateCounters} from '../data/upgrades.js'
+import {migrateCounters,removeUntrackedHealth} from '../data/upgrades.js'
 export {icon as i}
 export const $=q=>document.querySelector(q), table=$('#table'),dialog=$('dialog')
 export const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -14,7 +14,55 @@ export const ctx={db:null,games:[],errors:[],loadErrors:[],revision:0,busy:false
 export const on=actions=>Object.assign(ctx.actions,actions)
 export const btn=(a,label,sym='',cls='',k='',extra='')=>`<button type="button" class="${cls}${cls==='primary'?' bg-btn-action':''}" data-do="${e(a)}" data-k="${e(k)}" ${extra}>${sym?icon(sym,20):''}${e(label)}</button>`
 export const ib=(a,sym,title,k='',extra='')=>btn(a,'',sym,'icon',k,`title="${e(title)}" aria-label="${e(title)}" ${extra}`)
-export const field=(label,name,value='',type='text',attrs='')=>`<label>${e(label)}<input type="${type}" name="${e(name)}" value="${e(value)}" ${attrs}></label>`
+export const plainField=(label,name,value='',type='text',attrs='')=>`<label>${e(label)}<input type="${type}" name="${e(name)}" value="${e(value)}" ${attrs}></label>`
+let numberFieldId=0
+export function field(label,name,value='',type='text',attrs=''){
+ if(type!=='number')return plainField(label,name,value,type,attrs)
+ const id='number-field-'+ ++numberFieldId
+ return `<div class="number-field"><label for="${id}">${e(label)}</label>${numberStepper(label,name,value,attrs,id)}</div>`
+}
+export function numberStepper(label,name,value,attrs='',id){
+ return `<div class="number-stepper">
+  ${ib('numberStep','minus','Уменьшить: '+label,name+':-1')}
+  <input ${id?`id="${id}"`:`aria-label="${e(label)}"`} type="number" name="${e(name)}" value="${e(value)}" ${attrs}>
+  ${ib('numberStep','plus','Увеличить: '+label,name+':1')}
+ </div>`
+}
+
+function syncNumberStepper(input){
+ const [minus,plus]=input.parentElement.querySelectorAll('button')
+ const locked=input.disabled||input.readOnly,value=input.valueAsNumber
+ minus.disabled=locked||input.min!==''&&value<=Number(input.min)
+ plus.disabled=locked||input.max!==''&&value>=Number(input.max)
+}
+on({numberStep:(key,button)=>{
+ const input=button.parentElement.querySelector('input')
+ if(input.matches(':disabled,[readonly]'))return
+ const previous=input.value,up=key.endsWith(':1')
+ if(input.step==='any'){
+  const value=(Number.isFinite(input.valueAsNumber)?input.valueAsNumber:0)+(up?1:-1)
+  input.valueAsNumber=Math.max(input.min===''?-Infinity:Number(input.min),Math.min(input.max===''?Infinity:Number(input.max),value))
+ }else if(up)input.stepUp()
+ else input.stepDown()
+ if(input.value===previous)return
+ const focused=button===document.activeElement
+ syncNumberStepper(input)
+ if(button.disabled&&focused)input.focus({preventScroll:true})
+ input.dispatchEvent(new Event('input',{bubbles:true}))
+ if(input.isConnected)input.dispatchEvent(new Event('change',{bubbles:true}))
+}})
+document.addEventListener('input',ev=>{
+ if(ev.target.matches?.('.number-stepper input'))syncNumberStepper(ev.target)
+})
+if(globalThis.MutationObserver){
+ const observer=new MutationObserver(records=>{
+  for(const record of records){
+   if(record.type==='attributes'&&record.target.matches?.('.number-stepper input'))syncNumberStepper(record.target)
+   for(const node of record.addedNodes)for(const input of node.querySelectorAll?.('.number-stepper input')||[])syncNumberStepper(input)
+  }
+ })
+ for(const root of [table,dialog])observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['disabled','readonly','min','max','value']})
+}
 export const opt=(value,text,selected=false)=>`<option value="${e(value)}" ${selected?'selected':''}>${e(text)}</option>`
 export const select=(label,name,options,attrs='')=>`<label>${e(label)}<select name="${name}" ${attrs}>${options}</select></label>`
 export const check=(label,name,value,checked=false,attrs='')=>`<label class="check"><input type="checkbox" name="${e(name)}" value="${e(value)}" ${checked?'checked':''} ${attrs}>${e(label)}</label>`
@@ -133,6 +181,7 @@ function reportError(err,prefix=''){
 function applyRevision(record){
  ctx.db=record.state
  migrateCounters(ctx.db)
+ removeUntrackedHealth(ctx.db)
  ctx.revision=record.revision
  refresh()
  renderKeepingFocus()
@@ -417,19 +466,77 @@ export function extras(g,selected=[],{name='extras',label='Дополнения 
  return ex.length?`<details class="extras" data-extra-name="${e(name)}" ${ex.length<=5?'open':''}><summary>${e(label)} <span class="picked">${selected.length||''}</span></summary>${before}${ex.length>7?'<input type="search" class="find-extra" placeholder="'+search+'" aria-label="'+search+'">':''}<div class="extra-list">${list}</div><p class="muted extra-empty" role="status" hidden>Ничего не найдено</p></details>`:''
 }
 export function optionSearch(label,name,options,prompt,attrs=''){
- return `<div class="option-picker">${field(prompt,'search-'+name,'','search','data-options-for="'+e(name)+'"')}${select(label,name,options,attrs)}<p class="option-empty muted" role="status" hidden>Ничего не найдено</p></div>`
+ const id='option-'+e(name)
+ return `<div class="option-picker"><span id="${id}-label" class="option-picker-label">${e(label)}</span>
+  <details><summary aria-labelledby="${id}-label ${id}-value"><span id="${id}-value" data-option-current></span>${icon('down',18)}</summary>
+   <div class="option-picker-panel">
+    <input type="search" data-option-query aria-label="${e(prompt)}" placeholder="${e(prompt)}">
+    <div class="option-picker-list" data-live-slot></div>
+    ${btn('chooseOption','Очистить выбор','','option-picker-clear','','hidden')}
+   </div>
+  </details>
+  <select name="${e(name)}" aria-labelledby="${id}-label" hidden ${attrs}>${options}</select>
+ </div>`
 }
-export function filterOptions(input){
- if(input.dataset.optionsFor){
-  const picker=input.closest('.option-picker'),select=picker.querySelector('select')
-  let found=0
-  for(const option of select.options){
-   const match=matchesExtraSearch(option.textContent,'',input.value)
-   option.hidden=Boolean(option.value&&!option.selected&&!match)
-   if(match&&option.value)found++
-  }
-  picker.querySelector('.option-empty').hidden=found>0||!input.value.trim()
+function renderOptionPicker(picker){
+ const control=picker.querySelector('select'),current=picker.querySelector('[data-option-current]')
+ const search=picker.querySelector('[data-option-query]'),empty=control.querySelector('option[value=""]')
+ const label=control.selectedOptions[0]?.textContent.trim()||''
+ if(current.textContent!==label)current.textContent=label
+ current.toggleAttribute('data-option-placeholder',!control.value)
+ const placeholder=empty?.textContent.trim()||search.getAttribute('aria-label')
+ if(search.placeholder!==placeholder)search.placeholder=placeholder
+ picker.querySelector('.option-picker-clear').hidden=control.required||!control.value||!empty
+ if(!picker.querySelector('details').open)return
+ const options=[...control.options].filter(option=>option.value&&!option.hidden&&!option.disabled&&matchesExtraSearch(option.textContent,'',search.value))
+ const list=picker.querySelector('.option-picker-list')
+ list.innerHTML=options.map(option=>btn('chooseOption',option.textContent.trim(),'','',option.value,
+  option.selected?'aria-current="true"':'')).join('')||'<p class="muted" role="status">Ничего не найдено</p>'
+}
+export function updateOptionPickers(root){
+ for(const picker of root.querySelectorAll('.option-picker'))renderOptionPicker(picker)
+}
+on({chooseOption:(value,button)=>{
+ const picker=button.closest('.option-picker'),control=picker.querySelector('select'),changed=control.value!==value
+ control.value=value
+ picker.querySelector('details').open=false
+ picker.querySelector('[data-option-query]').value=''
+ picker.querySelector('summary').focus({preventScroll:true})
+ renderOptionPicker(picker)
+ if(changed){
+  control.dispatchEvent(new Event('input',{bubbles:true}))
+  if(control.isConnected)control.dispatchEvent(new Event('change',{bubbles:true}))
  }
+}})
+document.addEventListener('toggle',ev=>{
+ const details=ev.target,picker=details.closest?.('.option-picker')
+ if(!picker||!details.open)return
+ for(const other of document.querySelectorAll('.option-picker details[open]'))if(other!==details)other.open=false
+ renderOptionPicker(picker)
+ picker.querySelector('[data-option-query]').focus({preventScroll:true})
+},true)
+document.addEventListener('pointerdown',ev=>{
+ for(const details of document.querySelectorAll('.option-picker details[open]'))if(!details.contains(ev.target))details.open=false
+})
+document.addEventListener('keydown',ev=>{
+ const details=ev.target.closest?.('.option-picker details[open]')
+ if(!details)return
+ if(ev.key==='Escape'){ev.preventDefault();details.open=false;details.querySelector('summary').focus();return}
+ const options=[...details.querySelectorAll('.option-picker-list button')],index=options.indexOf(ev.target)
+ if(ev.target.matches('[data-option-query]')&&ev.key==='Enter'){ev.preventDefault();options[0]?.click();return}
+ if(!['ArrowDown','ArrowUp'].includes(ev.key)||index<0&&!ev.target.matches('[data-option-query]'))return
+ ev.preventDefault()
+ options[Math.max(0,Math.min(options.length-1,index+(ev.key==='ArrowDown'?1:-1)))]?.focus()
+})
+document.addEventListener('invalid',ev=>{
+ const picker=ev.target.closest?.('.option-picker')
+ if(!picker||ev.target!==picker.querySelector('select'))return
+ ev.preventDefault()
+ if(ev.target.form.querySelector(':invalid:not(fieldset)')!==ev.target)return
+ picker.querySelector('details').open=true
+ picker.querySelector('[data-option-query]').focus()
+},true)
+export function filterOptions(input){
  if(input.matches('.find-extra')){
   const list=input.nextElementSibling,query=input.value
   for(const el of list.querySelectorAll('.check')){
@@ -441,19 +548,31 @@ export function filterOptions(input){
  }
 }
 document.addEventListener('input',ev=>{
- if(ev.target.matches('.find-extra, [data-options-for]'))filterOptions(ev.target)
+ if(ev.target.matches('[data-option-query]'))renderOptionPicker(ev.target.closest('.option-picker'))
+ if(ev.target.matches('.find-extra'))filterOptions(ev.target)
  const list=ev.target.closest('.extras[data-extra-name]')
  if(list&&ev.target.name===list.dataset.extraName)list.querySelector('.picked').textContent=list.querySelectorAll('.extra-list :checked').length||''
 })
 export function heading(g,sub,actions=''){
  const label=themeCopy(g,'header',g.visual?.caption || g.name)
  const meta=[label!==g.name?g.name:'',sub].filter(Boolean).join(' · ')
- const tools=['game','decks','match-log','score-tracker'].includes(ctx.page)?gameTools():''
- return `<header class="heading bg-header"><div><button class="crumb" data-do="go">Мои игры</button><h1 class="bg-header__title">${e(label)}</h1>${meta?'<p class="subtitle bg-header__meta">'+e(meta)+'</p>':''}</div><div class="inline">${actions}${tools}</div></header>`
+ const back=['game','decks','match-log','score-tracker'].includes(ctx.page)?'':'<button class="crumb" data-do="go">Мои игры</button>'
+ return `<header class="heading bg-header"><div>${back}<h1 class="bg-header__title">${e(label)}</h1>${meta?'<p class="subtitle bg-header__meta">'+e(meta)+'</p>':''}</div><div class="inline">${actions}</div></header>`
 }
-export function gameBar(g,tabs,tools=''){
- return `<header class="game-bar"><div class="game-brand-links">${btn('go','Игростол','','game-brand','','aria-label="Игростол · Мои игры"')}${siteMenuButton()}</div>
- <nav aria-label="${e(g.name)}">${tabs.join('')}</nav>${tools?'<div class="game-tools">'+tools+'</div>':''}</header>`
+export function gameLinks(g){
+ const section=['journal','stats'].includes(ctx.page)?ctx.page:'game'
+ const layout=matchLayout(g)
+ const title=layout==='marble-auction'?'Аукцион':g.modules.includes('decks')||layout==='storybook'?'Стол':
+  g.modules.includes('score-tracker')||layout==='warrant'?'Трекер':'Матч'
+ return [['game',title,'layers'],['journal','Журнал','book'],['stats','Статистика','chart']].map(([page,label,icon])=>
+  btn('go',label,icon,'',page+'/'+g.id,page===section?'aria-current="page"':'')).join('')
+}
+export function gameBar(g,{status='',actions=''}={}){
+ return `${btn('go','','back','icon game-navigation-home','','aria-label="Мои игры" title="Мои игры" data-home')}<strong class="game-navigation-title">${e(gameName(g))}</strong>
+ ${status?`<div class="game-navigation-status">${status}</div>`:''}
+ ${actions?`<div class="game-navigation-actions">${actions}</div>`:''}
+ <div class="game-navigation-tools" aria-label="Утилиты игры">${gameTools(true)}</div>
+ ${btn('gameSettings','','more','icon game-navigation-settings','','aria-label="Параметры игры" title="Параметры игры" aria-haspopup="dialog"')}`
 }
 export function banner(g){
  if(!visualStyle(g))return `<img class="banner" alt="" src="${src(g.cover)}">`

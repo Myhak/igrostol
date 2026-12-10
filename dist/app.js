@@ -2,26 +2,58 @@ import {themedTokens,visualStyle,themeId,mark,matchLayout,trackerLayout,gameName
 import {migrateCounters,upgradeCatalog} from './data/upgrades.js'
 import {storage} from './storage/index.js'
 import {modules,parse} from './engine/config.js'
-import {ctx,$,table,close,refresh,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions,syncClocks,connectRevisionSync} from './ui/common.js'
-import {deckLayout} from './ui/deck-table.js'
+import {ctx,$,table,close,refresh,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions,syncClocks,connectRevisionSync,gameBar,gameLinks,gameTools,modal,siteMenuButton} from './ui/common.js'
+import {deckLayout,isArtifactDeckLayout,deckHeaderActions,deckHeaderStatus} from './ui/deck-table.js'
 import {deckScreen} from './ui/deck.js'
 import {journal,matchForm,updateMatch} from './ui/journal.js'
 import {tracker} from './ui/tracker.js'
 import {admin,dataPage} from './ui/admin.js'
 import {hasTableWidgets} from './engine/widget-config.js'
-import {widgetTable} from './ui/table-widgets.js'
+import {widgetTable,widgetHeaderActions,widgetHeaderStatus} from './ui/table-widgets.js'
 
 let filter='all'
 const titles={home:'Игры',journal:'Журнал',stats:'Статистика',admin:'Управление',data:'Данные'}
 const icons={home:'grid',journal:'book',stats:'chart'}
+const gameRoutes=['game',...Object.keys(modules),'journal','stats']
+const onDeckTable=g=>g.modules.includes('decks')&&(ctx.page==='decks'||ctx.page==='game'&&g.modules.length===1)
+function headerControls(g){
+ if(onDeckTable(g)){
+  const state=ctx.db.sessions[g.id]
+  return deckLayout(g)?{status:deckHeaderStatus(g,state),actions:deckHeaderActions(g,state)}:{}
+ }
+ if(!hasTableWidgets(g)||g.modules.includes('decks'))return {}
+ const state=ctx.db.trackers[g.id],report=ctx.page==='journal'||ctx.page==='stats'
+ return {status:widgetHeaderStatus(g,state,report),actions:widgetHeaderActions(g,state,report)}
+}
 function bar(){
  const section=['journal','stats','admin','data'].includes(ctx.page)?ctx.page:'home'
- patchMarkup($('.bar'),`<button class="brand" data-do="go"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5"/><path d="M10 10h1m10 0h1m-6 6h1m-7 6h1m10 0h1" stroke-width="3" stroke-linecap="round"/></svg>Игростол</button>
+ const target=$('.bar'),g=gameRoutes.includes(ctx.page)?ctx.game:null
+ const deck=deckLayout(g),artifact=isArtifactDeckLayout(deck)
+ const record=matchLayout(g)||trackerLayout(g)
+ const recordBar=record==='marble-auction'?'marble':record
+ target.className='wrap bar'+(g?' game-navigation':'')+
+  (deck?' deck-table__bar '+(artifact?'artifact-bar':'classic-bar'):record?' game-bar '+recordBar+'-bar':'')
+ if(target.parentElement){
+  target.parentElement.className=artifact?'artifact-table':''
+  if(deck)target.parentElement.setAttribute('data-layout',deck)
+  else target.parentElement.removeAttribute('data-layout')
+ }
+ patchMarkup(target,g?gameBar(g,headerControls(g)):`<button class="brand" data-do="go"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5"/><path d="M10 10h1m10 0h1m-6 6h1m-7 6h1m10 0h1" stroke-width="3" stroke-linecap="round"/></svg>Игростол</button>
  <nav aria-label="Разделы">${Object.keys(icons).map(k=>btn('go',titles[k],icons[k],'',k==='home'?'':k,section===k?'aria-current="page"':'')).join('')}</nav>
  <div class="tools">${document.fullscreenEnabled?ib('full',document.fullscreenElement?'shrink':'expand','Полный экран'):''}
  <button class="manage" data-do="go" data-k="admin" aria-label="Управление" ${section==='admin'||section==='data'?'aria-current="page"':''}>${i('settings',21)}<span>Управление</span></button></div>`)
  $('#warning').textContent=ctx.memory?'Хранилище недоступно. Изменения сохраняются только до закрытия страницы.':ctx.errors.length?'Ошибок в конфигурациях · '+ctx.errors.length+'. Подробности в разделе «Управление».':''
 }
+on({gameSettings:()=>{
+ const g=ctx.game,playingDecks=onDeckTable(g)
+ if(playingDecks&&ctx.db.sessions[g.id])return ctx.actions.deckMenu()
+ const battle=g.modules.includes('score-tracker')&&!g.roleDeal&&ctx.db.trackers[g.id]?.battles&&ctx.actions.pickFighter
+ const actions=headerControls(g).actions||''
+ const settings=playingDecks&&deckLayout(g)?'':btn('go','Настроить игру','settings','','admin/'+g.id)
+ modal('Параметры игры',gameLinks(g)+(playingDecks?btn('setup','Настроить партию','layers'):'')+actions+
+  (battle?btn('pickFighter','Бой','star'):'')+settings+
+  siteMenuButton()+gameTools(true)+(document.fullscreenEnabled?btn('full','Полный экран','expand'):''),null,{returnTo:true})
+}})
 function home(){
  const shown=ctx.games.filter(g=>filter==='all'||g.modules.includes(filter))
  return `<div class="heading library-title"><h1>Мои игры <span class="game-count">${shown.length}</span></h1><div class="filters" aria-label="Режим игры">${Object.entries({all:'Все',...modules}).map(([k,v])=>btn('filter',v,moduleIcon[k]||'grid','',k,'aria-pressed="'+(filter===k)+'"')).join('')}</div></div>
@@ -88,7 +120,7 @@ function render(){
  const mode=page==='game'&&(g?.modules.length===1||hasTableWidgets(g))?g.modules[0]:page
  const recordTable=mode==='score-tracker'?trackerLayout(g):mode==='match-log'?matchLayout(g):
   ['journal','stats'].includes(mode)?matchLayout(g)||trackerLayout(g):''
- const themed=g&&(gameScreen||recordTable)
+ const themed=g&&gameRoutes.includes(page)
  const style=themed?visualStyle(g):''
  const deckTable=gameScreen&&(page==='decks'||page==='game'&&g.modules.length===1&&g.modules[0]==='decks')?deckLayout(g):''
  const root=document.documentElement
@@ -96,6 +128,8 @@ function render(){
  const tokens=themed?themedTokens(g):{}
  for(const [key,value] of Object.entries(tokens))root.style.setProperty('--'+key,value)
  document.body.className=style?'bg-app themed diegetic':themed?'bg-app themed':'bg-app neutral'
+ if(themed)document.body.setAttribute('data-game-navigation','')
+ else document.body.removeAttribute('data-game-navigation')
  if(deckTable)document.body.setAttribute('data-deck-table',deckTable)
  else document.body.removeAttribute('data-deck-table')
  if(recordTable)document.body.setAttribute('data-record-table',recordTable)
@@ -111,7 +145,7 @@ function render(){
  if(renderedRoute===location.hash)patchMarkup(table,body);else table.innerHTML=body
  renderedRoute=location.hash
  updateMatch()
- table.querySelectorAll?.('.find-extra, [data-options-for]').forEach(filterOptions)
+ table.querySelectorAll?.('.find-extra').forEach(filterOptions)
  syncClocks()
 }
 ctx.render=render

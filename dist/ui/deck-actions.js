@@ -71,12 +71,11 @@ function pickFrom(deckId,reset){
   `<label class="pick-option log stack"><span class="check"><input type="radio" name="card" value="${key}" required>Карта ${i+1}</span>${description(cardFor(s,key))}</label>`).join('')}</div>${submit('Оставить выбранную карту')}</div>`,
   fd=>saveDeck(commitPick(before,plan,Number(fd.get('card')),reset),'Карта выбрана'),{guardEdits:true,returnTo:dialog.open})
 }
-function spawn(advance){
+function spawn(){
  const s=deckSession(),feature=activeSpawn(ctx.game,s)
  if(!feature)return
- const n=counterValue(s,counter(feature.zones)),round=counter(feature.round)
- const roundDef=advance&&round&&s.autoRound!==false&&(round.max==null||counterValue(s,round)<round.max)?round:undefined
- return saveDeck(drawSeries(s,Array.from({length:n},(_,i)=>({deck:feature.deck,page:`Зона ${i+1} из ${n}`})),{roundDef,label:'Фаза появления'}))
+ const n=counterValue(s,counter(feature.zones))
+ return saveDeck(drawSeries(s,Array.from({length:n},(_,i)=>({deck:feature.deck,page:`Зона ${i+1} из ${n}`})),{label:'Фаза появления'}))
 }
 function influenceMarkup(){
  const g=ctx.game,s=deckSession(),names=new Map(activeHouses(g,s).map(h=>[h.id,h.name]))
@@ -90,8 +89,8 @@ function outerMarkup(){
  return `<p>Цель славы · ${goal}</p><div class="feature-card-list">${outerSeats(s).map((p,i)=>{
   const name=p.name||'Игрок '+(i+1)
   return `<section class="panel stack" ${p.fame>=goal?'data-goal':''}><h3><span class="seat-swatch" style="--seat-color:${e(p.color)}"></span> ${e(name)}</h3>
-   <div class="inline outer-fame">${ib('outerFame','minus','Уменьшить славу '+name,i+':-1',p.fame===0?'disabled':'')}
-   <output>Слава ${p.fame}/${goal}</output>${ib('outerFame','plus','Увеличить славу '+name,i+':1',p.fame===max?'disabled':'')}</div>
+   <div class="outer-fame">${ib('outerFame','minus','Уменьшить славу '+name,i+':-1',p.fame===0?'disabled':'')}
+   <output><span>Слава</span> <strong>${p.fame}/${goal}</strong></output>${ib('outerFame','plus','Увеличить славу '+name,i+':1',p.fame===max?'disabled':'')}</div>
    ${p.fame>=goal?'<strong class="fame-goal">Цель достигнута</strong>':''}
    <div class="fields outer-reputation">${Object.entries(outerFactions).map(([id,label])=>select(label,'reputation-'+i+'-'+id,[-1,0,1].map(value=>opt(value,reputationNames[value],value===(p.reputation[id]||0))).join(''),`data-reputation="${i}:${id}"`)).join('')}</div>
    ${btn('outerEdit','Имя и цвет','edit','',i)}</section>`
@@ -131,7 +130,7 @@ on({
   return saveDeck(restoreExiled(deckSession(),deck,Number(copy),destination),'Карта возвращена')
  },
  pickCards:()=>pickFrom(deckSession().selected),
- spawnPhase:()=>spawn(false),spawnRound:()=>spawn(true),
+ spawnPhase:spawn,
  tidesFight:()=>saveDeck(drawSeries(deckSession(),['Атакующий','Защитник'].map(page=>({deck:ctx.game.deckPlay.battleDeck,page})),{label:'Бой · Перевес'})),
  wildlings:key=>{
   const s=deckSession(),feature=ctx.game.deckPlay?.counterOutcome,option=feature?.options[Number(key)]
