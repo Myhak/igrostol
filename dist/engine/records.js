@@ -147,6 +147,16 @@ export function scored(rows){
  const scores=rows.map(p=>total(p.points)),max=Math.max(...scores)
  return rows.map((p,j)=>({...p,total:scores[j],win:scores[j]===max}))
 }
+export function heroesStandings(rows){
+ const scores=scored(rows)
+ const leaders=scores.flatMap((p,j)=>p.win?[j]:[])
+ const tied=leaders.length>1?leaders:[]
+ const reserves=tied.map(j=>scores[j].remainingResources)
+ const needsResources=reserves.some(value=>!Number.isSafeInteger(value)||value<0)
+ const mostResources=tied.length&&!needsResources?Math.max(...reserves):null
+ const players=scores.map(p=>({...p,win:p.win&&!needsResources&&(mostResources==null||p.remainingResources===mostResources)}))
+ return {players,tied,needsResources}
+}
 export function filterMatches(rows,{game,box,from,to}={}){
  return rows.filter(m=>(!game||m.game===game)&&(!from||m.date>=from)&&(!to||m.date<=to)&&(!box||m.boxes.includes(box)||m.players.some(p=>p.source===box)))
 }

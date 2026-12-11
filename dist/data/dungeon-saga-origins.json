@@ -3,6 +3,7 @@
   "name": "Dungeon Saga Origins",
   "cover": "throne",
   "modules": [
+    "match-log",
     "decks"
   ],
   "players": {
@@ -19,72 +20,60 @@
     "body-font": "'Alegreya', serif"
   },
   "designVersion": 1,
-  "catalogVersion": 1,
+  "catalogVersion": 2,
   "visual": {
     "style": "stone-quest",
     "deckLayout": "stone-quest",
-    "artifact": "Гримуар квеста",
-    "sheetLabel": "Властелин подземелий",
-    "copy": {"header": "Гримуар квеста", "draw": "Тянуть карту", "next": "Тянуть карту", "log": "Журнал квеста", "decks": "Квест и колоды"},
-    "deckLabels": {"traps": "Ловушки"},
-    "deckStamps": {"overlord": "Властелин", "traps": "Ловушка", "treasure": "Сокровище"},
-    "deckIcons": {"overlord": "crown", "traps": "warning", "treasure": "chest"},
-    "counterLabels": {"round": "Раунд", "bossHp": "Босс"},
-    "counterIcons": {"round": "hourglass", "bossHp": "skull"},
-    "counterOrder": ["bossHp", "round"],
-    "counterSpotlight": "round",
+    "artifact": "Хроника подземелий",
     "mark": "M3 103h153M39 100V57a35 35 0 0 1 70 0v43m-59 0V57a24 24 0 0 1 48 0v43M39 66h11m-11 14h11m48-14h11m-11 14h11M41 47l11 5m-3-23 8 9m11-17 3 11m11-10-2 10m17-3-7 10m16 5-10 7M61 100V69a13 13 0 0 1 26 0v31m-15-18h5M4 92l6-16 13-8 11 15-4 9zm7 9 10-9 15 1 5 9m71-17 8-16 15 3 10 14-15 6zm16 17 8-11 11 1 8 10M7 51l7-11 12 3 1 11-14 4zm116 6-4-10 8-8 11 4-1 11zm20-25-3-7 7-7 8 7-5 8M13 77l8 9m97-6 11 6"
   },
   "turnReference": [
-    {"title": "Квест", "steps": ["Сверяйте раунд и здоровье босса с текущим сценарием."]},
-    {"title": "Колоды Властелина", "steps": ["Выбирайте колоду по действию сценария: ход Властелина, ловушка или обыск."]}
+    {
+      "title": "Кампания",
+      "steps": [
+        "Сверьте номер сценария с книгой квестов. После попытки запишите исход и изменения в листах героев."
+      ]
+    },
+    {
+      "title": "Исследование",
+      "steps": [
+        "Обычный обыск: одна карта исследования. Обыск сундука: две карты по очереди."
+      ]
+    }
   ],
   "expansions": [
     {
       "id": "base",
-      "name": "Базовая кампания"
+      "name": "Trial of Tyranny",
+      "questCount": 10
     },
     {
       "id": "x1",
-      "name": "Glimmer of Greed"
+      "name": "Glimmer of Greed",
+      "questCount": 10
     },
     {
       "id": "x2",
-      "name": "Daughters of Doom"
+      "name": "Daughters of Doom",
+      "questCount": 10
     },
     {
       "id": "x3",
-      "name": "Mirror of Shadows"
+      "name": "Mirrors of Malice",
+      "questCount": 10
+    },
+    {
+      "id": "bonus",
+      "name": "Darkness under Dyr",
+      "questCount": 3
     }
   ],
   "decks": [
     {
-      "id": "overlord",
-      "name": "Карты Властелина",
-      "timing": "Ход Властелина",
-      "symbol": "layers",
-      "tone": "neutral",
-      "scenario": {
-        "when": "turn-end",
-        "count": 1
-      }
-    },
-    {
-      "id": "traps",
-      "name": "Ловушки и события",
-      "timing": "Исследование",
-      "symbol": "layers",
-      "tone": "neutral",
-      "scenario": {
-        "when": "explore",
-        "count": 1
-      }
-    },
-    {
-      "id": "treasure",
-      "name": "Сокровища",
-      "timing": "Обыск сундука",
-      "symbol": "layers",
+      "id": "exploration",
+      "name": "Исследование",
+      "timing": "Обыск",
+      "symbol": "chest",
       "tone": "neutral",
       "scenario": {
         "when": "search",
@@ -92,161 +81,68 @@
       }
     }
   ],
-  "cards": [
+  "cards": [],
+  "roster": [
     {
-      "id": "overlord-1",
-      "game": "dungeon-saga-origins",
-      "deck": "overlord",
-      "name": "Шаги за дверью",
-      "effectText": "Проверьте, какие противники могут действовать в этом раунде.",
-      "count": 1,
-      "expansion": "base",
-      "type": "event",
-      "sample": true
+      "id": "rordin",
+      "name": "Рордин",
+      "source": "Trial of Tyranny"
     },
     {
-      "id": "overlord-2",
-      "game": "dungeon-saga-origins",
-      "deck": "overlord",
-      "name": "Тень на лестнице",
-      "effectText": "Выберите следующую точку для действий Властелина.",
-      "count": 1,
-      "expansion": "base",
-      "type": "event",
-      "sample": true
+      "id": "danor",
+      "name": "Данор",
+      "source": "Trial of Tyranny"
     },
     {
-      "id": "overlord-3",
-      "game": "dungeon-saga-origins",
-      "deck": "overlord",
-      "name": "Короткая передышка",
-      "effectText": "Отметьте начало нового хода.",
-      "count": 1,
-      "expansion": "base",
-      "type": "event",
-      "sample": true
+      "id": "madriga",
+      "name": "Мадрига",
+      "source": "Trial of Tyranny"
     },
     {
-      "id": "overlord-4",
-      "game": "dungeon-saga-origins",
-      "deck": "overlord",
-      "name": "Отголосок зеркала",
-      "effectText": "Сверьтесь со сценарием зеркального зала.",
-      "count": 1,
-      "expansion": "x3",
-      "type": "event",
-      "sample": true
+      "id": "orlaf",
+      "name": "Орлаф",
+      "source": "Trial of Tyranny"
     },
     {
-      "id": "traps-1",
-      "game": "dungeon-saga-origins",
-      "deck": "traps",
-      "name": "Хрупкая плита",
-      "effectText": "Отметьте место ловушки на физическом поле.",
-      "count": 1,
-      "expansion": "base",
-      "type": "event",
-      "sample": true
+      "id": "fenariel",
+      "name": "Fenariel Duneborne",
+      "source": "Legendary Edition"
     },
     {
-      "id": "traps-2",
-      "game": "dungeon-saga-origins",
-      "deck": "traps",
-      "name": "Заевший механизм",
-      "effectText": "Выберите героя для проверки прохода.",
-      "count": 1,
-      "expansion": "base",
-      "type": "event",
-      "sample": true
+      "id": "haderas",
+      "name": "Haderas",
+      "source": "Legendary Edition"
     },
     {
-      "id": "traps-3",
-      "game": "dungeon-saga-origins",
-      "deck": "traps",
-      "name": "Тревожный скрип",
-      "effectText": "Обсудите, продолжать разведку или вернуться.",
-      "count": 1,
-      "expansion": "base",
-      "type": "event",
-      "sample": true
+      "id": "jayne",
+      "name": "Jayne Klemthe",
+      "source": "Legendary Edition"
     },
     {
-      "id": "traps-4",
-      "game": "dungeon-saga-origins",
-      "deck": "traps",
-      "name": "Заколдованный порог",
-      "effectText": "Проверьте особое правило текущего квеста.",
-      "count": 1,
-      "expansion": "x2",
-      "type": "event",
-      "sample": true
+      "id": "melissa",
+      "name": "Melissa Padfoot",
+      "source": "Legendary Edition"
     },
     {
-      "id": "treasure-1",
-      "game": "dungeon-saga-origins",
-      "deck": "treasure",
-      "name": "Тяжёлый мешочек",
-      "effectText": "Отметьте находку в листе квеста.",
-      "count": 1,
-      "expansion": "base",
-      "type": "event",
-      "sample": true
+      "id": "saulion",
+      "name": "Saulion",
+      "source": "Legendary Edition"
     },
     {
-      "id": "treasure-2",
-      "game": "dungeon-saga-origins",
-      "deck": "treasure",
-      "name": "Потёртая печать",
-      "effectText": "Проверьте условия открытия следующего сундука.",
-      "count": 1,
-      "expansion": "base",
-      "type": "event",
-      "sample": true
-    },
-    {
-      "id": "treasure-3",
-      "game": "dungeon-saga-origins",
-      "deck": "treasure",
-      "name": "Набор припасов",
-      "effectText": "Решите, кто забирает находку.",
-      "count": 1,
-      "expansion": "base",
-      "type": "event",
-      "sample": true
-    },
-    {
-      "id": "treasure-4",
-      "game": "dungeon-saga-origins",
-      "deck": "treasure",
-      "name": "Осколок блеска",
-      "effectText": "Сверьтесь с условием находки из сценария.",
-      "count": 1,
-      "expansion": "x1",
-      "type": "event",
-      "sample": true
+      "id": "svereg",
+      "name": "Svereg Ravenbolt",
+      "source": "Legendary Edition"
     }
   ],
-  "roster": [],
   "scores": [],
   "types": {
-    "event": "Пример"
+    "event": "Исследование"
   },
-  "sources": [],
-  "counters": [
-    {
-      "id": "round",
-      "label": "Раунд квеста",
-      "min": 1,
-      "initial": 1,
-      "placement": "ledger"
-    },
-    {
-      "id": "bossHp",
-      "label": "HP босса",
-      "min": 0,
-      "initial": 10,
-      "placement": "ledger",
-      "max": 20
-    }
-  ]
+  "sources": [
+    "https://www.manticgames.com/dungeon-saga-origins/legendary-edition/",
+    "https://boardzeppelin.ru/preorders/dungeon-saga-origins/",
+    "https://tesera.ru/images/items/2322204/Dungeon-Saga-Origins-Rulebook-RUS.pdf",
+    "https://pannithor-kow.fandom.com/wiki/Dungeon_Saga_Origins%3A_Legendry_Edition"
+  ],
+  "resultMode": "dungeon-campaign"
 }

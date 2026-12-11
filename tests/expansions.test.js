@@ -408,3 +408,76 @@ test('Обновление «Мора» удаляет штатные счётч
  assert.deepEqual(db.sessions.pathologic,before)
  assert.equal(upgradeCatalog(db,[fresh]),false)
 })
+test('Переход к журналу удаляет только старые партии и черновики «Бэнга»',()=>{
+ const fresh=file('bang-star-wars'),id=fresh.id,installed=structuredClone(fresh)
+ installed.catalogVersion=1
+ installed.modules.unshift('score-tracker')
+ installed.counters=[{id:'lives'}]
+ installed.visual.trackerLayout='warrant'
+ installed.roleDeal.roles[0].name='Шериф'
+ const other={game:'carcassonne'},old={game:id}
+ const db={games:[installed],matches:[old,other],trackers:{[id]:old,carcassonne:other},sessions:{[id]:old},
+  drafts:{[id+'-table']:old,[id+'-match']:old,[id+'-timers']:old,[id+'-start']:old,'carcassonne-match':other},
+  profiles:['Анна']}
+ assert.equal(upgradeCatalog(db,[fresh]),true)
+ assert.deepEqual(installed.modules,['match-log'])
+ assert.deepEqual(installed.roleDeal,fresh.roleDeal)
+ assert.equal(installed.counters,undefined)
+ assert.equal(installed.visual.trackerLayout,undefined)
+ assert.deepEqual(db.matches,[other])
+ assert.deepEqual(db.trackers,{carcassonne:other})
+ assert.deepEqual(db.sessions,{})
+ assert.deepEqual(db.drafts,{'carcassonne-match':other})
+ assert.deepEqual(db.profiles,['Анна'])
+ const created={game:id,tableSide:'Империя'}
+ db.matches.push(created)
+ db.drafts[id+'-match']={tableSide:'rebels'}
+ assert.equal(upgradeCatalog(db,[fresh]),false)
+ assert.deepEqual(db.matches,[other,created])
+ assert.deepEqual(db.drafts[id+'-match'],{tableSide:'rebels'})
+})
+test('Обновление контрактов очищает «Сделку с дьяволом» один раз',()=>{
+ const fresh=file('deal-with-the-devil'),id=fresh.id,installed=structuredClone(fresh)
+ installed.catalogVersion=1
+ installed.phases={roundLabel:'Эпоха',rounds:4,steps:['Доход']}
+ const old={game:id},other={game:'carcassonne'}
+ const db={games:[installed],matches:[old,other],trackers:{[id]:old},sessions:{[id]:old},
+  drafts:{[id+'-table']:old,[id+'-timers']:old,'carcassonne-match':other}}
+ assert.equal(upgradeCatalog(db,[fresh]),true)
+ assert.deepEqual(installed.players,{min:4,max:4})
+ assert.equal(installed.phases,undefined)
+ assert.deepEqual(db.matches,[other])
+ assert.deepEqual(db.trackers,{})
+ assert.deepEqual(db.sessions,{})
+ assert.deepEqual(db.drafts,{'carcassonne-match':other})
+ const created={game:id,summary:[]}
+ db.matches.push(created)
+ db.trackers[id]=created
+ assert.equal(upgradeCatalog(db,[fresh]),false)
+ assert.deepEqual(db.matches,[other,created])
+ assert.equal(db.trackers[id],created)
+})
+test('Переход Героев к журналу удаляет только старые партии Героев',()=>{
+ const fresh=file('geroi-3'),id=fresh.id,installed=structuredClone(fresh)
+ installed.catalogVersion=1
+ installed.modules.push('score-tracker')
+ installed.scores=['Очки']
+ installed.counters=[{id:'round'}]
+ installed.roster=installed.roster.filter(row=>!row.expansion)
+ installed.expansions[1].name='Совместимость: Герои'
+ const old={game:id},other={game:'carcassonne'}
+ const db={games:[installed],matches:[old,other],trackers:{[id]:old},drafts:{[id+'-table']:old}}
+ assert.equal(upgradeCatalog(db,[fresh]),true)
+ assert.deepEqual(installed.modules,['match-log'])
+ assert.deepEqual(installed.scores,fresh.scores)
+ assert.deepEqual(installed.roster,fresh.roster)
+ assert.equal(installed.expansions[1].name,'Герои')
+ assert.equal(installed.counters,undefined)
+ assert.deepEqual(db.matches,[other])
+ assert.deepEqual(db.trackers,{})
+ assert.deepEqual(db.drafts,{})
+ const created={game:id,labels:fresh.scores}
+ db.matches.push(created)
+ assert.equal(upgradeCatalog(db,[fresh]),false)
+ assert.deepEqual(db.matches,[other,created])
+})

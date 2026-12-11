@@ -20,7 +20,7 @@
     "body-font": "'PT Serif', serif"
   },
   "designVersion": 1,
-  "catalogVersion": 1,
+  "catalogVersion": 2,
   "visual": {
     "style": "contract",
     "matchLayout": "contract",
@@ -74,17 +74,6 @@
   "sources": [],
   "characters": true,
   "actorStatsLabel": "Роли",
-  "phases": {
-    "roundLabel": "Эпоха",
-    "rounds": 4,
-    "steps": [
-      "Производство",
-      "Слепой обмен",
-      "Инквизиция",
-      "Строительство",
-      "Доход"
-    ]
-  },
   "matchResult": {
     "type": "points",
     "requireActor": true

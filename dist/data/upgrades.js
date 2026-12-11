@@ -30,7 +30,7 @@ export function removeUntrackedHealth(db){
 }
 
 // One-time upgrades for installed catalog entries, including older JSON backups.
-// Never replace an active session, a match, an uploaded photo or a custom roster.
+// Preserve session and match data except for the explicitly requested game resets below.
 export function upgradeCatalog(db,defaults){
  let changed=migrateCounters(db)
  for(const saved of db.games){
@@ -65,6 +65,15 @@ export function upgradeCatalog(db,defaults){
   }
   if(fresh.id==='thrones'&&version<2)upgradeWesteros(saved,fresh)
   if(fresh.id==='maximum-apocalypse'&&version<2)upgradeApocalypse(saved,fresh)
+  if(fresh.id==='bang-star-wars'&&version<2)upgradeBangJournal(db,saved,fresh)
+  if(fresh.id==='deal-with-the-devil'&&version<2){
+   saved.players=structuredClone(fresh.players)
+   delete saved.phases
+   resetGameRecords(db,fresh.id)
+  }
+  if(fresh.id==='geroi-3'&&version<2)upgradeHeroesJournal(db,saved,fresh)
+  if(fresh.id==='dungeon-saga-origins'&&version<2)upgradeDungeonCampaign(db,saved,fresh)
+  if(fresh.id==='cyclades'&&version<2)upgradeCycladesJournal(db,saved,fresh)
   if(fresh.id==='pathologic'&&version<2)upgradePathologic(saved)
   if(fresh.id==='sobakistan'&&version<2&&Array.isArray(saved.counters))saved.counters=saved.counters.filter(counter=>counter.id!=='round')
   const decks=addedDecks[fresh.id]
@@ -124,6 +133,66 @@ export function upgradeCatalog(db,defaults){
 function rememberReference(db,game){
  db.catalogReferences??={}
  db.catalogReferences[game.id]=structuredClone(game.turnReference)
+}
+function upgradeBangJournal(db,saved,fresh){
+ for(const key of ['modules','roleDeal','matchResult','actorStatsLabel'])saved[key]=structuredClone(fresh[key])
+ delete saved.counters
+ saved.sources=[...new Set([...(saved.sources??[]),...fresh.sources])]
+ if(saved.visual){
+  for(const key of ['trackerLayout','counterLabels','counterIcons','counterValueOnly'])delete saved.visual[key]
+  saved.visual.copy={...saved.visual.copy,save:fresh.visual.copy.save}
+ }
+ resetGameRecords(db,fresh.id)
+}
+function resetGameRecords(db,id){
+ if(db.matches)db.matches=db.matches.filter(match=>match.game!==id)
+ delete db.trackers?.[id]
+ delete db.sessions?.[id]
+ for(const suffix of ['-start','-table','-match','-timers'])delete db.drafts?.[id+suffix]
+}
+function upgradeCycladesJournal(db,saved,fresh){
+ for(const key of ['edition','players','resultMode','expansions','roster'])saved[key]=structuredClone(fresh[key])
+ for(const key of ['auction','counters','matchResult'])delete saved[key]
+ saved.visual={...saved.visual,...structuredClone(fresh.visual)}
+ delete saved.visual.godIcons
+ saved.sources=[...new Set([...(saved.sources||[]),...fresh.sources])]
+ resetGameRecords(db,fresh.id)
+ delete db.collections?.[fresh.id]
+}
+function upgradeDungeonCampaign(db,saved,fresh){
+ const id=fresh.id
+ const photos=new Set([...(saved.cards||[]),...(db.sessions?.[id]?.cards||[])].map(card=>card?.photo).filter(Boolean))
+ for(const key of ['modules','resultMode','roster','expansions','decks','cards','types','turnReference'])saved[key]=structuredClone(fresh[key])
+ for(const key of ['counters','deckPlay','trackerFeatures','timers'])delete saved[key]
+ saved.visual={...saved.visual,...structuredClone(fresh.visual)}
+ for(const key of ['counterLabels','counterIcons','counterOrder','counterSpotlight','copy','sheetLabel','deckLabels','deckStamps','deckIcons'])delete saved.visual[key]
+ saved.sources=[...new Set([...(saved.sources||[]),...fresh.sources])]
+ resetGameRecords(db,id)
+ delete db.collections?.[id]
+ const catalogs=[...db.games,...Object.values(db.sessions||{}),...Object.values(db.trackers||{}).map(table=>table?.dungeon)]
+ for(const catalog of catalogs)for(const card of catalog?.cards||[])photos.delete(card?.photo)
+ for(const key of photos)delete db.photos?.[key]
+}
+function upgradeHeroesJournal(db,saved,fresh){
+ for(const key of ['modules','resultMode','scores','draft'])saved[key]=structuredClone(fresh[key])
+ delete saved.counters
+ delete saved.matchResult
+ saved.sources=[...new Set([...(saved.sources??[]),...fresh.sources])]
+ saved.expansions??=[]
+ for(const box of fresh.expansions){
+  const installed=saved.expansions.find(row=>row.id===box.id)
+  if(installed&&['Совместимость: Герои','Совместимость: Герои 2'].includes(installed.name))installed.name=box.name
+  if(!installed)saved.expansions.push(structuredClone(box))
+ }
+ saved.roster??=[]
+ for(const row of fresh.roster)if(!saved.roster.some(installed=>installed.id===row.id))saved.roster.push(structuredClone(row))
+ if(saved.visual){
+  delete saved.visual.trackerLayout
+  delete saved.visual.sheetMarks
+  saved.visual.artifact=fresh.visual.artifact
+  saved.visual.copy={...saved.visual.copy,save:fresh.visual.copy.save}
+ }
+ resetGameRecords(db,fresh.id)
 }
 function upgradePathologic(saved){
  const obsolete=['day','infected','saved'],visual=saved.visual

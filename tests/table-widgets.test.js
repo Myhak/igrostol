@@ -5,7 +5,7 @@ import {validate} from '../dist/engine/config.js'
 import {createSession,act,select,undo} from '../dist/engine/decks.js'
 import {verify} from '../dist/engine/backup.js'
 import {upgradeCatalog} from '../dist/data/upgrades.js'
-import {stats,freshTimers} from '../dist/engine/records.js'
+import {stats,freshTimers,heroesStandings} from '../dist/engine/records.js'
 import {progressionBoxes,visibleRoster,draftActors,dealRoles,initialWidgets,makeWidgetSession,applyWidget,widgetCounter,
  undoWidget,resultForWidgets,syncCardWidgets} from '../dist/engine/table-widgets.js'
 
@@ -18,7 +18,8 @@ const step=(game,state,id,step=1,seat=-1)=>applyWidget(game,state,{type:'counter
 const blank=()=>({version:3,games,profiles:[],sessions:{},trackers:{},matches:[],photos:{},drafts:{}})
 
 test('Предел здоровья босса выдерживает сохранение, чтение и отмену',()=>{
- const g=load('dungeon-saga-origins'),def=g.counters.find(c=>c.id==='bossHp')
+ const def={id:'bossHp',label:'HP босса',min:0,initial:10,max:20}
+ const g={...load('dungeon-saga-origins'),counters:[def]}
  let s={...createSession(g),widgets:initialWidgets(g,rows(2))}
  for(let i=0;i<25;i++)s=step(g,s,def.id)
  assert.equal(widgetCounter(s,def,-1).value,20)
@@ -75,7 +76,9 @@ test('Смена локации устанавливает её лимит, сб
 })
 
 test('Фазы переходят к новой эпохе, останавливаются на четвёртой и поддерживают отмену',()=>{
- const g=load('deal-with-the-devil'),initial=makeWidgetSession(g,rows(4,['mortal','mortal','cultist','devil']))
+ const g=load('deal-with-the-devil')
+ g.phases={roundLabel:'Эпоха',rounds:4,steps:['А','Б','В','Г','Д']}
+ const initial=makeWidgetSession(g,rows(4,['mortal','mortal','cultist','devil']))
  let s=initial
  for(let n=0;n<5;n++)s=applyWidget(g,s,{type:'phase'})
  assert.deepEqual(s.widgets.phase,{round:2,step:0,done:false})
@@ -88,6 +91,17 @@ test('Фазы переходят к новой эпохе, останавлив
  assert.deepEqual(undoWidget(edited),s)
 })
 
+test('Контракты сохраняют результат по очкам и поддерживают отмену без фаз',()=>{
+ const g=load('deal-with-the-devil'),s=makeWidgetSession(g,rows(4,['mortal','mortal','cultist','devil']))
+ const edited=applyWidget(g,s,{type:'score',seat:3,index:0,value:15})
+ const record=resultForWidgets(g,edited)
+ assert.equal(edited.widgets.phase,undefined)
+ assert.deepEqual(record.summary,[])
+ assert.equal(record.players[3].total,15)
+ assert.equal(record.players[3].win,true)
+ assert.deepEqual(undoWidget(edited),s)
+})
+
 test('Драфт выбирает разные фракции, учитывает коробки и добавляет Электрона в соло',()=>{
  const defenders=load('defenders-of-the-wild'),factions=draftActors(defenders,4,[],[],null,zero)
  assert.equal(new Set(factions.map(id=>defenders.roster.find(row=>row.id===id).faction)).size,4)
@@ -97,8 +111,11 @@ test('Драфт выбирает разные фракции, учитывае�
  const optional={...heroes,roster:[heroes.roster[0],bonus]}
  assert.throws(()=>draftActors(optional,2,[],[],null,zero),/не хватает/)
  assert.deepEqual(new Set(draftActors(optional,2,['x1'],[],null,zero)),new Set([heroes.roster[0].id,'bonus']))
- const rerolled=draftActors(heroes,2,[],['mushroom','lizards'],0,zero)
+ const rerolled=draftActors({...heroes,draft:{...heroes.draft,allowRerollOne:true}},2,[],['mushroom','lizards'],0,zero)
  assert.notEqual(rerolled[0],'mushroom');assert.notEqual(rerolled[0],'lizards');assert.equal(rerolled[1],'lizards')
+ assert.equal(visibleRoster(heroes,[]).length,6)
+ assert.equal(visibleRoster(heroes,['x1']).length,12)
+ assert.equal(visibleRoster(heroes,['x1','x2']).length,18)
  const spook=load('spooktacular'),s=makeWidgetSession(spook,rows(1,['regoo']))
  assert.equal(s.widgets.seats[1].name,'Электрон');assert.ok(s.widgets.seats[1].bot)
  assert.throws(()=>makeWidgetSession(spook,rows(1,['killtron'])),/другого персонажа/)
@@ -119,6 +136,7 @@ test('Правила Fluxx переключаются, возвращаются 
 
 test('Карандашные отметки и выбранный победитель сохраняются в копиях партии и отменяются',()=>{
  const heroes=load('geroi-3'),fluxx=load('fluxx-alice')
+ heroes.visual.sheetMarks=16
  const campaign=makeWidgetSession(heroes,rows(2,['mushroom','dark-elves']))
  const marks={type:'sheet-mark',seat:0,index:2,value:true}
  const marked=applyWidget(heroes,campaign,marks)
@@ -137,8 +155,27 @@ test('Карандашные отметки и выбранный победит
  assert.deepEqual(verify(roundTrip(copy)),[])
 })
 
+test('Журнал Героев сравнивает остаток ресурсов только у лидеров с равными ПО',()=>{
+ const scores=[{points:[9,1],remainingResources:2},{points:[10],remainingResources:null},{points:[9],remainingResources:100}]
+ const unresolved=heroesStandings(scores)
+ assert.deepEqual(unresolved.tied,[0,1])
+ assert.equal(unresolved.needsResources,true)
+ assert.ok(unresolved.players.every(p=>!p.win))
+ scores[1].remainingResources=3
+ assert.deepEqual(heroesStandings(scores).players.map(p=>p.win),[false,true,false])
+ scores[1].remainingResources=2
+ assert.deepEqual(heroesStandings(scores).players.map(p=>p.win),[true,true,false])
+ scores[1].points=[11]
+ scores[1].remainingResources=null
+ assert.deepEqual(heroesStandings(scores).players.map(p=>p.win),[false,true,false])
+})
+
 test('Аукцион держит Аполлона последним, переносит игрока между богами и сбрасывает ставки',()=>{
- const g=load('cyclades'),s=makeWidgetSession(g,rows(2))
+ const g={...load('cyclades'),auction:{gods:[
+  {id:'ares',name:'Арес'},{id:'poseidon',name:'Посейдон'},{id:'zeus',name:'Зевс'},
+  {id:'athena',name:'Афина'},{id:'apollo',name:'Аполлон',fixedLast:true}
+ ]},counters:[{id:'metropolises',label:'Метрополии',min:0,initial:0,max:3,scope:'player',goalByPlayers:{2:3,4:2}}]}
+ const s=makeWidgetSession(g,rows(2))
  const bid=applyWidget(g,s,{type:'bid-seat',id:'ares',seat:0})
  const raised=applyWidget(g,bid,{type:'bid-step',id:'ares',step:1})
  assert.equal(raised.widgets.auction.bids.ares.value,2)
@@ -154,12 +191,14 @@ test('Аукцион держит Аполлона последним, пере�
 
 test('Тайная раздача сохраняет состав на 4–7 игроков и раскрывает роль после выбывания',()=>{
  const g=load('bang-star-wars')
+ g.roleDeal.healthCounter='lives'
+ g.counters=[{id:'lives',label:'Жизни',scope:'player',min:0,max:5,initial:4,eliminateAt:0}]
  for(const n of [4,5,6,7]){
   const roles=dealRoles(g.roleDeal,n,zero)
   assert.deepEqual(Object.fromEntries([...new Set(roles)].map(role=>[role,roles.filter(r=>r===role).length])),g.roleDeal.counts[n])
  }
  let s=makeWidgetSession(g,rows(4),[],zero)
- const seat=s.widgets.roles.assignments.indexOf('outlaw')
+ const seat=s.widgets.roles.assignments.indexOf('rebel')
  assert.throws(()=>applyWidget(g,s,{type:'role-reveal',seat}),/после выбывания/)
  for(let n=0;n<4;n++)s=step(g,s,'lives',-1,seat)
  s=applyWidget(g,s,{type:'role-reveal',seat})
@@ -168,7 +207,7 @@ test('Тайная раздача сохраняет состав на 4–7 и�
  copy.trackers[g.id]=next
  assert.deepEqual(verify(roundTrip(copy)),[])
  assert.deepEqual(undoWidget(next),s)
- assert.equal(resultForWidgets(g,next,{side:'outlaws'}).players[seat].survived,false)
+ assert.equal(resultForWidgets(g,next,{side:'rebels'}).players[seat].survived,false)
 })
 
 test('Равенство жетонов возвращает победу Ищейке, результаты агрегируются по сторонам',()=>{
@@ -183,7 +222,7 @@ test('Равенство жетонов возвращает победу Ище
 test('Все 21 конфига валидны, в колодах новых игр по 3–5 примеров',()=>{
  assert.equal(games.length,21)
  for(const g of games){assert.deepEqual(validate(g).errors,[],g.id);assert.ok(g.catalogVersion>=1,g.id)}
- for(const g of games.slice(9).filter(game=>game.modules.includes('decks'))){
+ for(const g of games.slice(9).filter(game=>game.modules.includes('decks')&&game.resultMode!=='dungeon-campaign')){
   for(const d of g.decks){
    const cards=g.cards.filter(c=>c.deck===d.id)
    assert.ok(cards.length>=3&&cards.length<=5,g.id+' · '+d.id)

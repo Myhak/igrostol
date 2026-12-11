@@ -39,7 +39,8 @@ test('Все игры имеют корректные конфиги, локал
  assert.deepEqual(inspect(games).errors,[])
  for(const g of games){
   assert.ok(existsSync(new URL('../dist/assets/'+g.cover+'.webp',import.meta.url)))
-  if(g.modules.includes('decks'))assert.ok(g.cards.length>=2)
+  if(g.resultMode==='dungeon-campaign')assert.deepEqual(g.cards,[])
+  else if(g.modules.includes('decks'))assert.ok(g.cards.length>=2)
  }
 })
 test('У каждой темы читаемые акцент и цвет ошибки на обеих поверхностях',()=>{

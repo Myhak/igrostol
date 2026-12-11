@@ -245,6 +245,7 @@ function fileForm(single){
  },{guardEdits:true})
 }
 on({
+ openGameCards:id=>{last=id;section='cards';search='';go('admin/'+id)},
  physicalCards:()=>{
   const g=game()
   transferModal('Добавить номера карт',`<div class="fields">${field('Первый номер','from',1,'number','required min="1" max="100000"')}${field('Последний номер','to',40,'number','required min="1" max="100000"')}</div>${field('Префикс названия','prefix','Карта №','text','required maxlength="100"')}${submit('Создать карты')}`,fd=>{

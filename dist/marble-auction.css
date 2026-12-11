@@ -43,6 +43,123 @@
  width:min(100% - 2 * clamp(10px,2vw,30px),1220px);
  margin:clamp(12px,1.45vw,22px) auto 0;
 }
+.marble-journal { max-inline-size:1080px; }
+.cyclades-banner {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) clamp(64px,17vw,184px) auto;
+ align-items:center;
+ gap:12px clamp(12px,3vw,34px);
+ margin-block-end:16px;
+ padding:clamp(16px,2.4vw,30px);
+ border:4px double var(--panel-accent);
+ color:var(--text-on-dark);
+ background:var(--table-bg-image),var(--panel);
+}
+.cyclades-banner h1 {
+ margin:0;
+ text-align:start;
+ font:700 clamp(1.9rem,4.6vw,4rem)/1.02 var(--font-display);
+}
+.cyclades-banner p { margin:6px 0 0; }
+.cyclades-emblem { width:100%; max-height:110px; color:var(--panel-accent); }
+.cyclades-fields {
+ display:grid;
+ gap:12px;
+ min-inline-size:0;
+}
+.cyclades-fields :is(h2,h3,p) { margin:0; }
+.cyclades-meta { padding-block-start:5px; }
+.cyclades-pair,.cyclades-seats,.cyclades-gold {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ min-inline-size:0;
+}
+.cyclades-pair:has(label:only-child) { grid-template-columns:minmax(0,1fr); }
+.cyclades-meta label { min-inline-size:0; }
+.cyclades-seats { align-items:start; }
+.cyclades-fields>.check { justify-self:start; }
+.cyclades-teams { display:grid; gap:12px; }
+.cyclades-team {
+ display:grid;
+ gap:8px;
+ padding:clamp(10px,1.4vw,18px);
+ border:1px solid var(--panel-accent);
+ background:var(--table-bg-image),var(--panel);
+}
+.cyclades-team>header {
+ display:flex;
+ align-items:baseline;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:6px 12px;
+}
+.cyclades-team h3 { font:700 1.48rem/1.1 var(--font-display); }
+.cyclades-seat {
+ display:grid;
+ align-content:start;
+ gap:9px;
+ margin:0;
+ min-inline-size:0;
+ padding:clamp(10px,1.55vw,19px);
+ color:var(--text-on-card);
+ color-scheme:light;
+ border:4px double var(--panel-accent);
+ background:
+  var(--tex-meander) bottom / 20px 8px repeat-x,
+  var(--card-bg-image),var(--bg-card);
+ padding-block-end:14px;
+}
+.cyclades-seat legend {
+ padding:3px 8px;
+ font:700 clamp(1.12rem,2.2vw,1.52rem)/1.25 var(--font-display);
+ color:var(--paper);
+ background:var(--action-fill);
+}
+.cyclades-name { position:relative; }
+.cyclades-colors { position:absolute; inset:0 0 auto auto; display:flex; gap:5px; }
+.cyclades-color { width:15px; height:15px; border:1px solid var(--text-on-card); border-radius:50%; background:var(--faction-color); }
+.diegetic .cyclades-seat :is(label,summary,input,select,button.icon) { color:var(--text-on-card); }
+.diegetic .cyclades-seat :is(input,select,button.icon) {
+ border:1px solid var(--text-on-card);
+ background:color-mix(in srgb,var(--paper) 91%,var(--panel));
+}
+.diegetic .cyclades-seat :is(input,select,button,summary):focus-visible {
+ outline:2px solid var(--text-on-card);
+ outline-offset:2px;
+}
+.cyclades-seat .check { margin:0; }
+.cyclades-seat :is(input[type="number"],select) { min-inline-size:0; }
+.cyclades-heroes summary,.cyclades-notes summary {
+ display:list-item;
+ align-content:center;
+ min-block-size:48px;
+}
+.cyclades-heroes { border-block-start:1px solid color-mix(in srgb,var(--text-on-card) 50%,transparent); }
+.cyclades-hero-options {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));
+ gap:2px 6px;
+}
+.cyclades-result,.cyclades-notes {
+ min-inline-size:0;
+ padding:10px clamp(10px,1.6vw,18px);
+ border:1px solid var(--panel-accent);
+ background:var(--panel);
+}
+.cyclades-gold { margin-block-start:10px; }
+.cyclades-notes>label { margin-block:8px; }
+.cyclades-notes .number-field { max-inline-size:310px; }
+.cyclades-fields>.primary { justify-self:start; min-block-size:48px; }
+.cyclades-fields [hidden] { display:none; }
+@media (max-width:640px) {
+ .cyclades-banner { grid-template-columns:minmax(0,1fr) 64px; }
+ .cyclades-banner button { grid-column:1/-1; justify-self:start; }
+ .cyclades-seats,.cyclades-fields>.cyclades-pair,.cyclades-gold { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width:390px) {
+ .cyclades-seat .cyclades-pair { grid-template-columns:minmax(0,1fr); }
+}
 .marble-heading {
  display:grid;
  grid-template-columns:minmax(0,1fr) minmax(0,auto) minmax(0,1fr);

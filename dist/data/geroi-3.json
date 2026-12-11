@@ -3,8 +3,7 @@
   "name": "Герои III (Hobby World)",
   "cover": "castle",
   "modules": [
-    "match-log",
-    "score-tracker"
+    "match-log"
   ],
   "players": {
     "min": 2,
@@ -20,15 +19,13 @@
     "body-font": "'PT Sans', sans-serif"
   },
   "designVersion": 1,
-  "catalogVersion": 1,
+  "catalogVersion": 2,
   "visual": {
     "style": "atlas",
     "matchLayout": "atlas",
-    "trackerLayout": "atlas",
-    "artifact": "Походный планшет",
+    "artifact": "Походный журнал",
     "edition": "Hobby World",
-    "sheetMarks": 16,
-    "copy": {"header": "Герои III", "save": "Сохранить партию", "log": "История"},
+    "copy": {"header": "Герои III", "save": "Записать в журнал", "log": "История"},
     "mark": "M8 17h144v78H8zm7 7h130v64H15zm9 12h10v10H24zm0 17h10v10H24zm0 17h10v10H24zm1-30 4 4 7-10m-11 23 4 4 8-10M49 40h25m-25 17h25m-25 17h25m41-43q17 6 17 23v21h-34V54q0-17 17-23zm0 11q11 6 11 13v14h-22V55q0-7 11-13zm0 8v16m-6-8h12"
   },
   "expansions": [
@@ -38,11 +35,11 @@
     },
     {
       "id": "x1",
-      "name": "Совместимость: Герои"
+      "name": "Герои"
     },
     {
       "id": "x2",
-      "name": "Совместимость: Герои 2"
+      "name": "Герои II"
     }
   ],
   "decks": [],
@@ -83,35 +80,41 @@
       "name": "Циклопы",
       "source": "Герои III",
       "note": "Прокладывайте тропы, чтобы облегчать стройку и ослаблять чудовищ."
-    }
+    },
+    {"id": "humans", "name": "Люди", "source": "Герои", "expansion": "x1", "note": "Сбалансированные войска и Башня иллюзий."},
+    {"id": "undead", "name": "Нежить", "source": "Герои", "expansion": "x1", "note": "Проклятые регионы приносят ПО вместо артефактов."},
+    {"id": "dwarves", "name": "Гномы", "source": "Герои", "expansion": "x1", "note": "Технологии открывают новые возможности строительства."},
+    {"id": "orcs", "name": "Орки", "source": "Герои", "expansion": "x1", "note": "Ярость усиливает атаки."},
+    {"id": "elves", "name": "Эльфы", "source": "Герои", "expansion": "x1", "note": "Приручают мифических существ."},
+    {"id": "nagas", "name": "Наги", "source": "Герои", "expansion": "x1", "note": "Ведут в бой водных тварей и гидру."},
+    {"id": "gremlins", "name": "Гремлины", "source": "Герои II", "expansion": "x2", "note": "Возводят таверны в регионах."},
+    {"id": "mechanisms", "name": "Механизмы", "source": "Герои II", "expansion": "x2", "note": "Развивают древние серверы."},
+    {"id": "elementals", "name": "Элементали", "source": "Герои II", "expansion": "x2", "note": "Черпают силу из осколков магии."},
+    {"id": "demons", "name": "Демоны", "source": "Герои II", "expansion": "x2", "note": "Строят рунические крепости."},
+    {"id": "halflings", "name": "Полурослики", "source": "Герои II", "expansion": "x2", "note": "Расширяют империю, присоединяя регионы."},
+    {"id": "cultists", "name": "Культисты", "source": "Герои II", "expansion": "x2", "note": "Подчиняют чужих существ."}
   ],
   "scores": [
-    "Очки"
+    "Здания и эффекты",
+    "Фундаменты",
+    "Накопленные ресурсы",
+    "Победы в сражениях",
+    "Артефакты",
+    "Прочие ПО фракции"
   ],
   "types": {
     "event": "Пример"
   },
-  "sources": [],
+  "sources": [
+    "https://hobbygames.ru/download/rules/geroi-3-rules.pdf",
+    "https://hobbygames.ru/download/rules/geroi-rules.pdf",
+    "https://hobbygames.ru/download/rules/geroi-2-rules.pdf"
+  ],
   "characters": true,
   "actorStatsLabel": "Фракции",
   "draft": {
     "label": "Случайный драфт фракций",
-    "unique": true,
-    "allowRerollOne": true
+    "unique": true
   },
-  "counters": [
-    {
-      "id": "round",
-      "label": "Раунд",
-      "min": 1,
-      "initial": 1,
-      "max": 16,
-      "warnAt": 14,
-      "placement": "header"
-    }
-  ],
-  "matchResult": {
-    "type": "points",
-    "requireActor": true
-  }
+  "resultMode": "heroes-journal"
 }

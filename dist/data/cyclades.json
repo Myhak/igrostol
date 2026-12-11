@@ -7,7 +7,7 @@
   ],
   "players": {
     "min": 2,
-    "max": 5
+    "max": 6
   },
   "theme": {
     "bg": "#191E21",
@@ -19,13 +19,16 @@
     "body-font": "'PT Serif', serif"
   },
   "designVersion": 2,
-  "catalogVersion": 1,
+  "catalogVersion": 2,
   "visual": {
     "style": "marble",
     "matchLayout": "marble-auction",
-    "artifact": "Мраморная плита",
-    "copy": {"header": "Киклады", "save": "Сохранить партию", "log": "История"},
-    "godIcons": {"ares": "helmet", "poseidon": "trident", "zeus": "bolt", "athena": "owl", "apollo": "sun"},
+    "artifact": "Архипелаг",
+    "copy": {
+      "header": "Журнал Киклад",
+      "save": "Записать в журнал",
+      "log": "Журнал"
+    },
     "mark": "M18 40l62-23 62 23H18zm5 7h114M27 80h106M21 86h118M15 92h130M35 48v30m8-30v30m13-30v30m8-30v30m13-30v30m8-30v30m13-30v30m8-30v30m13-30v30m8-30v30M28 100q7-4 14 0t14 0 14 0 14 0 14 0 14 0 14 0"
   },
   "expansions": [
@@ -34,74 +37,118 @@
       "name": "Базовая игра"
     },
     {
-      "id": "x1",
-      "name": "Аид"
-    },
-    {
-      "id": "x2",
-      "name": "Титаны"
-    },
-    {
-      "id": "x3",
-      "name": "Монументы"
-    },
-    {
-      "id": "x4",
-      "name": "Гекатомба"
+      "id": "maelstrom",
+      "name": "Мальстрём"
     }
   ],
   "decks": [],
   "cards": [],
-  "roster": [],
+  "roster": [
+    {
+      "id": "ajax",
+      "name": "Аякс",
+      "source": "Базовая игра",
+      "expansion": "base"
+    },
+    {
+      "id": "hector",
+      "name": "Гектор",
+      "source": "Базовая игра",
+      "expansion": "base"
+    },
+    {
+      "id": "helen",
+      "name": "Елена",
+      "source": "Базовая игра",
+      "expansion": "base"
+    },
+    {
+      "id": "croesus",
+      "name": "Крёз",
+      "source": "Базовая игра",
+      "expansion": "base"
+    },
+    {
+      "id": "odysseus",
+      "name": "Одиссей",
+      "source": "Базовая игра",
+      "expansion": "base"
+    },
+    {
+      "id": "pandora",
+      "name": "Пандора",
+      "source": "Базовая игра",
+      "expansion": "base"
+    },
+    {
+      "id": "penthesilea",
+      "name": "Пентесилея",
+      "source": "Базовая игра",
+      "expansion": "base"
+    },
+    {
+      "id": "perseus",
+      "name": "Персей",
+      "source": "Базовая игра",
+      "expansion": "base"
+    },
+    {
+      "id": "jason",
+      "name": "Ясон",
+      "source": "Базовая игра",
+      "expansion": "base"
+    },
+    {
+      "id": "antigone",
+      "name": "Антигона",
+      "source": "Мальстрём",
+      "expansion": "maelstrom"
+    },
+    {
+      "id": "achilles",
+      "name": "Ахилл",
+      "source": "Мальстрём",
+      "expansion": "maelstrom"
+    },
+    {
+      "id": "heracles",
+      "name": "Геракл",
+      "source": "Мальстрём",
+      "expansion": "maelstrom"
+    },
+    {
+      "id": "hippolyta",
+      "name": "Ипполита",
+      "source": "Мальстрём",
+      "expansion": "maelstrom"
+    },
+    {
+      "id": "leto",
+      "name": "Лето",
+      "source": "Мальстрём",
+      "expansion": "maelstrom"
+    },
+    {
+      "id": "penelope",
+      "name": "Пенелопа",
+      "source": "Мальстрём",
+      "expansion": "maelstrom"
+    },
+    {
+      "id": "pericles",
+      "name": "Перикл",
+      "source": "Мальстрём",
+      "expansion": "maelstrom"
+    }
+  ],
   "scores": [],
   "types": {
     "event": "Пример"
   },
-  "sources": [],
-  "auction": {
-    "gods": [
-      {
-        "id": "ares",
-        "name": "Арес"
-      },
-      {
-        "id": "poseidon",
-        "name": "Посейдон"
-      },
-      {
-        "id": "zeus",
-        "name": "Зевс"
-      },
-      {
-        "id": "athena",
-        "name": "Афина"
-      },
-      {
-        "id": "apollo",
-        "name": "Аполлон",
-        "fixedLast": true
-      }
-    ]
-  },
-  "counters": [
-    {
-      "id": "metropolises",
-      "label": "Метрополии",
-      "min": 0,
-      "initial": 0,
-      "max": 3,
-      "scope": "player",
-      "goalByPlayers": {
-        "2": 3,
-        "3": 2,
-        "4": 2,
-        "5": 2
-      }
-    }
+  "sources": [
+    "https://evrikus.ru/catalog/good_132840150434/",
+    "https://evrikus.ru/catalog/good_148269737654/"
   ],
-  "matchResult": {
-    "type": "counter",
-    "counter": "metropolises",
-    "chooseWinner": true
-  }
+  "edition": "Легендарное издание",
+  "resultMode": "cyclades-journal"
 }

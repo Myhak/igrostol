@@ -3,8 +3,11 @@ const text=value=>typeof value==='string'&&Boolean(value.trim())
 const integer=Number.isSafeInteger
 const list=value=>Array.isArray(value)?value:[]
 const keys=(ids,validId)=>Array.isArray(ids)&&ids.length>0&&ids.every(validId)&&new Set(ids).size===ids.length
+export function usesRoleJournal(game){
+ return Boolean(game?.roleDeal&&game.matchResult?.type==='side'&&game.modules?.length===1&&game.modules[0]==='match-log')
+}
 export function hasTableWidgets(game){
- return Boolean(game&&(game.counters?.length||game.phases||game.draft||game.liveRules?.length||game.auction||game.roleDeal||game.matchFields?.length||game.matchResult||game.progression))
+ return Boolean(game&&game.resultMode!=='heroes-journal'&&!usesRoleJournal(game)&&(game.counters?.length||game.phases||game.draft||game.liveRules?.length||game.auction||game.roleDeal||game.matchFields?.length||game.matchResult||game.progression))
 }
 export function hasDeckWidgets(game){
  const counters=game.resultMode?game.counters?.filter(def=>def.scope==='player'):game.counters

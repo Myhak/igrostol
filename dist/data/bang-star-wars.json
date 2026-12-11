@@ -3,7 +3,6 @@
   "name": "Бэнг! Звёздные войны",
   "cover": "space",
   "modules": [
-    "score-tracker",
     "match-log"
   ],
   "players": {
@@ -20,16 +19,12 @@
     "body-font": "'IBM Plex Mono', monospace"
   },
   "designVersion": 1,
-  "catalogVersion": 1,
+  "catalogVersion": 2,
   "visual": {
     "style": "warrant",
     "matchLayout": "warrant",
-    "trackerLayout": "warrant",
     "artifact": "Ордер охотника",
-    "copy": {"header": "Бэнг! Звёздные войны", "save": "Завершить партию", "log": "История"},
-    "counterLabels": {"lives": "Жизни", "range": "Дальность"},
-    "counterIcons": {"range": "target"},
-    "counterValueOnly": ["range"],
+    "copy": {"header": "Бэнг! Звёздные войны", "save": "Записать в журнал", "log": "История"},
     "mark": "M14 11h132l9 9v72l-9 9H14l-9-9V20zm3 8h126l4 4v66l-4 4H17l-4-4V23zm63 11 8 14h17l-8 15 8 15H88l-8 14-8-14H55l8-15-8-15h17zM80 49a10 10 0 1 0 .1 0M25 59h18m74 0h18M25 50h10m90 0h10M25 68h10m90 0h10"
   },
   "expansions": [
@@ -45,96 +40,76 @@
   "types": {
     "event": "Пример"
   },
-  "sources": [],
+  "sources": ["https://hobbygames.ru/download/rules/Bang_Star_Wars_Rules.pdf"],
+  "actorStatsLabel": "Роли",
   "roleDeal": {
     "roles": [
       {
-        "id": "sheriff",
-        "name": "Шериф",
-        "public": true
+        "id": "vader",
+        "name": "Дарт Вейдер"
       },
       {
-        "id": "deputy",
-        "name": "Помощник"
+        "id": "stormtrooper",
+        "name": "Имперский штурмовик"
       },
       {
-        "id": "outlaw",
-        "name": "Бандит"
+        "id": "rebel",
+        "name": "Повстанец"
       },
       {
-        "id": "renegade",
-        "name": "Ренегат"
+        "id": "bounty-hunter",
+        "name": "Охотник за головами"
       }
     ],
     "counts": {
       "4": {
-        "sheriff": 1,
-        "outlaw": 2,
-        "renegade": 1
+        "vader": 1,
+        "rebel": 2,
+        "bounty-hunter": 1
       },
       "5": {
-        "sheriff": 1,
-        "deputy": 1,
-        "outlaw": 2,
-        "renegade": 1
+        "vader": 1,
+        "stormtrooper": 1,
+        "rebel": 2,
+        "bounty-hunter": 1
       },
       "6": {
-        "sheriff": 1,
-        "deputy": 1,
-        "outlaw": 3,
-        "renegade": 1
+        "vader": 1,
+        "stormtrooper": 1,
+        "rebel": 3,
+        "bounty-hunter": 1
       },
       "7": {
-        "sheriff": 1,
-        "deputy": 2,
-        "outlaw": 3,
-        "renegade": 1
+        "vader": 1,
+        "stormtrooper": 2,
+        "rebel": 3,
+        "bounty-hunter": 1
       }
-    },
-    "healthCounter": "lives"
-  },
-  "counters": [
-    {
-      "id": "lives",
-      "label": "Жизни (щиты)",
-      "min": 0,
-      "initial": 4,
-      "max": 5,
-      "scope": "player",
-      "eliminateAt": 0
-    },
-    {
-      "id": "range",
-      "label": "Модификатор дальности",
-      "min": -1,
-      "initial": 0,
-      "max": 1,
-      "scope": "player"
     }
-  ],
+  },
   "matchResult": {
     "type": "side",
     "sides": [
       {
-        "id": "law",
-        "label": "Шериф и помощники",
+        "id": "empire",
+        "label": "Империя",
         "roles": [
-          "sheriff",
-          "deputy"
+          "vader",
+          "stormtrooper"
         ]
       },
       {
-        "id": "outlaws",
-        "label": "Бандиты",
+        "id": "rebels",
+        "label": "Повстанцы",
         "roles": [
-          "outlaw"
+          "rebel"
         ]
       },
       {
-        "id": "renegade",
-        "label": "Ренегат",
+        "id": "bounty-hunter",
+        "label": "Охотник за головами",
         "roles": [
-          "renegade"
+          "bounty-hunter"
         ]
       }
     ]

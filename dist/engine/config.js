@@ -12,7 +12,7 @@ export function normalizeCard(card){
 }
 const whole=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max
 const textList=x=>Array.isArray(x)&&x.every(str)
-const resultModes=['cooperative','factions','houses','outer-rim']
+const resultModes=['cooperative','factions','houses','outer-rim','heroes-journal','dungeon-campaign','cyclades-journal']
 export const validPick=p=>obj(p)&&whole(p.draw,2,100)&&p.keep===1&&['bottom','discard'].includes(p.restTo)
 export function matchesExtraSearch(name,group,query){
  const normalize=value=>(value||'').normalize('NFKC').trim().toLocaleLowerCase('ru')
@@ -190,6 +190,7 @@ export function validate(raw){
  }
  g.expansions=unique('expansions','Дополнение',e=>[
   ...(e.max!=null&&!whole(e.max,1,100)?['неверный лимит игроков']:[]),
+  ...(g.resultMode==='dungeon-campaign'&&e.questCount!=null&&!whole(e.questCount,1,100)?['неверное число сценариев']:[]),
   ...(e.tileCount!=null&&!whole(e.tileCount,0,10000)?['неверное число тайлов']:[])
  ])
  if(!g.expansions.some(e=>e.id==='base'))g.expansions.unshift({id:'base',name:'Базовая игра'})

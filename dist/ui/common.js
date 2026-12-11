@@ -560,11 +560,13 @@ export function heading(g,sub,actions=''){
  return `<header class="heading bg-header"><div>${back}<h1 class="bg-header__title">${e(label)}</h1>${meta?'<p class="subtitle bg-header__meta">'+e(meta)+'</p>':''}</div><div class="inline">${actions}</div></header>`
 }
 export function gameLinks(g){
- const section=['journal','stats'].includes(ctx.page)?ctx.page:'game'
+ const campaign=g.resultMode==='dungeon-campaign'
+ const section=['journal','stats'].includes(ctx.page)||campaign&&ctx.page==='decks'?ctx.page:'game'
  const layout=matchLayout(g)
- const title=layout==='marble-auction'?'Аукцион':g.modules.includes('decks')||layout==='storybook'?'Стол':
-  g.modules.includes('score-tracker')||layout==='warrant'?'Трекер':'Матч'
- return [['game',title,'layers'],['journal','Журнал','book'],['stats','Статистика','chart']].map(([page,label,icon])=>
+ const title=g.resultMode==='cyclades-journal'?'Запись партии':layout==='marble-auction'?'Аукцион':g.modules.includes('decks')||layout==='storybook'?'Стол':
+  g.modules.includes('score-tracker')?'Трекер':'Матч'
+ const views=campaign?[['game','Кампания','book'],['decks','Исследование','chest']]:[['game',title,'layers']]
+ return [...views,['journal','Журнал','book'],['stats','Статистика','chart']].map(([page,label,icon])=>
   btn('go',label,icon,'',page+'/'+g.id,page===section?'aria-current="page"':'')).join('')
 }
 export function gameBar(g,{status='',actions='',date=''}={}){

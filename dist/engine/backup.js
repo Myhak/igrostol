@@ -1,6 +1,8 @@
 import {inspect} from './config.js'
 import {visits,current,cardFor} from './decks.js'
 import {maxSheetMarks} from './table-widgets.js'
+import {dungeonModes,dungeonStatuses} from './dungeon-campaign.js'
+import {cycladesColors,cycladesFormats} from './cyclades.js'
 const object=x=>x&&typeof x==='object'&&!Array.isArray(x)
 const strings=x=>Array.isArray(x)&&x.every(n=>typeof n==='string')
 const require=(ok,label)=>{if(!ok)throw Error('Некорректная копия · '+label)}
@@ -46,7 +48,22 @@ export function verify(db){
    (m.outcome==null||['win','loss'].includes(m.outcome))&&[m.faction,m.mission,m.teamWinner].every(optionalText)&&optionalCount(m.tiles)&&
    (m.adventure==null||object(m.adventure)&&typeof m.adventure.villain==='string'&&strings(m.adventure.minions))&&
    optionalText(m.tableSide)&&(m.tableFields==null||Array.isArray(m.tableFields)&&m.tableFields.every(f=>object(f)&&typeof f.id==='string'&&typeof f.label==='string'&&(typeof f.value==='string'||Number.isSafeInteger(f.value))))&&
-   m.players.every(p=>validHealth(p.health)&&optionalCount(p.fame)&&(p.survived==null||typeof p.survived==='boolean')),'итоги матча')
+   m.players.every(p=>validHealth(p.health)&&optionalCount(p.fame)&&optionalCount(p.remainingResources)&&
+    (p.survived==null||typeof p.survived==='boolean')),'итоги матча')
+  if(m.dungeonQuest!=null){
+   const q=m.dungeonQuest
+   require(object(q)&&typeof q.book==='string'&&nonnegative(q.number)&&q.number>0&&
+    typeof q.title==='string'&&typeof q.overlord==='string'&&Object.hasOwn(dungeonModes,q.mode)&&Object.hasOwn(dungeonStatuses,q.status)&&
+    m.players.every(p=>nonnegative(p.xp)&&nonnegative(p.gold)&&typeof p.equipment==='string'&&typeof p.talents==='string'),'попытка подземелья')
+  }
+  if(m.cyclades!=null){
+   const c=m.cyclades,format=cycladesFormats[c.format]
+   require(object(c)&&Object.hasOwn(cycladesFormats,c.format)&&format.mode===c.mode&&format.size===m.players.length&&
+    object(c.gold)&&Object.values(c.gold).every(nonnegative)&&m.players.every(p=>nonnegative(p.points?.[0])&&
+     strings(p.colors)&&p.colors.length===(c.mode==='duel'?2:1)&&p.colors.every(color=>Object.hasOwn(cycladesColors,color))&&
+     Array.isArray(p.cycladesHeroes)&&p.cycladesHeroes.every(hero=>object(hero)&&typeof hero.id==='string'&&typeof hero.name==='string')),
+    'партия Киклад')
+  }
  }
  for(const [id,t] of Object.entries(db.trackers)){
   if(t.kind==='widgets'){

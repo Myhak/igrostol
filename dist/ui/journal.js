@@ -1,10 +1,15 @@
 import {copy as themeCopy,matchLayout} from './design.js'
-import {ctx,$,on,btn,ib,e,i,uid,today,fmt,modal,change,confirmAction,guard,heading,banner,extras,field,plainField,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,src,renderKeepingFocus,optionSearch,updateOptionPickers,durationText,close} from './common.js'
+import {ctx,$,on,btn,ib,e,i,uid,today,fmt,modal,change,confirmAction,guard,heading,banner,extras,field,plainField,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,src,renderKeepingFocus,optionSearch,updateOptionPickers,durationText,close,players as playersText} from './common.js'
 import {total,scored,filterMatches,stats,scoreLabels,draftMatch,groupWins,availableMaps,caseIssue,caseWinner,playerKey,equipmentStrength,strength,healthFor,tournamentPools,teamResults,tileTotal} from '../engine/records.js'
 import {shipFactions,teamOutcomes} from './deck-results.js'
-import {hasTableWidgets} from '../engine/widget-config.js'
+import {hasTableWidgets,usesRoleJournal} from '../engine/widget-config.js'
 import {resolveWidgetSide} from '../engine/table-widgets.js'
 import {widgetMobileState} from './table-widgets.js'
+import {editHeroesMatch,heroesJournal} from './heroes-journal.js'
+import {editDungeonAttempt} from './dungeon-campaign.js'
+import {dungeonModes,dungeonStatuses} from '../engine/dungeon-campaign.js'
+import {cycladesJournal,editCycladesMatch} from './cyclades-journal.js'
+import {cycladesColors,cycladesGroups,cycladesModes,cycladesStats} from '../engine/cyclades.js'
 import {limit} from '../engine/config.js'
 import {collectionBoxes,collectionFor} from '../storage/index.js'
 const empty=()=>({name:'',actor:'',points:[],win:false})
@@ -68,6 +73,10 @@ function read(form){
   data.caseFile={...ctx.db.drafts[key()]?.caseFile,motive:f.get('motive')==='custom'?f.get('customMotive')?.trim()||'':f.get('motive')||'',
    mode:validCaseMode(g.caseOptions,f.get('caseMode')),outcome:f.get('outcome')||''}
  }
+ if(usesRoleJournal(g)){
+  data.tableSide=f.get('tableSide')||''
+  data.players.forEach((p,j)=>p.survived=!f.has('out'+j))
+ }
  return data
 }
 function pointFields(g,p,j,layout,expansions){
@@ -100,20 +109,24 @@ function meeple(g,p,j){
 }
 const matchMinimum=(g,d)=>g.adventure&&d.mode==='cooperative'?1:g.players.min
 function participants(g,d,layout){
- const showSource=g.showCharacterSource!==false
- const roster=g.roster.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'))
+ const deal=usesRoleJournal(g)?g.roleDeal:null
+ const showSource=!deal&&g.showCharacterSource!==false
+ const roster=deal?deal.roles:g.roster.slice().sort((a,b)=>a.name.localeCompare(b.name,'ru'))
  return d.players.map((p,j)=>{
   const index=layout==='comic'?'<span class="panel-index" aria-hidden="true">#'+String(j+1).padStart(2,'0')+'</span>':''
   const name=field('Имя или профиль','p'+j,p.name,'text','list="names" required maxlength="80"')
   const actorOptions=opt('',showSource?'Выберите персонажа':'Выберите роль')+
    roster.map(r=>opt(r.id,showSource?r.name+' · '+r.source:r.name,p.actor===r.id)).join('')
-  const role=!g.characters?'':g.maps?.length?optionSearch('Персонаж','a'+j,actorOptions,'Найти бойца','required'):
+  const role=!deal&&!g.characters?'':g.maps?.length?optionSearch('Персонаж','a'+j,actorOptions,'Найти бойца','required'):
    select(showSource?'Персонаж':'Роль','a'+j,actorOptions,'required')
-  const result=scores(g)?pointFields(g,p,j,layout,d.extras):check('Победитель','w'+j,'1',p.win)
+  const result=deal?check('Выбыл','out'+j,'yes',p.survived===false):
+   scores(g)?pointFields(g,p,j,layout,d.extras):check('Победитель','w'+j,'1',p.win)
   const remove=d.players.length>1&&(g.adventure||d.players.length>g.players.min)?btn('removeSeat','Убрать игрока','minus','subtle',j,
    d.players.length<=matchMinimum(g,d)?'disabled':''):''
   const team=g.adventure?`<div data-match-mode="teams" ${d.mode==='teams'?'':'hidden'}>${select('Команда','team'+j,['A','B'].map(t=>opt(t,'Команда '+t,t===(p.team||(j%2?'B':'A')))).join(''))}</div>`:''
   const fields=name+role+(g.baseTiles?meeple(g,p,j):'')+team+result+(g.adventure&&tracksHealth(g)?healthMarkup(g,p,j):'')+remove
+  if(deal&&layout==='warrant')return `<div class="warrant-card"><div class="warrant-sheet">
+   <fieldset class="participant"><legend>Игрок ${j+1}</legend>${fields}</fieldset></div></div>`
   const body=layout==='dossier'
    ? `<div class="dossier-record"><div class="dossier-photo" aria-hidden="true"><img src="${src(g.cover)}" alt=""></div><div class="stack">${fields}</div></div>`
    : fields
@@ -185,21 +198,37 @@ function matchDetails(g,d,draftLayout,info){
  <p class="outcome-value" aria-hidden="true" ${details.outcome?'':'hidden'}>${e(details.outcome)}</p></div></section>`
 }
 export function matchForm(g){
+ if(g.resultMode==='heroes-journal')return heroesJournal(g)
+ if(g.resultMode==='cyclades-journal')return cycladesJournal(g)
  const d=ctx.db.drafts[key()]||initial(g)
- const layout=matchLayout(g)
+ const layout=matchLayout(g),roleJournal=usesRoleJournal(g)
+ const side=roleJournal?select('Победившая сторона','tableSide',opt('','Выберите сторону')+
+  g.matchResult.sides.map(s=>opt(s.id,s.label,s.id===d.tableSide)).join(''),'required'):''
  const info=(headerDate(g)?'':field('Дата партии','date',d.date,'date','required'))+extras(g,d.extras)+
-  (layout&&g.id==='unmatched'&&g.maps?.length?'':fanButton(g))
+  (layout&&g.id==='unmatched'&&g.maps?.length?'':fanButton(g))+side
  const rows=participants(g,d,layout)
  const canAdd=g.players.max>g.players.min||g.showExpansions!==false&&g.expansions.some(x=>x.max>g.players.min)
  const add=canAdd?`<button type="button" data-do="addSeat" ${d.players.length>=limit(g,d.extras)?'disabled':''}>Добавить игрока</button>`:''
  const controls=`${add}
- ${g.caseOptions?.roles?'':'<p class="muted">'+(scores(g)?'Пустое поле считается нулём. При равном лучшем счёте победят все лидеры.':'Отметьте одного или нескольких победителей.')+'</p>'}`
+ ${g.caseOptions?.roles||roleJournal?'':'<p class="muted">'+(scores(g)?'Пустое поле считается нулём. При равном лучшем счёте победят все лидеры.':'Отметьте одного или нескольких победителей.')+'</p>'}`
  const save=submit(themeCopy(g,'save','Сохранить матч'))
+ if(roleJournal&&layout==='warrant')return `<form id="match" class="warrant-table warrant-journal stack">
+  <header class="warrant-heading"><h1>${e(themeCopy(g,'header',g.name))}</h1></header>
+  <div class="record-meta">${info}</div>${namesList()}
+  <div class="warrant-players" aria-label="Участники">${rows}</div>
+  <div class="warrant-actions">${save}${controls}</div>${sources(g)}</form>`
  if(layout)return themedMatch(g,layout,info,rows,controls,save,d)
  return heading(g,'Запись матча')+`
  <form id="match" class="split"><div class="stack">${banner(g)}<section class="panel stack">
  ${info}${sources(g)}</section></div><section class="panel stack"><h2>Игроки и результат</h2>${namesList()}
  ${rows}${g.caseOptions?.roles?'<p class="case-status" role="status"></p>':''}${scores(g)?scorePrompt:''}${controls}${save}</section></form>`
+}
+function validateJournalRoles(g,players){
+ const {counts,roles}=g.roleDeal,expected=counts[players.length]
+ if(!expected)throw Error('Проверьте число участников')
+ if(roles.every(role=>players.filter(p=>p.role===role.id).length===(expected[role.id]||0)))return
+ const composition=roles.filter(role=>expected[role.id]).map(role=>role.name+' × '+expected[role.id])
+ throw Error('Состав ролей для '+players.length+' игроков: '+composition.join(', ')+'.')
 }
 function updateCaseForm(form,rules,d){
  const required=caseWinner(rules,d.caseFile.outcome)
@@ -318,17 +347,22 @@ document.addEventListener('submit',guard(ev=>{
  if(scores(g)&&!hasScores(g,d))throw Error('Введите очки хотя бы в одно поле.')
  const issue=caseIssue(g.caseOptions,d.players.map(p=>({...p,role:p.actor})),d.caseFile?.outcome)
  if(issue)throw Error(issue)
+ const roleJournal=usesRoleJournal(g),roster=roleJournal?g.roleDeal.roles:g.roster
+ const side=roleJournal?resolveWidgetSide(g,{},d.tableSide):null
  let rows=d.players.map(p=>{
-  const r=g.roster.find(r=>r.id===p.actor)
+  const r=roster.find(r=>r.id===p.actor)
+  if(roleJournal&&!r)throw Error('Укажите роль каждого игрока')
   if(g.characters&&!r)throw Error('Выберите персонажа для каждого игрока')
   const {extraPoints,meeple,health,team,...record}=p
   const color=g.baseTiles?g.roster.find(row=>row.id===meeple):null
-  return {...record,name:p.name.trim(),actor:r?.name||'',...(g.caseOptions?.roles?{role:r?.id}:{}),
+  return {...record,name:p.name.trim(),actor:r?.name||'',...(g.caseOptions?.roles||roleJournal?{role:r?.id}:{}),
+   ...(side?{win:side.roles.includes(r.id)}:{}),
    ...(color?{meeple:color.id,meepleName:color.name,meepleColor:color.color}:{}),...(health?{health}:{}),...(d.mode==='teams'?{team}:{}),
    source:g.showCharacterSource===false?'':r?.source||'',points:playerPoints(g,d.extras,p).map(Number)}
  })
  requireNames(rows)
  if(rows.length<matchMinimum(g,d))throw Error('Проверьте число участников')
+ if(roleJournal)validateJournalRoles(g,rows)
  const colors=rows.map(p=>p.meeple).filter(Boolean)
  if(new Set(colors).size!==colors.length)throw Error('Выберите разные цвета миплов')
  if(d.mode==='cooperative'&&!g.adventure.villains.includes(d.villain))throw Error('Выберите злодея')
@@ -338,6 +372,7 @@ document.addEventListener('submit',guard(ev=>{
  const map=availableMaps(g,rows.length).find(m=>m.id===d.map)
  if(d.map&&!map)throw Error('Выберите арену для этого числа игроков')
  const m={id:uid(),game:g.id,title:g.name,date:d.date,boxes:[...new Set([...boxNames(g,d.extras),...rows.map(p=>p.source).filter(Boolean),...(map?[map.source]:[])])],players:rows,labels:scoreLabels(g,d.extras)}
+ if(side)m.tableSide=side.label
  if(map)m.arena={id:map.id,name:map.name,source:map.source}
  if(d.caseFile)m.caseFile=d.caseFile
  if(d.mode==='teams'){m.mode='teams';m.teamWinner=d.teamWinner}
@@ -396,6 +431,8 @@ function filters(f,scope){
  const selected=scope||games.find(g=>g.id===f.game)
  const boxes=[...new Set(ctx.db.matches.filter(m=>!f.game||f.game===m.game).flatMap(m=>m.boxes))].sort()
  return `<div class="panel filterbar" id="filters">${scope?'':select('Игра','game',opt('','Все игры')+games.map(g=>opt(g.id,g.name,g.id===f.game)).join(''))}
+ ${selected?.resultMode==='cyclades-journal'?select('Режим игры','cycladesMode',opt('','Все режимы')+
+  Object.entries(cycladesModes).map(([id,label])=>opt(id,label,id===f.cycladesMode)).join('')):''}
  ${selected?.showExpansions===false&&selected.showCharacterSource===false?'':select(selected?.showExpansions===false?'Источник персонажа':'Коробка или дополнение','box',opt('','Все наборы')+boxes.map(x=>opt(x,x,x===f.box)).join(''))}
  ${field('С даты','from',f.from,'date',invalidDates(f)?'aria-invalid="true" aria-describedby="filter-date-error"':'')}${field('По дату','to',f.to,'date',invalidDates(f)?'aria-invalid="true" aria-describedby="filter-date-error"':'')}${btn('clearFilters','Сбросить','','subtle')}</div>`
 }
@@ -404,12 +441,12 @@ document.addEventListener('change',ev=>{
  if(!ev.target.closest('#filters,.opponents'))return
  const f=currentFilters(journalScope())
  const {name,value}=ev.target;f[name]=value
- if(name==='game')f.box=''
+ if(name==='game'){f.box='';f.cycladesMode=''}
  if(!['a','b'].includes(name))f.a=f.b=''
  renderKeepingFocus()
 })
-const winner=m=>teamOutcomes[m.outcome]||m.faction||m.tableSide||m.players.filter(p=>p.win).map(p=>p.name).join(', ')
-const card=m=>`<button class="matchrow" data-do="matchDetail" data-k="${e(m.id)}"><span><small>${fmt(m.date)}</small><strong>${e(m.title)}</strong><small>${e(m.players.map(p=>p.name).join(' · '))}</small></span><span class="winner">${i('trophy',19)} ${e(winner(m))}</span>${i('right',18)}</button>`
+const winner=m=>dungeonStatuses[m.dungeonQuest?.status]||teamOutcomes[m.outcome]||m.faction||m.tableSide||m.players.filter(p=>p.win).map(p=>p.name).join(', ')
+const card=m=>`<button class="matchrow" data-do="matchDetail" data-k="${e(m.id)}"><span><small>${fmt(m.date)}</small><strong>${e(m.title)}</strong>${m.dungeonQuest?`<small>${e(m.boxes[0])} · ${e(m.mission)}</small>`:''}${m.cyclades?`<small>${e(cycladesModes[m.cyclades.mode])} · ${playersText(m.players.length)}</small>`:''}<small>${e([...new Set(m.players.map(p=>p.name))].join(' · '))}</small></span><span class="winner">${i(m.dungeonQuest?'book':'trophy',19)} ${e(winner(m))}</span>${i('right',18)}</button>`
 function grid(headers,rows){
  return '<div class="scroll" tabindex="0" role="region" aria-label="'+e(headers.join(', '))+'"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+e(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+e(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
@@ -445,6 +482,25 @@ function expandedStats(s,showHealth){
 }
 function report(rows,f){
  const title=rows[0].title,game=ctx.games.find(g=>g.id===rows[0].game)
+ if(game?.resultMode==='cyclades-journal'){
+  const people=cycladesStats(rows)
+  return `<section class="panel stack"><h2>${e(title)}</h2><p>Партий · ${rows.length}</p>${grid(
+   ['Игрок','Партий','Побед','Побед, %','В среднем метрополий'],
+   people.map(p=>[p.name,p.played,p.wins,Math.round(100*p.wins/p.played)+'%',(p.metropolises/p.played).toLocaleString('ru',{maximumFractionDigits:2})]))}</section>`
+ }
+ if(game?.resultMode==='dungeon-campaign'){
+  const books=new Map()
+  for(const match of rows){
+   if(!match.dungeonQuest)continue
+   const name=match.boxes[0],status=match.dungeonQuest.status
+   const counts=books.get(name)||{passed:0,failed:0,active:0}
+   counts[status]++
+   books.set(name,counts)
+  }
+  return `<section class="panel stack"><h2>${e(title)}</h2><h3>Попытки по книгам</h3>${grid(
+    ['Книга квестов','Пройдено','Провалено','В процессе'],
+    [...books].map(([book,counts])=>[book,counts.passed,counts.failed,counts.active]))}</section>`
+ }
  const valid=rows.filter(m=>!storedCaseIssue(game,m))
  const skipped=rows.length-valid.length
  const warning=skipped?`<p class="case-status">Записей с противоречивыми ролями или исходом · ${skipped}. Эти записи доступны в журнале.</p>`:''
@@ -468,10 +524,12 @@ function report(rows,f){
 }
 export function journal(page){
  const scope=journalScope(),f=currentFilters(scope),layout=matchLayout(scope)
- const history=page==='journal',rows=filterMatches(ctx.db.matches,f).sort((a,b)=>b.date.localeCompare(a.date))
+ const history=page==='journal',rows=filterMatches(ctx.db.matches,f)
+  .filter(m=>!f.cycladesMode||m.cyclades?.mode===f.cycladesMode).sort((a,b)=>b.date.localeCompare(a.date))
  const title=history?'Журнал':'Статистика'
  const actions=!scope?btn('newMatch','Записать матч','plus','primary'):
-  history&&scope.modules.includes('match-log')&&!hasTableWidgets(scope)?btn('go','Записать матч','plus','primary','game/'+scope.id):''
+  history&&scope.modules.includes('match-log')&&!hasTableWidgets(scope)?
+   btn('go',scope.resultMode==='dungeon-campaign'?'К кампании':scope.resultMode==='cyclades-journal'?'Записать партию':'Записать матч','plus','primary','game/'+scope.id):''
  const content=`<div class="heading"><h1>${scope?e(scope.name)+' · ':''}${title}</h1><div class="inline">${actions}</div></div><div class="stack">${filters(f,scope)}
  ${invalidDates(f)?'<p id="filter-date-error" class="errors panel" role="alert">Начальная дата позже конечной. Укажите правильный диапазон.</p>':
   !rows.length?'<section class="panel blank">'+i(history?'book':'chart',42)+'<h2>Нет подходящих партий</h2><p>Запишите матч или измените фильтры.</p></section>':history?'<section class="panel">'+rows.map(card).join('')+'</section>':[...new Set(rows.map(m=>m.game))].map(id=>report(rows.filter(m=>m.game===id),f)).join('')}</div>`
@@ -483,9 +541,12 @@ export const battleLine=b=>`<div class="log"><b>${e(b.name)} · ${e(b.result)}</
 function editMatch(id){
  const m=ctx.db.matches.find(x=>x.id===id),g=m&&ctx.games.find(x=>x.id===m.game)
  if(!m)return
+ if(m.dungeonQuest)return editDungeonAttempt(m)
+ if(m.cyclades&&g)return editCycladesMatch(g,m)
+ if(g?.resultMode==='heroes-journal')return editHeroesMatch(g,m)
  const labels=m.labels||[],caseOptions=g?.caseOptions,caseFile=m.caseFile||{},mode=g?.resultMode,separateEquipment=m.game==='munchkin'
  const rich=!caseOptions,cooperative=Boolean(m.outcome),teams=m.mode==='teams',house=mode==='houses',ship=mode==='factions',rim=mode==='outer-rim'
- const tableRule=g?.matchResult,sideResult=tableRule&&['side','tokens'].includes(tableRule.type)
+ const tableRule=g?.matchResult,sideResult=tableRule&&['side','tokens'].includes(tableRule.type),roleJournal=usesRoleJournal(g)
  const meansChoice=Boolean(tableRule?.chooseWinner),catalog=g?.roleDeal?.roles||g?.roster||[]
  const arenas=availableMaps(g||{},m.players.length)
  const fields=m.players.map((p,j)=>{
@@ -498,7 +559,7 @@ function editMatch(id){
    ${actorOptions?select(house?'Дом':'Персонаж или роль','actor'+j,actorOptions):ship||rim||p.actor?field('Персонаж или роль','actorText'+j,p.actor):''}
    ${ship?select('Фракция игрока','side'+j,choices(shipFactions,p.faction,'Не указана')):''}
    ${rim?field('Корабль','ship'+j,p.ship)+field('Амбиция','ambition'+j,p.ambition)+field('Слава','fame'+j,p.fame,'number','min="0" max="'+Math.max(10,m.fameGoal||10)+'" required'):''}
-   ${p.survived==null?'':check('Выжил','survived'+j,'yes',p.survived)}
+   ${roleJournal?check('Выбыл','out'+j,'yes',p.survived===false):p.survived==null?'':check('Выжил','survived'+j,'yes',p.survived)}
    ${teams?select('Команда','team'+j,['A','B'].map(team=>opt(team,'Команда '+team,p.team===team)).join('')):''}
    ${tracksHealth(g)&&p.health?field('Остаток HP бойца','hp'+j,p.health.hp,'number','min="0" max="999"'):''}
    ${labels.map((label,k)=>field(label,'points'+j+'-'+k,p.points[k],'number','step="1" required')).join('')}
@@ -553,12 +614,13 @@ function editMatch(id){
     if(selected!==null&&selected!=='previous'){
      result.actor=roster?.name||'';result.source=g.showCharacterSource===false?'':roster?.source||''
      if(caseOptions)result.role=roster?.id||''
-     if(hasTableWidgets(g))result.role=roster?.id||''
+     if(roleJournal||hasTableWidgets(g))result.role=roster?.id||''
     }
     if(fd.has('actorText'+j))result.actor=fd.get('actorText'+j).trim()
     if(ship){result.faction=fd.get('side'+j);result.win=Boolean(next.faction&&result.faction===next.faction)}
     if(rim){result.ship=fd.get('ship'+j).trim();result.ambition=fd.get('ambition'+j).trim();result.fame=Number(fd.get('fame'+j))}
-    if(p.survived!=null)result.survived=fd.has('survived'+j)
+    if(roleJournal)result.survived=!fd.has('out'+j)
+    else if(p.survived!=null)result.survived=fd.has('survived'+j)
     if(teams)result.team=fd.get('team'+j)
     if(!tracksHealth(g))delete result.health
     else if(p.health){const hp=fd.get('hp'+j);result.health={...p.health,hp:hp===''?null:Number(hp)}}
@@ -578,6 +640,7 @@ function editMatch(id){
     return result
    })
    requireNames(next.players)
+   if(roleJournal)validateJournalRoles(g,next.players)
    if(house&&next.players.some(p=>!p.actor)||house&&new Set(next.players.map(p=>p.actor)).size!==next.players.length)throw Error('Укажите разные дома')
    if(cooperative||teams)next.players=teamResults(next.players,{mode:cooperative?'cooperative':'teams',outcome:next.outcome,teamWinner:next.teamWinner})
    if(labels.length)next.players=scored(next.players).map((p,j)=>meansChoice?{...p,win:j===Number(fd.get('tableWinner'))}:p)
@@ -612,13 +675,22 @@ on({
  newMatch:()=>modal('Выберите игру',ctx.games.map(g=>btn('go',g.name,'book','','game/'+g.id)).join('')),
  editMatch,matchDetail:id=>{
   const m=ctx.db.matches.find(m=>m.id===id)
-  const game=ctx.games.find(g=>g.id===m.game),issue=storedCaseIssue(game,m)
+  const game=ctx.games.find(g=>g.id===m.game),issue=storedCaseIssue(game,m),quest=m.dungeonQuest,cyclades=m.cyclades
+  const teamDetails=cyclades?cycladesGroups(cyclades.format).flatMap(({id,indices})=>{
+   const players=indices.map(index=>m.players[index])
+   const name=indices.length>1?'Команда '+id:players[0].name
+   return [
+    ...(indices.length>1?[[name+' · Метрополии',players.reduce((sum,p)=>sum+p.points[0],0)]]:[]),
+    ['Золото · '+name,cyclades.gold[id]]
+   ]
+  }):[]
   modal(m.title,`<p>${fmt(m.date)}${m.boxes.length?' · '+e(m.boxes.join(', ')):''}</p>
    ${[
-    ['Исход',teamOutcomes[m.outcome]],['Фракция',m.faction],['Миссия',m.mission],['Злодей',m.adventure?.villain],
+    ['Исход',quest?dungeonStatuses[quest.status]:teamOutcomes[m.outcome]],['Фракция',m.faction],[quest?'Сценарий':'Миссия',m.mission],['Злодей',m.adventure?.villain],
+    ['Режим игры',dungeonModes[quest?.mode]||cycladesModes[cyclades?.mode]],['Владыка',quest?.overlord],
     ['Приспешники',m.adventure?.minions?.join(', ')],['Команда-победитель',m.teamWinner],['Первый ход',m.players[m.firstPlayer]?.name],
     ['Время партии',m.duration==null?'':durationText(m.duration)],['Осталось тайлов',m.tiles],['Победившая сторона',m.tableSide],
-    ...(m.tableFields||[]).map(r=>[r.label,r.value]),...(m.summary||[]).map(r=>[r.label,r.value])
+    ...teamDetails,...(m.tableFields||[]).map(r=>[r.label,r.value]),...(m.summary||[]).map(r=>[r.label,r.value])
    ].filter(([,value])=>value!=null&&value!=='').map(([label,value])=>'<p>'+e(label)+' · '+e(value)+'</p>').join('')}
    ${m.note?'<p class="match-note">'+e(m.note)+'</p>':''}
    ${issue?'<p class="case-status">'+e(issue)+'</p>':''}
@@ -627,11 +699,21 @@ on({
     .filter(([,value])=>value).map(([label,value])=>'<div>'+label+' · '+e(value)+'</div>').join('')+'</div>':''}
    ${m.players.map(p=>`<div class="log"><b>${p.win?'★ ':''}${e(p.name)} ${p.total!=null?' · '+e(p.total)+' очк.':''}</b>
    ${p.actor?'<div>'+e(p.actor)+(p.source?' · '+e(p.source):'')+'</div>':''}
+   ${quest?`<div>Опыт · ${e(p.xp)} · Золото · ${e(p.gold)}</div>
+    ${p.equipment?'<div>Снаряжение · '+e(p.equipment)+'</div>':''}${p.talents?'<div>Таланты · '+e(p.talents)+'</div>':''}`:''}
+   ${cyclades?`<div>Цвет фракции · ${e(p.colors.map(color=>cycladesColors[color]?.[0]).join(', '))}</div>
+    ${p.cycladesHeroes.length?`<div>Герои · ${e(p.cycladesHeroes.map(hero=>hero.name).join(', '))}</div>`:''}`:''}
+    ${p.remainingResources==null?'':'<div>Остаток ресурсов на складе · '+e(p.remainingResources)+'</div>'}
    ${p.level!=null?'<div>Уровень '+e(p.level)+' · Сила '+e(p.power)+'</div>':''}
    ${[p.meepleName,p.team?'Команда '+p.team:'',p.faction,p.ship,p.ambition,p.fame==null?'':'Слава '+p.fame,p.survived==null?'':p.survived?'Выжил':'Выбыл'].filter(Boolean).map(value=>'<div>'+e(value)+'</div>').join('')}
    ${/^#[\da-f]{6}$/i.test(p.color||'')?'<span class="seat-swatch" title="Цвет игрока" style="--seat-color:'+e(p.color)+'"></span>':''}
    ${tracksHealth(game)&&p.health?'<div>HP · '+e(p.health.hp??'—')+(p.health.sidekicks.length?' · '+e(p.health.sidekicks.map(side=>side.name+' '+(side.hp??'—')).join(', ')):'')+'</div>':''}
    ${(m.labels||[]).map((n,k)=>'<div>'+e(n)+' · '+e(p.points[k])+'</div>').join('')}</div>`).join('')}
-   ${m.battles?.length?'<h3>Бои</h3>'+m.battles.map(battleLine).join(''):''}${btn('editMatch','Редактировать матч','edit','',id)}${btn('deleteMatch','Удалить запись','trash','danger',id)}`)
- },deleteMatch:id=>confirmAction('Удалить матч?','Рейтинг пересчитается. Отменить удаление нельзя.','Удалить',()=>change(db=>db.matches=db.matches.filter(m=>m.id!==id)))
+   ${m.battles?.length?'<h3>Бои</h3>'+m.battles.map(battleLine).join(''):''}${btn('editMatch',quest?'Редактировать попытку':'Редактировать матч','edit','',id)}${btn('deleteMatch','Удалить запись','trash','danger',id)}`)
+ },deleteMatch:id=>{
+  const quest=ctx.db.matches.find(m=>m.id===id)?.dungeonQuest
+  return confirmAction(quest?'Удалить попытку?':'Удалить матч?',
+   quest?'Прогресс кампании пересчитается.':'Рейтинг пересчитается. Отменить удаление нельзя.',
+   'Удалить',()=>change(db=>db.matches=db.matches.filter(m=>m.id!==id)))
+ }
 })

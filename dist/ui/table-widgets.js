@@ -61,11 +61,12 @@ export function syncWidgetSetup(g,form,count,boxes){
   element.hidden=!note;element.textContent=note
  }
 }
-const countOf=form=>Number(form.elements.players.value)
+const countOf=(g,form)=>Number(form.elements.players?.value)||g.players.min
 const layoutSetup=(g,d,draftOutside=false)=>{
- const selected=d?.extras||collectionFor(ctx.db,g)||[],count=d?.count||g.players.min
+ const fixedCount=g.players.min===g.players.max
+ const selected=d?.extras||collectionFor(ctx.db,g)||[],count=fixedCount?g.players.min:d?.count||g.players.min
  const boxes=[...new Set([...selected,...progressionBoxes(g,d?.level)])]
- return `<form id="widget-setup" class="panel stack"><h2>Новая партия</h2>${field('Количество игроков','players',count,'number',`required min="${g.players.min}" max="${g.players.max}"`)}
+ return `<form id="widget-setup" class="panel stack"><h2>Новая партия</h2>${fixedCount?'':field('Количество игроков','players',count,'number',`required min="${g.players.min}" max="${g.players.max}"`)}
   ${widgetExpansions(g,boxes,d?.level)}${namesList()}${setupSeats(g,count,d?.players,boxes,true)}
   ${g.draft&&!draftOutside?btn('draftSetupAll',g.draft.label,'shuffle'):''}
   ${g.draft?.soloBot?'<p class="muted">В одиночной партии к столу добавляется '+e(g.draft.soloBot.name)+'.</p>':''}${submit('Начать партию')}</form>`
@@ -267,9 +268,6 @@ export function widgetHeaderStatus(g,s,report=false){
   const counters=widgetCounters(g,s,'header',g.visual)
   return counters?`<div class="${layout}-tools">${counters}</div>`:''
  }
- if(layout==='contract'&&s?.widgets?.phase){
-  return `<strong class="contract-era">${e(g.phases.roundLabel)} ${s.widgets.phase.round} / ${g.phases.rounds}</strong>`
- }
  if(layout==='marble-auction'&&s?.widgets?.auction?.round)return `<strong class="marble-round">Раунд ${s.widgets.auction.round}</strong>`
  return ''
 }
@@ -315,7 +313,7 @@ function warrantTable(g,s,health){
 }
 const contractTotal=seat=>seat.scores.reduce((total,value)=>total+value,0)
 function contractTable(g,s){
- const w=s?.widgets,p=w?.phase
+ const w=s?.widgets
  const sheets=w?.seats.map((seat,index)=>{
   const actor=g.roster.find(row=>row.id===seat.actor),icon=actor&&g.visual.roleIcons?.[actor.id]
   const name=nameOf(seat,index)
@@ -327,15 +325,9 @@ function contractTable(g,s){
    <div class="contract-total"><span>Итого</span><output aria-live="polite" aria-label="${e('Итого · '+name)}">${contractTotal(seat)}</output></div>
   </article>`
  })
- const others=w?.seats.slice(2).map((seat,index)=>`<span>${e(nameOf(seat,index+2))} <b>${contractTotal(seat)}</b></span>`).join('')
  return `<section class="contract-table">
-  ${widgetMobileState(g,s)}
   <header class="contract-heading"><h1>${e(copy(g,'header',g.name))}</h1></header>
-  ${w?`<section class="contract-phases" aria-label="Фазы эпохи">${phaseSteps(g.phases,p)}
-   ${p.done?'<p role="status">Последняя фаза завершена.</p>':ib('widgetCommand','right','Следующая фаза','phase')}</section>
-   <div class="contract-players" aria-label="Контракты участников">${sheets.slice(0,2).join('')}</div>
-   ${others?`<details class="contract-pair"><summary><span>Ещё контракты</span>${others}${i('down',17)}</summary>
-    <div class="contract-players">${sheets.slice(2).join('')}</div></details>`:''}
+  ${w?`<div class="contract-players" aria-label="Контракты участников">${sheets.join('')}</div>
    ${tableActions(g,s,'contract')}`:
    layoutSetup(g,ctx.db.drafts[draftKey(g.id)])}
  </section>`
@@ -430,7 +422,7 @@ export function widgetTable(game){
   const health=game.counters?.find(c=>c.scope==='player'&&c.id===game.roleDeal.healthCounter)
   if(health)return warrantTable(game,s,health)
  }
- if(layout==='contract'&&game.phases&&game.scores.length)return contractTable(game,s)
+ if(layout==='contract'&&game.scores.length)return contractTable(game,s)
  if(layout==='atlas')return atlasTable(game,s)
  if(layout==='storybook'&&game.matchResult?.type==='manual'&&game.liveRules?.length)return storybookTable(game,s)
  if(layout==='marble-auction'&&game.auction){
@@ -449,7 +441,7 @@ function saveWidget(fn,keep=false){
 }
 const command=(type,attrs,keep)=>saveWidget(s=>applyWidget(ctx.game,s,{type,...attrs}),keep)
 function readSetup(form){
- const fd=new FormData(form),count=Number(fd.get('players'))||ctx.game.players.min
+ const fd=new FormData(form),count=countOf(ctx.game,form)
  return {count,extras:readWidgetBoxes(ctx.game,fd),level:fd.get('widget-level'),players:readWidgetSeats(fd,form.querySelectorAll('[data-widget-seat]').length)}
 }
 document.addEventListener('input',ev=>{
@@ -493,7 +485,7 @@ document.addEventListener('submit',guard(async ev=>{
  if(s.widgets.roles)privateRoles()
 }))
 function draftSetup(button,slot){
- const form=button.form||button.closest('form'),game=ctx.game,count=countOf(form),fd=new FormData(form)
+ const form=button.form||button.closest('form'),game=ctx.game,count=countOf(game,form),fd=new FormData(form)
  if(button.closest('dialog'))close()
  const boxes=readWidgetBoxes(game,fd),players=readWidgetSeats(fd,count)
  const results=draftActors(game,count,boxes,players.map(p=>p.actor),slot)

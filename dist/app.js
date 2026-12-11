@@ -9,14 +9,15 @@ import {deckSession} from './ui/deck-actions.js'
 import {journal,matchForm,matchHeaderDate,updateMatch} from './ui/journal.js'
 import {tracker} from './ui/tracker.js'
 import {admin,dataPage} from './ui/admin.js'
-import {hasTableWidgets} from './engine/widget-config.js'
+import {hasTableWidgets,usesRoleJournal} from './engine/widget-config.js'
 import {widgetTable,widgetHeaderActions,widgetHeaderStatus} from './ui/table-widgets.js'
+import {dungeonCampaign,dungeonExploration} from './ui/dungeon-campaign.js'
 
 let filter='all'
 const titles={home:'Игры',journal:'Журнал',stats:'Статистика',admin:'Управление',data:'Данные'}
 const icons={home:'grid',journal:'book',stats:'chart'}
 const gameRoutes=['game',...Object.keys(modules),'journal','stats']
-const onDeckTable=g=>g.modules.includes('decks')&&(ctx.page==='decks'||ctx.page==='game'&&g.modules.length===1)
+const onDeckTable=g=>g.resultMode!=='dungeon-campaign'&&g.modules.includes('decks')&&(ctx.page==='decks'||ctx.page==='game'&&g.modules.length===1)
 function headerControls(g){
  if(onDeckTable(g)){
   const state=deckSession(g)
@@ -59,7 +60,9 @@ function home(){
  const shown=ctx.games.filter(g=>filter==='all'||g.modules.includes(filter))
  return `<div class="heading library-title"><h1>Мои игры <span class="game-count">${shown.length}</span></h1><div class="filters" aria-label="Режим игры">${Object.entries({all:'Все',...modules}).map(([k,v])=>btn('filter',v,moduleIcon[k]||'grid','',k,'aria-pressed="'+(filter===k)+'"')).join('')}</div></div>
  <section class="covers" aria-label="Мои игры">${shown.map(g=>{
- const active=ctx.db.sessions[g.id]||ctx.db.trackers[g.id],max=Math.max(g.players.max,...g.expansions.map(x=>x.max||0))
+ const active=g.resultMode==='dungeon-campaign'?ctx.db.matches.some(m=>m.game===g.id&&m.dungeonQuest?.status==='active'):
+  ctx.db.sessions[g.id]||ctx.db.trackers[g.id]
+ const max=Math.max(g.players.max,...g.expansions.map(x=>x.max||0))
  const style=visualStyle(g)
  const tokens=style?Object.entries(themedTokens(g)).map(([key,value])=>'--'+key+':'+value).join(';'):''
  return `<button class="cover ${style?'book-cover':''}" data-theme="${themeId(g)}" style="${e(tokens)}" data-do="go" data-k="game/${g.id}">
@@ -69,12 +72,14 @@ function home(){
  }).join('')||'<p>В этой категории пока нет игр.</p>'}</section>`
 }
 function choose(g){
+ if(g.resultMode==='dungeon-campaign')return dungeonCampaign(g)
  if(!g.modules.includes('decks')&&hasTableWidgets(g))return widgetTable(g)
  if(g.modules.length===1)return modulePage(g.modules[0],g)
  return heading(g,g.edition)+`<section class="panel stack narrow">${banner(g)}${g.modules.map(m=>btn('go',modeLabel[m],moduleIcon[m],'',m+'/'+g.id)).join('')}</section>`
 }
 function modulePage(m,g){
  if(!g.modules.includes(m))return choose(g)
+ if(g.resultMode==='dungeon-campaign')return m==='decks'?dungeonExploration(g):dungeonCampaign(g)
  if(m==='decks')return deckScreen(g)
  if(hasTableWidgets(g))return widgetTable(g)
  if(m==='match-log')return matchForm(g)
@@ -100,7 +105,8 @@ function patchChildren(parent,template){
    if(existing.getAttribute(name)!==value&&!(name==='open'&&existing.tagName==='DETAILS'))existing.setAttribute(name,value)
   }
   if(!existing.hasAttribute('data-live-slot'))patchChildren(existing,desired)
-  if(desired.tagName==='SELECT'||(desired.matches('input[data-widget-field],input[data-widget-score],.game-navigation-date')&&existing!==document.activeElement)){
+  if(desired.tagName==='SELECT'||((desired.matches('input[data-widget-field],input[data-widget-score],.game-navigation-date')||
+   existing.matches('#dungeon-campaign :is(input,textarea)'))&&existing!==document.activeElement)){
    existing.value=desired.value
   }
   if(desired.matches('input[data-widget-mark]'))existing.checked=desired.checked
@@ -118,7 +124,8 @@ function render(){
  const [page,id]=location.hash.slice(1).split('/')
  ctx.page=page||'home';ctx.id=id||''
  const g=ctx.game, gameScreen=g&&['game',...Object.keys(modules)].includes(page)
- const mode=page==='game'&&(g?.modules.length===1||hasTableWidgets(g))?g.modules[0]:page
+ const mode=page==='score-tracker'&&(usesRoleJournal(g)||g?.resultMode==='heroes-journal')?'match-log':
+  page==='game'&&(g?.modules.length===1||hasTableWidgets(g))?g.modules[0]:page
  const recordTable=mode==='score-tracker'?trackerLayout(g):mode==='match-log'?matchLayout(g):
   ['journal','stats'].includes(mode)?matchLayout(g)||trackerLayout(g):''
  const themed=g&&gameRoutes.includes(page)
@@ -179,7 +186,7 @@ async function boot(){
  if(!record&&!ctx.memory){
   for(const g of ctx.games){
    const old=await ctx.store.load(g.id)
-   if(old?.state?.version===1)ctx.db.sessions[g.id]=old.state
+   if(old?.state?.version===1&&g.resultMode!=='dungeon-campaign')ctx.db.sessions[g.id]=old.state
   }
   if(migrateCounters(ctx.db))upgraded=true
  }

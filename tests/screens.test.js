@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {createSession,act,current,cardFor,select} from '../dist/engine/decks.js'
 import {initialWidgets,makeWidgetSession,syncCardWidgets} from '../dist/engine/table-widgets.js'
-import {hasDeckWidgets,hasTableWidgets} from '../dist/engine/widget-config.js'
+import {hasDeckWidgets,hasTableWidgets,usesRoleJournal} from '../dist/engine/widget-config.js'
 const stub=()=>({innerHTML:'',addEventListener(){},removeAttribute(){},setAttribute(){},style:{setProperty(){}},contains(){return false},append(){},showModal(){this.open=true},close(){this.open=false}})
 const nodes=Object.fromEntries(['#table','.bar','dialog','#warning','#toast'].map(n=>[n,stub()]))
 const dialogEvents={}
@@ -17,7 +17,8 @@ globalThis.fetch=async path=>({ok:true,text:async()=>readFileSync(new URL('../di
 await import('../dist/app.js')
 const {ctx,table,dialog}=await import('../dist/ui/common.js')
 const {isArtifactDeckLayout}=await import('../dist/ui/deck-table.js')
-const hasNewTable=g=>g.modules.includes('decks')?isArtifactDeckLayout(g.visual?.deckLayout):hasTableWidgets(g)
+const hasNewTable=g=>g.modules.includes('decks')?isArtifactDeckLayout(g.visual?.deckLayout):
+ hasTableWidgets(g)||usesRoleJournal(g)||['heroes-journal','cyclades-journal'].includes(g.resultMode)
 await new Promise(resolve=>setImmediate(resolve))
 function render(hash){
  location.hash='#'+hash;ctx.render()
@@ -44,8 +45,9 @@ test('Редактор журнала пересчитывает очки, ст�
   const cases=[
    [{...base,game:'carcassonne',labels:['Очки'],players:[{...a,points:[8]},{...b,points:[1]}]},
     {'points0-0':'3','points1-0':'7'},[false,true]],
-   [{...base,game:'bang-star-wars',tableSide:'Шериф и помощники',players:[{...a,role:'sheriff'},{...b,role:'outlaw'}]},
-    {actor0:'sheriff',actor1:'outlaw',tableSide:'outlaws'},[false,true]],
+   [{...base,game:'bang-star-wars',tableSide:'Империя',players:[{...a,role:'vader'},{...b,role:'rebel'},
+     {name:'Вера',role:'rebel',win:false},{name:'Дима',role:'bounty-hunter',win:false}]},
+    {actor0:'vader',actor1:'rebel',actor2:'rebel',actor3:'bounty-hunter',tableSide:'rebels',out1:'yes'},[false,true,true,false]],
    [{...base,game:'unmatched',mode:'teams',teamWinner:'A',players:[{...a,team:'A'},{...b,team:'B'},
      {name:'Вера',win:true,team:'A'},{name:'Дима',win:false,team:'B'}]},
     {team0:'A',team1:'B',team2:'A',team3:'B',teamWinner:'B'},[false,true,false,true]],
@@ -57,8 +59,6 @@ test('Редактор журнала пересчитывает очки, ст�
    [{...base,game:'outer-rim',players:[{...a,fame:2},{...b,fame:1}]},
     {ship0:'',ship1:'',ambition0:'',ambition1:'',fame0:'2',fame1:'9',win1:'yes'},[false,true]],
    [{...base,game:'thrones'}, {actor0:houseA.id,actor1:houseB.id,win1:'yes'},[false,true]],
-   [{...base,game:'cyclades',labels:['Метрополии'],players:[{...a,points:[2]},{...b,points:[1]}]},
-    {'points0-0':'2','points1-0':'1',tableWinner:'1'},[false,true]],
    [{...base,game:'sobakistan',tableFields:tokens,players:[{...a,role:left.roles[0]},{...b,role:right.roles[0]}]},
     {actor0:left.roles[0],actor1:right.roles[0],...Object.fromEntries(tokens.map(token=>['table-'+token.id,right.fields.includes(token.id)?'3':'0']))},[false,true]],
    [{...base,game:'fluxx-alice',tableFields:[{id:'goal',label:'Выигравшая цель',value:'Старая цель'}]},
@@ -75,6 +75,7 @@ test('Редактор журнала пересчитывает очки, ст�
    assert.deepEqual(ctx.db.matches[0].players.map(p=>p.win),winners,record.game)
    assert.equal(ctx.db.matches[0].id,'edited')
    if(record.game==='munchkin')assert.equal(ctx.db.matches[0].players[1].power,12)
+   if(record.game==='bang-star-wars')assert.equal(ctx.db.matches[0].players[1].survived,false)
    if(record.game==='city'){
     assert.deepEqual(ctx.db.matches[0].caseFile,{scenario:'Сложный',round:2,motive:'',mode:'Интуиция',outcome:'Убийца выполнил цель'})
     assert.doesNotMatch(dialog.innerHTML,/name="(?:round|scenario)"/)
@@ -103,6 +104,24 @@ test('Двенадцать новых игр открывают настройк
  assert.equal(added.length,12)
  for(const g of added){
   const setup=render('game/'+g.id),decks=g.modules.includes('decks')
+  if(g.resultMode==='cyclades-journal'){
+   assert.match(setup,/id="cyclades-match"/)
+   assert.match(render('journal/'+g.id),/Записать партию/)
+   continue
+  }
+  if(g.resultMode==='dungeon-campaign'){
+   assert.match(setup,/id="dungeon-campaign"/)
+   assert.match(render('decks/'+g.id),/Колода исследования/)
+   continue
+  }
+  if(g.resultMode==='heroes-journal'){
+   assert.match(setup,/id="heroes-match"[\s\S]*name="hero-score-1-5"/)
+   continue
+  }
+  if(usesRoleJournal(g)){
+   assert.match(setup,/id="match"[\s\S]*name="tableSide"/)
+   continue
+  }
   if(decks&&g.visual?.deckLayout){
    assert.match(setup,/Настроить партию/)
    ctx.actions.setup()
@@ -116,9 +135,7 @@ test('Двенадцать новых игр открывают настройк
   if(decks)assert.match(playing,/<aside class="deck-table__ledger[^"]*"[\s\S]*class="deck-table__deck-actions" data-do="deckActions"/)
   if(decks&&g.visual?.deckLayout)assert.match(playing,g.counters?.length?/artifact-ledger[\s\S]*data-do="widgetStep"/:/artifact-ledger[\s\S]*data-do="switch"/)
   else if(g.visual?.matchLayout==='cinema')assert.match(playing,/cinema-tickets[\s\S]*data-do="widgetStep"/)
-  else if(g.visual?.matchLayout==='warrant')assert.match(playing,/warrant-players[\s\S]*data-do="widgetStep"/)
   else if(g.visual?.matchLayout==='contract')assert.match(playing,/contract-players[\s\S]*data-widget-score/)
-  else if(g.visual?.matchLayout==='atlas')assert.match(playing,/atlas-players[\s\S]*data-widget-mark/)
   else if(g.visual?.matchLayout==='storybook')assert.match(playing,/storybook-rules[\s\S]*storybook-result/)
   else if(g.visual?.matchLayout==='marble-auction')assert.match(playing,/marble-auction[\s\S]*marble-metros/)
   else assert.match(playing,/class="panel stack widget-panel"/)
@@ -227,7 +244,7 @@ test('Настройка новой партии отражает сохранё
 })
 
 test('Главный экран и основные команды берут тематические подписи из игры',()=>{
- for(const g of ctx.games.filter(g=>g.visual?.style&&!hasTableWidgets(g))){
+ for(const g of ctx.games.filter(g=>g.visual?.style&&!hasTableWidgets(g)&&g.resultMode!=='dungeon-campaign')){
   if(g.modules.includes('decks')){
    const session=createSession(g)
    ctx.db.sessions[g.id]=act(session,{type:'draw'})
@@ -313,7 +330,7 @@ test('Максимум Апокалипсис сохраняет историю 
  }
 })
 
-test('Газета Хогвартса, гримуар и кинобилеты отображают данные текущей партии',()=>{
+test('Газета Хогвартса, хроника подземелий и кинобилеты используют тематические экраны',()=>{
  const covers=render('')
  for(const id of ['hogwarts-battle','dungeon-saga-origins','spooktacular']){
   assert.ok(covers.includes('class="cover book-cover" data-theme="'+id+'"'))
@@ -337,19 +354,14 @@ test('Газета Хогвартса, гримуар и кинобилеты о
  delete ctx.db.sessions[hogwarts.id]
 
  const dungeon=ctx.games.find(g=>g.id==='dungeon-saga-origins')
- const quest=createSession(dungeon)
- quest.widgets=initialWidgets(dungeon,[{}])
- quest.widgets.counters.round=6
- ctx.db.sessions[dungeon.id]=act(select(quest,'traps'),{type:'draw'})
  const grimoire=render('game/'+dungeon.id)
- assert.match(grimoire,/Раунд 6/)
- assert.match(grimoire,/data-sheet-deck="traps"[\s\S]*>Ловушка</)
- assert.match(grimoire,/data-counter="bossHp"[\s\S]*10 \/ 20/)
- assert.match(grimoire,/<details class="quest-counter" data-counter="bossHp">[\s\S]*data-k="bossHp:-1:-1"/)
- assert.match(grimoire,/<aside class="deck-table__ledger artifact-ledger"[\s\S]*class="deck-table__deck-actions" data-do="deckActions"/)
- assert.doesNotMatch(grimoire,/<details class="artifact-commands">/)
- assert.doesNotMatch(grimoire,/Новый раунд|data-do="newRound"/)
- delete ctx.db.sessions[dungeon.id]
+ assert.match(grimoire,/Хроника подземелий/)
+ assert.match(grimoire,/Darkness under Dyr/)
+ assert.match(grimoire,/Сохранить попытку/)
+ assert.doesNotMatch(grimoire+navigation(),/Раунд|bossHp|deckActions/)
+ const exploration=render('decks/'+dungeon.id)
+ assert.match(exploration,/Можно пользоваться физической колодой/)
+ assert.doesNotMatch(exploration,/data-do="dungeonSearch"/)
 
  const cinema=ctx.games.find(g=>g.id==='spooktacular')
  const setup=render('game/'+cinema.id)
@@ -397,52 +409,53 @@ test('Медицинский журнал, ордер и контракт пок
  delete ctx.db.sessions[plague.id]
 
  const bang=ctx.games.find(g=>g.id==='bang-star-wars')
- const law=makeWidgetSession(bang,['Игорь','Анна','Олег','Макс'].map(name=>({name})))
- law.widgets.roles.assignments=['sheriff','outlaw','outlaw','renegade']
- law.widgets.seats[1].counters.lives=0
- law.widgets.seats[2].counters.range=1
- ctx.db.trackers[bang.id]=law
- const warrant=render('score-tracker/'+bang.id)
- assert.match(warrant,/Игорь[\s\S]*Шериф[\s\S]*4 \/ 5/)
- assert.match(warrant,/data-eliminated="true"[\s\S]*Анна[\s\S]*Скрытая роль[\s\S]*Раскрыть роль/)
- assert.match(warrant,/Дальность[\s\S]*>\+1<\/output>/)
- assert.match(warrant,/<details class="warrant-range"><summary>[\s\S]*data-k="range:2:-1"/)
- assert.doesNotMatch(warrant,/Бандит|Ренегат|outlaw|renegade/)
- law.widgets.roles.revealed=[1];law.widgets.roles.next=4
- assert.match(render('game/'+bang.id),/Анна[\s\S]*Бандит/)
+ const warrant=render('game/'+bang.id)
+ assert.equal([...warrant.matchAll(/class="warrant-card"/g)].length,4)
+ assert.match(warrant,/Империя[\s\S]*Повстанцы[\s\S]*Дарт Вейдер[\s\S]*Имперский штурмовик[\s\S]*Повстанец[\s\S]*Охотник за головами/)
+ assert.match(warrant,/name="out0"[^>]*>Выбыл/)
+ assert.match(warrant,/Записать в журнал/)
+ assert.doesNotMatch(warrant,/Жизни|Дальность|Шериф|Бандит|Ренегат|Раздать роли/)
+ assert.doesNotMatch(settings(),/Трекер|Раздать роли/)
+ assert.equal(render('score-tracker/'+bang.id),warrant)
  assert.match(render('journal/'+bang.id),/warrant-report/)
- delete ctx.db.trackers[bang.id]
+ assert.match(render('stats/'+bang.id),/warrant-report/)
 
  const devil=ctx.games.find(g=>g.id==='deal-with-the-devil')
+ const newDeal=render('game/'+devil.id)
+ assert.doesNotMatch(newDeal,/Количество игроков|name="players"/)
+ assert.equal([...newDeal.matchAll(/data-widget-seat="/g)].length,4)
  const deal=makeWidgetSession(devil,['mortal','mortal','cultist','devil'].map((actor,index)=>({actor,name:'Игрок '+(index+1)})))
  deal.widgets.phase={round:3,step:2,done:false}
  deal.widgets.seats[0].scores=[15,-4,-2,0,3]
  ctx.db.trackers[devil.id]=deal
  const contract=render('game/'+devil.id)
- assert.match(contract,/Эпоха 3 \/ 4/)
- assert.match(contract,/aria-current="step">Инквизиция/)
+ assert.doesNotMatch(navigation(),/Эпоха/)
+ assert.doesNotMatch(contract,/Эпоха|contract-phases|contract-pair|Ещё контракты/)
  assert.equal([...contract.matchAll(/class="contract-sheet"/g)].length,4)
  assert.match(contract,/value="-2" step="1" data-widget-score="0:2"[\s\S]*Итого · Игрок 1">12<\/output>/)
- assert.match(contract,/<details class="contract-pair"><summary><span>Ещё контракты<\/span><span>Игрок 3 <b>0<\/b>[\s\S]*data-widget-score="3:4"/)
+ assert.equal([...contract.matchAll(/class="contract-players"/g)].length,1)
+ assert.match(contract,/data-widget-score="3:4"[\s\S]*data-do="finishWidgetTable"[\s\S]*data-do="undoWidget"/)
  assert.match(render('stats/'+devil.id),/contract-report/)
  delete ctx.db.trackers[devil.id]
 })
 
-test('Планшеты Героев и страница Fluxx показывают отметки, правила и выбор победителя',()=>{
+test('Журнал Героев и страница Fluxx показывают источники очков, правила и победителя',()=>{
  const covers=render('')
  assert.match(covers,/class="cover book-cover" data-theme="geroi-3"/)
  assert.match(covers,/class="cover book-cover" data-theme="fluxx-alice"/)
  const heroes=ctx.games.find(g=>g.id==='geroi-3')
- const campaign=makeWidgetSession(heroes,[{name:'Лена',actor:'dark-elves'},{name:'Макс',actor:'mushroom'}])
- campaign.widgets.counters.round=9
- campaign.widgets.seats[0].marks=[1]
- campaign.widgets.seats[0].scores=[42]
- ctx.db.trackers[heroes.id]=campaign
+ ctx.db.drafts['geroi-3-match']={date:'2026-12-10',extras:['x1'],note:'Итоги партии',players:[
+  {name:'Лена',role:'dark-elves',points:[40,2],remainingResources:null},
+  {name:'Макс',role:'dwarves',points:[42],remainingResources:null}
+ ]}
  const sheets=render('score-tracker/'+heroes.id)
- assert.match(sheets,/atlas-tools[\s\S]*9 \/ 16/)
- assert.match(sheets,/Тёмные эльфы[\s\S]*data-widget-mark="0:1"[^>]*checked[\s\S]*value="42"/)
+ assert.match(sheets,/Походный журнал[\s\S]*Эльфы[\s\S]*Победы в сражениях/)
+ assert.match(sheets,/name="hero-resources-0"[^>]*required/)
+ assert.match(sheets,/Ничья по ПО/)
+ assert.doesNotMatch(sheets,/data-widget-mark|atlas-tools|Раунд/)
+ assert.doesNotMatch(navigation(),/Раунд/)
  assert.match(render('stats/'+heroes.id),/atlas-report/)
- delete ctx.db.trackers[heroes.id]
+ delete ctx.db.drafts['geroi-3-match']
  const fluxx=ctx.games.find(g=>g.id==='fluxx-alice')
  const match=makeWidgetSession(fluxx,[{name:'Аня'},{name:'Оля'}])
  match.widgets.rules.draw='3'
@@ -457,33 +470,18 @@ test('Планшеты Героев и страница Fluxx показываю
  delete ctx.db.trackers[fluxx.id]
 })
 
-test('Мраморный аукцион показывает реальные ставки и цель по числу игроков',()=>{
+test('Мраморный журнал предлагает дуэль, обычный и командный форматы',()=>{
  const g=ctx.games.find(game=>game.id==='cyclades')
  assert.match(render(''),/class="cover book-cover" data-theme="cyclades"/)
- const s=makeWidgetSession(g,[{name:'Красный'},{name:'Синий'}])
- s.widgets.auction={round:3,order:['zeus','poseidon','ares','athena','apollo'],bids:{zeus:{seat:0,value:5},apollo:{seat:1,value:0}}}
- s.widgets.seats[0].counters.metropolises=1
- ctx.db.trackers[g.id]=s
  const board=render('game/'+g.id)
- assert.match(board,/Раунд 3/)
- assert.deepEqual([...board.matchAll(/data-auction-god="([^"]+)"/g)].map(match=>match[1]),s.widgets.auction.order)
- const zeus=board.match(/data-auction-god="zeus"[\s\S]*?<\/li>/)[0]
- assert.match(zeus,/<details id="marble-god-zeus">[\s\S]*<summary>[\s\S]*aria-label="Ставка: Зевс">5<\/output>[\s\S]*Красный[\s\S]*<\/summary>/)
- assert.match(zeus,/data-widget-bid="zeus"[\s\S]*value="0" selected>Красный/)
- const apollo=board.match(/data-auction-god="apollo"[\s\S]*?<\/li>/)[0]
- assert.match(apollo,/Без ставки[\s\S]*value="1" selected>Синий/)
- assert.doesNotMatch(apollo,/data-do="bidStep"/)
- assert.match(board,/marble-metros[\s\S]*Красный[\s\S]*1 \/ 3/)
- ctx.actions.widgetCommand('auction-round')
- assert.match(dialog.innerHTML,/Перемешать богов\?[\s\S]*Текущие ставки будут сброшены/)
- assert.equal(s.widgets.auction.bids.zeus.value,5)
- dialog.close()
- ctx.db.trackers[g.id]=makeWidgetSession(g,[{name:'Один'},{name:'Два'},{name:'Три'}])
- assert.match(render('game/'+g.id),/marble-metros[\s\S]*0 \/ 2/)
+ assert.match(board,/Журнал Киклад[\s\S]*Легендарное издание/)
+ assert.deepEqual([...board.matchAll(/<option value="(duel|standard[345]|teams[46])"/g)].map(match=>match[1]),
+  ['duel','standard3','standard4','standard5','teams4','teams6'])
+ assert.match(board,/Мальстрём/)
+ assert.doesNotMatch(board,/Перемешать богов|data-widget-bid|Ставка/)
  assert.match(render('journal/'+g.id),/marble-auction-report/)
- render('stats/'+g.id)
+ assert.match(render('stats/'+g.id),/name="cycladesMode"/)
  assert.match(settings(),/data-k="stats\/cyclades" aria-current="page"/)
- delete ctx.db.trackers[g.id]
 })
 
 test('Тематические столы показывают текущие карты и работают с прежней настройкой',()=>{

@@ -119,6 +119,170 @@ body[data-deck-table="broadsheet"] { background:var(--table-bg-image),var(--bg-t
  --stone-shadow:color-mix(in srgb,var(--bg) 86%,transparent);
 }
 body[data-deck-table="stone-quest"] { background:var(--table-bg-image),var(--bg-table); }
+body[data-theme="dungeon-saga-origins"] {
+ background:var(--table-bg-image),var(--bg-table);
+}
+.dungeon-campaign {
+ --quest-edge:color-mix(in srgb,var(--muted) 55%,var(--panel));
+ --quest-padding:clamp(14px,2.4vw,32px);
+ max-inline-size:1180px;
+ margin-inline:auto;
+}
+.dungeon-title {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) clamp(72px,13vw,164px) auto;
+ align-items:center;
+ gap:clamp(8px,2vw,24px);
+ margin-block-end:18px;
+ padding:clamp(12px,1.9vw,22px) var(--quest-padding);
+ color:var(--text-on-dark);
+ border:4px ridge var(--quest-edge);
+ background:var(--table-bg-image),linear-gradient(120deg,var(--panel),var(--bg));
+}
+.dungeon-title h1 {
+ margin:0;
+ text-align:start;
+ font:700 clamp(1.7rem,3.8vw,3.25rem)/1.02 var(--font-display);
+}
+.dungeon-title p { margin:8px 0 0; }
+.dungeon-emblem {
+ inline-size:100%;
+ max-block-size:86px;
+ color:var(--paper);
+ opacity:.72;
+}
+.dungeon-links,.dungeon-submit,.dungeon-pair {
+ display:grid;
+ gap:10px;
+}
+.dungeon-pair { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; }
+.dungeon-layout {
+ display:grid;
+ grid-template-columns:minmax(244px,1fr) minmax(0,2.55fr);
+ gap:clamp(12px,2vw,24px);
+ align-items:start;
+}
+.dungeon-book,.dungeon-history {
+ display:grid;
+ gap:10px;
+ padding:16px;
+ min-inline-size:0;
+ color:var(--text-on-dark);
+ border:4px ridge var(--quest-edge);
+ background:var(--table-bg-image),var(--panel);
+}
+.dungeon-book h2,.dungeon-history h2 { margin:0; font-size:1.55rem; }
+.dungeon-progress { display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 12px; }
+.dungeon-book progress { width:100%; height:9px; accent-color:var(--paper); }
+.dungeon-scenarios,.dungeon-history ul,.dungeon-kept ul {
+ padding:0;
+ margin:0;
+ list-style:none;
+}
+.dungeon-scenarios {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(48px,1fr));
+ gap:6px;
+}
+.dungeon-scenario { width:100%; position:relative; font-size:1.15rem; }
+.dungeon-campaign [data-quest-state="active"] { --quest-state-color:#E4B971; --quest-marker-radius:50%; }
+.dungeon-campaign [data-quest-state="passed"] { --quest-state-color:#9AC89B; --quest-marker-radius:2px; }
+.dungeon-campaign [data-quest-state="failed"] { --quest-state-color:#F4A8A0; --quest-marker-radius:0 50%; }
+.dungeon-scenario[data-quest-state]:not([data-quest-state=""])::after,.dungeon-key span::before {
+ content:"";
+ display:block;
+ inline-size:7px;
+ block-size:7px;
+ border-radius:var(--quest-marker-radius);
+ background:var(--quest-state-color);
+}
+.dungeon-scenario::after { position:absolute; inset:6px 6px auto auto; }
+.dungeon-scenario[aria-pressed="true"] { border-color:currentColor; outline:1px solid currentColor; outline-offset:-4px; background:var(--action-fill); }
+.dungeon-key { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:.88rem; }
+.dungeon-key span { display:inline-flex; align-items:center; gap:5px; }
+.dungeon-sheet {
+ display:grid;
+ gap:14px;
+ min-inline-size:0;
+ padding:var(--quest-padding);
+ border:5px double var(--quest-edge);
+ border-radius:5px;
+ color:var(--text-on-card);
+ color-scheme:light;
+ background:var(--card-bg-image),var(--bg-card);
+ box-shadow:0 4px 0 var(--bg);
+}
+.dungeon-quest-heading,.dungeon-party-heading {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ flex-wrap:wrap;
+ gap:6px 12px;
+}
+.dungeon-quest-heading { border-block-end:3px double var(--quest-edge); padding-block-end:8px; }
+.dungeon-sheet :is(h2,h3,p) { margin:0; }
+.dungeon-quest-heading h2 { font-size:clamp(1.65rem,3vw,2.4rem); }
+.dungeon-status {
+ padding:4px 10px;
+ border:1px solid var(--quest-edge);
+ color:var(--quest-state-color,var(--paper));
+ background:var(--panel);
+}
+.dungeon-sheet :is(label,.number-field,.number-stepper,.dungeon-pair)>* { min-inline-size:0; }
+.dungeon-sheet label { color:inherit; }
+.dungeon-sheet :is(input,textarea,select,button:not(.primary),summary),.diegetic .dungeon-sheet button.icon {
+ color:var(--text-on-card);
+ border-color:var(--quest-edge);
+ background:color-mix(in srgb,var(--paper) 93%,var(--panel));
+}
+.dungeon-sheet :is(input,textarea,select,button,summary):focus-visible {
+ outline:2px solid var(--bg);
+ outline-offset:2px;
+}
+.dungeon-campaign :is(button,input,select,summary) {
+ min-block-size:48px;
+ min-inline-size:48px;
+}
+.dungeon-campaign textarea { min-block-size:70px; resize:vertical; }
+.dungeon-party { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.dungeon-hero {
+ display:grid;
+ align-content:start;
+ gap:8px;
+ margin:0;
+ min-inline-size:0;
+ padding:12px;
+ border:1px solid var(--quest-edge);
+ background:color-mix(in srgb,var(--paper) 96%,var(--bg));
+}
+.dungeon-hero:only-child { grid-column:1/-1; }
+.dungeon-hero header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.dungeon-hero h4 { margin:0; font:700 1.35rem var(--font-display); overflow-wrap:break-word; }
+.dungeon-hero .number-stepper { gap:3px; }
+.dungeon-party-note { font-size:.95rem; }
+.dungeon-submit { align-items:end; }
+.dungeon-history { grid-column:2; }
+.dungeon-history li+li,.dungeon-kept li+li { margin-block-start:6px; }
+.dungeon-history button { width:100%; justify-content:flex-start; }
+.dungeon-exploration .dungeon-sheet { max-inline-size:780px; margin-inline:auto; }
+.dungeon-reveal { display:grid; gap:10px; }
+.dungeon-reveal p { white-space:pre-wrap; overflow-wrap:break-word; }
+.dungeon-reveal img { max-block-size:420px; object-fit:contain; object-position:left; }
+.dungeon-kept li { display:flex; align-items:center; flex-wrap:wrap; gap:8px; justify-content:space-between; }
+.dungeon-deck-tools { padding-block-start:12px; border-block-start:1px solid var(--quest-edge); }
+@media (max-width:980px) {
+ .dungeon-hero:not(:only-child) .dungeon-pair { grid-template-columns:1fr; }
+}
+@media (max-width:700px) {
+ .dungeon-layout,.dungeon-party { grid-template-columns:minmax(0,1fr); }
+ .dungeon-history { grid-column:auto; }
+ .dungeon-title { grid-template-columns:minmax(0,1fr) 68px; }
+ .dungeon-links { grid-column:1/-1; grid-template-columns:repeat(auto-fit,minmax(120px,1fr)); }
+ .dungeon-hero:not(:only-child) .dungeon-pair { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:430px) {
+ .dungeon-hero .dungeon-pair,.dungeon-hero:not(:only-child) .dungeon-pair,.dungeon-sheet>.dungeon-pair { grid-template-columns:1fr; }
+}
 .artifact-table[data-layout="stone-quest"] :is(.artifact-bar,.artifact-ledger) {
  background:var(--table-bg-image),linear-gradient(155deg,var(--panel),var(--bg));
  border:5px ridge var(--stone-edge);
