@@ -390,15 +390,19 @@ body.neutral { background:var(--bg) url(assets/table.svg); }
  .diegetic .face-mark,.diegetic .empty-mark { height:58px; }
 }
 @media (prefers-reduced-motion:no-preference) {
- .diegetic[data-theme="zombicide-white-death"] { animation:table-drift 85s linear infinite; }
- [data-theme="star-wars-outer-rim"] .face-mark { animation:glimpse 11s linear infinite; }
- [data-theme="unfathomable"] .banner-mark { animation:tide 12s ease-in-out infinite; }
- [data-theme="unmatched"] .participant:focus-within { animation:halftone .24s steps(2,end) 1; }
- [data-theme="munchkin"] .bg-btn-action:active:not(:disabled) { transform:translateY(2px); }
- @keyframes table-drift { to { background-position:120px 120px; } }
- @keyframes glimpse { 0%,100%,94%,97% { opacity:1; } 95%,98% { opacity:.78; } }
- @keyframes tide { 0%,100% { transform:translateY(0); } 50% { transform:translateY(3px); } }
- @keyframes halftone { to { background-position:8px 8px; } }
+ :root { --control-easing:cubic-bezier(.22,1,.36,1); }
+ .cover > .caption { transition:translate 180ms var(--control-easing),scale 140ms var(--control-easing); }
+ .game-navigation :is([data-do="gameSettings"],[data-do="gameUtilities"]) {
+  transition:scale 140ms var(--control-easing);
+ }
+ .cover:active:not(:disabled,:focus-visible) > .caption,
+ .game-navigation :is([data-do="gameSettings"],[data-do="gameUtilities"]):active:not(:disabled,:focus-visible) {
+  scale:.98;
+ }
+ [data-theme="munchkin"] .bg-btn-action:active:not(:disabled,:focus-visible) { transform:translateY(2px); }
+ @media (hover:hover) and (pointer:fine) {
+  .cover:hover:not(:active,:disabled,:focus-visible) > .caption { translate:0 -3px; }
+ }
 }
 @media (prefers-reduced-motion:reduce) {
  *,*::before,*::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }

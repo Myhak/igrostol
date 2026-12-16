@@ -9,8 +9,11 @@ import {hasDeckWidgets,hasTableWidgets,usesRoleJournal} from '../dist/engine/wid
 const stub=()=>({innerHTML:'',addEventListener(){},removeAttribute(){},setAttribute(){},style:{setProperty(){}},contains(){return false},append(){},showModal(){this.open=true},close(){this.open=false}})
 const nodes=Object.fromEntries(['#table','.bar','dialog','#warning','#toast'].map(n=>[n,stub()]))
 const dialogEvents={}
+const motionEvents={}
 nodes.dialog.addEventListener=(type,listener)=>dialogEvents[type]=listener
-globalThis.document={...stub(),body:stub(),documentElement:stub(),querySelector:q=>nodes[q]||null}
+globalThis.document={...stub(),body:stub(),documentElement:stub(),querySelector:q=>nodes[q]||null,
+ addEventListener(type,listener,capture){if(capture)motionEvents[type]=listener}}
+globalThis.matchMedia=()=>({matches:true})
 globalThis.window=stub()
 globalThis.location={hash:''}
 globalThis.fetch=async path=>({ok:true,text:async()=>readFileSync(new URL('../dist/'+path,import.meta.url),'utf8')})
@@ -181,6 +184,46 @@ test('Команды стола меняют только выбранную п�
  assert.notDeepEqual(ctx.db.sessions[g.id],snapshot)
  await ctx.actions.undo()
  assert.deepEqual(ctx.db.sessions[g.id],snapshot)
+})
+test('Открытие карты сохраняет способ ввода при клике во время записи',async()=>{
+ const {db,memory,store,revision}=ctx,hash=location.hash
+ const deckContent='.deck-table__content, .face .bg-card__body',dungeonReveal='.dungeon-reveal'
+ let animations=0
+ nodes[deckContent]=nodes[dungeonReveal]={animate(){animations++;return {cancel(){}}}}
+ ctx.db={...db,sessions:{...db.sessions}}
+ ctx.memory=false
+ try{
+  for(const [id,route,draw] of [
+   ['white-death-demo','game',()=>ctx.actions.draw()],
+   ['dungeon-saga-origins','decks',()=>ctx.actions.dungeonSearch('1')]
+  ]){
+   const game=ctx.games.find(game=>game.id===id)
+   const cards=game.cards.length?game.cards:[
+    {id:'test-exploration',game:id,deck:'exploration',expansion:'base',name:'Тестовая карта',count:1}
+   ]
+   for(const detail of [0,1]){
+    ctx.db.sessions[id]=createSession({...game,cards},{ordered:true})
+    render(route+'/'+id)
+    const saved=Promise.withResolvers()
+    ctx.store={save:()=>saved.promise}
+    animations=0
+    motionEvents.click({detail})
+    const action=draw()
+    const saving=ctx.busy
+    motionEvents.click({detail:1})
+    saved.resolve(revision+1)
+    await action
+    assert.equal(saving,true)
+    assert.notEqual(current(ctx.db.sessions[id]).open,null)
+    assert.equal(animations,detail,id)
+   }
+  }
+ }finally{
+  motionEvents.keydown()
+  delete nodes[deckContent];delete nodes[dungeonReveal]
+  Object.assign(ctx,{db,memory,store,revision})
+  location.hash=hash;ctx.render()
+ }
 })
 test('Белая смерть показывает колоды и выбор числа игроков без счётчиков появления',()=>{
  const g=ctx.games.find(game=>game.id==='white-death-demo')

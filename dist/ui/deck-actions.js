@@ -6,6 +6,7 @@ import {skillCheck} from '../engine/records.js'
 import {syncCardWidgets} from '../engine/table-widgets.js'
 import {clampCounter} from '../engine/counters.js'
 import {playableDecks} from '../engine/config.js'
+import {animateEntrance,isPointerActivation} from './motion.js'
 
 export function deckSession(game=ctx.game){
  const state=game&&ctx.db.sessions[game.id]
@@ -17,8 +18,14 @@ export function deckSession(game=ctx.game){
  return selected&&(!state.roundSheet||sheetAvailable)?state:selectDeck(state,selected?.id||active[0].id)
 }
 export const saveDeck=(session,message='',keep=false)=>{
- const id=ctx.id,next=syncCardWidgets(ctx.game,deckSession(),session)
- return change(db=>db.sessions[id]=next,null,message,false,keep)
+ const fromPointer=isPointerActivation()
+ const id=ctx.id,route=location.hash,before=deckSession()
+ const next=syncCardWidgets(ctx.game,before,session)
+ const drewCard=session.history.length>(before?.history.length??0)&&session.history.at(-1).events.some(event=>event.kind==='draw')
+ return change(db=>db.sessions[id]=next,null,message,false,keep).then(()=>{
+  if(drewCard&&location.hash===route&&ctx.db.sessions[id]===next)
+   animateEntrance($('.deck-table__content, .face .bg-card__body'),'card',fromPointer)
+ })
 }
 const counter=id=>tableCounter(ctx.game,id)
 const destinations={top:'Наверх колоды',bottom:'Под низ колоды',discard:'В сброс'}

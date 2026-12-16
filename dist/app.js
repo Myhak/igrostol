@@ -12,6 +12,7 @@ import {admin,dataPage} from './ui/admin.js'
 import {hasTableWidgets,usesRoleJournal} from './engine/widget-config.js'
 import {widgetTable,widgetHeaderActions,widgetHeaderStatus} from './ui/table-widgets.js'
 import {dungeonCampaign,dungeonExploration} from './ui/dungeon-campaign.js'
+import {animateEntrance} from './ui/motion.js'
 
 let filter='all'
 const titles={home:'Игры',journal:'Журнал',stats:'Статистика',admin:'Управление',data:'Данные'}
@@ -150,7 +151,11 @@ function render(){
  bar()
  const body=page==='admin'?admin():page==='data'?dataPage():page==='journal'||page==='stats'?journal(page):
   gameScreen?page==='game'?choose(g):modulePage(page,g):home()
- if(renderedRoute===location.hash)patchMarkup(table,body);else table.innerHTML=body
+ if(renderedRoute===location.hash)patchMarkup(table,body)
+ else {
+  table.innerHTML=body
+  if(renderedRoute!==undefined)animateEntrance(table.querySelector?.('h1'),'heading')
+ }
  renderedRoute=location.hash
  updateMatch()
  table.querySelectorAll?.('.find-extra').forEach(filterOptions)

@@ -4,6 +4,7 @@ import {inspect,matchesExtraSearch} from '../engine/config.js'
 import {rollDice,uniform,rollCustomDice} from '../engine/decks.js'
 import {playerKey,freshTimers,elapsedTime,changeTimer} from '../engine/records.js'
 import {migrateCounters,removeUntrackedHealth} from '../data/upgrades.js'
+import {animateEntrance,isPointerActivation} from './motion.js'
 export {icon as i}
 export const $=q=>document.querySelector(q), table=$('#table'),dialog=$('dialog')
 export const e=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -104,7 +105,7 @@ function resetNotice(){
  clearTimeout(timer)
  for(const id of ['toast','action-error']){const node=notice(id);if(node)node.textContent=''}
 }
-export function notify(text,error=false,reload=false){
+export function notify(text,error=false,reload=false,fromPointer){
  resetNotice()
  clearTimeout(timer)
  noticeRoute=location.hash
@@ -114,7 +115,10 @@ export function notify(text,error=false,reload=false){
  if(reload)t.insertAdjacentHTML('beforeend','<div>'+btn('reloadData','Обновить данные','history')+'</div>')
  if(error&&!t.getClientRects?.().length)return
  if(error)t.scrollIntoView?.({block:'nearest'})
- else timer=setTimeout(()=>t.textContent='',4200)
+ else {
+  animateEntrance(t,'feedback',fromPointer)
+  timer=setTimeout(()=>t.textContent='',4200)
+ }
 }
 export function clearStaleNotice(){
  if(noticeRoute===location.hash)return
@@ -135,7 +139,10 @@ export function modal(title,html,cb,{guardEdits=false,returnTo=false}={}){
  }
  callback=cb;editGuard=guardEdits;dirty=false
  dialog.innerHTML=`<div class="modal-head"><h2 id="dialog-title" tabindex="-1">${e(title)}</h2>${ib('close','close','Закрыть')}</div><div class="modal-issues"></div>`+(cb?`<form class="modal-body">${html}</form>`:`<div class="modal-body">${html}</div>`)
- if(!dialog.open)dialog.showModal()
+ if(!dialog.open){
+  dialog.showModal()
+  animateEntrance(dialog,'dialog')
+ }
  dialog.scrollTop=0
  const fields=dialog.querySelectorAll?.('.modal-body :is(input:not([type=hidden]), select, textarea):not(:disabled)')||[]
  const first=dialog.querySelector?.('[data-dialog-focus]')||[...fields].find(node=>node.getClientRects().length)||dialog.querySelector?.('#dialog-title')
@@ -266,6 +273,7 @@ function setBusy(busy){
 }
 export async function change(fn,route=null,message='',returnToForm=false,keepDialog=false){
  if(ctx.busy)return
+ const fromPointer=isPointerActivation()
  setBusy(true)
  try{
   const next={...structuredClone({...ctx.db,photos:null}),photos:{...ctx.db.photos}}
@@ -275,7 +283,7 @@ export async function change(fn,route=null,message='',returnToForm=false,keepDia
   if(returnToForm&&modalStack.length)returnDialog()
   else if(!keepDialog)close()
   if(route!==null)go(route);else renderKeepingFocus(['primaryCard'])
-  if(message)notify(message)
+  if(message)notify(message,false,false,fromPointer)
  }finally{setBusy(false)}
 }
 export function guard(fn){return async (...args)=>{try{return await fn(...args)}catch(err){reportError(err)}}}
@@ -434,7 +442,9 @@ on({
   const n=count?Number(count.value):names.length
   if(!Number.isInteger(n)||n<1||n>100)throw Error('Укажите от 1 до 100 игроков')
   const index=uniform(n)
-  $('#first-player').textContent=names[index]||'Игрок '+(index+1)
+  const result=$('#first-player')
+  result.textContent=names[index]||'Игрок '+(index+1)
+  animateEntrance(result,'feedback')
  },
  customDice:id=>{
   const def=ctx.game.customDice.find(d=>d.id===id),count=Number($('[name="dice-'+id+'"]').value)
@@ -450,7 +460,9 @@ on({
 })
 function recordDice(text){
  utilityHistory.set(ctx.id,[text,...(utilityHistory.get(ctx.id)||[])].slice(0,5))
- $('#dice-history').innerHTML=diceHistory()
+ const history=$('#dice-history')
+ history.innerHTML=diceHistory()
+ animateEntrance(history.firstElementChild,'feedback')
 }
 document.addEventListener('change',guard(ev=>{if(ev.target.name==='turn-sound')return updateTimer('turn','sound',ev.target.checked)}))
 export function extras(g,selected=[],{name='extras',label='Дополнения и коробки',before=''}={}){

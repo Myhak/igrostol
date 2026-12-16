@@ -2,6 +2,7 @@ import {cardFor,createSession,current,restoreExiled} from '../engine/decks.js'
 import {activeAttempt,attemptsFor,completedQuests,dungeonAttempt,dungeonBooks,dungeonCampaignKey,dungeonDraft,dungeonModes,
  dungeonStatuses,explorationSearch,questStatus,resolveExploration,scenarioName} from '../engine/dungeon-campaign.js'
 import {mark} from './design.js'
+import {animateEntrance,isPointerActivation} from './motion.js'
 import {$,btn,change,confirmAction,ctx,draft,e,field,fmt,guard,ib,modal,namesList,on,opt,photo,remember,
  renderKeepingFocus,select,submit,today,uid} from './common.js'
 
@@ -174,8 +175,13 @@ export function dungeonExploration(g){
 }
 
 function changeExploration(update,message=''){
- const id=ctx.id
- return change(db=>{db.sessions[id]=update(db.sessions[id])},null,message)
+ const fromPointer=isPointerActivation()
+ const id=ctx.id,route=location.hash
+ let next
+ return change(db=>{next=db.sessions[id]=update(db.sessions[id])},null,message).then(()=>{
+  const drewCard=next?.history.at(-1)?.events.some(event=>event.kind==='draw')
+  if(drewCard&&location.hash===route&&ctx.db.sessions[id]===next)animateEntrance($('.dungeon-reveal'),'card',fromPointer)
+ })
 }
 
 on({
