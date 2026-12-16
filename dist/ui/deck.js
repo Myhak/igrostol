@@ -5,7 +5,7 @@ import {tableCounters} from '../engine/counters.js'
 import {limit,setupRules,isPhysical,playableDecks} from '../engine/config.js'
 import {collectionFor} from '../storage/index.js'
 import {withSpawnLevels} from '../data/upgrades.js'
-import {ctx,$,table,dialog,change,modal,confirmAction,guard,notify,on,btn,ib,e,i,players,photo,art,thumbnail,heading,banner,extras,field,check,submit,siteMenuButton,gameTools,gameLinks,select as dropdown,opt,namesList,takeDraftTimers} from './common.js'
+import {ctx,$,table,dialog,change,modal,confirmAction,guard,notify,on,btn,ib,e,i,players,photo,art,thumbnail,heading,banner,extras,field,check,submit,select as dropdown,opt,namesList,takeDraftTimers} from './common.js'
 import {deckSession as session,saveDeck as save,deckActionsButton,deckFeatures,exileHistory} from './deck-actions.js'
 import {widgetExpansions,readWidgetBoxes,deckWidgetSetup,syncWidgetSetup,newDeckWidgets,widgetPanels} from './table-widgets.js'
 import {progressionBoxes} from '../engine/table-widgets.js'
@@ -32,7 +32,7 @@ function physicalHint(g,expansions,active,samples){
 }
 export function setupDeck(g){
  const s=session()
- return heading(g,g.edition||'Настройка партии',btn('go','Карты','cards','','admin/'+g.id))+`
+ return heading(g,g.edition||'Настройка партии',btn('openGameCards','Карты','cards','',g.id))+`
  <div class="split"><div class="stack">${banner(g)}<section class="panel stack"><h2>Состав партии</h2>
  <p>Карты с пометкой «Пример» содержат авторские эффекты. Свои карты и фотографии можно добавить в разделе «Управление».</p>
  ${s?btn('resume','Вернуться в партию','history'):''}</section></div>${setupDeckForm(g)}</div>`
@@ -111,7 +111,7 @@ document.addEventListener('submit',guard(ev=>{
   const timers=takeDraftTimers(db,g.id)
   db.sessions[g.id]={...s,boxLabels:g.expansions.filter(box=>expansions.includes(box.id)).map(box=>box.name),...(timers?{timers}:{})}
  },null,'Колоды перемешаны')
- return session()?confirmAction('Начать заново?','Текущая партия и история отмены будут удалены.','Начать',start):start()
+ return ctx.db.sessions[g.id]?confirmAction('Начать заново?','Текущая партия и история отмены будут удалены.','Начать',start):start()
 }))
 function details(c,choice,n,live=false,showChoices=false){
  const game=ctx.game
@@ -206,12 +206,6 @@ on({
  undo:()=>{const s=session();if(s?.history.length)return save(undo(s),undoMessage(s))},
  mix:()=>confirmAction('Перемешать колоду?',current(session()).name+'. Открытая карта останется на столе.','Перемешать',()=>move('shuffle')),
  count:()=>{const s=session();modal('Количество игроков',field('Участники','count',s.players,'number','required min="'+s.limits.min+'" max="'+s.limits.max+'"')+submit('Применить'),fd=>save(setPlayers(s,+fd.get('count'))))},
- deckMenu:()=>modal('Параметры партии',gameLinks(ctx.game)+siteMenuButton()+btn('visits','История партии','history')+
-  (session()?btn('pickDeck','Колоды','layers')+btn('mix','Перемешать колоду','shuffle'):'')+
-  (ctx.game.turnReference?.length?btn('turnReference','Памятка','book','','','aria-label="Памятка по ходу"'):'')+
-  gameTools(true)+(document.fullscreenEnabled?btn('full','Полный экран','expand'):'')+
-  btn('setup','Новая партия','plus')+btn('go','Редактор карт','edit','','admin/'+ctx.id)+btn('endDeck','Завершить партию')+
-  '<p class="muted">Отмена доступна жестом вправо по карте или сочетанием Ctrl + Z (⌘ + Z). Изменения карт применяются в следующей партии.</p>'),
  setup:()=>{
   if(deckLayout(ctx.game))return modal('Настройка партии',setupDeckForm(ctx.game,true),null,{guardEdits:true,returnTo:dialog.open})
   dialog.close()

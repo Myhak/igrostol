@@ -2,7 +2,6 @@ import {ctx,e,on,btn,field,check,opt,select,submit,modal,change,confirmAction,re
 import {activeHouses,outerSeats} from '../engine/decks.js'
 import {tableCounters} from '../engine/counters.js'
 import {elapsedTime,teamResults} from '../engine/records.js'
-import {deckSession} from './deck-actions.js'
 import {widgetCounter,validateDraftSeats} from '../engine/table-widgets.js'
 
 export const shipFactions=['Люди','Гибриды','Культисты']
@@ -10,7 +9,7 @@ export const teamOutcomes={win:'Победа команды',loss:'Пораже�
 const options=(values,chosen,hint)=>opt('',hint)+values.map(value=>opt(value,value,value===chosen)).join('')
 function resultForm(g,s){
  const mode=g.resultMode,coop=mode==='cooperative',ship=mode==='factions',houses=mode==='houses',rim=mode==='outer-rim'
- const saved=rim?outerSeats(s):s.widgets?.seats.length?s.widgets.seats:Array.from({length:s.players},()=>({}))
+ const saved=rim?outerSeats(s):s.widgets?.seats?.length?s.widgets.seats:Array.from({length:s.players},()=>({}))
  const names=houses?activeHouses(g,s).map(h=>h.name):[]
  const summary=tableCounters(g).map(def=>({label:def.label,value:widgetCounter(s,def).value}))
  const boxes=s.boxLabels||s.expansions.filter(id=>id!=='base').map(id=>g.expansions.find(x=>x.id===id)?.name||id)
@@ -52,6 +51,10 @@ function resultForm(g,s){
 on({
  endDeck:()=>modal('Завершить партию?',btn('saveDeckResult','Завершить и записать в историю','book','primary')+
   btn('abandonDeck','Завершить без записи','trash','danger'),null,{returnTo:true}),
- saveDeckResult:()=>resultForm(ctx.game,deckSession()),
+ saveDeckResult:()=>{
+  const saved=ctx.db.sessions[ctx.id]
+  if(!saved)throw Error('Нет сохранённой партии')
+  return resultForm(ctx.game,saved)
+ },
  abandonDeck:()=>confirmAction('Завершить без записи?','Текущие стопки и история отмены будут удалены.','Завершить без записи',()=>change(db=>delete db.sessions[ctx.id],''))
 })

@@ -3,7 +3,7 @@ import {copy as themeCopy,mark} from './design.js'
 import {counterValue,dangerLevels,tableCounter} from '../engine/decks.js'
 import {tableCounters} from '../engine/counters.js'
 import {widgetCounter} from '../engine/table-widgets.js'
-import {deckActionsButton,deckFeatures,deckStatuses,deckCounterExtras} from './deck-actions.js'
+import {deckActionsButton,deckFeatures,deckStatuses,deckCounterExtras,deckSession} from './deck-actions.js'
 import {counterControls,widgetCounters,widgetPanels} from './table-widgets.js'
 import {playableDecks} from '../engine/config.js'
 
@@ -59,7 +59,7 @@ function artifactStatus(game,state){
  return status?`<div class="artifact-players">${counter?'':i('users',22)}${e(status)}</div>`:''
 }
 
-export function deckHeaderStatus(game,state) {
+function deckHeaderStatus(game,state) {
  if(isArtifactDeckLayout(deckLayout(game)))return artifactStatus(game,state)
  if(!state)return ''
  const alert=state.decks.map(deck=>deckAlert(state,game,deck)).find(Boolean)
@@ -68,12 +68,23 @@ export function deckHeaderStatus(game,state) {
    <span role="status" class="deck-table__notice" ${alert?'':'hidden'}>${alert?e(alert.label+' · '+alert.max):''}</span></div>`
 }
 
-export function deckHeaderActions(game,state) {
- const reference=isArtifactDeckLayout(deckLayout(game))&&game.turnReference?.length?
+export function deckNavigation(game) {
+ const layout=deckLayout(game),saved=ctx.db.sessions[game.id],state=deckSession(game)
+ const reference=game.turnReference?.length?
   btn('turnReference','Памятка','book','','','aria-label="Памятка по ходу"'):''
- const shortcuts=state?btn('visits','История','history','','','aria-label="История партии"')+btn('pickDeck','Колоды','layers'):
-  btn('go','Карты','cards','','admin/'+game.id)
- return reference+shortcuts
+ const decks=state?btn('pickDeck','Колоды','layers'):''
+ const history=label=>btn('visits',label,'history','','','aria-label="История партии"')
+ const editor=label=>btn('openGameCards',label,'cards','',game.id)
+ return {
+  status:layout?deckHeaderStatus(game,state):'',
+  actions:layout?(isArtifactDeckLayout(layout)?reference:'')+(state?history('История')+decks:editor('Карты')):'',
+  party:(saved?history('История партии'):'')+decks+(state?btn('mix','Перемешать колоду','shuffle'):''),
+  reference,
+  manage:editor(saved?'Редактор карт':'Карты')+(!layout&&!saved?btn('go','Настроить игру','settings','','admin/'+game.id):''),
+  lifecycle:saved?btn('setup','Новая партия','plus')+btn('endDeck','Завершить партию','trophy'):
+   btn('setup','Настроить партию','layers'),
+  hint:state?'Отменить действие можно жестом вправо по карте или сочетанием Ctrl + Z (⌘ + Z).':''
+ }
 }
 
 function counterRows(game,state){

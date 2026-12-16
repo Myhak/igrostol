@@ -2,15 +2,15 @@ import {themedTokens,visualStyle,themeId,matchLayout,trackerLayout,gameName} fro
 import {migrateCounters,upgradeCatalog} from './data/upgrades.js'
 import {storage} from './storage/index.js'
 import {modules,parse} from './engine/config.js'
-import {ctx,$,table,close,refresh,on,btn,ib,i,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions,syncClocks,connectRevisionSync,gameBar,gameLinks,gameTools,modal,siteMenuButton} from './ui/common.js'
-import {deckLayout,isArtifactDeckLayout,deckHeaderActions,deckHeaderStatus} from './ui/deck-table.js'
+import {ctx,$,table,close,refresh,btn,ib,i,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions,syncClocks,connectRevisionSync} from './ui/common.js'
+import {gameBar} from './ui/game-navigation.js'
+import {deckLayout,isArtifactDeckLayout} from './ui/deck-table.js'
 import {deckScreen} from './ui/deck.js'
-import {deckSession} from './ui/deck-actions.js'
-import {journal,matchForm,matchHeaderDate,updateMatch} from './ui/journal.js'
+import {journal,matchForm,updateMatch} from './ui/journal.js'
 import {tracker} from './ui/tracker.js'
 import {admin,dataPage} from './ui/admin.js'
 import {hasTableWidgets,usesRoleJournal} from './engine/widget-config.js'
-import {widgetTable,widgetHeaderActions,widgetHeaderStatus} from './ui/table-widgets.js'
+import {widgetTable} from './ui/table-widgets.js'
 import {dungeonCampaign,dungeonExploration} from './ui/dungeon-campaign.js'
 import {catalog} from './ui/catalog.js'
 import {animateEntrance} from './ui/motion.js'
@@ -18,16 +18,6 @@ import {animateEntrance} from './ui/motion.js'
 const titles={home:'Игры',journal:'Журнал',stats:'Статистика',admin:'Управление',data:'Данные'}
 const icons={home:'grid',journal:'book',stats:'chart'}
 const gameRoutes=['game',...Object.keys(modules),'journal','stats']
-const onDeckTable=g=>g.resultMode!=='dungeon-campaign'&&g.modules.includes('decks')&&(ctx.page==='decks'||ctx.page==='game'&&g.modules.length===1)
-function headerControls(g){
- if(onDeckTable(g)){
-  const state=deckSession(g)
-  return deckLayout(g)?{status:deckHeaderStatus(g,state),actions:deckHeaderActions(g,state)}:{}
- }
- if(!hasTableWidgets(g)||g.modules.includes('decks'))return {date:matchHeaderDate(g)}
- const state=ctx.db.trackers[g.id],report=ctx.page==='journal'||ctx.page==='stats'
- return {status:widgetHeaderStatus(g,state,report),actions:widgetHeaderActions(g,state,report)}
-}
 function bar(){
  const section=['journal','stats','admin','data'].includes(ctx.page)?ctx.page:'home'
  const target=$('.bar'),g=gameRoutes.includes(ctx.page)?ctx.game:null
@@ -41,22 +31,12 @@ function bar(){
   if(deck)target.parentElement.setAttribute('data-layout',deck)
   else target.parentElement.removeAttribute('data-layout')
  }
- patchMarkup(target,g?gameBar(g,headerControls(g)):`<button class="brand" data-do="go"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5"/><path d="M10 10h1m10 0h1m-6 6h1m-7 6h1m10 0h1" stroke-width="3" stroke-linecap="round"/></svg>Игростол</button>
+ patchMarkup(target,g?gameBar(g):`<button class="brand" data-do="go"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5"/><path d="M10 10h1m10 0h1m-6 6h1m-7 6h1m10 0h1" stroke-width="3" stroke-linecap="round"/></svg>Игростол</button>
  <nav aria-label="Разделы">${Object.keys(icons).map(k=>btn('go',titles[k],icons[k],'',k==='home'?'':k,section===k?'aria-current="page"':'')).join('')}</nav>
  <div class="tools">${document.fullscreenEnabled?ib('full',document.fullscreenElement?'shrink':'expand','Полный экран'):''}
  <button class="manage" data-do="go" data-k="admin" aria-label="Управление" ${section==='admin'||section==='data'?'aria-current="page"':''}>${i('settings',21)}<span>Управление</span></button></div>`)
  $('#warning').textContent=ctx.memory?'Хранилище недоступно. Изменения сохраняются только до закрытия страницы.':ctx.errors.length?'Ошибок в конфигурациях · '+ctx.errors.length+'. Подробности в разделе «Управление».':''
 }
-on({gameSettings:()=>{
- const g=ctx.game,playingDecks=onDeckTable(g)
- if(playingDecks&&ctx.db.sessions[g.id])return ctx.actions.deckMenu()
- const battle=g.id!=='munchkin'&&g.modules.includes('score-tracker')&&!g.roleDeal&&ctx.db.trackers[g.id]?.battles&&ctx.actions.pickFighter
- const actions=headerControls(g).actions||''
- const settings=playingDecks&&deckLayout(g)?'':btn('go','Настроить игру','settings','','admin/'+g.id)
- modal('Параметры игры',gameLinks(g)+(playingDecks?btn('setup','Настроить партию','layers'):'')+actions+
-  (battle?btn('pickFighter','Бой','star'):'')+settings+
-  siteMenuButton()+gameTools(true)+(document.fullscreenEnabled?btn('full','Полный экран','expand'):''),null,{returnTo:true})
-}})
 function choose(g){
  if(g.resultMode==='dungeon-campaign')return dungeonCampaign(g)
  if(!g.modules.includes('decks')&&hasTableWidgets(g))return widgetTable(g)

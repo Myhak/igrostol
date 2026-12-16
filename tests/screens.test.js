@@ -281,7 +281,7 @@ test('Белая смерть показывает колоды и выбор ч
   assert.match(html,/data-do="switch" data-k="spawn"/)
   assert.match(html,/Зомби по уровням опасности/)
   assert.doesNotMatch(html,/aria-current="true"|data-do="(?:tableCounter|newRound|spawnRound|spawnPhase)"|name="deck-danger"/)
-  ctx.actions.deckMenu()
+  ctx.actions.gameSettings()
   assert.doesNotMatch(dialog.innerHTML,/Новый раунд|Фаза появления/)
   ctx.actions.setup()
   assert.doesNotMatch(dialog.innerHTML,/name="(?:counter-spawn-zones|autoRound)"/)
@@ -300,7 +300,7 @@ test('Живыми или мёртвыми скрывает счётчики и 
   const html=render('game/'+g.id)
   assert.match(html,/Зомби по уровням опасности/)
   assert.doesNotMatch(html,/aria-current="true"|data-k="bounty"|data-do="(?:tableCounter|newRound|spawnRound|spawnPhase)"|name="deck-danger"/)
-  ctx.actions.deckMenu()
+  ctx.actions.gameSettings()
   assert.doesNotMatch(dialog.innerHTML,/Новый раунд|Фаза появления/)
   ctx.actions.pickDeck()
   assert.match(dialog.innerHTML,/data-k="bounty"/)
@@ -390,8 +390,9 @@ test('Три артефактных стола показывают игровы
  }
 })
 
-test('Максимум Апокалипсис сохраняет историю отключённой колоды и показывает доступные колоды',async()=>{
+test('Максимум Апокалипсис сохраняет историю отключённой колоды и позволяет записать результат старой партии',async()=>{
  const id='maximum-apocalypse',g=ctx.games.find(game=>game.id===id),previous=ctx.db.sessions[id]
+ const previousMatches=ctx.db.matches,NativeFormData=globalThis.FormData
  const monsters={...g.decks[0],id:'monsters',name:'Монстры'}
  const monsterCard={...g.cards[0],id:'used-monster',deck:'monsters',name:'Старая карта монстра'}
  const old={...g,deckPlay:{},decks:[...g.decks,monsters],cards:[...g.cards,monsterCard]}
@@ -414,10 +415,38 @@ test('Максимум Апокалипсис сохраняет историю 
   const menu=settings()
   assert.match(menu,/История партии/)
   assert.doesNotMatch(menu,/data-do="pickDeck"|data-do="mix"/)
+  assert.match(menu,/data-do="endDeck"/)
+  ctx.actions.endDeck()
+  ctx.actions.saveDeckResult()
+  assert.match(dialog.innerHTML,/Итоги партии/)
+  const values={date:'2026-12-10',note:'Старая партия',first:'',
+   name0:'Анна',name1:'Борис',name2:'Вера',name3:'Дима',win0:'yes'}
+  globalThis.FormData=class extends NativeFormData{
+   constructor(form){super();for(const [key,value] of Object.entries(form.values))this.set(key,value)}
+  }
+  await dialogEvents.submit({preventDefault(){},target:{values}})
+  assert.equal(ctx.db.matches[0].note,values.note)
+  assert.equal(ctx.db.matches[0].players[0].win,true)
+  assert.equal(ctx.db.matches[0].players.length,4)
+  assert.equal(ctx.db.sessions[id],undefined)
  }finally{
+  globalThis.FormData=NativeFormData
+  ctx.db.matches=previousMatches
+  dialog.close()
   if(previous)ctx.db.sessions[id]=previous
   else delete ctx.db.sessions[id]
  }
+})
+
+test('Переход из шапки открывает карты даже после вкладки конфигурации',()=>{
+ const id='white-death-demo'
+ render('admin/'+id)
+ ctx.actions.section('config')
+ assert.match(table.innerHTML,/data-k="config" aria-pressed="true"/)
+ render('game/'+id)
+ ctx.actions.openGameCards(id)
+ assert.equal(location.hash.replace(/^#/,''),'admin/'+id)
+ assert.match(render('admin/'+id),/data-k="cards" aria-pressed="true"/)
 })
 
 test('Газета Хогвартса, хроника подземелий и кинобилеты используют тематические экраны',()=>{
@@ -585,7 +614,7 @@ test('Тематические столы показывают текущие к
   assert.match(intro,/Настроить партию/)
   assert.match(intro,/class="deck-table__emblem"/)
   assert.match(nodes['.bar'].className,/deck-table__bar classic-bar/)
-  assert.ok(navigation().includes(`data-k="admin/${id}"`))
+  assert.ok(navigation().includes(`data-do="openGameCards" data-k="${id}"`))
   assert.match(navigation(),/Карты/)
   assert.match(settings(),/Карты/)
   assert.doesNotMatch(intro,/deck-table__bar/)
@@ -623,7 +652,9 @@ test('Тематические столы показывают текущие к
    assert.match(table,/data-k="wildling-threat:1"/)
   }
   assert.doesNotMatch(navigation(),/data-k="(?:game|journal|stats)\//)
-  ctx.actions.deckMenu()
+  ctx.actions.gameSettings()
+  assert.match(dialog.innerHTML,/Параметры игры/)
+  assert.match(dialog.innerHTML,/Разделы игры[\s\S]*Команды партии[\s\S]*Утилиты[\s\S]*Управление[\s\S]*Новая партия[\s\S]*Завершить партию/)
   assert.match(dialog.innerHTML,/data-k="journal\//)
   assert.doesNotMatch(dialog.innerHTML,/Новый раунд|data-do="(?:newRound|startRound|spawnRound)"/)
   dialog.close()

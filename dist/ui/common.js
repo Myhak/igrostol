@@ -1,4 +1,4 @@
-import {visualStyle,mark,copy as themeCopy,gameName,matchLayout} from './design.js'
+import {visualStyle,mark,copy as themeCopy} from './design.js'
 import {icon} from '../icons.js'
 import {inspect,matchesExtraSearch} from '../engine/config.js'
 import {rollDice,uniform,rollCustomDice} from '../engine/decks.js'
@@ -76,7 +76,6 @@ export const sources=g=>(g.note?'<p class="muted">'+e(g.note)+'</p>':'')+(g.sour
 export const moduleIcon={'decks':'layers','match-log':'book','score-tracker':'trophy'}
 export const modeLabel={'decks':'Колоды','match-log':'Журнал','score-tracker':'Трекер счёта'}
 const siteSections=[['','Игры','grid'],['journal','Журнал','book'],['stats','Статистика','chart'],['admin','Управление','settings'],['data','Данные','download']]
-export const siteMenuButton=()=>btn('siteMenu','Разделы','grid','site-menu')
 export function namesList(){
  const seen=new Set()
  return `<datalist id="names">${ctx.db.profiles.filter(name=>{
@@ -94,7 +93,7 @@ export function requireNames(rows){
  const names=rows.map(p=>playerKey(p.name))
  if(names.some(n=>!n)||new Set(names).size!==names.length)throw Error('Укажите разные имена всех игроков')
 }
-let timer,callback,noticeRoute,editGuard=false,dirty=false,opener
+let timer,callback,noticeRoute,editGuard=false,dirty=false,opener,actionButton
 const modalStack=[]
 const noticeNodes=new Map()
 function notice(id){
@@ -133,9 +132,10 @@ export function close(){
  opener=null
 }
 export function modal(title,html,cb,{guardEdits=false,returnTo=false}={}){
- if(!dialog.open)opener=document.activeElement
- if(dialog.open&&returnTo&&dialog.replaceChildren){
-  modalStack.push({nodes:[...dialog.childNodes],callback,editGuard,dirty,active:document.activeElement,scroll:dialog.scrollTop})
+ const active=actionButton?.isConnected?actionButton:document.activeElement
+ if(!dialog.open)opener=active
+ if(dialog.open&&(returnTo||dialog.querySelector?.('[data-game-menu]'))&&dialog.replaceChildren){
+  modalStack.push({nodes:[...dialog.childNodes],callback,editGuard,dirty,active,scroll:dialog.scrollTop})
  }
  callback=cb;editGuard=guardEdits;dirty=false
  dialog.innerHTML=`<div class="modal-head"><h2 id="dialog-title" tabindex="-1">${e(title)}</h2>${ib('close','close','Закрыть')}</div><div class="modal-issues"></div>`+(cb?`<form class="modal-body">${html}</form>`:`<div class="modal-body">${html}</div>`)
@@ -154,6 +154,7 @@ function returnDialog(){
  if(!previous)return close()
  dialog.replaceChildren(...previous.nodes)
  ;({callback,editGuard,dirty}=previous)
+ showWakeState()
  if(previous.active?.isConnected)previous.active.focus({preventScroll:true})
  else dialog.querySelector('#dialog-title')?.focus({preventScroll:true})
  dialog.scrollTop=previous.scroll
@@ -289,7 +290,13 @@ export async function change(fn,route=null,message='',returnToForm=false,keepDia
 export function guard(fn){return async (...args)=>{try{return await fn(...args)}catch(err){reportError(err)}}}
 document.addEventListener('click',guard(ev=>{
  const b=ev.target.closest('[data-do]')
- if(b&&!b.disabled&&!ctx.busy){ev.preventDefault();return ctx.actions[b.dataset.do]?.(b.dataset.k,b)}
+ if(b&&!b.disabled&&!ctx.busy){
+  ev.preventDefault()
+  const previous=actionButton
+  actionButton=b
+  try{return ctx.actions[b.dataset.do]?.(b.dataset.k,b)}
+  finally{actionButton=previous}
+ }
  if(ev.target===dialog&&!ctx.busy){const r=dialog.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)requestClose()}
 }))
 dialog.addEventListener('submit',guard(ev=>{ev.preventDefault();if(!ctx.busy)return callback?.(new FormData(ev.target),ev.target,ev.submitter)}))
@@ -320,9 +327,11 @@ async function keepScreenAwake(){
  }finally{wakeRequest=null;showWakeState()}
 }
 document.addEventListener('visibilitychange',keepScreenAwake)
-export function gameTools(labelled=false){
- const wake=screenWake()?.request?(labelled?btn('screenWake','Экран','screen','screen-shortcut','','aria-label="Не гасить экран" aria-pressed="'+wakeEnabled+'"'):ib('screenWake','screen','Не гасить экран','','aria-pressed="'+wakeEnabled+'"')):''
- return wake+(labelled?btn('gameUtilities','Утилиты','dice'):ib('gameUtilities','dice','Утилиты'))
+function wakeButton(){
+ return screenWake()?.request?btn('screenWake','Не гасить экран','screen','screen-shortcut','','aria-pressed="'+wakeEnabled+'"'):''
+}
+export function gameTools(){
+ return wakeButton()+btn('gameUtilities','Утилиты','dice')
 }
 const diceTypes={'d6':[1,6],'2×d6':[2,6],'d10':[1,10],'d20':[1,20]}
 const utilityHistory=new Map()
@@ -429,7 +438,7 @@ on({
    ${custom.map(def=>`<div class="fields">${field(def.name,'dice-'+def.id,2,'number','min="1" max="'+def.max+'"')}${btn('customDice','Бросить','dice','',def.id)}</div>`).join('')}
    <ol id="dice-history" aria-label="Последние пять бросков" aria-live="polite">${diceHistory()}</ol></section>
    ${ctx.game.timers!==false?timerControls():''}
-   ${screenWake()?.request?btn('screenWake','Не гасить экран','screen','','','aria-pressed="'+wakeEnabled+'"'):''}`)
+   ${wakeButton()}`,null,{returnTo:true})
   syncClocks()
  },
  turnReference:()=>modal('Памятка по ходу',ctx.game.turnReference.map(row=>`<section class="stack"><h3>${e(row.title)}</h3><ol>${row.steps.map(step=>'<li>'+e(step)+'</li>').join('')}</ol></section>`).join(''),null,{returnTo:true}),
@@ -570,24 +579,6 @@ export function heading(g,sub,actions=''){
  const meta=[label!==g.name?g.name:'',sub].filter(Boolean).join(' · ')
  const back=['game','decks','match-log','score-tracker'].includes(ctx.page)?'':'<button class="crumb" data-do="go">Мои игры</button>'
  return `<header class="heading bg-header"><div>${back}<h1 class="bg-header__title">${e(label)}</h1>${meta?'<p class="subtitle bg-header__meta">'+e(meta)+'</p>':''}</div><div class="inline">${actions}</div></header>`
-}
-export function gameLinks(g){
- const campaign=g.resultMode==='dungeon-campaign'
- const section=['journal','stats'].includes(ctx.page)||campaign&&ctx.page==='decks'?ctx.page:'game'
- const layout=matchLayout(g)
- const title=g.resultMode==='cyclades-journal'?'Запись партии':layout==='marble-auction'?'Аукцион':g.modules.includes('decks')||layout==='storybook'?'Стол':
-  g.modules.includes('score-tracker')?'Трекер':'Матч'
- const views=campaign?[['game','Кампания','book'],['decks','Исследование','chest']]:[['game',title,'layers']]
- return [...views,['journal','Журнал','book'],['stats','Статистика','chart']].map(([page,label,icon])=>
-  btn('go',label,icon,'',page+'/'+g.id,page===section?'aria-current="page"':'')).join('')
-}
-export function gameBar(g,{status='',actions='',date=''}={}){
- return `${btn('go','','back','icon game-navigation-home','','aria-label="Мои игры" title="Мои игры" data-home')}<strong class="game-navigation-title">${e(gameName(g))}</strong>
- ${status?`<div class="game-navigation-status">${status}</div>`:''}
- ${date}
- ${actions?`<div class="game-navigation-actions">${actions}</div>`:''}
- <div class="game-navigation-tools" aria-label="Утилиты игры">${gameTools(true)}</div>
- ${btn('gameSettings','','more','icon game-navigation-settings','','aria-label="Параметры игры" title="Параметры игры" aria-haspopup="dialog"')}`
 }
 export function banner(g){
  if(!visualStyle(g))return `<img class="banner" alt="" src="${src(g.cover)}">`
