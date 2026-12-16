@@ -1,8 +1,8 @@
-import {themedTokens,visualStyle,themeId,mark,matchLayout,trackerLayout,gameName} from './ui/design.js'
+import {themedTokens,visualStyle,themeId,matchLayout,trackerLayout,gameName} from './ui/design.js'
 import {migrateCounters,upgradeCatalog} from './data/upgrades.js'
 import {storage} from './storage/index.js'
 import {modules,parse} from './engine/config.js'
-import {ctx,$,table,close,refresh,on,btn,ib,e,i,src,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions,syncClocks,connectRevisionSync,gameBar,gameLinks,gameTools,modal,siteMenuButton} from './ui/common.js'
+import {ctx,$,table,close,refresh,on,btn,ib,i,moduleIcon,modeLabel,heading,banner,notify,guard,clearStaleNotice,confirmLeave,hasEdits,filterOptions,syncClocks,connectRevisionSync,gameBar,gameLinks,gameTools,modal,siteMenuButton} from './ui/common.js'
 import {deckLayout,isArtifactDeckLayout,deckHeaderActions,deckHeaderStatus} from './ui/deck-table.js'
 import {deckScreen} from './ui/deck.js'
 import {deckSession} from './ui/deck-actions.js'
@@ -12,9 +12,9 @@ import {admin,dataPage} from './ui/admin.js'
 import {hasTableWidgets,usesRoleJournal} from './engine/widget-config.js'
 import {widgetTable,widgetHeaderActions,widgetHeaderStatus} from './ui/table-widgets.js'
 import {dungeonCampaign,dungeonExploration} from './ui/dungeon-campaign.js'
+import {catalog} from './ui/catalog.js'
 import {animateEntrance} from './ui/motion.js'
 
-let filter='all'
 const titles={home:'Игры',journal:'Журнал',stats:'Статистика',admin:'Управление',data:'Данные'}
 const icons={home:'grid',journal:'book',stats:'chart'}
 const gameRoutes=['game',...Object.keys(modules),'journal','stats']
@@ -57,21 +57,6 @@ on({gameSettings:()=>{
   (battle?btn('pickFighter','Бой','star'):'')+settings+
   siteMenuButton()+gameTools(true)+(document.fullscreenEnabled?btn('full','Полный экран','expand'):''),null,{returnTo:true})
 }})
-function home(){
- const shown=ctx.games.filter(g=>filter==='all'||g.modules.includes(filter))
- return `<div class="heading library-title"><h1>Мои игры <span class="game-count">${shown.length}</span></h1><div class="filters" aria-label="Режим игры">${Object.entries({all:'Все',...modules}).map(([k,v])=>btn('filter',v,moduleIcon[k]||'grid','',k,'aria-pressed="'+(filter===k)+'"')).join('')}</div></div>
- <section class="covers" aria-label="Мои игры">${shown.map(g=>{
- const active=g.resultMode==='dungeon-campaign'?ctx.db.matches.some(m=>m.game===g.id&&m.dungeonQuest?.status==='active'):
-  ctx.db.sessions[g.id]||ctx.db.trackers[g.id]
- const max=Math.max(g.players.max,...g.expansions.map(x=>x.max||0))
- const style=visualStyle(g)
- const tokens=style?Object.entries(themedTokens(g)).map(([key,value])=>'--'+key+':'+value).join(';'):''
- return `<button class="cover ${style?'book-cover':''}" data-theme="${themeId(g)}" style="${e(tokens)}" data-do="go" data-k="game/${g.id}">
- ${style?`<span class="cover-emblem">${mark(g,'cover-mark')}</span>`:`<img src="${src(g.cover)}" alt="">`}
- ${active?'<span class="ongoing">В игре</span>':''}
- <span class="caption">${style?`<span class="artifact-label">${e(g.visual.artifact)}</span>`:''}<strong>${e(gameName(g))}</strong><span class="meta">${i('users',17)}${g.players.min===max?max:g.players.min+'–'+max}<em></em>${g.modules.map(m=>i(moduleIcon[m],17)+' '+modeLabel[m]).join(' · ')}</span></span></button>`
- }).join('')||'<p>В этой категории пока нет игр.</p>'}</section>`
-}
 function choose(g){
  if(g.resultMode==='dungeon-campaign')return dungeonCampaign(g)
  if(!g.modules.includes('decks')&&hasTableWidgets(g))return widgetTable(g)
@@ -150,7 +135,7 @@ function render(){
  document.title=(gameScreen?gameName(g):titles[ctx.page]||'Игры')+' · Игростол'
  bar()
  const body=page==='admin'?admin():page==='data'?dataPage():page==='journal'||page==='stats'?journal(page):
-  gameScreen?page==='game'?choose(g):modulePage(page,g):home()
+  gameScreen?page==='game'?choose(g):modulePage(page,g):catalog()
  if(renderedRoute===location.hash)patchMarkup(table,body)
  else {
   table.innerHTML=body
@@ -162,7 +147,6 @@ function render(){
  syncClocks()
 }
 ctx.render=render
-on({filter:k=>{filter=k;render()}})
 window.addEventListener('hashchange',guard(()=>{
  if(hasEdits()){
   const destination=location.hash

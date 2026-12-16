@@ -157,7 +157,6 @@ button.brand{background:none;border:0;padding:0;gap:11px;letter-spacing:-.045em;
 main{padding-top:36px}
 h1{font-size:clamp(1.75rem,2.7vw,2.34rem);letter-spacing:-.042em}
 h3{margin:0;font-size:1.1rem;line-height:1.3}
-.library-title{margin-bottom:26px}
 .filters,.admin-tabs{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
 .filters button,.admin-tabs button{font-size:.94rem;padding:8px 16px;min-height:41px;gap:8px;color:var(--muted);background:var(--panel);border:1px solid var(--edge);border-radius:22px}
 .filters svg{width:18px;height:18px}
@@ -401,13 +400,13 @@ dialog:has(.scan:only-child){width:min(920px,96vw)}
 }
 @media(max-width:900px){
  .covers{grid-template-columns:repeat(2,minmax(0,1fr))}.cover{aspect-ratio:1.65}.caption strong{font-size:1.4rem}.bar nav button{font-size:.92rem}.bar{gap:18px}.bar nav{gap:12px}button.brand{font-size:1.24rem}.filters button{padding-inline:12px}
- .split{gap:16px}.library-title{flex-wrap:wrap}.heading{flex-wrap:wrap}
+ .split{gap:16px}.heading{flex-wrap:wrap}
 }
 @media(max-width:740px){
  .wrap{width:calc(100% - 32px)}.bar{height:auto;min-height:62px;flex-wrap:wrap;gap:0;padding-top:7px}button.brand{font-size:1.3rem}.brand img{width:32px;height:32px}
  .bar nav{order:3;flex-basis:100%;height:49px;justify-content:space-between;gap:0;margin-top:4px}.bar nav button{padding:0 7px;gap:6px}
  .bar nav svg{width:18px}.manage{border:none;padding:10px}.tools{gap:6px}
- main{padding:23px 0 32px}.library-title{margin-bottom:18px;gap:16px}.library-title h1{width:100%}
+ main{padding:23px 0 32px}
  .filters{flex-wrap:nowrap;width:100%;gap:6px}.filters button{flex:1;padding:7px 8px;min-height:42px;font-size:.88rem;gap:6px}
  .covers{gap:14px}.cover{aspect-ratio:1.4;min-height:182px}.caption{padding:16px;gap:7px}.caption strong{font-size:1.22rem}.meta{font-size:.85rem;gap:6px}
  .split{grid-template-columns:100%}.banner{aspect-ratio:2.6;max-height:230px}.heading{gap:13px}.heading h1{font-size:1.65rem}.heading label{width:100%}

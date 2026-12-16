@@ -3,7 +3,7 @@ import {activeAttempt,attemptsFor,completedQuests,dungeonAttempt,dungeonBooks,du
  dungeonStatuses,explorationSearch,questStatus,resolveExploration,scenarioName} from '../engine/dungeon-campaign.js'
 import {mark} from './design.js'
 import {animateEntrance,isPointerActivation} from './motion.js'
-import {$,btn,change,confirmAction,ctx,draft,e,field,fmt,guard,ib,modal,namesList,on,opt,photo,remember,
+import {$,btn,change,confirmAction,ctx,draft,e,field,fmt,go,guard,ib,modal,namesList,on,opt,photo,remember,
  renderKeepingFocus,select,submit,today,uid} from './common.js'
 
 const campaignKey=()=>dungeonCampaignKey(ctx.id)
@@ -11,6 +11,12 @@ const state=g=>dungeonDraft(g,ctx.db.drafts[dungeonCampaignKey(g.id)],today())
 const attempts=(g,book,number)=>attemptsFor(ctx.db.matches,g.id,book,number)
 const explorationLink=g=>btn('go','Исследование','chest','','decks/'+g.id)
 const campaignLink=g=>btn('go','К кампании','book','','game/'+g.id)
+
+export function dungeonActiveQuests(g){
+ const lengths=new Map(dungeonBooks(g).map(book=>[book.id,book.questCount]))
+ return ctx.db.matches.filter(({game,dungeonQuest:q})=>game===g.id&&q?.status==='active'&&
+  Number.isInteger(q.number)&&q.number>=1&&q.number<=lengths.get(q.book))
+}
 
 function heroSheet(hero,seat,progress,mode,removable){
  const tag=hero.id, name=hero.name
@@ -113,12 +119,16 @@ function readCampaign(form,g=ctx.game){
  return d
 }
 
+function scenarioDraft(g,d,book,number){
+ const rows=attempts(g,book,number),active=activeAttempt(rows)
+ return {...d,book,number,questDate:active?.date||today(),title:active?.dungeonQuest.title||rows[0]?.dungeonQuest.title||'',
+  note:active?.note||'',result:'active'}
+}
+
 function selectScenario(book,number){
  const g=ctx.game,d=readCampaign($('#dungeon-campaign'),g)
  if(book===d.book&&number===d.number)return
- const rows=attempts(g,book,number),active=activeAttempt(rows)
- Object.assign(d,{book,number,questDate:active?.date||today(),title:active?.dungeonQuest.title||rows[0]?.dungeonQuest.title||'',note:active?.note||'',result:'active'})
- draft(campaignKey(),d)
+ draft(campaignKey(),scenarioDraft(g,d,book,number))
  renderKeepingFocus()
 }
 
@@ -185,6 +195,14 @@ function changeExploration(update,message=''){
 }
 
 on({
+ resumeDungeonQuest:id=>{
+  const record=ctx.db.matches.find(match=>match.id===id)
+  const g=ctx.games.find(game=>game.id===record?.game&&game.resultMode==='dungeon-campaign')
+  if(!g||!dungeonActiveQuests(g).includes(record))return
+  const {book,number}=record.dungeonQuest,key=dungeonCampaignKey(g.id),d=state(g)
+  if(!ctx.db.drafts[key]||book!==d.book||number!==d.number)draft(key,scenarioDraft(g,d,book,number))
+  go('game/'+g.id)
+ },
  dungeonScenario:number=>selectScenario(state(ctx.game).book,Number(number)),
  dungeonAddHero:()=>{
   const g=ctx.game,d=readCampaign($('#dungeon-campaign'),g)

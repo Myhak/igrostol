@@ -10,7 +10,9 @@ const stub=()=>({innerHTML:'',addEventListener(){},removeAttribute(){},setAttrib
 const nodes=Object.fromEntries(['#table','.bar','dialog','#warning','#toast'].map(n=>[n,stub()]))
 const dialogEvents={}
 const motionEvents={}
+const tableEvents={}
 nodes.dialog.addEventListener=(type,listener)=>dialogEvents[type]=listener
+nodes['#table'].addEventListener=(type,listener)=>tableEvents[type]=listener
 globalThis.document={...stub(),body:stub(),documentElement:stub(),querySelector:q=>nodes[q]||null,
  addEventListener(type,listener,capture){if(capture)motionEvents[type]=listener}}
 globalThis.matchMedia=()=>({matches:true})
@@ -100,6 +102,51 @@ test('Главная выводит каталог и фильтрует три 
   ctx.actions.filter(m);assert.equal(table.innerHTML.match(/class="cover(?: |")/g).length,ctx.games.filter(g=>g.modules.includes(m)).length)
  }
  ctx.actions.filter('all')
+})
+
+test('Каталог ищет по названиям на обоих языках и учитывает выбранный фильтр',()=>{
+ render('')
+ const search=value=>tableEvents.input({target:{id:'catalog-search',value}})
+ try{
+  for(const name of ['Внешнее кольцо','outer rim']){
+   search(name)
+   assert.equal(table.innerHTML.match(/class="cover book-cover"/g)?.length,1)
+   assert.match(table.innerHTML,/data-theme="star-wars-outer-rim"/)
+  }
+  ctx.actions.filter('match-log')
+  assert.match(table.innerHTML,/Игры не найдены/)
+  ctx.actions.filter('decks')
+  assert.match(table.innerHTML,/data-theme="star-wars-outer-rim"/)
+  search('зомбицид белая')
+  assert.match(table.innerHTML,/data-theme="zombicide-white-death"/)
+  assert.doesNotMatch(table.innerHTML,/data-theme="zombicide-undead-or-alive"/)
+ }finally{search('');ctx.actions.filter('all')}
+})
+
+test('Каталог показывает начатые столы и продолжает выбранную попытку подземелья',()=>{
+ const previous=ctx.db
+ ctx.db={...previous,sessions:{},trackers:{},matches:[],drafts:{}}
+ try{
+  assert.match(render(''),/class="catalog-resume"[^>]+ hidden>/)
+  const game=id=>ctx.games.find(g=>g.id===id)
+  ctx.db.sessions['white-death-demo']=createSession(game('white-death-demo'))
+  ctx.db.trackers.spooktacular=makeWidgetSession(game('spooktacular'),[{name:'Мария',actor:'doctor'}])
+  const dungeon='dungeon-saga-origins',key=dungeon+'-campaign'
+  ctx.db.drafts[key]={book:'base',number:1}
+  ctx.db.matches.push({id:'cave',game:dungeon,date:'2026-12-10',note:'Возвращаемся к двери.',
+   dungeonQuest:{book:'x1',number:3,title:'Подземный зал',status:'active'}})
+  const html=render('')
+  assert.match(html,/class="catalog-resume-link" data-do="go" data-k="game\/white-death-demo"/)
+  assert.match(html,/class="catalog-resume-link" data-do="go" data-k="game\/spooktacular"/)
+  assert.match(html,/class="catalog-resume-link" data-do="resumeDungeonQuest" data-k="cave"/)
+  assert.match(html,/Glimmer of Greed · Сценарий 3 · Подземный зал/)
+  ctx.actions.resumeDungeonQuest('cave')
+  assert.equal(location.hash.replace(/^#/,''),'game/'+dungeon)
+  assert.equal(ctx.db.drafts[key].book,'x1')
+  assert.equal(ctx.db.drafts[key].number,3)
+  assert.equal(ctx.db.drafts[key].note,'Возвращаемся к двери.')
+  assert.match(render('game/'+dungeon),/Обновить попытку/)
+ }finally{ctx.db=previous;render('')}
 })
 
 test('Двенадцать новых игр открывают настройку и действующий стол',()=>{
