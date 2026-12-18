@@ -31,7 +31,7 @@ function bar(){
   if(deck)target.parentElement.setAttribute('data-layout',deck)
   else target.parentElement.removeAttribute('data-layout')
  }
- patchMarkup(target,g?gameBar(g):`<button class="brand" data-do="go"><svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5"/><path d="M10 10h1m10 0h1m-6 6h1m-7 6h1m10 0h1" stroke-width="3" stroke-linecap="round"/></svg>Игростол</button>
+ patchMarkup(target,g?gameBar(g):`<button class="brand" data-do="go"><img src="./assets/igrostol.svg" width="42" height="42" alt="">Игростол</button>
  <nav aria-label="Разделы">${Object.keys(icons).map(k=>btn('go',titles[k],icons[k],'',k==='home'?'':k,section===k?'aria-current="page"':'')).join('')}</nav>
  <div class="tools">${document.fullscreenEnabled?ib('full',document.fullscreenElement?'shrink':'expand','Полный экран'):''}
  <button class="manage" data-do="go" data-k="admin" aria-label="Управление" ${section==='admin'||section==='data'?'aria-current="page"':''}>${i('settings',21)}<span>Управление</span></button></div>`)
@@ -100,6 +100,12 @@ function render(){
  const root=document.documentElement
  root.removeAttribute('style')
  const tokens=themed?themedTokens(g):{}
+ // Only use the whitelisted style name. The three pilot editions have custom artwork.
+ if(style&&!['comic','frost','marble'].includes(style)){
+  tokens.scene=`url("./assets/plates/${style}.svg")`
+  tokens.insignia=`url("./assets/seals/${style}.svg")`
+  document.body.setAttribute('data-edition',style)
+ }else document.body.removeAttribute('data-edition')
  for(const [key,value] of Object.entries(tokens))root.style.setProperty('--'+key,value)
  document.body.className=style?'bg-app themed diegetic':themed?'bg-app themed':'bg-app neutral'
  if(themed)document.body.setAttribute('data-game-navigation','')
@@ -119,7 +125,7 @@ function render(){
  if(renderedRoute===location.hash)patchMarkup(table,body)
  else {
   table.innerHTML=body
-  if(renderedRoute!==undefined)animateEntrance(table.querySelector?.('h1'),'heading')
+  if(renderedRoute!==undefined)animateEntrance(table,'heading')
  }
  renderedRoute=location.hash
  updateMatch()

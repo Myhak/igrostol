@@ -141,8 +141,8 @@ export function modal(title,html,cb,{guardEdits=false,returnTo=false}={}){
  dialog.innerHTML=`<div class="modal-head"><h2 id="dialog-title" tabindex="-1">${e(title)}</h2>${ib('close','close','Закрыть')}</div><div class="modal-issues"></div>`+(cb?`<form class="modal-body">${html}</form>`:`<div class="modal-body">${html}</div>`)
  if(!dialog.open){
   dialog.showModal()
-  animateEntrance(dialog,'dialog')
  }
+ animateEntrance(dialog,'dialog')
  dialog.scrollTop=0
  const fields=dialog.querySelectorAll?.('.modal-body :is(input:not([type=hidden]), select, textarea):not(:disabled)')||[]
  const first=dialog.querySelector?.('[data-dialog-focus]')||[...fields].find(node=>node.getClientRects().length)||dialog.querySelector?.('#dialog-title')
@@ -153,6 +153,7 @@ function returnDialog(){
  const previous=modalStack.pop()
  if(!previous)return close()
  dialog.replaceChildren(...previous.nodes)
+ animateEntrance(dialog,'dialog')
  ;({callback,editGuard,dirty}=previous)
  showWakeState()
  if(previous.active?.isConnected)previous.active.focus({preventScroll:true})

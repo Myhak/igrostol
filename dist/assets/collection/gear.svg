@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="grMetal" x2=".62" y2="1">
+      <stop stop-color="#f8d08a"/><stop offset=".25" stop-color="#d49644"/><stop offset=".49" stop-color="#946029"/><stop offset=".56" stop-color="#dba451"/><stop offset=".73" stop-color="#f1c771"/><stop offset="1" stop-color="#915323"/>
+    </linearGradient>
+    <linearGradient id="grBevel" x2=".15" y2="1">
+      <stop stop-color="#553119"/><stop offset=".45" stop-color="#9d5a28"/><stop offset="1" stop-color="#ffdc8a"/>
+    </linearGradient>
+    <g id="grTooth">
+      <path d="M-14-61l3-3 3-11 2-1H6l2 1 3 11 3 3" fill="#ca8b3c" stroke="#382512" stroke-width="3.1"/>
+      <path d="M-13-61l3-3 3-11H6l-2 3h-9l-3 11" fill="#fee198"/>
+      <path d="M5-72l2-3 3 11 4 3-7 2z" fill="#70401d"/>
+      <path d="M-5-71H5M-6-67l-1 4M6-64l-1-3M5-61l-1-2" stroke="#754620" fill="none"/>
+    </g>
+    <g id="grSpoke">
+      <path d="M-15-50Q-9-47-9-41L-10-28Q-11-20-17-18H17Q11-20 10-28L9-41Q9-47 15-50" fill="#b17632" stroke="#382310" stroke-width="3"/>
+      <path d="M-14-50Q-8-46-8-41L-9-27Q-10-21-16-18H-11Q-6-22-6-28L-5-42 0-48" fill="#ffe297"/>
+      <path d="M13-49Q8-46 8-41L9-27 13-21H7L5-29 4-43Z" fill="#65391e"/>
+      <path d="M-4-43Q0-39 4-43L5-26Q0-30-5-26Z" fill="#744624" stroke="#492a15" stroke-width="1.2"/>
+      <path d="m-4-29 8-5m-8 2 8-5m-8 2 8-5m-8 2 4-3" stroke="#321f12" opacity=".8"/>
+      <path d="M-5-25q5-4 10 0" fill="none" stroke="#fbe399" stroke-width="1.4"/>
+    </g>
+    <g id="grSector">
+      <use xlink:href="#grSpoke"/><use xlink:href="#grTooth"/>
+      <use xlink:href="#grTooth" transform="rotate(30)"/>
+    </g>
+    <g id="grMark">
+      <path d="M-5-55h-5l-10 4 3-1-5 4M6-56l8 1 4 2m-11-1 8 2" fill="none" stroke="#774319" stroke-width="1.2"/>
+      <circle cy="-55" r="4.3" stroke="#fbd485" stroke-width="1.1" fill="#462915"/>
+      <circle cy="-55.7" r="2.85" fill="#b47b36"/><path d="M-2-56q1-2 3-1" fill="none" stroke="#ffdf91"/>
+    </g>
+    <g id="grWheel">
+      <circle r="55" fill="none" stroke="#372310" stroke-width="22"/>
+      <use xlink:href="#grSector"/><use xlink:href="#grSector" transform="rotate(60)"/>
+      <use xlink:href="#grSector" transform="rotate(120)"/><use xlink:href="#grSector" transform="rotate(180)"/>
+      <use xlink:href="#grSector" transform="rotate(240)"/><use xlink:href="#grSector" transform="rotate(300)"/>
+      <circle r="55" fill="none" stroke="url(#grMetal)" stroke-width="16.5"/>
+      <circle r="61" fill="none" stroke="#6b411e" stroke-width="1.5"/>
+      <circle r="59.5" fill="none" stroke="#f9d580" stroke-width="1.3"/>
+      <circle r="50" fill="none" stroke="#543418" stroke-width="1.9"/>
+      <circle r="47.7" fill="none" stroke="url(#grBevel)" stroke-width="2.5"/>
+      <use xlink:href="#grMark"/><use xlink:href="#grMark" transform="rotate(60)"/>
+      <use xlink:href="#grMark" transform="rotate(120)"/><use xlink:href="#grMark" transform="rotate(180)"/>
+      <use xlink:href="#grMark" transform="rotate(240)"/><use xlink:href="#grMark" transform="rotate(300)"/>
+      <circle r="18" stroke="#3c2616" stroke-width="17" fill="none"/>
+      <circle r="18" stroke="url(#grMetal)" stroke-width="12.2" fill="none"/>
+      <circle r="21.4" stroke="#ffe199" stroke-width="2" fill="none"/>
+      <circle r="19.6" stroke="#78461c" stroke-width="1.2" fill="none"/>
+      <circle r="14" stroke="url(#grBevel)" stroke-width="4" fill="none"/>
+      <path d="M-51-26q6-13 18-21m-4 90 8 6m44-67 4 4m-6-1 4 4M-17 2l2 5" fill="none" stroke="#ffe7a8" stroke-linecap="round" stroke-width="1.8"/>
+    </g>
+  </defs>
+  <g transform="translate(80 78) rotate(13)">
+    <use xlink:href="#grWheel" transform="translate(.8 3.2)"/>
+    <use xlink:href="#grWheel"/>
+  </g>
+</svg>

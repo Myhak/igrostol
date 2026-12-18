@@ -4,6 +4,7 @@ import {deckNavigation} from './deck-table.js'
 import {matchHeaderDate} from './journal.js'
 import {widgetHeaderActions,widgetHeaderStatus} from './table-widgets.js'
 import {hasTableWidgets} from '../engine/widget-config.js'
+import {modes,motionMode,setMotionMode} from './motion.js'
 
 function controls(game){
  const hasDecks=game.modules.includes('decks')
@@ -50,9 +51,16 @@ export function gameBar(game){
 const group=(title,buttons)=>buttons?`<section class="game-menu-group" aria-label="${title}">
  <h3>${title}</h3><div class="game-menu-buttons">${buttons}</div></section>`:''
 
+document.addEventListener('change',ev=>{
+ if(ev.target.matches?.('[data-motion-mode]'))setMotionMode(ev.target.value)
+})
 on({gameSettings:()=>{
  const game=ctx.game,{party,reference,manage,lifecycle,hint}=controls(game)
- const tools=(reference||'')+gameTools()+(document.fullscreenEnabled?btn('full','Полный экран','expand'):'')
+ const motion=`<label class="motion-choice">Анимации<select data-motion-mode>${Object.entries(modes).map(([id,label])=>
+  `<option value="${id}" ${motionMode()===id?'selected':''}>${label}</option>`).join('')}</select>
+  <small>Умеренные — только отклик на действия. Настройка общая для всех игр.</small>
+  <small class="motion-system">Система ограничивает движение.</small></label>`
+ const tools=(reference||'')+gameTools()+(document.fullscreenEnabled?btn('full','Полный экран','expand'):'')+motion
  modal('Параметры игры',`<div class="game-menu" data-game-menu>
   ${group('Разделы игры',gameLinks(game))}
   ${group('Команды партии',party)}

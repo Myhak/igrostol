@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 200">
+ <defs>
+  <pattern id="plots" patternUnits="userSpaceOnUse" width="21" height="16" patternTransform="rotate(-20)">
+   <path fill="#503121" d="M1 2h11v5H1zM14 2h5v9h-5zM1 9h6v5H1zM9 10h3v3H9z"/>
+  </pattern>
+  <pattern id="quarantine" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+   <path stroke="#94290f" stroke-width="3" d="M2 0v7"/>
+  </pattern>
+ </defs>
+ <g fill="url(#plots)" stroke="#4c3824" stroke-linejoin="round">
+  <path d="M7 79L29 37 82 44 111 75 84 100 48 89Z M20 92L46 95 83 105 93 141 61 161 17 130Z M97 143L128 110 151 126 159 175 135 183 94 166Z M97 46L143 17 162 44 141 70 116 69Z M90 102L118 77 156 85 134 99 100 131Z"/>
+  <path d="M190 13L228 20 212 57 178 79 168 39Z M230 29L278 14 293 64 246 82 221 55Z M264 91L326 60 345 94 301 113Z M205 123L240 100 277 119 257 145 221 138Z M218 144L259 153 276 181 246 190 208 178Z M267 147L288 119 329 133 304 169 284 171Z"/>
+ </g>
+ <path d="M-5 161C83 215 40 95 131 103S161 62 224 80 275 131 360 110M154 0C161 62 179 41 176 110S205 137 185 210" fill="none" stroke="#455461" stroke-width="6"/>
+ <g stroke="#962312" fill="url(#quarantine)" stroke-width="2">
+  <path d="M20 92L46 95 83 105 93 141 61 161 17 130Z M230 29L278 14 293 64 246 82 221 55Z M205 123L240 100 277 119 257 145 221 138Z"/>
+  <ellipse cx="243" cy="122" rx="50" ry="33" fill="none" stroke-dasharray="7 3"/>
+  <path d="M53 109l17 16m-17 0 17-16m185-76 16 19m-17 1 17-21"/>
+ </g>
+</svg>

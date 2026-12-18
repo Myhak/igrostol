@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="g" x2="36%" y2="100%"><stop offset="0%" stop-color="#ffffc8"/><stop offset="25%" stop-color="#ffce64"/><stop offset="50%" stop-color="#b46b24"/><stop offset="75%" stop-color="#ffe184"/><stop offset="100%" stop-color="#955120"/></linearGradient>
+<radialGradient id="h" cx="32%" cy="20%" r="85%"><stop offset="0%" stop-color="#fff8bc"/><stop offset="33%" stop-color="#ffac40"/><stop offset="67%" stop-color="#d4471d"/><stop offset="100%" stop-color="#6b2022"/></radialGradient>
+<g id="blade">
+<path d="M37 33 49 20 53 6H67L71 20 83 33 60 58Z" stroke="#291e23" stroke-width="4" fill="url(#g)"/>
+<path d="M60 7H66L70 21 80 32 60 38Z" fill="#aa5b1d"/>
+<path d="M42 31 51 21 54 8H63" stroke="#ffffc3" fill="none" stroke-width="2.5"/>
+<path d="M60 11 66 23 60 28 54 23Z" fill="#33232a"/>
+<path d="M60 16 63 22 60 24 57 22Z" fill="#77ffec"/>
+<path d="M69 25 72 29M66 27 68 30" stroke="#673322" stroke-width="2"/>
+</g>
+</defs>
+<use xlink:href="#blade" transform="rotate(0 60 64)"/>
+<use xlink:href="#blade" transform="rotate(72 60 64)"/>
+<use xlink:href="#blade" transform="rotate(144 60 64)"/>
+<use xlink:href="#blade" transform="rotate(216 60 64)"/>
+<use xlink:href="#blade" transform="rotate(288 60 64)"/>
+<circle cx="60" cy="64" r="39" fill="url(#g)" stroke="#332022" stroke-width="3"/>
+<circle cx="60" cy="64" r="36" fill="none" stroke="#78401e" stroke-dasharray="1 4.65" stroke-width="3"/>
+<circle cx="60" cy="64" r="32" fill="#132c3b" stroke="#351c21" stroke-width="3"/>
+<path d="M32 58A29 29 0 0 1 77 41M88 70A29 29 0 0 1 43 87" stroke="#4d8580" stroke-width="2" fill="none"/>
+<path fill="#fffab6" d="M39 44 41 50 46 52 41 53 39 59 37 53 32 52 37 50ZM79 69 81 74 86 76 81 77 79 82 77 77 72 76 77 74ZM67 39 69 42 67 44 65 42Z"/>
+<g transform="rotate(-26 60 64)">
+<ellipse cx="60" cy="64" rx="35" ry="8" fill="none" stroke="#e9a23c" stroke-width="4"/>
+<circle cx="60" cy="64" r="18" stroke="#1b1721" fill="url(#h)" stroke-width="3"/>
+<path d="M45 58H64M50 53H58M44 62H54M59 62H73" stroke="#ffdc70" stroke-width="2.5"/>
+<path d="M53 77H70M55 80H65" stroke="#ed7340" stroke-width="1.5"/>
+<path d="M25 64A35 8 0 0 0 95 64" stroke="#261926" stroke-width="9" fill="none"/>
+<path d="M25 64A35 8 0 0 0 95 64" stroke="#fff195" stroke-width="5" fill="none"/>
+</g>
+</svg>

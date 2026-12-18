@@ -1,0 +1,364 @@
+/* One motion preference across the collection. */
+.motion-choice {
+ grid-column:1/-1; display:grid; grid-template-columns:auto minmax(0,1fr);
+ align-items:center; gap:5px 12px; padding:8px; border:1px solid var(--edge);
+}
+.motion-choice small { grid-column:1/-1; font-weight:400; line-height:1.35; }
+.motion-choice select { min-width:0; }
+@media(prefers-reduced-motion:no-preference) {
+ .motion-system { display:none; }
+ :root { --control-easing:cubic-bezier(.35,.08,.23,1); }
+ html:not([data-motion="off"]) :is(.cover>.caption,.catalog .book-cover,.game-navigation button,main button,dialog button) {
+  transition:background-color .21s,box-shadow .22s,border-color .2s,translate .22s var(--control-easing),scale .22s var(--control-easing);
+ }
+ html:not([data-motion="off"]) .cover-art img { transition:transform .55s var(--control-easing); }
+}
+html[data-motion="off"] *,html[data-motion="off"] *::after,html[data-motion="off"] *::before {
+ transition:none!important; animation:none!important; scroll-behavior:auto!important;
+}
+html[data-motion="off"] :is(.catalog .cover-art img,.game-navigation button,.cover>.caption) {
+ scale:none!important; translate:none!important; transform:none!important;
+}
+@media(max-width:355px){ .motion-choice { grid-template-columns:minmax(0,1fr); } }
+
+/* The royal chancery. */
+body[data-edition="citadel"] {
+ background:
+ radial-gradient(ellipse at 30% 0%,#d9833633,transparent 58%),
+ repeating-linear-gradient(3deg,#5b371514 0 2px,transparent 2px 6px),
+ repeating-linear-gradient(0deg,#0f0b09 0 3px,transparent 4px 124px),
+ var(--table-bg-image),#26170f;
+}
+[data-edition="citadel"] .deck-table__inner {
+ background:radial-gradient(ellipse at center,#ffe7b344,transparent 70%),
+ linear-gradient(90deg,#4c220b35,transparent 6% 94%,#4c220b35);
+ box-shadow:inset 0 0 24px #59300c52;
+}
+[data-edition="citadel"] .deck-table__content h1 { color:#441620; }
+[data-edition="citadel"] .deck-table__sheet-header { padding-bottom:6px; border-bottom:3px double #815533; }
+[data-edition="citadel"] .deck-table__sheet .deck-table__folio { border-top:3px double #8e653f; }
+[data-edition="citadel"] .deck-table__actions { justify-content:center; }
+[data-edition="citadel"] .deck-table__content h1::after {
+ content:""; display:block; height:12px; width:min(80%,300px); margin:10px auto;
+ background:linear-gradient(90deg,transparent,#9e7541 27% 44%,transparent 44% 56%,#9e7541 56% 73%,transparent) center/100% 1px no-repeat,
+  conic-gradient(from 45deg,#7a2323 25%,#a88350 25% 50%,#7a2323 50% 75%,#a88350 75%) center/12px 12px no-repeat;
+ clip-path:polygon(0 28%,48% 28%,50% 0,52% 28%,100% 28%,100% 72%,52% 72%,50% 100%,48% 72%,0 72%);
+}
+.diegetic[data-edition="citadel"] .deck-table__actions>.primary {
+ border:4px double #f6cc83; background:linear-gradient(#882b35,#5f1221); color:#ffebbe;
+ box-shadow:0 3px 0 #411319,0 5px 7px #42210c55;
+}
+[data-edition="citadel"] .deck-feature-actions button { background:#eee0be; border:3px double #835532; }
+[data-edition="citadel"] .deck-table__ledger {
+ background:linear-gradient(120deg,#4e321f80,transparent 40%),var(--card-bg-image),#211612;
+ border-color:#9c7248; outline-color:#b78a58; padding:clamp(15px,1.6vw,25px);
+}
+[data-edition="citadel"] .deck-table__ledger h2 {
+ display:flex; justify-content:space-between; align-items:center; line-height:1; gap:5px;
+ font-size:clamp(1.55rem,2.4vw,2.45rem); text-shadow:0 2px 2px #090503;
+}
+[data-edition="citadel"] .deck-table__ledger h2::before,
+[data-edition="citadel"] .deck-table__ledger h2::after {
+ content:""; width:43px; height:58px; background:url(assets/pilot/torch.svg) center/contain no-repeat;
+ filter:drop-shadow(0 -7px 10px #f4913988);
+}
+[data-edition="citadel"] .royal-letter { width:48px; height:46px; flex:none; filter:drop-shadow(0 3px 3px #0006); }
+[data-edition="citadel"] .deck-table__ledger .deck-table__links { gap:4px; }
+[data-edition="citadel"] .deck-table__ledger .deck-table__links :is(li,button){
+ font-family:var(--font-display); color:#ffe7b8; font-weight:700; font-size:1.12rem;
+ background:linear-gradient(100deg,#7547274d,#2e201c); border:1px solid #97714c;
+ padding:4px 8px; display:flex; align-items:center; justify-content:start; text-align:left; gap:10px;
+}
+[data-edition="citadel"] .deck-table__ledger .deck-table__links button[aria-pressed=true] {
+ background:linear-gradient(100deg,#842a37,#5f1321); outline:1px solid #eec07c; outline-offset:-3px;
+}
+[data-edition="citadel"] .deck-table__ledger .deck-table__links small {
+ font:400 .85rem/1.35 var(--font-body); color:#ecdcbd;
+}
+[data-edition="citadel"] .deck-table__ledger .deck-table__links button:hover { border-color:#f8cc85; }
+[data-edition="citadel"] .deck-table__counters { margin-block:8px; }
+[data-edition="citadel"] .deck-table__counter { background:#190f0c; }
+.ice-wall { display:grid; grid-template-columns:repeat(6,1fr); gap:3px; padding:5px 3px; }
+.ice-wall i {
+ height:16px; background:linear-gradient(140deg,#4a6672,#253644); border:1px solid #7595a2;
+ clip-path:polygon(0 23%,12% 23%,12% 0,40% 0,40% 23%,65% 23%,65% 0,90% 0,90% 23%,100% 23%,100% 100%,0 100%);
+}
+.ice-wall [data-ice] { background:linear-gradient(120deg,#91daff,#fff 40%,#69badf 65%,#baddea); }
+.ice-wall:has(i:last-child[data-ice]) i { background:linear-gradient(145deg,#ffe4b2,#e04e38); }
+[data-edition="citadel"] dialog { border:4px double #ca9d5a; }
+#influence-tracks h3 { font-family:var(--font-display); color:#ffe1a0; border-bottom:3px double #866744; }
+.influence-list [data-house] span::before {
+ content:""; display:inline-block; vertical-align:middle; width:27px; height:38px; margin-right:8px;
+ clip-path:polygon(0 0,100% 0,100% 100%,50% 77%,0 100%);
+ background:linear-gradient(90deg,transparent 9%,#fff5 11%,transparent 15% 85%,#0004 88%,transparent 92%),
+ linear-gradient(45deg,transparent 43%,#eed19c 44% 53%,transparent 54%),var(--livery,#5b6e82);
+ border-top:3px solid #e7be6d;
+}
+[data-house=stark]{--livery:#abbcc9}
+[data-house=lannister]{--livery:#aa2431}
+[data-house=baratheon]{--livery:#cb8b20}
+[data-house=tyrell]{--livery:#33764c}
+[data-house=martell]{--livery:#bd511f}
+[data-house=greyjoy]{--livery:#515462}
+[data-house=arryn]{--livery:#3783be}
+[data-house=targaryen]{--livery:#501426}
+.influence-list li[data-house] { display:grid; grid-template-columns:minmax(0,1fr) 48px 48px; align-items:center; gap:6px; }
+.influence-list { padding-left:0; counter-reset:rank; }
+.influence-list li[data-house] span { display:flex; align-items:center; min-width:0; overflow-wrap:break-word; }
+.influence-list li[data-house] span::before { content:counter(rank); counter-increment:rank; text-align:center; font:bold 1rem/26px var(--font-body); color:white; text-shadow:0 1px 3px black,0 0 3px black; flex:none; }
+.crack,.crack i { position:absolute; inset:0; pointer-events:none; }
+.crack { margin:auto; width:84px; height:84px; z-index:1; filter:drop-shadow(0 3px 3px #100609c9); }
+.crack i { opacity:0; background:var(--insignia) center/contain no-repeat; clip-path:polygon(0 0,57% 0,44% 38%,56% 53%,41% 100%,0 100%); }
+.crack i+i { clip-path:polygon(57% 0,100% 0,100% 100%,41% 100%,56% 53%,44% 38%); }
+[data-edition="citadel"] .deck-print--strip::after,
+[data-edition="citadel"] .deck-print--strip::before { display:none; }
+@media(max-width:720px){
+ [data-edition="citadel"] .deck-table__ledger .deck-table__links { grid-template-columns:1fr; }
+ [data-edition="citadel"] .deck-table__ledger .deck-table__links li { padding-block:2px; }
+ [data-edition="citadel"] .royal-letter { width:42px; height:40px; }
+ .crack { width:66px; height:66px; }
+}
+
+/* Cockpit screens, signal path and instrument lights. */
+body[data-edition="terminal"] {
+ isolation:isolate;
+ background:radial-gradient(ellipse at 70% 22%,#213e4e,transparent 58%),#08111a;
+}
+[data-edition="terminal"] .deck-table__sheet { isolation:isolate; }
+[data-edition="terminal"] .deck-table__inner {
+ background:repeating-linear-gradient(0deg,#73c5df07 0 1px,transparent 1px 5px),
+ linear-gradient(130deg,#33647b44,transparent 52%);
+}
+[data-edition="terminal"] .deck-table__inner::before {
+ background:repeating-linear-gradient(180deg,#c88323 0 7px,#f6bd4c 7px 10px,#242d32 10px 13px);
+}
+[data-edition="terminal"] .deck-table__sheet-header {
+ border-bottom:1px solid #6091a3; padding-block:5px 9px;
+}
+[data-edition="terminal"] .deck-print {
+ outline:1px solid #9deafa; overflow:hidden;
+ box-shadow:inset 0 4px 0 #92ddf6,inset 0 0 26px #002738,inset 0 -3px 0 #63a8b8;
+}
+[data-edition="terminal"] .deck-print::before {
+ content:""; position:absolute; inset:0; pointer-events:none;
+ background:repeating-linear-gradient(90deg,transparent 0 8px,#bef5ffa6 8px 10px) center bottom 9px/88% 6px no-repeat,
+ linear-gradient(90deg,transparent 49.8%,#cef5ff70 50%,transparent 50.2%),
+ radial-gradient(circle,transparent 0 26%,#c9fffe55 26% 26.4%,transparent 26.6% 34%,#c9fffe33 34% 34.2%,transparent 34.5%);
+}
+.sweep { position:absolute; inset-inline:0; height:3px; opacity:0; background:#b9ffff; box-shadow:0 0 15px 6px #44ffffa8; }
+.flight-lights { display:flex; gap:5px; position:absolute; top:14px; right:40px; }
+.flight-lights i { width:13px; height:5px; background:#85f3fa; box-shadow:0 0 8px #48b9dd; }
+.flight-lights i:last-child { background:#ffc355; box-shadow:0 0 7px #ec9627; }
+[data-edition="terminal"] .deck-table__ledger { --terminal-line:#557e90; }
+[data-edition="terminal"] .deck-table__ledger .deck-table__links { gap:6px; }
+[data-edition="terminal"] .deck-table__ledger .deck-table__links :is(li,button){
+ display:flex; align-items:center; justify-content:start; text-align:left; gap:10px;
+ background:linear-gradient(110deg,#223d4e,#0b1722); color:#d5faff;
+ border:1px solid #516976; border-left:4px solid var(--signal,#74c3df);
+ padding:8px; position:relative; font-size:.96rem; line-height:1.35;
+}
+[data-edition="terminal"] .deck-table__links button[data-k="contact-yellow"] { --signal:#ffdf61; }
+[data-edition="terminal"] .deck-table__links button[data-k="contact-orange"] { --signal:#ff9157; }
+[data-edition="terminal"] .deck-table__links button[data-k="contact-green"] { --signal:#68eba2; }
+[data-edition="terminal"] .deck-table__links button[data-k="contact-blue"] { --signal:#72a6ff; }
+[data-edition="terminal"] .deck-table__ledger .deck-table__links svg { color:var(--signal,#85e6ff); flex:none; }
+[data-edition="terminal"] .deck-table__ledger .deck-table__links small { color:#b6d6dd; }
+[data-edition="terminal"] .deck-table__ledger .deck-table__links button[aria-pressed=true] {
+ border-color:#ffc664; background:#352b1e; color:#ffe3a8; box-shadow:inset 0 0 15px #f8b64233;
+}
+[data-edition="terminal"] .deck-table__ledger .deck-table__links button:hover { border-color:#b4edff; }
+[data-edition="terminal"] .deck-table__counts div { background:#08131c; border:1px solid #6aa2b5; }
+[data-edition="terminal"] .deck-table__counts dd { color:#9af7ff; text-shadow:0 0 9px #88ecff66; }
+[data-edition="terminal"] .deck-table__sheet .deck-feature-actions button { background:#112935; border:1px solid #79d6ea; color:#bcecff; }
+[data-edition="terminal"] dialog { border:2px solid #699aac; box-shadow:0 0 0 4px #172631,0 0 24px #02070a; }
+#outer-trackers .panel {
+ background:linear-gradient(120deg,#203644,#0c1923); border-color:#558ea3;
+ padding:clamp(10px,2vw,18px); gap:10px;
+}
+#outer-trackers .panel[data-goal] { border-color:#ffbf54; }
+#outer-trackers .outer-fame output strong { color:#98f1ff; font-family:var(--font-display); }
+.fame-strip { display:flex; gap:4px; transform:skewX(-10deg); margin:0 5px 5px; }
+.fame-strip i { flex:1; height:13px; background:#101a24; border:1px solid #57899c; }
+.fame-strip [data-lit] { background:#7beafb; box-shadow:0 0 6px #009ee4aa; }
+[data-goal] .fame-strip [data-lit] { background:#ffc661; }
+.squad span { color:var(--signal); display:flex; gap:8px; align-items:center; }
+.squad span::before { content:""; width:17px; height:17px; background:currentColor; flex:none; clip-path:var(--emblem); }
+.squad[data-faction=hutt] { --signal:#efcd73; --emblem:polygon(0 100%,50% 0,100% 100%,50% 60%); }
+.squad[data-faction=empire] { --signal:#9cd6ff; --emblem:polygon(33% 0,67% 0,67% 33%,100% 33%,100% 67%,67% 67%,67% 100%,33% 100%,33% 67%,0 67%,0 33%,33% 33%); }
+.squad[data-faction=rebel] { --signal:#ff9e86; --emblem:polygon(0 13%,35% 52%,50% 0,65% 52%,100% 13%,80% 78%,50% 100%,20% 78%); }
+.squad[data-faction=syndicate] { --signal:#d8b8f5; --emblem:polygon(50% 0,100% 50%,50% 100%,0 50%,50% 0,50% 25%,25% 50%,50% 75%,75% 50%,50% 25%); }
+@media(max-width:620px){
+ .flight-lights { top:9px; }
+ [data-edition="terminal"] .deck-table__ledger .deck-table__links { grid-template-columns:1fr; }
+}
+
+/* Hand-inked character sheets and a head-to-head battle. */
+body[data-edition="dungeon"] {
+ background:radial-gradient(ellipse at 50% 20%,#74401c50,transparent 65%),
+ repeating-linear-gradient(165deg,transparent 0 7px,#eab47404 7px 10px),#221612;
+}
+.dungeon-table #start .panel {
+ border:2px solid #130c06; outline:1px dashed #b4875e; outline-offset:-7px;
+ background:linear-gradient(145deg,#493123,#2b201a); box-shadow:4px 5px 0 #120a06;
+}
+.dungeon-table #start h2,.dungeon-table #start summary { display:flex; gap:9px; align-items:center; }
+.dungeon-table #start summary { display:list-item; color:#ffc189; }
+.dungeon-table #start h2::before,.dungeon-table #start label:has(>select[name=goalMode])::before,
+.dungeon-table .counter .bg-tracker__label::before,.level-icon,
+.dungeon-table .win::before,.duel-score::after {
+ content:""; display:block; width:var(--item-size,40px); aspect-ratio:1; flex:none;
+ background:var(--item) center/contain no-repeat; filter:drop-shadow(1px 2px 0 #30190255);
+}
+.dungeon-table #start h2 { --item:url(assets/pilot/shield.svg); }
+.dungeon-table #start label:has(>select[name=goalMode]) { --item:url(assets/pilot/crown.svg); position:relative; padding-top:7px; }
+.dungeon-table #start label:has(>select[name=goalMode])::before { position:absolute; right:5px; top:-10px; transform:rotate(12deg); }
+.dungeon-table #start .seat { padding:5px 0 8px; border-bottom:1px dashed #987047; }
+.dungeon-table #start input[type=color] { padding:0; border:3px solid #150c07; border-radius:50%; overflow:hidden; }
+.dungeon-table #start input[type=color]::-webkit-color-swatch-wrapper { padding:0; }
+.dungeon-table #start input[type=color]::-webkit-color-swatch { border:3px solid #fff4; border-radius:50%; }
+.level-road {
+ height:10px; margin:-5px 0 0; border:2px solid #361d0f; border-radius:6px; overflow:hidden;
+ background:repeating-linear-gradient(90deg,transparent 0 calc(100% / var(--goal) - 2px),#39220f 0 calc(100% / var(--goal))),
+  linear-gradient(90deg,var(--player) var(--progress),#e6ce9f var(--progress));
+}
+.dungeon-table .people .level-road+.counter { margin-top:0; }
+.diegetic .dungeon-table .people .panel { gap:8px; }
+.dungeon-table:has(.people) { padding-top:clamp(16px,2vw,28px); }
+.dungeon-table:has(.people) .dungeon-title { padding-block:12px; }
+.dungeon-table #start .primary { border:3px solid #170d07; outline:1px solid #f4bc73; box-shadow:0 4px #180d07; font-weight:800; }
+.diegetic .dungeon-table .people .panel {
+ border-radius:8px 0 8px 13px; border-left-width:5px;
+ background:radial-gradient(ellipse at center,#ffefc881,#c7893c45),var(--card-bg-image),var(--paper);
+}
+.dungeon-table .people .person {
+ margin:0; border-bottom:3px double #6a4528; padding:0 24px 8px 0; gap:12px;
+}
+.dungeon-table .people .person span {
+ display:grid; place-items:center; width:48px; height:54px; flex:none;
+ font:700 1.25rem/1 var(--font-display); color:#170d07;
+ background:radial-gradient(circle at 50% 42%,#fff0c8 36%,#2d1709 38% 41%,transparent 43%),var(--player);
+ clip-path:polygon(0 0,100% 0,95% 72%,50% 100%,5% 72%); border:2px solid #321700;
+ padding-bottom:7px;
+}
+.dungeon-table .counter .bg-tracker__label { display:flex; gap:8px; align-items:center; line-height:1.15; }
+.dungeon-table .counter { --item-size:clamp(34px,3.8vw,56px); }
+.dungeon-table .counter-level { --item:url(assets/pilot/crown.svg); }
+.dungeon-table .counter-level .bg-tracker__label::before { display:none; }
+.dungeon-table .counter-bonus { --item:url(assets/pilot/sword.svg); }
+.dungeon-table .counter-total { --item:url(assets/pilot/shield.svg); }
+.diegetic .dungeon-table .counter .icon { box-shadow:1px 2px 0 #301b0c; }
+.dungeon-table .win {
+ display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:10px;
+ --item:url(assets/pilot/treasure.svg); --item-size:85px; border:4px double #f1bd61;
+ background:radial-gradient(ellipse at 26%,#754917,#2f2117); color:#ffdd85;
+}
+.duel-score {
+ display:grid; position:relative; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px;
+ --item:url(assets/pilot/duel.svg); --item-size:clamp(48px,12vw,76px);
+}
+.duel-score::after { position:absolute; place-self:center; }
+.duel-score div {
+ text-align:center; font-weight:bold; padding:10px 0; border:2px solid #1b110d;
+ background:#264853; color:#fff1cf; border-radius:9px 5px 17px 7px;
+}
+.duel-score div:first-child { padding-right:22px; }
+.duel-score div+div { background:#712e24; padding-left:22px; }
+.duel-score strong { font:700 clamp(1.2rem,4vw,2rem)/1.3 var(--font-body); display:block; }
+.duel-score[data-leading=hero] div:first-child,.duel-score[data-leading=enemy] div+div { outline:2px solid #f5bc53; }
+[data-edition=dungeon] dialog:has(.duel-score) .monster-row { border:2px dashed #c38858; }
+@media(max-width:610px){
+ .dungeon-table .counter { --item-size:32px; }
+ .dungeon-table .counter .bg-tracker__label { gap:3px; flex-direction:column; text-align:center; }
+ .dungeon-table .people .person span { width:42px; height:48px; }
+}
+@media(max-width:355px){
+ .dungeon-table .counter .bg-tracker__label { flex-direction:row; }
+}
+
+/* Police records. */
+body[data-edition=archive] {
+ isolation:isolate;
+ background:linear-gradient(112deg,#03070bc9,#17202ac2),var(--scene) center / cover fixed,#16191c;
+}
+.diegetic .dossier-match {
+ background:linear-gradient(135deg,#bfb7a5,#a39985),var(--card-bg-image);
+ box-shadow:3px 4px 0 #4e483d,7px 8px 0 #a59982,0 16px 30px #030509b3;
+}
+.dossier-match .match-details {
+ align-items:start; padding:clamp(12px,1.8vw,26px); gap:14px;
+ border:1px solid #7d7564; border-top:4px double #41362f;
+ background:repeating-linear-gradient(transparent 0 24px,#24313f1a 24px 25px),#e2dac7;
+ box-shadow:1px 2px 3px #31221455;
+}
+.dossier-match .match-details label:has(>select[name=motive]) { font-weight:700; }
+.diegetic .dossier-match .match-details select {
+ color:#1b1a17; background-color:#f6efdb; border:1px solid #806c53; border-bottom:2px solid #352921;
+}
+.dossier-match .case-modes .check { color:#e7dfce; background:#393832; border:1px solid #4f4635; }
+.dossier-match .case-modes .check:has(:checked) {
+ background:#231f1c; color:#fff3dd; box-shadow:inset 4px 0 #c85441;
+}
+.dossier-match .case-modes .check:has(:checked)::after { content:""; margin-left:auto; width:7px; height:7px; background:#ff8f6c; border-radius:50%; }
+.dossier-match .dossier-photo {
+ position:relative; background:#efe8d6; padding:7px; border:1px solid #74695a;
+ box-shadow:2px 4px 6px #352a1a55;
+}
+.dossier-match .dossier-photo img[src*="pilot/"] { filter:none; object-position:50% 37%; }
+.dossier-photo span { display:block; color:#3e372a; text-align:center; margin:5px 0 1px; font-size:.8rem; letter-spacing:.12em; }
+.dossier-photo b {
+ position:absolute; bottom:17%; left:5%; padding:.22em .5em; color:#931f1b;
+ transform:rotate(-9deg); font:700 clamp(1rem,1.9vw,1.65rem)/1 var(--font-display); text-transform:uppercase;
+ border:4px double; letter-spacing:.085em; background:#fff0d6ed; box-shadow:0 3px 4px #12151966;
+}
+.dossier-photo::before {
+ content:""; position:absolute; left:33%; width:34%; height:18px; z-index:1; top:-7px;
+ background:linear-gradient(100deg,#ddc88799,#e9d8a6e0,#ddc88788); transform:rotate(-6deg);
+}
+.dossier-match .participant:has(.check input:checked) legend { background:#801e1a; }
+.dossier-match .record-panels .participant .stack { gap:10px; }
+.dossier-match .record-actions .primary { box-shadow:2px 3px #5c2018; letter-spacing:.04em; }
+[data-edition="archive"] .record-report .matchrow {
+ color:#191815; background:repeating-linear-gradient(0deg,#34281212 0 1px,transparent 1px 24px),#e4dbca;
+ border-left:5px solid #95291f; padding:16px 10px; box-shadow:0 2px 0 #746451;
+}
+[data-edition="archive"] .record-report .matchrow small { color:#493d2d; }
+[data-edition="archive"] .record-report .matchrow .winner { color:#871f1c; }
+@media(min-width:950px){
+ .dossier-match .match-details:not(:has(#custom-motive:not([hidden]))) { grid-template-columns:1fr 1fr 1.1fr; }
+}
+@media(max-width:540px){
+ .dossier-match .record-panels .dossier-photo img { height:134px; }
+ .dossier-match .dossier-photo { transform:none!important; }
+ .dossier-match .case-modes .check:has(:checked)::after { display:none; }
+}
+
+/* Ambient light only in full motion mode. Keep the playing surface still. */
+@media(prefers-reduced-motion:no-preference) {
+ [data-motion=full] body:is([data-edition=terminal],[data-edition=archive])::before {
+  content:""; position:fixed; z-index:-1; inset:0; pointer-events:none;
+ }
+ [data-motion=full] body[data-edition=terminal]::before {
+  background:radial-gradient(circle at 21px 20px,#9dd9fc 0 1px,transparent 1.4px) 0 0/157px 123px,
+   radial-gradient(circle at 54px 7px,#b8d5ef 0 .7px,transparent 1.1px) 0 0/83px 97px,
+   radial-gradient(circle at 7px 31px,#72aacc 0 .8px,transparent 1.2px) 0 0/57px 53px;
+  opacity:.64; animation:drift 38s linear infinite;
+ }
+ [data-motion=full] body[data-edition=archive]::before {
+  background:radial-gradient(ellipse 1px 15px at 32% 26%,#b0d7f499,transparent) 0 0/81px 153px,
+   radial-gradient(ellipse 1px 8px at 33% 47%,#abccea88,transparent) 0 0/43px 110px;
+  opacity:.6; animation:drizzle 3.8s linear infinite;
+ }
+ [data-motion=full] .flight-lights i { animation:pulse 3.6s ease-in-out infinite alternate; }
+ [data-motion=full] .flight-lights i:nth-child(2) { animation-delay:-1.6s; }
+ [data-motion=full] .flight-lights i:nth-child(3) { animation-delay:-2.7s; }
+ [data-motion=full] [data-edition=citadel] .deck-table__ledger h2::before,
+ [data-motion=full] [data-edition=citadel] .deck-table__ledger h2::after { animation:candle 2.8s ease-in-out infinite alternate; }
+ [data-motion=full] [data-edition=citadel] .deck-table__ledger h2::after { animation-delay:-1.7s; }
+}
+@keyframes candle {
+ 0%,72% { filter:drop-shadow(0 -8px 8px #f4913988); }
+ 38%,100% { filter:brightness(1.15) drop-shadow(0 -10px 15px #f99637df); }
+}
+@keyframes pulse { from{opacity:.42} to{opacity:1} }
+@keyframes drift { to{background-position:-157px 0,-83px 0,-171px 0} }
+@keyframes drizzle { to{background-position:-81px 612px,-43px 330px} }

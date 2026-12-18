@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="copper" x2=".36" y2="1">
+      <stop stop-color="#ffce74"/><stop offset=".23" stop-color="#ffe4a3"/><stop offset=".4" stop-color="#bc5824"/><stop offset=".55" stop-color="#f98c36"/><stop offset=".71" stop-color="#6e301d"/><stop offset=".91" stop-color="#ffb157"/><stop offset="1" stop-color="#a44d25"/>
+    </linearGradient>
+    <linearGradient id="sunset" x2="0" y2="1">
+      <stop stop-color="#ffd858"/><stop offset=".42" stop-color="#ff8119"/><stop offset=".75" stop-color="#d94b17"/><stop offset="1" stop-color="#96221c"/>
+    </linearGradient>
+    <linearGradient id="plume" x2=".38" y2=".95">
+      <stop stop-color="#ffffde"/><stop offset=".48" stop-color="#ffedb9"/><stop offset=".76" stop-color="#fab762"/><stop offset="1" stop-color="#ffe8aa"/>
+    </linearGradient>
+    <g id="vent">
+      <path d="M56 3H64L62 17H58Z" fill="#4a241d"/>
+      <path d="M57 5H63L62 10H58Z" fill="#fcb663"/>
+    </g>
+  </defs>
+  <circle cx="60" cy="60" r="54" fill="url(#copper)" stroke="#34191a" stroke-width="5"/>
+  <circle cx="60" cy="60" r="45" fill="url(#sunset)" stroke="#4c241c" stroke-width="5"/>
+  <path d="M23 39H97M18 48H102M18 57H102" stroke="#fff390" stroke-width="3" opacity=".5"/>
+  <path d="M19 70H101M22 79H98M29 88H91M41 97H79" stroke="#982419" stroke-width="4" opacity=".66"/>
+  <circle cx="60" cy="60" r="42" stroke="#ffb13b" stroke-width="2" fill="none"/>
+  <use xlink:href="#vent"/><use xlink:href="#vent" transform="rotate(42 60 60)"/>
+  <use xlink:href="#vent" transform="rotate(90 60 60)"/><use xlink:href="#vent" transform="rotate(135 60 60)"/>
+  <use xlink:href="#vent" transform="rotate(180 60 60)"/><use xlink:href="#vent" transform="rotate(270 60 60)"/>
+  <path d="M4 20Q51 26 70 53L76 45Q84 33 97 38L116 43 94 52Q84 74 61 78L23 110 34 85 10 92 44 66 24 61 38 56Q24 53 13 40L30 41Q14 34 4 20Z" fill="#361a1a" stroke="#33191a" stroke-width="5"/>
+  <path d="M4 20Q51 26 70 53L76 45Q84 33 97 38L116 43 94 52Q84 74 61 78L23 110 34 85 10 92 44 66 24 61 38 56Q24 53 13 40L30 41Q14 34 4 20Z" fill="url(#plume)"/>
+  <path d="M8 23Q44 32 64 58 51 46 30 41ZM16 42Q39 47 54 60L38 56Q24 53 16 42ZM27 62 49 63 44 66ZM34 85 67 68 61 78 23 110Z" fill="#ba4518"/>
+  <path d="M23 110 53 77 61 78ZM61 78Q85 63 90 49L111 44 94 52Q84 74 61 78Z" fill="#ec8427"/>
+  <path d="M80 43 94 42 84 47Z" fill="#311820"/>
+  <path d="M78 30 76 24 74 30 68 32 74 34 76 40 78 34 84 32Z" fill="#fff9cd"/>
+</svg>

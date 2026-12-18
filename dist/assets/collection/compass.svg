@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="cmpBrass" x2=".68" y2="1">
+      <stop stop-color="#faf0bd"/><stop offset=".18" stop-color="#d69f55"/><stop offset=".38" stop-color="#8e5027"/><stop offset=".52" stop-color="#f0c376"/><stop offset=".7" stop-color="#955826"/><stop offset=".88" stop-color="#d3a059"/><stop offset="1" stop-color="#54301b"/>
+    </linearGradient>
+    <radialGradient id="cmpSea" cx=".43" cy=".35" r=".65">
+      <stop stop-color="#315358"/><stop offset=".63" stop-color="#182e33"/><stop offset="1" stop-color="#081619"/>
+    </radialGradient>
+    <g id="cmpScrew" stroke="#432b18">
+      <circle cy="-69" r="3.7" fill="#6c3e21"/><circle cy="-69.4" r="2.9" fill="#e9b86c"/>
+      <path d="m-2-68 4-3" stroke-width="1.4"/>
+    </g>
+    <g id="cmpQuarter">
+      <use xlink:href="#cmpScrew" transform="rotate(45)"/>
+      <path d="M0-57v8M-5-51l5-6 5 6" fill="none" stroke="#f8d994" stroke-width="1.6"/>
+      <path d="M0-57v6" stroke="#f1bf70" stroke-width="2" transform="rotate(15)"/>
+      <path d="M0-57v6" stroke="#f1bf70" stroke-width="2" transform="rotate(30)"/>
+      <path d="M0-57v8" stroke="#ffe0a2" stroke-width="2" transform="rotate(45)"/>
+      <path d="M0-57v6" stroke="#f1bf70" stroke-width="2" transform="rotate(60)"/>
+      <path d="M0-57v6" stroke="#f1bf70" stroke-width="2" transform="rotate(75)"/>
+      <path d="M0-42Q5-27 12-16L0 0-12-16Q-5-27 0-42" fill="#946838" stroke="#f7d588" stroke-width="1.2" transform="rotate(45)"/>
+      <path d="M0-42V0l-12-16Q-5-27 0-42" fill="#e8b969" transform="rotate(45)"/>
+      <path d="M16-29l1-8 5-6-1 8zM29-16l8-1 6-5-8 1z" fill="#b68e4c"/>
+    </g>
+    <g id="cmpRay">
+      <path d="M-12-12 0-46 12-12 0 0Z" fill="#69432b" stroke="#15272b" stroke-width="3"/>
+      <path d="M-12-12 0-46 12-12 0 0Z" fill="#a16b3a" stroke="#f3cf83" stroke-width="1.35"/>
+      <path d="M0-45v45l-12-12z" fill="#f3d996"/>
+      <path d="m3-27-3 3m4 0-4 4m5-1-5 5m6-2-6 6m7-3-7 7" stroke="#382717" opacity=".8"/>
+    </g>
+  </defs>
+  <g transform="translate(80 80)">
+    <circle r="77" fill="url(#cmpBrass)" stroke="#2f2015" stroke-width="3"/>
+    <circle r="73.4" fill="none" stroke="#fce0a2" stroke-width="1.4"/>
+    <circle r="71.5" fill="none" stroke="#452612" stroke-width="1.8"/>
+    <circle r="68.5" fill="none" stroke="#472911" stroke-width="4" stroke-dasharray="1.5 2.9833"/>
+    <circle r="65.5" fill="none" stroke="#422417" stroke-width="1.75"/>
+    <circle r="64" fill="none" stroke="#ffdf92" stroke-width="1.2"/>
+    <circle r="60.5" fill="url(#cmpSea)" stroke="#442b1b" stroke-width="3.6"/>
+    <g fill="none" stroke="#deb476">
+      <circle r="58"/><circle r="54.7" stroke-width="4" stroke-dasharray=".9 3.8736"/>
+      <circle r="48.5"/><circle r="46.4" stroke-width=".65"/>
+      <circle r="33" stroke-width="1.4"/><circle r="30" stroke-width="2.5" stroke-dasharray=".8 2.145"/>
+    </g>
+    <use xlink:href="#cmpQuarter"/><use xlink:href="#cmpQuarter" transform="rotate(90)"/>
+    <use xlink:href="#cmpQuarter" transform="rotate(180)"/><use xlink:href="#cmpQuarter" transform="rotate(270)"/>
+    <use xlink:href="#cmpRay"/><use xlink:href="#cmpRay" transform="rotate(90)"/>
+    <use xlink:href="#cmpRay" transform="rotate(180)"/><use xlink:href="#cmpRay" transform="rotate(270)"/>
+    <circle r="10.8" fill="#12242a" stroke="#56371d" stroke-width="2"/>
+    <circle r="8" fill="none" stroke="#efc177" stroke-width="1.8"/>
+    <path d="M-59-42A72 72 0 0 1 4-72M-66-25l3-7M43 58l7-6" fill="none" stroke="#fff1bc" stroke-width="1.7" stroke-linecap="round"/>
+  </g>
+</svg>

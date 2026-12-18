@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="tin" x2=".7" y2="1"><stop stop-color="#fff5c9"/><stop offset=".27" stop-color="#a38973"/><stop offset=".49" stop-color="#ffe4ab"/><stop offset=".74" stop-color="#af8364"/><stop offset="1" stop-color="#69414b"/></linearGradient>
+<linearGradient id="strip" x2=".9" y2=".1"><stop stop-color="#780d21"/><stop offset=".33" stop-color="#ed3633"/><stop offset=".64" stop-color="#ab0b23"/><stop offset="1" stop-color="#ff6143"/></linearGradient>
+<g id="hole">
+<circle cx="54" cy="23" r="13" fill="#ffedc5"/>
+<circle cx="54" cy="22" r="12" fill="#241926" stroke="#674138" stroke-width="2"/>
+<path d="M45 25Q49 34 60 30Q50 29 48 19Z" fill="#5a3740"/>
+<path d="M72 21L76 15M75 23L79 18M78 26L81 22" stroke="#795047" stroke-width="1.6"/>
+<circle cx="67" cy="34" r="2" fill="#422a31"/>
+</g>
+<path id="film" d="M20 88C55 121 76 69 113 84"/>
+</defs>
+<circle cx="55" cy="57" r="49" fill="#452533" stroke="#1b1322" stroke-width="4"/>
+<circle cx="54" cy="52" r="48" fill="url(#tin)" stroke="#251822" stroke-width="4"/>
+<circle cx="54" cy="52" r="43" stroke="#61393e" stroke-width="1.7" fill="none"/>
+<path d="M11 40A45 45 0 0 1 61 8M70 10L78 14" stroke="#fff9df" stroke-width="3" fill="none"/>
+<g transform="rotate(10 54 52)">
+<use xlink:href="#hole"/><use xlink:href="#hole" transform="rotate(72 54 52)"/>
+<use xlink:href="#hole" transform="rotate(144 54 52)"/><use xlink:href="#hole" transform="rotate(216 54 52)"/><use xlink:href="#hole" transform="rotate(288 54 52)"/>
+</g>
+<circle cx="54" cy="52" r="13" fill="#4a2d37" stroke="#241726" stroke-width="2"/>
+<circle cx="54" cy="51" r="10" fill="url(#tin)"/>
+<circle cx="54" cy="51" r="4.5" fill="#1d1421"/>
+<g fill="none" stroke-linecap="butt">
+<use xlink:href="#film" stroke="#1a1220" stroke-width="25"/>
+<use xlink:href="#film" stroke="url(#strip)" stroke-width="19"/>
+<use xlink:href="#film" stroke="#ffe0a2" stroke-dasharray="3.5 4" stroke-width="16"/>
+<use xlink:href="#film" stroke="#681327" stroke-width="11"/>
+<use xlink:href="#film" stroke="#eb3730" stroke-dasharray="13 3" stroke-width="9"/>
+</g>
+<path d="M16 84L24 75 29 80 20 89Z" fill="#251722"/>
+<path d="M32 84Q48 92 70 81M87 75Q102 70 114 75" stroke="#ff8263" stroke-width="2" fill="none"/>
+</svg>

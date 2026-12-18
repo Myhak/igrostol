@@ -1,4 +1,5 @@
 import {copy as themeCopy,matchLayout} from './design.js'
+import {animateEntrance,isPointerActivation} from './motion.js'
 import {ctx,$,on,btn,ib,e,i,uid,today,fmt,modal,change,confirmAction,guard,heading,banner,extras,field,plainField,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,src,renderKeepingFocus,optionSearch,updateOptionPickers,durationText,close,players as playersText} from './common.js'
 import {total,scored,filterMatches,stats,scoreLabels,draftMatch,groupWins,availableMaps,caseIssue,caseWinner,playerKey,equipmentStrength,strength,healthFor,tournamentPools,teamResults,tileTotal} from '../engine/records.js'
 import {shipFactions,teamOutcomes} from './deck-results.js'
@@ -12,6 +13,7 @@ import {cycladesJournal,editCycladesMatch} from './cyclades-journal.js'
 import {cycladesColors,cycladesGroups,cycladesModes,cycladesStats} from '../engine/cyclades.js'
 import {limit} from '../engine/config.js'
 import {collectionBoxes,collectionFor} from '../storage/index.js'
+const casePortrait=role=>role==='r0'?'./assets/pilot/detective.svg':role==='r1'?'./assets/pilot/killer.svg':''
 const empty=()=>({name:'',actor:'',points:[],win:false})
 const key=()=>ctx.id+'-match'
 const initial=g=>{
@@ -81,7 +83,7 @@ function read(form){
 }
 function pointFields(g,p,j,layout,expansions){
  const points=(label,name,value,attrs='')=>(layout==='ledger'?plainField:field)(label,name,value,'number','step="1" placeholder="0" '+attrs)
- const pointsRow=(label,name,value,attrs)=>layout==='ledger'?`<div class="score-row">${points(label,name,value,attrs)}
+ const pointsRow=(label,name,value,attrs)=>layout==='ledger'?`<div class="score-row"><i class="terrain" aria-hidden="true"></i>${points(label,name,value,attrs)}
   <div class="score-stepper">${ib('addPoint','minus','Убавить 1: '+label,name+':-1')}${ib('addPoint','plus','Прибавить 1: '+label,name)}</div></div>`:points(label,name,value,attrs)
  const fields=g.scores.map((n,k)=>pointsRow(n,'s'+j+'-'+k,p.points[k]??'')).join('')
  const visible=scoreLabels(g,expansions)
@@ -126,9 +128,9 @@ function participants(g,d,layout){
   const team=g.adventure?`<div data-match-mode="teams" ${d.mode==='teams'?'':'hidden'}>${select('Команда','team'+j,['A','B'].map(t=>opt(t,'Команда '+t,t===(p.team||(j%2?'B':'A')))).join(''))}</div>`:''
   const fields=name+role+(g.baseTiles?meeple(g,p,j):'')+team+result+(g.adventure&&tracksHealth(g)?healthMarkup(g,p,j):'')+remove
   if(deal&&layout==='warrant')return `<div class="warrant-card"><div class="warrant-sheet">
-   <fieldset class="participant"><legend>Игрок ${j+1}</legend>${fields}</fieldset></div></div>`
+   <fieldset class="participant"><legend><i class="rank-pin" aria-hidden="true"></i>Игрок ${j+1}<span class="rank-victory" hidden>Победа</span></legend>${fields}</fieldset></div></div>`
   const body=layout==='dossier'
-   ? `<div class="dossier-record"><div class="dossier-photo" aria-hidden="true"><img src="${src(g.cover)}" alt=""></div><div class="stack">${fields}</div></div>`
+   ? `<div class="dossier-record"><div class="dossier-photo" aria-hidden="true"><img src="${casePortrait(p.actor)||src(g.cover)}" alt=""><b hidden>Победитель</b><span>Фото № 0${j+1}</span></div><div class="stack">${fields}</div></div>`
    : fields
   return `<fieldset class="participant bg-card"><legend>${index}Игрок ${j+1}</legend>${body}</fieldset>`
  }).join('')
@@ -239,6 +241,19 @@ function updateCaseForm(form,rules,d){
   }
   win.disabled=Boolean(required)
   if(required)p.win=win.checked=p.actor===required
+  const photo=actor.closest?.('.dossier-record')?.querySelector('.dossier-photo')
+  if(photo){
+   const img=photo.querySelector('img'),stamp=photo.querySelector('b')
+   const portrait=casePortrait(actor.value)||src(ctx.game.cover)
+   if(img.getAttribute('src')!==portrait){
+    img.setAttribute('src',portrait)
+    animateEntrance(img,'print')
+   }
+   if(stamp.hidden&&win.checked){
+    stamp.hidden=false
+    animateEntrance(stamp,'seal')
+   }else stamp.hidden=!win.checked
+  }
  }
  const issue=caseIssue(rules,d.players.map(p=>({...p,role:p.actor})),d.caseFile.outcome)
  const hint=form.querySelector('[data-case-role-hint]')
@@ -277,6 +292,20 @@ function updateMeeples(form,g,d){
   swatch.hidden=!color
  }
 }
+function updateRanks(form,g,d){
+ const side=g.matchResult.sides.find(row=>row.id===d.tableSide)
+ form.querySelectorAll('.warrant-sheet').forEach((sheet,index)=>{
+  const player=d.players[index],badge=sheet.querySelector('.rank-pin')
+  const won=side?.roles.includes(player.actor)??false
+  if(sheet.dataset.rank!==player.actor){
+   sheet.dataset.rank=player.actor
+   if(player.actor)animateEntrance(badge,'imprint')
+  }
+  const victory=sheet.querySelector('.rank-victory')
+  if(won&&victory.hidden)animateEntrance(victory,'gilt')
+  victory.hidden=!won
+ })
+}
 export function updateMatch(){
  const form=$('#match');if(!form)return
  updateOptionPickers(form)
@@ -301,6 +330,7 @@ export function updateMatch(){
  if(g.caseOptions?.roles)updateCaseForm(form,g.caseOptions,d)
  if(g.adventure)updateAdventureForm(form,d)
  if(g.baseTiles)updateMeeples(form,g,d)
+ if(usesRoleJournal(g)&&matchLayout(g)==='warrant')updateRanks(form,g,d)
  if(d.tiles){
   const remaining=remainingTiles(g,d)
   form.querySelector('#tile-controls').hidden=!d.tiles.enabled
@@ -329,6 +359,12 @@ document.addEventListener('input',ev=>{
  if(g.adventure&&tracksHealth(g)&&/^a\d+$/.test(name)){
   const j=Number(name.slice(1)),old=form.querySelector(`[data-health-slot="${j}"]`)
   old.outerHTML=healthMarkup(g,{actor:ev.target.value},j,old.open)
+ }
+ if(g.visual?.style==='cadastre'&&ev.target.closest('.score-row')){
+  const seat=ev.target.closest('.participant')
+  animateEntrance(seat.querySelector('.seat-swatch'),'place')
+  animateEntrance(seat.querySelector('.score-total output'),'gilt')
+  animateEntrance(ev.target.closest('.score-row').querySelector('.terrain'),'place')
  }
  if(tracksTiles(g)&&name==='tilesRemaining'){
   const d=read(form),input=ev.target
@@ -379,7 +415,13 @@ document.addEventListener('submit',guard(ev=>{
  if(d.mode==='cooperative'){m.mode='cooperative';m.outcome=d.outcome;m.adventure={villain:d.villain,minions:d.minions}}
  if(d.firstPlayer!=null&&d.firstPlayer!=='')m.firstPlayer=Number(d.firstPlayer)
  if(d.tiles?.enabled)m.tiles=remainingTiles(g,d)
- return change(db=>{remember(db,rows);db.matches.unshift(m);delete db.drafts[key()]},matchLayout(g)?'journal/'+g.id:'journal','Матч сохранён')
+ const fileCase=g.id==='city'&&isPointerActivation()
+ return change(db=>{remember(db,rows);db.matches.unshift(m);delete db.drafts[key()]},matchLayout(g)?'journal/'+g.id:'journal','Матч сохранён').then(()=>{
+  if(fileCase)window.addEventListener('hashchange',()=>{
+   const row=$('.record-report .matchrow[data-k="'+m.id+'"]')
+   animateEntrance(row,'file',fileCase)
+  },{once:true})
+ })
 }))
 function seats(k){
  const d=read($('#match'))
@@ -408,8 +450,18 @@ function tournament(){
    const ids=pools.map((_,i)=>choices.get('pick'+i))
    if(ids.some((id,i)=>!pools[i].includes(id)||choices.get('ban'+i)===id))throw Error('Выберите бойца из своего пула. Забаненный боец недоступен.')
    d.players.forEach((p,i)=>{p.actor=ids[i];delete p.health})
-   close();draft(key(),d);renderKeepingFocus()
+   close();applyDraft(d)
   },{guardEdits:true,returnTo:true})
+ })
+}
+function applyDraft(d,slot=null){
+ draft(key(),d)
+ renderKeepingFocus()
+ if(ctx.game.id!=='unmatched')return
+ const panels=$('.comic-match .record-panels')
+ if(!panels)return
+ Array.from(panels.children).forEach((panel,index)=>{
+  if(slot===null||slot===index)animateEntrance(panel.querySelector('.option-picker summary'),'fighter')
  })
 }
 function randomDraft(slot=null,d=read($('#match'))){
@@ -418,7 +470,7 @@ function randomDraft(slot=null,d=read($('#match'))){
   previous:d.noRepeats&&slot==null?actors:[]})
  result.actors.forEach((actor,k)=>d.players[k].actor=actor)
  if(result.map){d.map=result.map;d.arenaNotice=false}
- draft(key(),d);renderKeepingFocus()
+ applyDraft(d,slot)
 }
 const filtersByScope=new Map()
 function currentFilters(scope){

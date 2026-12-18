@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 160" stroke="#241c16" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="pkCanvas" x2=".28" y2="1">
+      <stop stop-color="#b0a96a"/><stop offset=".46" stop-color="#7c804c"/><stop offset="1" stop-color="#474932"/>
+    </linearGradient>
+    <linearGradient id="pkRoll" x2="0" y2="1">
+      <stop stop-color="#8f4426"/><stop offset=".27" stop-color="#ea9552"/><stop offset=".63" stop-color="#b05530"/><stop offset="1" stop-color="#51291e"/>
+    </linearGradient>
+    <linearGradient id="pkHide">
+      <stop stop-color="#58321e"/><stop offset=".25" stop-color="#a36132"/><stop offset="1" stop-color="#66341f"/>
+    </linearGradient>
+    <g id="pkBelt">
+      <path d="M-8 9Q-13 22-8 41L-6 69-5 89 0 95 5 89 7 38Q3 23 8 9Q1 5-8 9Z" fill="url(#pkHide)" stroke-width="2.6"/>
+      <path d="M-5 10Q-10 23-5 40L-3 71M5 10Q0 22 4 41L3 71" fill="none" stroke="#edb472" stroke-width="1.3" stroke-dasharray="3 3"/>
+      <path d="M0 49v1m0 7v1m0 7v1m0 20v1" fill="none" stroke-width="2.6"/>
+      <rect x="-9" y="71" width="18" height="11" rx="2" fill="none" stroke-width="6.4"/>
+      <rect x="-9" y="71" width="18" height="11" rx="2" fill="none" stroke="#ddb156" stroke-width="3.1"/>
+      <path d="M0 77v6" stroke="#ffe2a0" stroke-width="2.6"/>
+    </g>
+  </defs>
+  <g stroke-width="3.4">
+    <path d="M112 103l19-82 10 2-17 84z" fill="#aa6833"/>
+    <path d="M122 18l19 5 14-1-3 26-15-9-18-5z" fill="#626866"/>
+    <path d="M147 24l8-2-3 26-8-5z" fill="#bcb697" stroke-width="1.9"/>
+    <path d="M43 40Q28 44 24 65L16 116 38 139 126 134 134 78Q131 51 115 39Z" fill="url(#pkHide)"/>
+    <path d="M34 79Q27 65 11 75L6 108Q7 118 12 121L36 126Z" fill="url(#pkCanvas)"/>
+    <path d="M119 77L139 73Q147 73 148 83L153 110Q153 123 143 125L121 129Z" fill="url(#pkCanvas)"/>
+    <path d="M34 74Q23 64 10 71L8 85Q19 96 36 90ZM121 79Q127 69 148 74L151 89Q139 97 120 93Z" fill="url(#pkHide)"/>
+    <path d="M33 51Q24 77 30 88L25 123Q22 139 34 145Q50 154 80 151L116 149Q134 145 131 128L127 92Q129 68 120 47Z" fill="url(#pkCanvas)"/>
+    <path d="M26 126Q41 140 77 137L110 136Q122 136 130 127L131 137Q131 149 108 150L59 152Q23 151 26 126Z" fill="url(#pkHide)"/>
+    <path d="M39 42Q28 47 28 64L34 73Q43 89 81 87C108 87 126 79 125 64L120 41Z" fill="#393c2b"/>
+    <path d="M34 36Q21 61 34 73L69 81Q99 84 121 73Q129 66 122 39L78 25Z" fill="url(#pkCanvas)"/>
+    <path d="M31 10Q12 11 17 34Q18 43 29 44L66 42Q91 45 122 42C138 38 136 7 118 9L86 11 66 9Z" fill="url(#pkRoll)"/>
+    <ellipse cx="30" cy="27" rx="13.8" ry="17.2" fill="#ce7444"/>
+    <path d="M25 42C15 31 22 14 31 16 42 17 44 37 32 37 23 37 23 21 30 22Q36 21 34 29L30 28" fill="none" stroke-width="2.5"/>
+    <path d="M48 98Q55 95 76 96L104 96Q114 96 114 109L116 126Q116 137 105 137L59 139Q41 138 42 129L43 107Z" fill="url(#pkCanvas)"/>
+    <path d="M43 102Q50 95 61 96L102 95Q115 95 114 111L88 117H71L42 112Z" fill="#a89858"/>
+    <path d="M72 105h13v21l-6 5-7-5z" fill="url(#pkHide)" stroke-width="2"/>
+    <path d="M72 54h14l5 8-12 11-11-11Z" fill="#a3532c" stroke-width="2.4"/>
+    <path d="M76 59v5m6-5v5" fill="none" stroke-width="2.4"/>
+  </g>
+  <g fill="#e1ae5e" stroke-width="2">
+    <circle cx="79" cy="119" r="3.6"/><circle cx="19" cy="82" r="3.4"/><circle cx="140" cy="84" r="3.4"/>
+  </g>
+  <g fill="none">
+    <path d="M34 50Q29 62 37 68L64 75Q98 82 118 69L120 60M47 108l26 5m13 0 23-5M31 135q11 13 40 11l36-1q12-1 18-7" stroke="#f8d993" stroke-width="1.6" stroke-dasharray="3 3"/>
+    <path d="M19 23q3-10 11-10M43 16l15-2m4 0 7 1m6 0 14 1 32-2M37 50l41-4m9 2 28-2M48 104l14-4h39M12 101l-2 9" stroke="#f9ce87" stroke-width="2"/>
+    <path d="M41 38l7-6m-2 7 8-7m8 6 6-7m-2 8 8-8m-4 9 10-10m-3 10 8-8m-3 8 8-9m-3 9 10-9m15 7 10-11m-5 11 10-11m-6 11 7-7M32 84l10 4-7-1 5 6m-9 10 6-6m-6 12 9-10m-9 15 7-8m-9 16 8-7m-7 12 8-7m-7 11 8-6M99 77l14-12m-5 11 10-9m-5 8 7-6m-4 16 8-9m-10 17 10-11m-7 15 8-9m-7 12 6-6m-6 12 6-6m-6 13 7-7m-6 12 7-6m-6 12 6-6m-6 12 7-7M48 133l6-6m-3 8 8-8m-4 8 6-5m37 4 11-11m-7 11 9-9m-4 9 5-5M137 102l9-8m-9 14 9-9m-10 15 11-10m-10 15 10-9M125 29l11 3m-9-6 10 3" stroke-width="1.4"/>
+  </g>
+  <use xlink:href="#pkBelt" x="53"/><use xlink:href="#pkBelt" x="103"/>
+</svg>

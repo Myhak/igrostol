@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<radialGradient id="crt" cx="32%" cy="24%" r="80%"><stop offset="0%" stop-color="#193960"/><stop offset="50%" stop-color="#0b2249"/><stop offset="100%" stop-color="#080e23"/></radialGradient>
+<radialGradient id="globe" cx="32%" cy="24%" r="80%"><stop offset="0%" stop-color="#fff7ad"/><stop offset="25%" stop-color="#ffbb42"/><stop offset="50%" stop-color="#e26a2c"/><stop offset="75%" stop-color="#902331"/><stop offset="100%" stop-color="#421834"/></radialGradient>
+<g id="circuit" stroke="#52c0e0" fill="none">
+<path d="M66 10H77L85 18H90L100 28V37L108 45V52M71 14H76L84 22H89L95 28V35" stroke-width="2"/>
+<circle cx="95" cy="36" r="2" fill="#9cffff"/>
+<circle cx="68" cy="14" r="2"/>
+<path d="M44 21A42 42 0 0 1 77 21" stroke-dasharray="1 4"/>
+</g>
+<g id="scope" stroke="#ffb932" fill="none">
+<path d="M69 25A36 36 0 0 1 95 51" stroke-width="4"/>
+<path d="M72 31Q84 36 89 48M60 7V34" stroke="#ffec89" stroke-width="2.5"/>
+<path d="M55 29L60 37 65 29Z" fill="#ffb932"/>
+</g>
+</defs>
+<path d="M39 4H81L116 39V81L81 116H39L4 81V39Z" fill="url(#crt)" stroke="#071021" stroke-width="5"/>
+<path d="M39 4H81L116 39V81L81 116H39L4 81V39Z" fill="none" stroke="#419cd1" stroke-width="2"/>
+<use xlink:href="#circuit" transform="rotate(0 60 60)"/>
+<use xlink:href="#circuit" transform="rotate(90 60 60)"/>
+<use xlink:href="#circuit" transform="rotate(180 60 60)"/>
+<use xlink:href="#circuit" transform="rotate(270 60 60)"/>
+<circle cx="60" cy="60" r="30" fill="none" stroke="#265989" stroke-width="1.5" stroke-dasharray="2 5"/>
+<g transform="rotate(-23 60 60)">
+<ellipse cx="60" cy="60" rx="33" ry="8" fill="none" stroke="#f68233" stroke-width="3"/>
+<circle cx="60" cy="60" r="20" fill="url(#globe)" stroke="#ffdf7b" stroke-width="2"/>
+<path d="M44 50Q64 55 77 50M52 43Q60 46 69 44M46 73H65M60 77H67" fill="none" stroke="#9e3f2a" stroke-width="2"/>
+<path d="M27 60C27 71 93 71 93 60" fill="none" stroke="#ffed96" stroke-width="4"/>
+</g>
+<use xlink:href="#scope" transform="rotate(0 60 60)"/>
+<use xlink:href="#scope" transform="rotate(90 60 60)"/>
+<use xlink:href="#scope" transform="rotate(180 60 60)"/>
+<use xlink:href="#scope" transform="rotate(270 60 60)"/>
+<path d="M56 60H64M60 56V64" stroke="#fff9cd" stroke-width="2"/>
+</svg>

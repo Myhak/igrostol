@@ -1,0 +1,221 @@
+/* Guild ledger. Painted landscape squares follow the five base score sources. */
+.ledger-match .participant {
+ background:linear-gradient(100deg,#744e241e,transparent 11% 89%,#744e2421),var(--card-bg-image),var(--paper);
+ box-shadow:inset 0 0 0 5px #e8dfbe,inset 0 0 0 7px #796138,0 6px 12px #100a0555;
+}
+.ledger-match .participant legend {
+ background:linear-gradient(90deg,#d9ba78,#f6e5bb 35% 65%,#cda765);
+ border:4px double #563a19;
+}
+.ledger-match .meeple-field .seat-swatch {
+ width:48px;height:48px;margin:0;box-shadow:none;background:var(--seat-color);
+ mask:url(assets/collection/meeple.svg) center/contain no-repeat;
+}
+.ledger-match .score-row {position:relative;grid-template-columns:clamp(38px,4vw,60px) minmax(0,1fr) 96px}
+.terrain {
+ display:block;width:100%;aspect-ratio:1;align-self:center;background:var(--tile,var(--insignia)) center/cover no-repeat;
+ filter:drop-shadow(1px 2px 1px #60411e50);
+}
+.ledger-match .fields>.score-row:nth-child(1) {--tile:url(assets/collection/road.svg)}
+.ledger-match .fields>.score-row:nth-child(2) {--tile:url(assets/collection/town.svg)}
+.ledger-match .fields>.score-row:nth-child(3) {--tile:url(assets/collection/abbey.svg)}
+.ledger-match .fields>.score-row:nth-child(4) {--tile:url(assets/collection/field.svg)}
+.ledger-match .fields>.score-row:nth-child(5) {--tile:url(assets/collection/coins.svg)}
+.ledger-match .score-stepper .icon {border-left:1px solid #6b52284d;border-radius:0;background:#8966300b}
+.ledger-match .score-stepper .icon:last-child {color:#214122;background:#364f261a}
+.ledger-match .score-total {border-block:4px double #705627;background:linear-gradient(90deg,#99612633,#f8ebc144);padding-inline:10px}
+@media(max-width:1000px){
+ .ledger-match .participant .fields .score-row label {padding-inline-start:5px;font-size:1rem;gap:4px;grid-template-columns:minmax(0,1fr) 56px}
+ .ledger-match .score-row input {padding-inline:2px}
+}
+@media(max-width:460px){
+ .ledger-match .score-row {grid-template-columns:40px minmax(0,1fr) 96px;row-gap:2px;padding:4px}
+ .ledger-match .participant .fields .score-row label {grid-template-columns:minmax(0,1fr) 56px}
+}
+@media(max-width:400px){
+ .ledger-match .score-row {grid-template-columns:36px minmax(0,1fr) 96px;grid-template-rows:auto 48px;column-gap:5px}
+ .ledger-match .terrain {grid-row:1/3;align-self:center}
+ .ledger-match .participant .fields .score-row label {display:contents}
+ .ledger-match .participant .score-row input {grid-area:2/2}
+ .ledger-match .score-stepper {grid-area:2/3}
+}
+
+/* Campaign atlas. Each pennant inherits the emblem of the selected faction. */
+.heroes-journal .heroes-sheet {
+ background:repeating-linear-gradient(90deg,transparent 0 63px,#613c1512 63px 64px),
+ repeating-linear-gradient(transparent 0 63px,#613c1512 63px 64px),var(--card-bg-image),#e9dcba;
+ border:5px ridge #a38354; box-shadow:inset 0 0 27px #73532355,0 7px 0 #110d0b77;
+}
+.heroes-journal .heroes-sheet[data-winner] {box-shadow:inset 0 0 25px #e2a23577,0 0 0 3px #f3c677,0 3px 20px #f5bb4359}
+.heroes-journal .heroes-seal {
+ --silk:#265344;width:clamp(52px,5.6vw,82px);height:83px;padding-bottom:12px;
+ border:0;border-top:6px ridge #c79d4f;color:#ffe9ad;
+ background:linear-gradient(90deg,#08050850,transparent 8%,#f0c16a 9% 11%,transparent 12%,#fff2 49%,transparent 88%,#f3bf5f 89% 91%,#10090244 92%),var(--silk);
+ clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%);
+}
+.heroes-seal svg {width:64%;height:auto;filter:drop-shadow(0 2px 1px #130a03)}
+.heroes-seal:is([data-faction=archons],[data-faction=humans]) {--silk:#284479}
+.heroes-seal:is([data-faction=mushroom],[data-faction=dark-elves]) {--silk:#5f3569}
+.heroes-seal:is([data-faction=werewolves],[data-faction=undead]) {--silk:#333347}
+.heroes-seal:is([data-faction=cyclops],[data-faction=orcs]) {--silk:#892d18}
+.heroes-seal[data-faction=dwarves] {--silk:#813f17}
+.heroes-journal .heroes-total {border-top:4px double #8d632f;padding-top:6px}
+.heroes-journal .heroes-victory:not([hidden]) {display:inline-flex;align-items:center;gap:5px;color:#522e07;background:#f6d174;border:3px double #8d632f;padding:3px 12px}
+.heroes-journal .heroes-victory svg {display:none}
+.heroes-journal .heroes-victory::before {content:"";width:40px;height:40px;background:url(assets/collection/chalice.svg) center/contain no-repeat}
+
+/* A torch-lit passage, milestones in stone, an illuminated chapter. */
+.dungeon-book .dungeon-arch {
+ display:flex;align-items:end;justify-content:space-between;padding:0 6% 6px;
+ height:clamp(90px,9vw,138px);border-block:3px ridge #8e7861;
+ background:url(assets/collection/gate.svg) center/contain no-repeat,
+ linear-gradient(#1b1319bb,#29182466),var(--scene) center 70%/cover;
+}
+.dungeon-campaign .dungeon-book {border:5px ridge #746453;background:var(--card-bg-image),#272228}
+.dungeon-campaign .dungeon-scenarios {position:relative;gap:8px 6px;background:repeating-linear-gradient(transparent 0 24px,#bda278 24px 26px,transparent 26px 56px)}
+.dungeon-book .dungeon-scenario {border:3px ridge #908173;border-radius:17px 17px 3px 3px;background:linear-gradient(130deg,#453849,#221e25);color:#fff1cf}
+.dungeon-book .dungeon-scenario[aria-pressed=true] {color:#fff4d8;background:#783522;box-shadow:0 0 9px #ffa34c99}
+.dungeon-campaign .dungeon-sheet {box-shadow:inset 8px 0 13px #32170e40,5px 5px 0 #867453,8px 8px 0 #160e0e}
+.dungeon-campaign .dungeon-status[data-quest-state=passed] {color:#234529;background:#d6e0b3;border:4px double #294828;rotate:-4deg;letter-spacing:.04em}
+.dungeon-campaign .dungeon-hero {background:linear-gradient(135deg,#9068321c,transparent),#fff1;border-top:4px double #634e31}
+.dungeon-campaign .dungeon-hero h4::before {content:"◆";color:#6e301d;margin-right:8px}
+.dungeon-campaign .dungeon-reveal {border:5px double #785435;padding:16px;background:#ffecc456}
+.dungeon-campaign .dungeon-reveal h2::before {
+ content:"";display:inline-block;width:64px;height:53px;vertical-align:middle;margin-right:10px;
+ background:url(assets/pilot/treasure.svg) center/contain no-repeat;
+}
+
+/* Forged alloy dossiers. Role, survival and victory remain independent. */
+.warrant-journal .warrant-sheet {--stripe:#4b6170;--rank:var(--insignia)}
+.warrant-sheet[data-rank=vader] {--stripe:#872628;--rank:url(assets/collection/commander.svg)}
+.warrant-sheet[data-rank=stormtrooper] {--stripe:#30486a;--rank:url(assets/collection/soldier.svg)}
+.warrant-sheet[data-rank=rebel] {--stripe:#9b410c;--rank:url(assets/collection/resistance.svg)}
+.warrant-sheet[data-rank=bounty-hunter] {--stripe:#135549;--rank:url(assets/collection/hunter.svg)}
+.warrant-journal .warrant-sheet::before {
+ background:linear-gradient(90deg,var(--stripe) 0 8px,transparent 8px),
+ repeating-linear-gradient(transparent 0 3px,#1307070a 3px 4px),linear-gradient(125deg,#ddd9c8,#cac9c1);
+}
+.warrant-journal .warrant-sheet .participant legend {
+ display:flex;gap:12px;align-items:center;flex-wrap:wrap;width:100%;
+ padding:0 0 5px;box-shadow:none;border-bottom:3px double var(--stripe);
+}
+.rank-pin {display:block;width:clamp(46px,5vw,70px);aspect-ratio:1;background:var(--rank) center/contain no-repeat;filter:drop-shadow(1px 3px 1px #13141b66)}
+.rank-victory {margin-left:auto;background:var(--stripe);color:white;padding:7px 10px;font-size:.92rem;letter-spacing:.05em}
+.warrant-journal .warrant-sheet:has(.rank-victory:not([hidden]))::before {box-shadow:inset 0 0 0 4px #fbb84a,inset 0 0 28px #ffa13b77}
+.warrant-journal .participant legend::after {
+ content:"";height:12px;width:18%;max-width:90px;margin-left:auto;
+ background:repeating-linear-gradient(110deg,var(--stripe) 0 5px,transparent 5px 8px);
+}
+.warrant-journal .participant .check:has(input:checked) {padding-inline:7px;border:2px solid #812f20;text-transform:uppercase;letter-spacing:.1em}
+.warrant-journal .participant .check:has(input:checked)::after {content:"";margin-left:auto;height:8px;width:40%;background:repeating-linear-gradient(90deg,#742b1d 0 10px,transparent 10px 12px)}
+.warrant-journal .record-meta:has([name=tableSide] option:checked:not([value=""])) {border-bottom:3px solid #ffbd52}
+@media(max-width:540px){
+ .warrant-journal .participant legend::after {display:none}
+ .warrant-journal .warrant-sheet .participant legend {gap:5px;font-size:1rem}
+ .warrant-journal .rank-victory {font-size:.76rem}
+}
+
+/* Red velvet, glowing bulbs, perforated ticket stubs. */
+[data-edition=midnight-cinema] .cinema-table {
+ background:linear-gradient(100deg,transparent 0 81%,#181217 100%) right top/10% 100% no-repeat,
+ repeating-linear-gradient(95deg,#390a12,#992124 10px,#520c16 23px,#300913 29px) left top/7% 100% no-repeat,
+ repeating-linear-gradient(-95deg,#390a12,#992124 10px,#520c16 23px,#300913 29px) right top/7% 100% no-repeat;
+}
+.cinema-table .cinema-marquee {box-shadow:0 4px 18px #ffa53855,inset 0 0 0 3px #532329}
+.cinema-table .cinema-ticket__body {position:relative;background:linear-gradient(115deg,#c9945317,transparent),radial-gradient(#31060913 .6px,transparent 1px) 0 0/4px 4px}
+.cinema-table .cinema-ticket h2 {position:relative;padding-inline:48px}
+.cinema-table .cinema-ticket h2::before {content:"";position:absolute;left:2px;top:50%;translate:0 -50%;width:46px;aspect-ratio:1;background:url(assets/collection/reel.svg) center/contain no-repeat}
+.cinema-table .cinema-ticket h2 small {color:#812a1a}
+.cinema-table .cinema-ticket .widget-counter output {color:#8f2817;text-shadow:1px 2px 0 #e9c873}
+.cinema-table .cinema-ticket .widget-buttons button {box-shadow:0 3px 0 #251413;border-radius:4px}
+.cinema-table .widget-seat {border:2px dashed #aa8d68}
+@media(max-width:720px){
+ [data-edition=midnight-cinema] .cinema-table {background-size:2% 100%,3% 100%,3% 100%}
+ .cinema-table .cinema-ticket h2 {padding-inline:30px 4px}
+ .cinema-table .cinema-ticket h2::before {width:31px;left:-4px}
+}
+
+/* Propaganda print. Two inks, opposing rays and a trail of stamped paws. */
+.poster-table .poster-side {--ink-spot:#9c261d;border-radius:0}
+.poster-table .poster-side[data-poster-side=wolves] {--ink-spot:#292421}
+.poster-table .poster-side h2 {color:#fff3dc;background:var(--ink-spot);padding:4px 8px;clip-path:polygon(0 3%,100% 0,98% 95%,2% 100%)}
+.poster-table .poster-portrait {
+ width:100%;border-block:2px solid var(--ink-spot);
+ background:radial-gradient(ellipse 32% 80%,var(--paper) 51%,transparent 100%),
+ radial-gradient(#4c1b132e .8px,transparent 1px) 0 0/4px 4px,
+ repeating-conic-gradient(from 25deg at 50% 70%,var(--ink-spot) 0deg 9deg,transparent 9deg 17deg);
+}
+.poster-side .poster-roles li {border-left:6px solid var(--ink-spot);rotate:-.6deg}
+.poster-side .poster-roles li+li {rotate:.6deg}
+.paw-trail {position:absolute;top:28%;left:9%;width:68px;height:29px;rotate:-16deg;background:#ead8b2 url(assets/collection/paw.svg) 0 center/23px auto repeat-x;box-shadow:1px 2px 0 #120f0b55;pointer-events:none}
+.poster-side[data-poster-side=wolves] .paw-trail {left:auto;right:9%;rotate:24deg}
+.poster-table .poster-total {border-block:4px double var(--ink-spot);color:var(--ink-spot);font-weight:bold}
+.poster-table #widget-setup legend {padding:4px 10px;background:#ecd9b5;color:#2c1d16;rotate:-2deg;font-family:var(--font-display)}
+.poster-table #widget-setup h2 {border-bottom:5px double #cd644a;padding-bottom:8px}
+.poster-table #widget-setup h2::before {content:"";display:inline-block;vertical-align:middle;width:40px;height:40px;margin-right:12px;background:#ead8b2 url(assets/collection/paw.svg) center/80% no-repeat;rotate:-9deg}
+.poster-verdict {background:var(--paper);color:#831d15;border:6px double #931e15;padding:12px;font:700 1.5rem/1.1 var(--font-display);text-align:center;rotate:-1deg;text-transform:uppercase}
+
+/* Contracts bound in red leather. */
+.contract-table .contract-sheet {box-shadow:0 6px 0 #5c301d,0 8px 0 #201716,0 10px 24px #0f07069c}
+.contract-table .contract-fields {background:linear-gradient(95deg,#764c2614,transparent 19% 75%,#95663710);border-inline-start:4px double #66351f}
+.contract-table .contract-fields label {border-bottom-style:dotted}
+.contract-table .contract-casting summary {color:#512114}
+.contract-table .contract-total {gap:6px}
+.contract-table .contract-total::before {--size:52px;margin-inline:8px 0}
+.signature {width:min(31%,145px);min-width:0;margin-right:auto;stroke:#54281b;stroke-width:1.75;fill:none;stroke-linecap:round;rotate:-6deg}
+.contract-table #widget-setup h2 {display:flex;align-items:center;gap:12px}
+.contract-table #widget-setup h2::before {content:"";width:52px;height:52px;background:url(assets/collection/inkwell.svg) center/contain no-repeat}
+.contract-table #widget-setup .widget-seat {border:3px double #a88960;box-shadow:inset 0 0 20px #0005}
+.contract-table .contract-heading::before,.contract-table .contract-heading::after {
+ content:"";position:absolute;inset:0 auto 0 0;width:20%;pointer-events:none;
+ background:radial-gradient(ellipse,#ffb63660,transparent 67%);
+}
+.contract-table .contract-heading::after {left:auto;right:0}
+
+/* Down the rabbit hole. Golden watch and four different playing-card suits. */
+.storybook-page .storybook-title::after {display:none}
+.wonder-watch {
+ position:absolute;right:8%;top:clamp(35px,4vw,70px);width:clamp(72px,8vw,112px);
+ aspect-ratio:1;background:url(assets/collection/watch.svg) center/contain no-repeat;rotate:18deg;
+ filter:drop-shadow(1px 3px 2px #40241085);
+}
+.storybook-page:has(.storybook-rules) .wonder-watch {top:-8px;width:78px}
+.wonder-watch::before,.wonder-watch::after {
+ content:"";position:absolute;left:calc(50% - 1px);bottom:45%;height:25%;width:2px;
+ background:#38180c;transform-origin:50% 100%;rotate:20deg;
+}
+.wonder-watch::after {height:17%;rotate:115deg;background:#841218}
+.storybook-binding .storybook-page {
+ box-shadow:inset 0 0 22px #79553045,3px 3px 0 #9c8058,6px 5px 0 #493626;
+}
+.storybook-page .storybook-rulebook {
+ --checks:repeating-conic-gradient(#4d2922 0 25%,#efddbd 25% 50%);
+ background:var(--checks) center top/14px 14px repeat-x,var(--checks) center bottom/14px 14px repeat-x;
+ padding-block:20px;
+}
+.storybook-page .storybook-rules .widget-counter {
+ --suit:"♠";--suit-ink:#242432;border-color:var(--suit-ink);transform-origin:left center;
+ background:radial-gradient(ellipse,#fff9e6,#e9d8b8);box-shadow:1px 3px 0 #64371655;
+}
+.storybook-rules .widget-counter:nth-child(2){--suit:"♥";--suit-ink:#8f1824}
+.storybook-rules .widget-counter:nth-child(3){--suit:"♦";--suit-ink:#8f1824}
+.storybook-rules .widget-counter:nth-child(4){--suit:"♣"}
+.storybook-page .storybook-rules .widget-counter>span::before {content:var(--suit);display:block;color:var(--suit-ink);font:1.35rem/1 serif}
+.storybook-page .storybook-rules .widget-counter output {color:var(--suit-ink)}
+@media(max-width:540px){
+ .storybook-page .wonder-watch,.storybook-page:has(.storybook-rules) .wonder-watch {width:57px;right:6%;top:8px}
+ .contract-table .contract-total::before {--size:40px}
+ .contract-table .contract-total {padding-inline:6px}
+ .poster-table .paw-trail {width:52px;background-size:18px auto}
+}
+@media(prefers-reduced-motion:no-preference){
+ [data-motion=full] .wonder-watch::before {animation:tick 60s steps(60,end) infinite}
+ [data-motion=full] .contract-table .contract-heading::before,[data-motion=full] .contract-table .contract-heading::after {animation:wax-light 3s ease-in-out infinite alternate}
+ [data-motion=full] .contract-table .contract-heading::after {animation-delay:-2s}
+ [data-motion=full] .cinema-table .cinema-marquee {animation:marquee-halo 4s ease-in-out infinite alternate}
+ [data-motion=full] .storybook-page .storybook-suits svg {animation:rock-suit 6s ease-in-out infinite alternate}
+}
+@keyframes tick {to {rotate:380deg}}
+@keyframes wax-light {from {opacity:.24}to {opacity:.94;scale:1.06}}
+@keyframes marquee-halo {to {box-shadow:0 3px 23px #ff9a32a1,inset 0 0 16px #db5d19}}
+@keyframes rock-suit {from {rotate:-10deg}to {rotate:10deg}}

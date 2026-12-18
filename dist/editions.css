@@ -1,0 +1,198 @@
+/* Local panoramas and insignia. Decorative layers never sit above controls. */
+[data-edition] .record-report .heading {
+ padding:12px 16px; border-block:1px solid var(--muted);
+ background:linear-gradient(100deg,var(--panel),color-mix(in srgb,var(--panel) 88%,transparent)),var(--scene) center / cover;
+ flex-wrap:wrap;
+}
+[data-edition] .record-report .heading h1 {
+ display:flex; align-items:center; gap:12px; min-width:0; flex:1 1 16em;
+ color:var(--paper); line-height:1.15; text-wrap:balance; overflow-wrap:break-word;
+}
+[data-edition] .record-report .heading h1::before,
+[data-edition] .deck-table__recent h2::before,
+[data-edition] dialog .modal-head h2::before {
+ content:""; display:block; flex:none; width:clamp(34px,3vw,48px); aspect-ratio:1;
+ background:var(--insignia) center / contain no-repeat; pointer-events:none;
+}
+[data-edition] .deck-table__recent .panel-head { flex-wrap:wrap; }
+[data-edition] .deck-table__recent h2,
+[data-edition] dialog .modal-head h2 { display:flex; gap:10px; align-items:center; min-width:0; }
+[data-edition] dialog .modal-head {
+ border-bottom:1px solid color-mix(in srgb,var(--muted) 55%,transparent);
+ padding-bottom:7px; margin-bottom:12px;
+}
+@media(max-width:480px) {
+ [data-edition] dialog .modal-head h2 { font-size:1.24rem; }
+ [data-edition] .record-report .heading { padding-inline:9px; }
+}
+[data-edition] .deck-table__inner { gap:clamp(11px,1.3vw,19px); }
+[data-edition] .deck-print {
+ position:relative;
+ min-width:0;
+ height:clamp(146px,16vw,254px);
+ margin:0 0 clamp(14px,1.45vw,22px);
+ background:var(--scene) center var(--horizon,50%) / cover no-repeat;
+ box-shadow:inset 0 0 0 2px var(--bg),inset 0 0 0 5px #fff5;
+}
+[data-edition] .deck-print--strip { height:clamp(74px,7vw,106px); }
+.deck-print::after {
+ content:""; position:absolute; right:3%; bottom:-10px;
+ width:clamp(52px,6.3vw,90px); aspect-ratio:1;
+ background:var(--insignia) center / contain no-repeat;
+ filter:drop-shadow(1px 3px 2px #0006); pointer-events:none;
+}
+.deck-print--strip::after { width:clamp(46px,4.7vw,68px); }
+[data-edition] .deck-table__artifact { display:flex; align-items:center; gap:9px; }
+[data-edition] .deck-table__artifact .deck-table__emblem {
+ width:2.1em; margin:0; stroke-width:4; flex:none;
+}
+.diegetic[data-edition] .deck-table__sheet h1 {
+ font-size:clamp(1.95rem,3.8vw,3.8rem); margin-bottom:.26em; line-height:1.07; text-wrap:balance;
+}
+[data-edition] .deck-table__ledger ul.deck-table__links { margin-top:10px; }
+[data-edition] .deck-table__ledger ul.deck-table__links li { padding:8px 5px; line-height:1.35; }
+[data-edition] .deck-table__ledger ul.deck-table__links li+li {
+ border-top:1px solid color-mix(in srgb,var(--panel-muted) 50%,transparent);
+}
+[data-edition] .deck-table__ledger ul.deck-table__links svg { color:var(--panel-accent); }
+[data-edition] .deck-table__deck-actions { margin-top:10px; }
+[data-edition] .artifact-ledger .deck-table__deck-actions { margin-top:0; }
+[data-edition] .deck-table__ledger .deck-table__deck { min-height:50px; }
+[data-edition] .deck-table__deck small { font-size:.86rem; }
+[data-edition] .deck-table__actions button { max-width:100%; overflow-wrap:break-word; }
+[data-edition] .deck-table__intro { text-wrap:pretty; }
+
+/* Letterpress on pin-holed, deckle-edged paper. */
+[data-edition="western"] .deck-table__content { position:relative; }
+[data-edition="western"] .deck-table__emblem {
+ position:absolute; width:clamp(52px,7vw,90px); left:0; bottom:0; margin:0;
+ opacity:.11; transform:rotate(-12deg); pointer-events:none;
+}
+[data-edition="western"] .deck-print {
+ --horizon:64%; border:4px double var(--bg);
+ background-color:#f6cb90; background-blend-mode:multiply;
+ box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--bg);
+}
+[data-edition="western"] .deck-table__intro { text-align:center; margin-inline:auto; }
+[data-edition="western"] .deck-table__ledger h2 { border-bottom:4px double var(--muted); padding-bottom:9px; }
+[data-edition="western"] .deck-table__deck[aria-pressed=true] { border-left-color:#e8984b; }
+[data-edition="western"] .deck-table__deck svg { color:#efba74; }
+[data-edition="western"] .deck-table__counts div { background:#21160e; border:1px dashed #c99158; }
+
+/* Illuminated manuscript, gilt rules and a folded crimson ribbon. */
+[data-edition="citadel"] .deck-table__inner { padding-inline:clamp(33px,4.1vw,62px); }
+[data-edition="citadel"] .deck-print {
+ border:4px double #f1c891; outline:2px solid #73292a;
+ border-radius:50% 50% 0 0 / 18% 18% 0 0; --horizon:46%;
+}
+[data-edition="citadel"] .deck-print::before {
+ content:""; position:absolute; inset:auto 5% -16px auto;
+ width:clamp(24px,3vw,44px); height:60%;
+ background:linear-gradient(90deg,#661322,#aa3141,#751c26);
+ clip-path:polygon(0 0,100% 0,100% 100%,50% 74%,0 100%);
+}
+[data-edition="citadel"] .deck-table__artifact { letter-spacing:.075em; }
+[data-edition="citadel"] .deck-table__intro { text-align:center; margin-inline:auto; }
+[data-edition="citadel"] .deck-table__links svg { color:#efce93; }
+[data-edition="citadel"] .deck-table__deck { border-inline:0; border-top:0; }
+[data-edition="citadel"] .deck-table__ledger h2 { color:#f5dbad; }
+
+/* Flight display: an amber reticle, fine scan lines and chamfered apertures. */
+[data-edition="terminal"] .deck-print {
+ background:repeating-linear-gradient(#04172233 0 1px,transparent 1px 4px),
+  var(--scene) center 52% / cover;
+ clip-path:var(--cut); box-shadow:inset 0 -3px var(--accent),inset 0 3px #79c7d7;
+}
+[data-edition="terminal"] .deck-print::after { bottom:12%; right:5%; filter:none; }
+[data-edition="terminal"] .deck-table__ledger ul.deck-table__links li {
+ border-left:3px solid #538696; padding-left:11px;
+}
+[data-edition="terminal"] .deck-table__ledger .deck-table__deck[aria-pressed=true] { border-left-width:6px; }
+[data-edition="terminal"] .deck-table__ledger h2 {
+ background:repeating-linear-gradient(120deg,transparent 0 5px,#141f27 5px 8px) right -7px center / 22% 100% no-repeat,var(--accent);
+}
+[data-edition="terminal"] .deck-table__artifact::after {
+ content:""; width:38px; height:8px; background:repeating-linear-gradient(90deg,var(--accent) 0 5px,transparent 5px 8px);
+}
+
+/* Mounted postcard, brass corners, compass and ruled ship log. */
+[data-edition="logbook"] .deck-print {
+ border:6px solid #efe9d8; outline:1px solid #334740; box-shadow:1px 4px 7px #14181055; transform:rotate(-.65deg);
+}
+[data-edition="logbook"] .deck-print::before {
+ content:""; position:absolute; inset:-7px;
+ background:linear-gradient(135deg,#d9bc82,#685332 49%,transparent 50%) top left / 32px 32px no-repeat,
+ linear-gradient(-45deg,#d9bc82,#685332 49%,transparent 50%) bottom right / 32px 32px no-repeat;
+}
+[data-edition="logbook"] .deck-print::after { right:5%; bottom:-16px; }
+[data-edition="logbook"] .deck-table__ledger h2 { color:#eee0bc; margin-bottom:10px; }
+[data-edition="logbook"] dialog .modal-submit .primary { font-family:var(--font-body); font-weight:700; }
+[data-edition="logbook"] .deck-table__deck[aria-pressed=true] { border-left-color:#8ad6b7; }
+[data-edition="logbook"] .deck-table__ledger .deck-table__deck strong { font-size:clamp(1rem,1.4vw,1.3rem); }
+[data-edition="logbook"] .deck-table__content .effect {
+ background:repeating-linear-gradient(transparent 0 calc(1.43em - 1px),#244c4630 calc(1.43em - 1px) 1.43em);
+ line-height:1.43;
+}
+
+/* Emergency field map. */
+[data-edition="survival"] .deck-print {
+ border-block:6px solid transparent;
+ border-image:repeating-linear-gradient(120deg,#302619 0 10px,#e6a543 10px 20px) 6;
+ --horizon:57%; transform:rotate(-.45deg);
+}
+[data-edition="survival"] .deck-print::after { bottom:5%; transform:rotate(8deg); }
+[data-edition="survival"] .artifact-ledger h2 { color:#ffca81; }
+[data-edition="survival"] .artifact-ledger .deck-table__links { gap:12px; }
+[data-edition="survival"] .deck-table__links li { font-family:var(--font-display); text-transform:uppercase; font-size:1.25rem; }
+[data-edition="survival"] .artifact-ledger::after {
+ content:""; height:9px; margin-top:auto;
+ background:repeating-linear-gradient(120deg,#251f1c 0 10px,#bd8d4a 10px 20px);
+}
+
+/* Naturalist's journal. */
+[data-edition="botanical"] .deck-print {
+ border:3px double #32482e; border-radius:40px 4px 40px 4px; --horizon:50%;
+ outline:1px solid #677b53; outline-offset:3px;
+}
+[data-edition="botanical"] .deck-print::after { right:1%; }
+[data-edition="botanical"] .field-factions button { border-radius:14px 0; box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 4px #45533e; }
+[data-edition="botanical"] .field-factions button svg { color:#405c36; }
+[data-edition="botanical"] .artifact-ledger::after {
+ content:""; display:block; min-height:30px; flex:1; max-height:125px;
+ background:var(--tex-leaves) center / contain no-repeat; opacity:.5;
+}
+
+/* A colour front page. The existing woodcut returns on a drawn card. */
+[data-edition="broadsheet"] .deck-print {
+ --horizon:40%; margin:0; box-shadow:none; filter:sepia(.18);
+}
+[data-edition="broadsheet"] .deck-print::after { bottom:5%; }
+[data-edition="broadsheet"] .deck-table__inner { gap:12px; }
+[data-edition="broadsheet"] .deck-table__ledger h2 { color:#ffe6b1; border-block:4px double #c49c64; padding-block:8px; }
+[data-edition="broadsheet"] .deck-table__ledger ul.deck-table__links { margin-top:0; }
+[data-edition="broadsheet"] .deck-table__ledger .deck-table__deck[aria-pressed=true] { box-shadow:inset 0 0 0 3px var(--action-fill),inset 0 0 0 4px #d1ad78; }
+
+/* City quarantine register. */
+[data-edition="quarantine"] .deck-print {
+ height:clamp(135px,15vw,215px); border:2px solid #544733;
+ box-shadow:0 0 0 3px #efe1c9,0 0 0 4px #635142; filter:sepia(.25);
+}
+[data-edition="quarantine"] .deck-print--strip { height:clamp(70px,8vw,100px); }
+[data-edition="quarantine"] .deck-print::before {
+ content:""; position:absolute; top:-7px; left:7%; width:18%; height:19px;
+ background:#d9bd86c7; transform:rotate(-4deg); box-shadow:0 1px 2px #0002;
+}
+[data-edition="quarantine"] .deck-table__ledger .deck-table__deck[aria-pressed=true] { border-left:4px solid #ce5642; }
+[data-edition="quarantine"] .deck-table__stamp { margin-right:6px; }
+
+@media(max-width:610px){
+ [data-edition] .deck-print:not(.deck-print--strip) { height:clamp(112px,36vw,162px); }
+ [data-edition] .deck-print--strip { height:72px; }
+ .diegetic[data-edition] .deck-table__sheet h1 { font-size:clamp(1.56rem,7.3vw,2.4rem); }
+ [data-edition] .deck-table__artifact .deck-table__emblem { width:1.7em; }
+ [data-edition="citadel"] .deck-table__inner { padding-inline:26px; }
+ [data-edition="terminal"] .deck-table__artifact::after { display:none; }
+ [data-edition="terminal"] .deck-table__ledger h2 { background:var(--accent); }
+ [data-edition="logbook"] .deck-table__sheet h1 { font-size:clamp(1.75rem,8vw,2.6rem); }
+ [data-edition="botanical"] .artifact-ledger::after { display:none; }
+}

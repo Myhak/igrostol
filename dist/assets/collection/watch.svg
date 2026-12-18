@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="gold" x1=".12" x2=".82" y2="1">
+      <stop stop-color="#613016"/><stop offset=".13" stop-color="#ecac42"/><stop offset=".23" stop-color="#fff5aa"/><stop offset=".4" stop-color="#d98622"/><stop offset=".51" stop-color="#8e4613"/><stop offset=".68" stop-color="#efb43f"/><stop offset=".83" stop-color="#fff4a8"/><stop offset=".92" stop-color="#c88123"/><stop offset="1" stop-color="#713813"/>
+    </linearGradient>
+    <radialGradient id="ivory" cx=".46" cy=".4" r=".61">
+      <stop stop-color="#fffce1"/><stop offset=".64" stop-color="#ffefc4"/><stop offset=".82" stop-color="#f6dc9c"/><stop offset="1" stop-color="#b0793b"/>
+    </radialGradient>
+    <g id="hour">
+      <path d="M57.6 28H62.4L60 37Z" fill="#36201a"/>
+      <path d="M60 28V32" stroke="#57321b" stroke-width="1.5" transform="rotate(6 60 66)"/>
+      <path d="M60 28V32" stroke="#57321b" stroke-width="1.5" transform="rotate(12 60 66)"/>
+      <path d="M60 28V32" stroke="#57321b" stroke-width="1.5" transform="rotate(18 60 66)"/>
+      <path d="M60 28V32" stroke="#57321b" stroke-width="1.5" transform="rotate(24 60 66)"/>
+    </g>
+    <g id="quarter">
+      <use xlink:href="#hour"/><use xlink:href="#hour" transform="rotate(30 60 66)"/><use xlink:href="#hour" transform="rotate(60 60 66)"/>
+      <path d="M60 26 63 31 60 39 57 31Z" fill="#8f301b" stroke="#492515" stroke-width="1.2"/>
+      <path d="M44 21Q52 19 60 21 68 19 76 21M46 23Q53 19 60 21 67 19 74 23" stroke="#6b3414" stroke-width="1" fill="none"/>
+      <path d="M60 17 64 20 60 23 56 20Z" fill="#8f3619" stroke="#ffeda1" stroke-width="1"/>
+      <circle cx="92" cy="34" r="2" fill="#fff5a2" stroke="#9e570e" stroke-width="1"/>
+    </g>
+  </defs>
+  <ellipse cx="60" cy="13" rx="14" ry="10" stroke="#452410" stroke-width="6" fill="none"/>
+  <ellipse cx="60" cy="13" rx="14" ry="10" stroke="url(#gold)" stroke-width="3" fill="none"/>
+  <rect x="51" y="9" width="18" height="13" rx="4" fill="url(#gold)" stroke="#48210d" stroke-width="2.5"/>
+  <path d="M54 11V16M58 10V16M62 10V16M66 11V16" stroke="#543118" stroke-width="1.6"/>
+  <circle cx="60" cy="66" r="50" fill="url(#gold)" stroke="#402111" stroke-width="4"/>
+  <circle cx="60" cy="66" r="48.5" fill="none" stroke="#ffed8b" stroke-width="1.2"/>
+  <circle cx="60" cy="66" r="46" fill="none" stroke="#9e550f" stroke-dasharray="1 3.13" stroke-width="3"/>
+  <circle cx="60" cy="66" r="43" fill="url(#gold)" stroke="#653115" stroke-width="1.9"/>
+  <circle cx="60" cy="66" r="40" fill="url(#ivory)" stroke="#482411" stroke-width="2.5"/>
+  <circle cx="60" cy="66" r="33" fill="none" stroke="#a98144" stroke-width=".85"/>
+  <circle cx="60" cy="66" r="25" fill="none" stroke="#c99956" stroke-width=".85"/>
+  <use xlink:href="#quarter"/><use xlink:href="#quarter" transform="rotate(90 60 66)"/>
+  <use xlink:href="#quarter" transform="rotate(180 60 66)"/><use xlink:href="#quarter" transform="rotate(270 60 66)"/>
+  <path d="M50 49C44 45 53 44 55 48Q58 54 60 46 62 54 65 48C67 44 76 45 70 49M50 83C44 87 53 88 55 84Q58 78 60 86 62 78 65 84C67 88 76 87 70 83" fill="none" stroke="#c79148" stroke-width="1.3"/>
+  <circle cx="60" cy="66" r="4" fill="url(#gold)" stroke="#673817" stroke-width="1.6"/>
+  <circle cx="60" cy="66" r="1.7" fill="#441f0e"/>
+</svg>

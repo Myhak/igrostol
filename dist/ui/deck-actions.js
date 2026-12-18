@@ -7,6 +7,7 @@ import {syncCardWidgets} from '../engine/table-widgets.js'
 import {clampCounter} from '../engine/counters.js'
 import {playableDecks} from '../engine/config.js'
 import {animateEntrance,isPointerActivation} from './motion.js'
+import {printMotion,watchReadings} from './edition-motion.js'
 
 export function deckSession(game=ctx.game){
  const state=game&&ctx.db.sessions[game.id]
@@ -20,11 +21,30 @@ export function deckSession(game=ctx.game){
 export const saveDeck=(session,message='',keep=false)=>{
  const fromPointer=isPointerActivation()
  const id=ctx.id,route=location.hash,before=deckSession()
+ const refresh=watchReadings(ctx.game.visual?.style)
  const next=syncCardWidgets(ctx.game,before,session)
  const drewCard=session.history.length>(before?.history.length??0)&&session.history.at(-1).events.some(event=>event.kind==='draw')
  return change(db=>db.sessions[id]=next,null,message,false,keep).then(()=>{
-  if(drewCard&&location.hash===route&&ctx.db.sessions[id]===next)
-   animateEntrance($('.deck-table__content, .face .bg-card__body'),'card',fromPointer)
+  if(location.hash!==route||ctx.db.sessions[id]!==next)return
+  refresh()
+  if(drewCard){
+   const style=ctx.game.visual?.style
+   const motion=style==='terminal'?'scan':['citadel','logbook','botanical'].includes(style)?'page':
+    ['western','broadsheet','quarantine','survival'].includes(style)?'print':'card'
+   animateEntrance($('.deck-table__content, .face .bg-card__body'),motion,fromPointer)
+   printMotion(style,fromPointer)
+   if(style==='citadel'||style==='terminal'){
+    document.querySelectorAll?.('.deck-table__content > :is(h1,.effect,.scale,.choices)').forEach(element=>
+     animateEntrance(element,style==='citadel'?'reveal':'signal',fromPointer))
+   }
+   if(style==='terminal')animateEntrance($('.sweep'),'sweep',fromPointer)
+   if(style==='citadel'){
+    animateEntrance($('.crack i:first-child'),'breakLeft',fromPointer)
+    animateEntrance($('.crack i:last-child'),'breakRight',fromPointer)
+   }
+   if(['frost','quarantine','western','citadel'].includes(style))
+    animateEntrance($('.deck-table__stamp'),'seal',fromPointer)
+  }
  })
 }
 const counter=id=>tableCounter(ctx.game,id)
@@ -101,7 +121,7 @@ function influenceMarkup(){
  const g=ctx.game,s=deckSession(),names=new Map(activeHouses(g,s).map(h=>[h.id,h.name]))
  return Object.entries(influenceTracks).map(([key,label])=>{
   const order=influenceOrder(g,s,key)
-  return `<section class="stack"><h3>${e(label)}</h3><ol class="influence-list">${order.map((id,i)=>`<li><span>${e(names.get(id))}</span>${ib('moveInfluence','up','Выше: '+names.get(id),key+':'+i+':-1',i===0?'disabled':'')}${ib('moveInfluence','down','Ниже: '+names.get(id),key+':'+i+':1',i===order.length-1?'disabled':'')}</li>`).join('')}</ol></section>`
+  return `<section class="stack"><h3>${e(label)}</h3><ol class="influence-list">${order.map((id,i)=>`<li data-house="${e(id)}"><span>${e(names.get(id))}</span>${ib('moveInfluence','up','Выше: '+names.get(id),key+':'+i+':-1',i===0?'disabled':'')}${ib('moveInfluence','down','Ниже: '+names.get(id),key+':'+i+':1',i===order.length-1?'disabled':'')}</li>`).join('')}</ol></section>`
  }).join('')
 }
 function outerMarkup(){
@@ -111,8 +131,9 @@ function outerMarkup(){
   return `<section class="panel stack" ${p.fame>=goal?'data-goal':''}><h3><span class="seat-swatch" style="--seat-color:${e(p.color)}"></span> ${e(name)}</h3>
    <div class="outer-fame">${ib('outerFame','minus','Уменьшить славу '+name,i+':-1',p.fame===0?'disabled':'')}
    <output><span>Слава</span> <strong>${p.fame}/${goal}</strong></output>${ib('outerFame','plus','Увеличить славу '+name,i+':1',p.fame===max?'disabled':'')}</div>
+   <div class="fame-strip" aria-hidden="true">${Array.from({length:goal},(_,n)=>`<i ${n<p.fame?'data-lit':''}></i>`).join('')}</div>
    ${p.fame>=goal?'<strong class="fame-goal">Цель достигнута</strong>':''}
-   <div class="fields outer-reputation">${Object.entries(outerFactions).map(([id,label])=>select(label,'reputation-'+i+'-'+id,[-1,0,1].map(value=>opt(value,reputationNames[value],value===(p.reputation[id]||0))).join(''),`data-reputation="${i}:${id}"`)).join('')}</div>
+   <div class="fields outer-reputation">${Object.entries(outerFactions).map(([id,label])=>`<label class="squad" data-faction="${id}"><span>${e(label)}</span><select name="reputation-${i}-${id}" data-reputation="${i}:${id}">${[-1,0,1].map(value=>opt(value,reputationNames[value],value===(p.reputation[id]||0))).join('')}</select></label>`).join('')}</div>
    ${btn('outerEdit','Имя и цвет','edit','',i)}</section>`
  }).join('')}</div>`
 }

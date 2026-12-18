@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="silver" x1=".15" y1="0" x2=".82" y2="1">
+      <stop stop-color="#a5bbcc"/><stop offset=".19" stop-color="#fffde8"/><stop offset=".38" stop-color="#89a5bb"/><stop offset=".5" stop-color="#e1f4ff"/><stop offset=".55" stop-color="#738ba3"/><stop offset=".86" stop-color="#c5dae0"/><stop offset="1" stop-color="#41566e"/>
+    </linearGradient>
+    <linearGradient id="cobalt" x2=".12" y2="1">
+      <stop stop-color="#3184b7"/><stop offset=".55" stop-color="#184375"/><stop offset="1" stop-color="#101c38"/>
+    </linearGradient>
+    <g id="stripe">
+      <path d="M30 50 60 67 90 50V64L60 83 30 64Z" fill="url(#silver)" stroke="#08152b" stroke-width="4"/>
+      <path d="M30 50 60 67 90 50 86 56 60 72 34 56Z" fill="#fffbe7"/>
+      <path d="M30 64 60 83 90 64 90 60 60 78 30 60Z" fill="#728eab"/>
+      <path d="M60 67 90 50V64L60 83Z" fill="#42697e" opacity=".26"/>
+    </g>
+    <g id="stud">
+      <circle r="3.3" fill="#1b324c"/><circle cy="-.6" r="2" fill="#ecf1ee"/>
+      <path d="M-1.6 1 1.6-2" stroke="#667b8c" stroke-width="1.4"/>
+    </g>
+  </defs>
+  <path d="M60 4 109 18 105 66Q101 92 60 116 19 92 15 66L11 18Z" fill="url(#silver)" stroke="#0f1822" stroke-width="5"/>
+  <path d="M12 19 60 5 108 19 107 23 60 10 13 23Z" fill="#f3f8f6"/>
+  <path d="M14 23 25 28 28 67 20 72Z" fill="#616f7d"/>
+  <path d="M60 16 98 27 95 64Q91 86 60 105 29 86 25 64L22 27Z" fill="url(#cobalt)" stroke="#122848" stroke-width="4"/>
+  <path d="M60 19 95 29 93 45 60 66 27 45 25 29Z" fill="#83d1f6" opacity=".18"/>
+  <path d="M60 19 95 29 92 63Q89 83 60 102 31 83 28 63L25 29Z" fill="none" stroke="#78b8d7" stroke-width="1.7"/>
+  <use xlink:href="#stripe" transform="translate(12 32) scale(.8)"/>
+  <use xlink:href="#stripe"/>
+  <path d="M60 19 67 33 83 36 70 46 73 61 60 53 47 61 50 46 37 36 53 33Z" fill="url(#silver)" stroke="#112844" stroke-width="3"/>
+  <path d="M60 19V41L53 33ZM37 36 60 41 50 46ZM47 61 60 41V53ZM73 61 60 41 70 46ZM83 36 60 41 67 33Z" fill="#fffcea"/>
+  <use xlink:href="#stud" x="19" y="23"/><use xlink:href="#stud" x="101" y="23"/>
+  <use xlink:href="#stud" x="23" y="68"/><use xlink:href="#stud" x="97" y="68"/>
+  <use xlink:href="#stud" x="60" y="110"/>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="bronze" x2="1" y2=".18">
+      <stop stop-color="#6e3014"/><stop offset=".18" stop-color="#d69640"/><stop offset=".31" stop-color="#ffeb9c"/><stop offset=".53" stop-color="#b46523"/><stop offset=".76" stop-color="#723411"/><stop offset=".93" stop-color="#e7b463"/><stop offset="1" stop-color="#936039"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".95" y2=".3">
+      <stop stop-color="#101730"/><stop offset=".21" stop-color="#396480"/><stop offset=".35" stop-color="#7392a1"/><stop offset=".43" stop-color="#274267"/><stop offset=".75" stop-color="#121530"/><stop offset=".85" stop-color="#253b56"/><stop offset="1" stop-color="#111429"/>
+    </linearGradient>
+    <linearGradient id="feather" x1=".26" y1=".18" x2=".77" y2=".84">
+      <stop stop-color="#b47434"/><stop offset=".19" stop-color="#fff3bb"/><stop offset=".46" stop-color="#fffadd"/><stop offset=".75" stop-color="#edc378"/><stop offset="1" stop-color="#99542f"/>
+    </linearGradient>
+  </defs>
+  <path d="M22 65H57V74L74 84V106L61 115H17L5 106V84L22 74Z" fill="url(#glass)" stroke="#211823" stroke-width="4"/>
+  <path d="M7 86 20 92H58L72 86V105L59 112H19L7 105Z" fill="#12132b"/>
+  <path d="M7 86 20 92H58L72 86 52 77H26Z" fill="#6394ad"/>
+  <path d="M7 86 20 92 19 111 7 105Z" fill="#2c5374"/>
+  <path d="M72 86 58 92 59 112 72 105Z" fill="#1c2a48"/>
+  <path d="M20 92 28 79M58 92 51 79M20 92 19 111M58 92 59 111" stroke="#90c2cb" stroke-width="2.4" fill="none"/>
+  <path d="M6 105 18 111H60L73 105V109L61 116H17L6 109Z" fill="url(#bronze)" stroke="#2f1820" stroke-width="2.5"/>
+  <path d="M12 88V101M24 96V105M33 95H44" stroke="#c3ece2" stroke-width="3"/>
+  <path d="M30 98H48M28 103H39" stroke="#486285" stroke-width="2"/>
+  <path d="M20 65H58V77Q40 86 20 77Z" fill="url(#bronze)" stroke="#412320" stroke-width="3"/>
+  <path d="M24 70V75M29 71V77M34 71V78M39 71V78M44 71V78M49 71V77M54 70V75" stroke="#723812" stroke-width="1.7"/>
+  <ellipse cx="39" cy="65" rx="22" ry="7" fill="url(#bronze)" stroke="#301e1a" stroke-width="3"/>
+  <ellipse cx="39" cy="65" rx="16" ry="3.7" fill="#151324" stroke="#ffda86" stroke-width="1.5"/>
+  <path d="M46 59Q46 42 57 29L58 38 63 22Q77 9 115 4L109 20 97 25 107 25Q103 36 94 42L78 43 88 47 76 54Q61 61 46 59Z" fill="url(#feather)" stroke="#462919" stroke-width="3.6"/>
+  <path d="M47 58 70 42 88 47 76 54Q61 60 47 58ZM71 39 85 27 107 25Q103 35 94 42L78 43Z" fill="#d79e53"/>
+  <path d="M65 43 52 49M67 39 74 17M77 31 85 13M91 20 99 10M57 53 73 54M69 45 80 49M78 37 96 37M85 31 101 29" stroke="#a76433" stroke-width="1.8"/>
+  <path d="M36 67Q64 31 109 9 67 36 42 67Z" fill="#fff1ba" stroke="#6b391c" stroke-width="2"/>
+  <path d="M37 67 46 56 50 59 42 67Z" fill="url(#bronze)" stroke="#36201a" stroke-width="1.4"/>
+</svg>

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="film" x2="0" y2="1">
+      <stop stop-color="#161420"/><stop offset=".62" stop-color="#342e37"/><stop offset="1" stop-color="#181522"/>
+    </linearGradient>
+    <linearGradient id="chrome" x1=".2" y1="0" x2=".78" y2=".98">
+      <stop stop-color="#5a626b"/><stop offset=".1" stop-color="#eee6d0"/><stop offset=".22" stop-color="#a1acb4"/><stop offset=".4" stop-color="#fff7df"/><stop offset=".54" stop-color="#b9c9cd"/><stop offset=".64" stop-color="#838b94"/><stop offset=".87" stop-color="#c5c7be"/><stop offset=".95" stop-color="#fff7d9"/><stop offset="1" stop-color="#787984"/>
+    </linearGradient>
+    <linearGradient id="bevel" x2=".23" y2="1">
+      <stop stop-color="#333345"/><stop offset=".35" stop-color="#9298a0"/><stop offset=".7" stop-color="#fffde1"/><stop offset="1" stop-color="#f8efdc"/>
+    </linearGradient>
+    <g id="hole">
+      <circle r="14" fill="url(#bevel)"/>
+      <circle r="11.5" fill="url(#film)" stroke="#24222c" stroke-width="1.5"/>
+      <path d="M-9 5Q-1 0 9 6M-6 8Q0 5 6 8" stroke="#655d58" stroke-width="1.2" fill="none"/>
+      <path d="M-11 0A11 11 0 0 1 11 0Q0-13-11 0Z" fill="#090d18"/>
+    </g>
+    <g id="rivet">
+      <circle r="3.3" fill="url(#bevel)"/><circle r="2" fill="#494b56"/>
+    </g>
+  </defs>
+  <g transform="rotate(-13 55 57)">
+    <circle cx="55" cy="61" r="51" fill="url(#chrome)" stroke="#221c24" stroke-width="4"/>
+    <circle cx="55" cy="59" r="50" fill="#161523" stroke="#635e60" stroke-width="2"/>
+  </g>
+  <path d="M56 97Q87 98 115 79L118 98Q95 117 54 115Z" fill="#211e27" stroke="#16141a" stroke-width="3"/>
+  <path d="M63 100Q93 100 115 82M62 112Q92 112 117 96" fill="none" stroke="#ffe3ad" stroke-width="3" stroke-dasharray="3.5 3.2"/>
+  <path d="M90 100 94 99 96 105 92 106ZM96 98 109 91 111 97 98 104Z" fill="#765444"/>
+  <circle cx="55" cy="55" r="51" fill="url(#chrome)" stroke="#1b1b25" stroke-width="4"/>
+  <circle cx="55" cy="55" r="47.5" stroke="#ffffea" stroke-width="1.7" fill="none"/>
+  <circle cx="55" cy="55" r="45" stroke="#6b6870" stroke-width="1.5" fill="none"/>
+  <use xlink:href="#hole" x="48" y="26"/>
+  <use xlink:href="#hole" x="77" y="34"/>
+  <use xlink:href="#hole" x="84" y="63"/>
+  <use xlink:href="#hole" x="62" y="84"/>
+  <use xlink:href="#hole" x="33" y="76"/>
+  <use xlink:href="#hole" x="26" y="47"/>
+  <use xlink:href="#rivet" x="61" y="35"/>
+  <use xlink:href="#rivet" x="69" y="70"/>
+  <use xlink:href="#rivet" x="35" y="60"/>
+  <circle cx="55" cy="55" r="14.5" fill="url(#bevel)" stroke="#64616b" stroke-width="1.5"/>
+  <circle cx="55" cy="55" r="11.5" fill="url(#chrome)" stroke="#242431" stroke-width="1.5"/>
+  <path d="M49 49H61V61H49Z" transform="rotate(-14 55 55)" fill="#1c1c25" stroke="#61616a" stroke-width="2"/>
+</svg>

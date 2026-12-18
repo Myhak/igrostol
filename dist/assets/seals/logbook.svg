@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="gold" x2="36%" y2="100%"><stop offset="0%" stop-color="#fff6b8"/><stop offset="25%" stop-color="#efb34c"/><stop offset="50%" stop-color="#ab6029"/><stop offset="75%" stop-color="#f8cc64"/><stop offset="100%" stop-color="#b56526"/></linearGradient>
+<radialGradient id="enamel" cx="32%" cy="24%" r="80%"><stop offset="0%" stop-color="#307b7c"/><stop offset="33%" stop-color="#12585d"/><stop offset="67%" stop-color="#073338"/><stop offset="100%" stop-color="#031e30"/></radialGradient>
+<g id="point">
+<path d="M60 13L69 51 60 60 51 51Z" fill="#fff5c3" stroke="#062231" stroke-width="3"/>
+<path d="M60 17L67 51 60 60Z" fill="#bb682e"/>
+<path d="M62 36L64 50 62 52Z" fill="#ffce6b"/>
+</g>
+<g id="half">
+<path d="M60 28L67 53 60 60 53 53Z" fill="#fcb85a" stroke="#072134" stroke-width="2"/>
+<path d="M60 31L65 52 60 56Z" fill="#7e3b1a"/>
+</g>
+<g id="stud">
+<circle cx="60" cy="11" r="3" fill="#693820"/>
+<circle cx="59.5" cy="10" r="1.8" fill="#ffe69d"/>
+<path d="M60 20V24" stroke="#fff2b6" stroke-width="2"/>
+</g>
+</defs>
+<circle cx="60" cy="62" r="55" fill="#57332a" stroke="#211626" stroke-width="4"/>
+<circle cx="60" cy="59" r="55" fill="url(#gold)" stroke="#422329" stroke-width="3"/>
+<circle cx="60" cy="60" r="52" stroke="#ffeb97" stroke-width="2" fill="none"/>
+<circle cx="60" cy="60" r="45" fill="url(#enamel)" stroke="#592a1e" stroke-width="3"/>
+<circle cx="60" cy="60" r="41" fill="none" stroke="#ffe096" stroke-width="4" stroke-dasharray=".7 3.325" stroke-linecap="butt"/>
+<circle cx="60" cy="60" r="35" fill="none" stroke="#f2bc62" stroke-width="1.5"/>
+<circle cx="60" cy="60" r="22" fill="none" stroke="#57b7a5" stroke-width="2"/>
+<use xlink:href="#stud" transform="rotate(22.5 60 60)"/>
+<use xlink:href="#stud" transform="rotate(67.5 60 60)"/>
+<use xlink:href="#stud" transform="rotate(112.5 60 60)"/>
+<use xlink:href="#stud" transform="rotate(157.5 60 60)"/>
+<use xlink:href="#stud" transform="rotate(202.5 60 60)"/>
+<use xlink:href="#stud" transform="rotate(247.5 60 60)"/>
+<use xlink:href="#stud" transform="rotate(292.5 60 60)"/>
+<use xlink:href="#stud" transform="rotate(337.5 60 60)"/>
+<g transform="rotate(12 60 60)">
+<use xlink:href="#half" transform="rotate(45 60 60)"/>
+<use xlink:href="#half" transform="rotate(135 60 60)"/>
+<use xlink:href="#half" transform="rotate(225 60 60)"/>
+<use xlink:href="#half" transform="rotate(315 60 60)"/>
+<use xlink:href="#point" transform="rotate(0 60 60)"/>
+<use xlink:href="#point" transform="rotate(90 60 60)"/>
+<use xlink:href="#point" transform="rotate(180 60 60)"/>
+<use xlink:href="#point" transform="rotate(270 60 60)"/>
+<path d="M60 15L67 51 60 59Z" fill="#c43929"/>
+<circle cx="60" cy="60" r="9" fill="url(#gold)" stroke="#06202c" stroke-width="3"/>
+<circle cx="60" cy="60" r="4" fill="#8b3022"/>
+<circle cx="59" cy="59" r="1.6" fill="#ffe08e"/>
+</g>
+</svg>

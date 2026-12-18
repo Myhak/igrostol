@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="red" x2=".28" y2="1"><stop stop-color="#ff6239"/><stop offset=".45" stop-color="#de2b20"/><stop offset="1" stop-color="#8f1018"/></linearGradient>
+<g id="ray"><path d="M60 58L48 10 60 4 72 10Z" fill="#19161a"/><path d="M60 50L55 12 60 7 65 12Z" fill="#ef3c25"/></g>
+<g id="paw">
+<ellipse cx="35" cy="50" rx="7.5" ry="11" transform="rotate(-27 35 50)"/>
+<ellipse cx="50" cy="38" rx="8" ry="12" transform="rotate(-11 50 38)"/>
+<ellipse cx="70" cy="37" rx="8" ry="12" transform="rotate(12 70 37)"/>
+<ellipse cx="85" cy="50" rx="7.5" ry="11" transform="rotate(26 85 50)"/>
+<path d="M60 51C50 51 49 59 41 65C31 73 35 86 46 84Q60 78 74 84C85 87 90 73 79 65C71 59 70 51 60 51Z"/>
+</g>
+<g id="half">
+<path d="M19 70L6 108 25 103 34 117 50 89Z" fill="#181619" stroke="#181619" stroke-width="4"/>
+<path d="M23 77L12 103 26 98 34 110 44 87Z" fill="#bc191a"/>
+<path d="M28 84L22 99 26 98 31 104 37 88Z" fill="#181619"/>
+<path d="M25 86L19 99M39 92L34 104" stroke="#f55c36" stroke-width="2"/>
+</g>
+</defs>
+<use xlink:href="#half"/><use xlink:href="#half" transform="translate(120) scale(-1 1)"/>
+<path d="M60 3L74 10 88 9 96 21 109 29 108 43 116 57 108 71 109 85 96 93 88 105 74 104 60 112 46 104 32 105 24 93 11 85 12 71 4 57 12 43 11 29 24 21 32 9 46 10Z" fill="url(#red)" stroke="#19161a" stroke-width="4"/>
+<use xlink:href="#ray"/><use xlink:href="#ray" transform="rotate(60 60 57)"/><use xlink:href="#ray" transform="rotate(120 60 57)"/><use xlink:href="#ray" transform="rotate(180 60 57)"/><use xlink:href="#ray" transform="rotate(240 60 57)"/><use xlink:href="#ray" transform="rotate(300 60 57)"/>
+<circle cx="60" cy="57" r="44" fill="#19161a" stroke="#ffcc84" stroke-width="2.5"/>
+<circle cx="60" cy="57" r="40" fill="none" stroke="#e63922" stroke-width="4" stroke-dasharray="1.5 4.78" stroke-linecap="butt"/>
+<use xlink:href="#paw" fill="#b21d1e" stroke="#19161a" stroke-width="2.5" x="2" y="4"/>
+<use xlink:href="#paw" fill="#ffdeb0" stroke="#19161a" stroke-width="2.5"/>
+<path d="M38 52L35 56M54 38L49 45M73 37L67 45M88 51L82 57M48 72L41 79M54 71L46 79M76 70L70 77M79 73L74 79M81 77L79 80" fill="none" stroke="#dd6b40" stroke-width="2"/>
+<path d="M60 84L63 90 70 90 65 94 67 101 60 97 53 101 55 94 50 90 57 90Z" fill="#ff3a23" stroke="#19161a" stroke-width="2"/>
+</svg>

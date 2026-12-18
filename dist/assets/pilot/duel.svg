@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <g stroke="#321b2c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#f98323" stroke-width="4" d="M56 42 39 15 56 26 65 4 72 26 89 16 73 44 87 49 116 38 107 52 124 56 95 64 101 73 78 70 68 90 61 78 49 90 52 69 26 73 33 65 4 56 21 52 12 38 42 49Z"/>
+    <path fill="#ffef67" stroke="none" d="M64 18 70 47 106 54 74 61 65 78 58 61 21 54 57 47Z"/>
+    <path fill="#91b4d2" d="M8 8 36 16 99 78 85 94 14 35Z"/>
+    <path fill="#4b5772" stroke="none" d="M13 15 92 86 85 91 17 34Z"/>
+    <path fill="#d9fff9" stroke="none" d="M16 13 35 19 63 47 34 24Z"/>
+    <path fill="#236fa7" d="M84 91 94 80 119 106 108 116Z"/>
+    <path stroke-width="3" d="M100 89 96 101M107 96 103 108"/>
+    <path fill="#ffb431" d="M66 103 75 91 99 68 111 63 115 73 102 80 82 100 76 111ZM104 113 115 102 123 109 121 119 112 121Z"/>
+    <circle cx="90" cy="86" r="10" fill="#33cce6"/>
+    <path fill="#fff4b6" stroke="none" d="M85 86Q85 80 91 81L88 86ZM71 103 79 94 75 105ZM105 69 110 67 111 71 101 75Z"/>
+    <path fill="#cef3ee" d="M120 8 112 37 43 94 28 79 92 16Z"/>
+    <path fill="#6ba2c3" stroke="none" d="M115 14 110 35 44 90 37 84Z"/>
+    <path fill="#fffef0" stroke="none" d="M111 14 92 25 41 74 36 75 94 18Z"/>
+    <path fill="#a5d6e0" stroke="none" d="M86 43 100 30 95 47 83 57Z"/>
+    <path stroke-width="2.5" d="M51 71 86 40"/>
+    <path fill="#cc3f38" d="M9 106 34 80 45 91 20 117Z"/>
+    <path stroke-width="3" d="M28 89 33 101M21 96 26 108"/>
+    <path fill="#ffce3c" d="M17 63 29 68 53 91 62 103 52 111 46 100 26 80 13 73ZM5 109 13 102 24 113 16 121 7 119Z"/>
+    <path fill="#de7323" stroke="none" d="M16 71 29 75 51 98 57 103 53 107 48 99 27 78ZM9 111 16 116 20 113 15 119 9 117Z"/>
+    <circle cx="38" cy="86" r="10" fill="#ee4936"/>
+    <path fill="#fff4b6" stroke="none" d="M33 86Q33 80 39 81L36 86ZM19 67 26 70 31 76 18 71ZM49 92 58 102 55 103Z"/>
+    <path fill="#ffef67" stroke-width="3" d="M63 95 66 105 76 109 66 112 63 124 60 112 51 109 60 105Z"/>
+  </g>
+</svg>

@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="brass" x2=".35" y2="1">
+      <stop stop-color="#ffd386"/><stop offset=".25" stop-color="#ffe4a3"/><stop offset=".48" stop-color="#ad6733"/><stop offset=".62" stop-color="#74462f"/><stop offset=".85" stop-color="#f2bc71"/><stop offset="1" stop-color="#95602f"/>
+    </linearGradient>
+    <linearGradient id="jade" x2=".25" y2="1">
+      <stop stop-color="#aefdf4"/><stop offset=".37" stop-color="#46e4ca"/><stop offset=".59" stop-color="#129893"/><stop offset="1" stop-color="#104652"/>
+    </linearGradient>
+    <g id="sight">
+      <path d="M52 11 55 4H65L68 11 63 29H57Z" fill="url(#brass)" stroke="#112226" stroke-width="3"/>
+      <path d="M60 9V23" stroke="#56392b" stroke-width="3"/>
+      <path d="M72 18 76 20 74 24 71 23ZM80 21 84 23 81 27 78 25Z" fill="#69d5bc"/>
+    </g>
+    <g id="lynx">
+      <path d="M60 40 47 34 16 16 26 54 21 73 32 70 30 81 47 90 60 102" fill="#0b2129" stroke="#0b2129" stroke-width="6"/>
+      <path d="M60 41 47 35 16 16 26 54 21 73 32 70 30 81 47 90 60 102V78L47 76 32 51 55 62 60 73Z" fill="url(#jade)"/>
+      <path d="M16 16 33 45 26 54ZM21 73 39 61 32 70ZM30 81 43 73 47 90Z" fill="#337581"/>
+      <path d="M16 16 47 35 49 43 40 39ZM30 81 46 85 60 102 47 90Z" fill="#a5fae7"/>
+      <path d="M32 51 55 62 58 72 43 68Z" fill="#ffc95c" stroke="#0b2129" stroke-width="3"/>
+      <path d="M40 57 52 63 46 64Z" fill="#ffffd5"/>
+      <path d="M53 79 60 80 60 90Z" fill="#e1a34f"/>
+    </g>
+  </defs>
+  <circle cx="60" cy="60" r="50" fill="url(#brass)" stroke="#0a1a22" stroke-width="5"/>
+  <circle cx="60" cy="60" r="45" fill="#0a333e" stroke="#1b272c" stroke-width="3"/>
+  <circle cx="60" cy="60" r="35" fill="#105361" stroke="#54bfae" stroke-width="2"/>
+  <use xlink:href="#sight"/><use xlink:href="#sight" transform="rotate(90 60 60)"/>
+  <use xlink:href="#sight" transform="rotate(180 60 60)"/><use xlink:href="#sight" transform="rotate(270 60 60)"/>
+  <use xlink:href="#lynx"/><use xlink:href="#lynx" transform="translate(120) scale(-1 1)"/>
+  <path d="M46 35 60 40 74 35 60 70Z" fill="#1e9292"/>
+  <path d="M46 35 60 40V70Z" fill="#4cccb7"/>
+  <path d="M60 31 68 41 60 59 52 41Z" fill="url(#brass)" stroke="#122831" stroke-width="3"/>
+  <path d="M60 36 64 42 60 51 56 42Z" fill="#ffef98"/>
+  <path d="M52 78H68L60 90Z" fill="#c47d3a"/>
+  <path d="M52 78H68L60 82Z" fill="#ffe5a7"/>
+</svg>

@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 400 400" width="400" height="400">
+  <defs>
+    <linearGradient id="sky" x2="0.35" y2="1">
+      <stop stop-color="#40474a"/><stop offset=".62" stop-color="#b6bcba"/><stop offset="1" stop-color="#727879"/>
+    </linearGradient>
+    <radialGradient id="lamp">
+      <stop stop-color="#fffff8"/><stop offset=".22" stop-color="#f8f6e8" stop-opacity=".85"/><stop offset="1" stop-color="#efeee1" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="felt" x2=".95" y2=".35">
+      <stop stop-color="#131619"/><stop offset=".6" stop-color="#25292c"/><stop offset="1" stop-color="#676c6b"/>
+    </linearGradient>
+    <g id="rain" stroke="#fffef3" fill="none">
+      <path d="M25 -3 13 30m45-4-7 19m19 37-21 56m45-121L78 60m13-10-4 12m14 14-9 24M35 88l-13 36m1 11-2 7m114-116-19 53m26 20-9 26M46 150l-17 46m74-61-8 22m-33 10-5 15" stroke-width=".7"/>
+      <path d="M7 56 1 72m132-72-6 15M42 54 28 93m52 39-4 11m51-21-19 53" stroke-width="1.2"/>
+    </g>
+    <g id="office" fill="#c5c6bb">
+      <path d="M0 0h6v15H0zm9 0h3v15H9zm14 0h6v15h-6zm9 0h5v15h-5zM0 26h6v14H0zm32 0h5v14h-5z"/>
+      <path d="M9 26h4v14H9zm13 0h7v14h-7zM0 49h13v13H0zm23 0h6v13h-6z" opacity=".27"/>
+    </g>
+    <path id="hatch" fill="none" stroke="currentColor" stroke-width=".85" d="M0 0l-14 23M4 0l-14 23M8 0-6 23M12 0-2 23M16 0 2 23M20 0 6 23M24 0 10 23M28 0 14 23M32 0 18 23M36 0 22 23M40 0 26 23"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h400v400H0z"/>
+  <path fill="#62696b" d="M129 249V72h35V36h7V21h22V0h13v39h14v137h40v-62h37v75h39v90z"/>
+  <path fill="#363c3f" d="M220 0h66v25h13v108h-33V89h-46zm82 0h98v220h-18V112h-43V81h-37z"/>
+  <g opacity=".64">
+    <use xlink:href="#office" x="239" y="12"/><use xlink:href="#office" x="308" y="-19"/><use xlink:href="#office" x="353" y="4"/>
+  </g>
+  <path fill="#1d2226" d="M0 0h105v43h18v246H0zm360 0h40v342h-21V117h-19z"/>
+  <path fill="#0c1012" d="M0 0h12v258H0zm66 0h9v258h-9zm32 0h8v258h-8zM0 72h112v4H0zm0 7h111v2H0zm0 76h114v6H0z"/>
+  <use xlink:href="#office" x="21" y="4"/><use xlink:href="#office" x="21" y="87" opacity=".55"/>
+  <use xlink:href="#office" x="21" y="172"/><use xlink:href="#office" x="80" y="-22" opacity=".38"/>
+  <path fill="#868c87" d="M383 22h8v32h-8zm0 46h8v32h-8zm1 48h8v29h-8z"/>
+  <path fill="#474e50" d="M284 297v-50h14v-18h9v-14h26v12h17v-39h50v151z"/>
+  <use xlink:href="#office" x="357" y="199"/>
+  <path stroke="#181c20" fill="none" d="M258 0q68 68 142 47M262 0q61 55 138 43M0 186q119 70 203-1"/>
+  <circle cx="337" cy="114" r="115" fill="url(#lamp)"/>
+  <path fill="#222629" d="M326 100h3l5-9v-6h5v6l7 9h3l4 4h-33zm3 33h16l-3 6-2 1 4 200h-13l3-200z"/>
+  <path fill="#fffff3" d="M323 105h28l-7 28h-15z"/>
+  <path fill="#575957" d="M322 105h2l6 27h-2zm28 0h2l-6 27h-2zm-15 0h2v27h-2z"/>
+  <circle cx="337" cy="116" r="55" fill="url(#lamp)"/>
+  <g opacity=".52">
+    <use xlink:href="#rain"/><use xlink:href="#rain" x="129" y="-8"/><use xlink:href="#rain" x="275"/>
+    <use xlink:href="#rain" x="-4" y="182"/><use xlink:href="#rain" x="231" y="164"/><use xlink:href="#rain" x="339" y="157"/>
+  </g>
+  <g fill="#090b0d">
+    <!-- Upturned collar behind the jaw -->
+    <path d="M111 241 213 193l55 34 47 45-18 17 61 29q33 15 42 39v43H0V293z"/>
+    <path fill="#717574" d="M240 214 303 264l13 8-24 6 61 37 25 14-55-22-53-16-30-63z"/>
+    <path fill="#d2d3c8" d="m254 223 18 9 44 39-17-8zm41 57 57 31 30 18-61-28z"/>
+    <!-- Profile -->
+    <path d="M102 116Q97 168 120 200l-8 44 122 93 2-70 22-1q10-2 11-13l-2-9q-1-5 4-8l-1-7 6-5-3-7-2-7 12-4q6-3 1-10l-18-29 5-11-13-32z"/>
+    <path fill="#6e7474" d="m156 159 101-26 13 23-5 10 19 34-3 4-13 5 5 13-7 6 3 6-6 8 3 12-6 7-23-1-35-20-26-33-8-22z"/>
+    <path fill="#b9bcb7" d="m202 176 50-17 11-1-1 12 22 30-7 4-22-4-3 5 11 8 8 8-9 1-9 8 13 2-4 10 3 11-9 5-18-3-35-33 12-21-13-9 25-2 8-7z"/>
+    <path fill="#efeee3" d="m265 166 20 33-1 4-6-3-14-19-3 8-2-12zm-58 20 30-6 16-6-12 11-18 11zm47 20 13 3 5 11-13-6zm-5 37 14-3 3 12-3 4-7-6z"/>
+    <path d="m180 145 77-11 13 23-6 11-14-3-19 6-3 5-25-3-6 10-8-8 5 24-11 8-7-26z"/>
+    <path d="m212 177 19-4 18-8 10 2-4 10-18 4 7-5-14 1zm26 9 14-6-4 6 1 4-4-4zm10 16 6-4 6 2 8 6-14-3zm-4 5 8 1 11 10-10-6zm-6 22 11-6 18-3 8 3-4 4-12-2-10 1zm10 4 19-2-11 5-5 1z"/>
+    <path fill="#f1f0e2" d="m234 174 15-5-2 5zM255 169l-2 4-2-3z"/>
+    <path fill="#343a3b" d="m174 197 24 11 9 16 31 27 21 9-21 1-41-22z"/>
+    <path d="m172 205 18 20 8 10-1-11 23 25-21-12 15 15-24-9zm31-16 20 8-18-4zm7 19 22-8-13 8-7 11 2-9z"/>
+    <path fill="#676c6b" d="M171 202q-11-3-16-24-4-20 11-19 13 2 13 17l-5 5-3-12q-10-9-11 4l4 15 5-6-4-7 4-1 6 12-5 6 7 6z"/>
+    <path fill="#bcbeb6" d="M154 174q-2-21 16-14l5 8q-12-12-21 6zm12 23 13 3-6 5z"/>
+    <g color="#181b1e" opacity=".73">
+      <use xlink:href="#hatch" transform="translate(201 202) rotate(37) scale(.8 .56)"/>
+      <use xlink:href="#hatch" transform="translate(220 227) rotate(28) scale(.83 .68)"/>
+      <use xlink:href="#hatch" transform="translate(241 249) rotate(15) scale(.5 .43)"/>
+    </g>
+    <!-- Fedora -->
+    <path d="M87 116q6-36 28-68 5-8 15-6l52 4 51-6q15-1 20 12 11 21 17 85z"/>
+    <path fill="url(#felt)" d="M94 111q8-46 29-66l75 6 41-9 10 6q14 29 18 83z"/>
+    <path fill="#a5a9a5" d="m120 45 13-2 58 5 51-8 8 5-34 11-64-5zm124 5 8-1 11 41 2 27-9-39z"/>
+    <path d="m129 53 73 9 33-9-21 11-13 2zm70 45 34-28q9-7 14 3l10 34-22-27zm-98-18 24-27-15 32 17-11-10 28-21 8z"/>
+    <use xlink:href="#hatch" color="#15181a" transform="translate(131 70) rotate(5) scale(1.7 1.4)"/>
+    <path d="m94 90 75 13 95 5 6 31-180-17z"/>
+    <path fill="#666d6d" d="m110 93 60 8 94 6 2 4-97-7zm47 10-2 16-8-4 3-11z"/>
+    <path d="M38 97q4-6 24 0l38 10 164 21q44 4 68 20 10 8-10 11-31 6-107-2l-91-12q-70-12-86-48z"/>
+    <path fill="#585e5f" d="M38 97q5-7 27 0l39 10 163 19 33 7q24 6 35 18-32-14-92-16l-105-13-55-12z"/>
+    <path fill="#dedfd3" d="M38 97q6-8 32 0l39 10 110 14-100-10-35-6-23-7zm185 24 62 7q43 8 51 24l-14-10-31-9zm39 39 61-4-20 5z"/>
+    <!-- Trench coat and tie -->
+    <path fill="#b4b8b2" d="m184 249 52 24 14 33-11 41z"/>
+    <path d="m219 292 21-13 12 18-9 13 19 44-25-4-5-42z"/>
+    <path fill="#515859" d="m241 285 8 11-6 9-2-10-12-2z"/>
+    <path d="M0 400V291q14-18 65-42l26-5-21-70q62 12 110 47l81 145 5 34z"/>
+    <path fill="url(#felt)" d="M0 399V299q19-22 81-47l10-6-18-69 82 32 26 15 79 143 5 33z"/>
+    <path fill="#858987" d="m73 177 24 4 74 31 14 14 66 124-63-101-32-24-64-29 13 57-6-1z"/>
+    <path fill="#d3d5ca" d="m72 175 39 10 59 25 15 14 49 93-57-92-35-20zm-3 78-49 32-20 19 10-17z"/>
+    <path d="m89 199 58 44-32-35 42 24 79 121-92-81-36-14zm-4 54-57 48 73-36 89 74-88-47-72 26 97-11 70 59-85-39 49 73H0v-25l54-42-49 21 12-31zm165 23 39 74-6-45 47 37-28-15 40 73h-77z"/>
+    <path fill="#717675" d="m106 260 40 18 89 80-78-58-32-9 20-2zm144 13 44 89-25-30z"/>
+    <path fill="#d4d5ca" d="m24 311 60-48-15 20zm79-53 40 15 63 58-69-54z"/>
+    <use xlink:href="#hatch" color="#aeb2aa" transform="translate(83 194) rotate(31) scale(1.84 .9)" opacity=".58"/>
+    <use xlink:href="#hatch" color="#939995" transform="translate(50 304) rotate(-17) scale(1.52 .74)" opacity=".58"/>
+    <use xlink:href="#hatch" color="#535857" transform="translate(298 314) rotate(25) scale(1.1 .7)"/>
+    <circle cx="103" cy="279" r="9" fill="#676d6b"/><circle cx="102" cy="281" r="8"/>
+    <path fill="#d8dbd2" d="m99 271 8 1-10 2zm197 37 46 12 51 32-45-24z"/>
+  </g>
+  <g opacity=".3">
+    <use xlink:href="#rain" x="72" y="3"/><use xlink:href="#rain" x="135" y="277"/><use xlink:href="#rain" x="298" y="245"/>
+    <use xlink:href="#rain" x="-21" y="227"/>
+  </g>
+</svg>

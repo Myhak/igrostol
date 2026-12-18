@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" stroke="#35181b" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <radialGradient id="htRed" cx=".35" cy=".29" r=".7">
+      <stop stop-color="#f09067"/><stop offset=".38" stop-color="#c54a37"/><stop offset=".76" stop-color="#a22e2d"/><stop offset="1" stop-color="#611d27"/>
+    </radialGradient>
+    <linearGradient id="htArtery" x2=".95" y2=".24">
+      <stop stop-color="#78232a"/><stop offset=".31" stop-color="#e58059"/><stop offset=".53" stop-color="#c34a39"/><stop offset="1" stop-color="#6e2127"/>
+    </linearGradient>
+    <linearGradient id="htVein">
+      <stop stop-color="#4f2e39"/><stop offset=".38" stop-color="#ac6761"/><stop offset="1" stop-color="#572732"/>
+    </linearGradient>
+  </defs>
+  <g stroke-width="3">
+    <path d="M66 54Q46 40 19 42L18 30Q46 29 62 35L107 47 132 38 134 50 115 56 136 55 138 67 106 75Z" fill="url(#htVein)"/>
+    <path d="M37 68Q30 46 37 40L30 15 46 12Q49 34 57 43L63 65" fill="url(#htVein)"/>
+    <path d="M51 61Q41 41 59 26L54 11 66 8 70 20 73 19 74 6 86 6 85 19 89 21 96 10 106 16 101 29Q113 42 110 64L92 62Q96 29 75 44Q68 51 77 63Z" fill="url(#htArtery)"/>
+    <path d="M52 78C54 61 74 56 92 55 117 51 138 84 134 118L130 141Q126 156 111 153C91 148 45 131 35 108Q20 78 38 65Z" fill="url(#htRed)" stroke-width="4"/>
+    <path d="M30 90Q20 81 25 62C29 47 35 41 50 44Q57 44 61 53L70 61Q74 73 63 72L55 70Q39 70 30 90Z" fill="url(#htArtery)"/>
+    <path d="M60 64Q76 52 83 37C92 24 110 23 126 22L127 39Q106 36 99 50L92 66Q86 75 82 79" fill="url(#htArtery)"/>
+    <path d="M89 64Q91 53 99 51L108 51Q118 48 124 59L130 79Q126 84 119 76L109 74 101 70Q91 72 89 64Z" fill="url(#htRed)"/>
+  </g>
+  <g fill="#40212a" stroke="#f09a72" stroke-width="1.5">
+    <ellipse cx="38" cy="14" rx="7.5" ry="2.6" transform="rotate(-10 38 14)"/>
+    <ellipse cx="60" cy="10" rx="5.6" ry="2" transform="rotate(-14 60 10)"/>
+    <ellipse cx="80" cy="6.4" rx="5.6" ry="2"/>
+    <ellipse cx="101" cy="13" rx="5.5" ry="2.1" transform="rotate(29 101 13)"/>
+    <ellipse cx="126" cy="30.6" rx="3.6" ry="8"/>
+    <ellipse cx="18" cy="36" rx="2.4" ry="5.4"/>
+  </g>
+  <g fill="none">
+    <path d="M63 69C74 78 90 76 94 93S96 113 108 122L113 134 122 143M91 85Q101 76 115 76M96 105L86 112 83 119M74 75Q54 79 46 93L34 97" stroke-width="5"/>
+    <path d="M63 68C74 77 90 75 94 92S96 112 108 121L113 133 122 142M91 84Q101 75 115 75M96 104L86 111 83 118M74 74Q54 78 46 92L34 96" stroke="#f3a06d" stroke-width="2.2"/>
+    <path d="M93 93Q107 89 117 94L125 102M106 91l4-7 11-2M101 115Q119 116 125 130M117 119l1-8-4-7M109 125l-8 9 2 7M102 132l-11-3-7-8M81 77Q77 93 66 99L55 110 49 111M67 98l4 15 8 11M71 113l-10 3M59 81Q49 81 44 85M46 93l-2 11M79 83l-12 5-6 7M89 73l-1 7" stroke-width="2"/>
+    <path d="M43 40l-3-15M55 39q6-14 17-14M72 54q-2-9 5-13M80 53Q94 29 113 29M73 64l13-14M32 63q2-12 11-13M45 75l-8 8M96 60l9-4M104 85l4-2M77 98l7-9M50 104l6-6" stroke="#ffba86" stroke-width="2.4"/>
+    <path d="M46 23l-3 3m4 0-3 4m4-1-3 4m4-1-5 5m5-2-6 6M62 15l4-2m-3 5 4-2m-3 5 4-2m13-8 3 2m-3 1 3 2m-4 1 4 2m16-2 2 3m-4 0 3 3m-5-1 4 4M69 51q-5 0-10 5m11-8q-5 0-11 5m11-8q-6 0-12 5m14-8q-7-1-12 3m16-6q-8-2-14 2m18-5q-7-2-14 1M105 40l-8-1m6 3-9-1m7 4-8-2m6 5-8-2m6 5-8-2m7 5-8-2m6 6-8-3m6 6-8-3m5 6-7-3m6 6-8-3m6 6-8-3M28 80q1-9 6-12m-5 15q1-8 10-17m-8 15q4-11 14-16m-9 11 13-11m-6 6 10-7m-5 6 8-7m-4 6 6-6m-2 7 6-6m-2 6 4-4M96 67l7-4m-3 5 8-5m-4 6 8-5m-5 6 9-5m-5 7 7-5m-4 6 8-5m-4 6 5-4m-2 6 4-3" stroke-width="1.25"/>
+    <path d="M36 100q3 10 11 15m-8-16q2 9 12 16m-9-11q4 9 19 15m-12-10q6 10 15 11m-13-3q10 8 28 11m-22-4q12 6 25 7m-18-2q18 5 27 5m-17 1 25 3m-17 1 24 4m-15 0 22 4m-11 0 17 4M53 119l4 4m1-3 9 9m-3-7 13 13m-7-11 13 13m-8-11 12 11M120 85q12 16 9 41m-9-35q9 13 7 26m-7-17q5 7 5 15m4-24q6 19 1 41m-2-13q0 17-6 25m3-19q0 7-5 15m2-11-4 8m-1-9-2 5m-3-17-2 4m18 12-9 14m11-9-9 13m-13-7 9 7m-10-10 12 9" stroke-width="1.4"/>
+  </g>
+</svg>

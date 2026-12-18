@@ -4,8 +4,10 @@ import {copy,mark,matchLayout} from './design.js'
 import {collectionFor} from '../storage/index.js'
 import {hasDeckWidgets} from '../engine/widget-config.js'
 import {colors,progressionBoxes,visibleRoster,draftActors,initialWidgets,makeWidgetSession,applyWidget,undoWidget,sheetMarkCount,
- widgetCounter,counterSteps,resultForWidgets,tokenTotals,validateDraftSeats} from '../engine/table-widgets.js'
+ widgetCounter,counterSteps,resultForWidgets,tokenTotals,resolveWidgetSide,validateDraftSeats} from '../engine/table-widgets.js'
 import {elapsedTime} from '../engine/records.js'
+import {animateEntrance} from './motion.js'
+import {watchReadings} from './edition-motion.js'
 
 const session=()=>ctx.db.sessions[ctx.id]||ctx.db.trackers[ctx.id]
 const draftKey=id=>id+'-table'
@@ -99,7 +101,7 @@ function counterMarkup(s,def,seat=-1,visual=null){
  if(visual?.deckLayout==='stone-quest')return `<details class="quest-counter" data-counter="${e(def.id)}">
   <summary>${icon?i(icon,24):''}<span>${e(label)} ${output}</span>${i('down',16)}</summary>
   <div class="inline quest-counter__controls">${controls}</div></details>`
- return `<div class="widget-counter" data-counter="${e(def.id)}" ${track?'data-counter-track':''} ${alert?'data-alert="true"':''} ${danger?'data-danger="true"':''}>
+ return `<div class="widget-counter" ${visual?.deckLayout==='forest-journal'?`style="--threat:${Math.round(value/max*100)}%"`:''} data-counter="${e(def.id)}" ${track?'data-counter-track':''} ${alert?'data-alert="true"':''} ${danger?'data-danger="true"':''}>
   <span>${icon?i(icon,21):''}${e(label)}</span>${output}
   ${track?`<div class="counter-markers" aria-hidden="true">${Array.from({length:max-def.min},(_,index)=>`<span ${index<value-def.min?'data-filled':''}></span>`).join('')}</div>`:''}
   ${goal?`<small>${value>=goal?'Цель достигнута':'Цель · '+goal}</small>`:''}<div class="inline widget-buttons">${controls}</div></div>`
@@ -218,6 +220,7 @@ function posterSide(g,s,side,total){
  return `<section class="poster-side" data-poster-side="${e(side.id)}"><h2>${e(side.label)}</h2>
   ${portrait?`<svg class="poster-portrait" viewBox="0 12 100 88" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${portrait}"/></svg>`:''}
   <ul class="poster-roles">${posterRoles(g,s,side)}</ul>
+  <div class="paw-trail" aria-hidden="true"></div>
   <div class="poster-tokens">${fields}</div><p class="poster-total" aria-live="polite">Всего жетонов · ${total}</p>
  </section>`
 }
@@ -322,7 +325,7 @@ function contractTable(g,s){
     <h2>${icon?i(icon,30):''}${e(name)} <span>· ${e(actor?.name||'Роль не выбрана')}</span></h2>${i('down',17)}
    </summary>${liveActor(g,s,seat,index,'Роль')}</details>
  <div class="contract-fields">${scoreFields(g,seat,index,g.scores,plainField)}</div>
-   <div class="contract-total"><span>Итого</span><output aria-live="polite" aria-label="${e('Итого · '+name)}">${contractTotal(seat)}</output></div>
+   <div class="contract-total"><svg class="signature" viewBox="0 0 125 38" aria-hidden="true"><path pathLength="1" stroke-dasharray="1" d="M1 30 Q62 -18 34 15 T23 16 T45 17 Q34 32 54 16 Q32 42 73 13 C86 6 36 42 91 19 L84 23 Q109 8 121 18 Q75 21 9 36"/></svg><span>Итого</span><output aria-live="polite" aria-label="${e('Итого · '+name)}">${contractTotal(seat)}</output></div>
   </article>`
  })
  return `<section class="contract-table">
@@ -366,7 +369,7 @@ function storybookTable(g,s){
  return `<div class="storybook-binding"><section class="storybook-page">
   <div class="storybook-corners" aria-hidden="true">${['cards','pocket-watch','pocket-watch','keyhole'].map(icon=>`<span>${i(icon,31)}</span>`).join('')}</div>
   <div class="storybook-margins" aria-hidden="true">${suitLine()}${suitLine()}</div>
-  ${suitLine()}<header class="storybook-title"><h1>${e(copy(g,'header',g.name))}</h1></header>
+  ${suitLine()}<header class="storybook-title"><i class="wonder-watch" aria-hidden="true"></i><h1>${e(copy(g,'header',g.name))}</h1></header>
   ${w?`<section class="storybook-rulebook" aria-label="Активные правила">
     <div class="storybook-rules">${ruleCards(g,w,true)}</div>
     ${btn('widgetCommand','Сброс к базе','undo','storybook-reset','reset-rules')}
@@ -437,7 +440,10 @@ export function widgetTable(game){
 function saveWidget(fn,keep=false){
  const id=ctx.id,bucket=ctx.db.sessions[id]?'sessions':'trackers',before=session(),next=fn(before)
  if(next===before)return Promise.resolve()
- return change(db=>db[bucket][id]=next,null,'',false,keep)
+ const refresh=watchReadings(ctx.game.visual?.style)
+ return change(db=>db[bucket][id]=next,null,'',false,keep).then(()=>{
+  if(ctx.id===id&&ctx.db[bucket][id]===next)refresh()
+ })
 }
 const command=(type,attrs,keep)=>saveWidget(s=>applyWidget(ctx.game,s,{type,...attrs}),keep)
 function readSetup(form){
@@ -490,6 +496,9 @@ function draftSetup(button,slot){
  const boxes=readWidgetBoxes(game,fd),players=readWidgetSeats(fd,count)
  const results=draftActors(game,count,boxes,players.map(p=>p.actor),slot)
  for(const [i,id] of results.entries())form.elements['widget-actor-'+i].value=id
+ if(matchLayout(game)==='cinema')for(const [index] of results.entries()){
+  if(slot===null||slot===index)animateEntrance(form.elements['widget-actor-'+index],'film')
+ }
  form.dispatchEvent(new Event('input',{bubbles:true}))
  if(slot===null)cinemaMissingName(form)
 }
@@ -509,7 +518,9 @@ function warrantRoles(){
 }
 function finishTable(selectedWinner=null){
  const g=ctx.game,s=session(),w=s.widgets,rule=g.matchResult||{type:'manual'}
- modal('Итоги партии',field('Дата','date',today(),'date','required')+
+ const leader=rule.type==='tokens'?resolveWidgetSide(g,w.fields):null
+ const verdict=leader?`<p class="poster-verdict">Победа · ${e(leader.label)}</p>`:''
+ modal('Итоги партии',verdict+field('Дата','date',today(),'date','required')+
   (rule.type==='side'?select('Победившая сторона','side',opt('','Выберите сторону')+rule.sides.map(side=>opt(side.id,side.label)).join(''),'required'):
    selectedWinner==null&&(rule.type==='manual'||rule.chooseWinner)?select('Победитель','winner',opt('','Выберите игрока')+w.seats.map((p,i)=>opt(i,nameOf(p,i))).join(''),'required'):'')+
   '<label>Заметка<textarea name="note" maxlength="1000" rows="3"></textarea></label>'+submit('Записать в журнал')+
@@ -522,6 +533,7 @@ function finishTable(selectedWinner=null){
    delete db.trackers[g.id];delete db.sessions[g.id]
   },'journal/'+g.id,'Партия записана')
  },{guardEdits:true})
+ if(leader)animateEntrance($('.poster-verdict'),'imprint')
 }
 on({
  draftSetupAll:(_,b)=>draftSetup(b,null),draftSetupOne:(key,b)=>draftSetup(b,Number(key)),
@@ -561,7 +573,10 @@ document.addEventListener('change',guard(ev=>{
  if(edit){
   const before=session()
   try{
-   return persistTableInput(ctx.db.sessions[ctx.id]?'sessions':'trackers',ctx.id,applyWidget(ctx.game,before,edit))
+   const refresh=watchReadings(ctx.game.visual?.style)
+   const pending=persistTableInput(ctx.db.sessions[ctx.id]?'sessions':'trackers',ctx.id,applyWidget(ctx.game,before,edit))
+   refresh()
+   return pending
   }catch(err){
    if(edit.type==='seat-actor')ev.target.value=before.widgets.seats[edit.seat].actor
    throw err

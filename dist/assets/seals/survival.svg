@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="paint" x2="36%" y2="100%"><stop offset="0%" stop-color="#fff392"/><stop offset="33%" stop-color="#ffd736"/><stop offset="67%" stop-color="#f5a823"/><stop offset="100%" stop-color="#cf661d"/></linearGradient>
+<path id="plate" d="M52 11Q60 -1 68 11L114 94Q121 108 107 109L28 109 26 106 18 109H12Q0 108 6 94L30 50 34 49 34 44Z"/>
+<g id="blade">
+<path d="M77 36A34 34 0 0 1 94 65H72A12 12 0 0 0 66 54.6Z" fill="#242126"/>
+<path d="M88 56L84 61M92 59L89 62M81 56L78 61M75 59L74 61" stroke="#674330" stroke-width="1.5"/>
+</g>
+<g id="bolt"><circle r="3.5" stroke="#793b21" fill="#322525" stroke-width="1.5"/><path d="M-1 -1L1 1" stroke="#cdb085" stroke-width="1.5"/></g>
+</defs>
+<use xlink:href="#plate" y="4" fill="#734334" stroke="#251822" stroke-width="5"/>
+<use xlink:href="#plate" fill="url(#paint)" stroke="#332123" stroke-width="3"/>
+<path d="M53 15L38 42M13 90L28 62M69 18L87 50M32 106L70 106" stroke="#fff499" stroke-width="2.5"/>
+<path d="M60 18L104 99H16Z" fill="none" stroke="#292329" stroke-width="5.5"/>
+<g transform="translate(0 5)">
+<use xlink:href="#blade" transform="rotate(0 60 60)"/>
+<use xlink:href="#blade" transform="rotate(120 60 60)"/>
+<use xlink:href="#blade" transform="rotate(240 60 60)"/>
+<circle cx="60" cy="60" r="8" fill="#242126"/>
+</g>
+<use xlink:href="#bolt" x="60" y="11"/><use xlink:href="#bolt" x="11" y="103"/><use xlink:href="#bolt" x="109" y="103"/>
+<path fill="#8b472c" d="M34 46L36 39 39 45 37 51 31 54ZM18 109L23 103 25 104 26 101 31 103 27 109ZM89 53L96 63 94 71 91 61ZM75 109L77 105 85 109ZM32 84L37 79 36 83ZM64 24L66 18 69 22Z"/>
+<path fill="#ffe063" d="M17 81L43 65 34 72ZM46 50L50 44 49 49ZM73 77L84 70 76 77 70 80ZM56 89L62 84 60 88ZM28 102L41 95 39 98ZM81 49L84 47 83 51Z"/>
+<path stroke="#672a1d" d="M10 95L26 84M32 105L51 103M102 91L90 76M50 24L46 34"/>
+</svg>

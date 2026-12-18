@@ -1,5 +1,5 @@
 import {btn,change,check,ctx,draft,e,field,guard,modal,namesList,opt,players,remember,renderKeepingFocus,select,submit,today,uid} from './common.js'
-import {mark} from './design.js'
+import {animateEntrance} from './motion.js'
 import {cycladesColors,cycladesFormats,cycladesMatch,cycladesModes,cycladesStandings} from '../engine/cyclades.js'
 
 const draftKey=g=>g.id+'-match'
@@ -68,7 +68,7 @@ function fieldsMarkup(g,data,editing=false){
    <header><h3>Команда ${group.id}</h3><span data-cyclades-team="${group.id}">${group.total===null?'':group.total+' метроп.'}</span></header>
    <div class="cyclades-seats">${group.indices.map(index=>seatMarkup(g,data,index)).join('')}</div>
   </section>`).join('')}</div>`:`<div class="cyclades-seats">${data.players.map((_,index)=>seatMarkup(g,data,index)).join('')}</div>`}
-  <section class="cyclades-result">
+  <section class="cyclades-result" data-victory="${Boolean(result.winners.length)}">
    <p role="status" data-cyclades-result>${e(resultText(data,result))}</p>
    ${goldMarkup(data,result)}
   </section>
@@ -85,7 +85,6 @@ export function cycladesJournal(g){
  return `<section class="marble-table marble-journal">
   <header class="cyclades-banner">
    <div><h1>Журнал Киклад</h1><p>${e(g.edition)}</p></div>
-   ${mark(g,'cyclades-emblem')}
    ${btn('go','Все партии','book','','journal/'+g.id)}
   </header>
   <form id="cyclades-match">${fieldsMarkup(g,draftFor(g))}</form>
@@ -109,6 +108,11 @@ function readCyclades(fields){
 function updateResult(fields,data){
  const result=cycladesStandings(data)
  const status=fields.querySelector('[data-cyclades-result]'),text=resultText(data,result)
+ const victory=String(Boolean(result.winners.length))
+ if(status.parentElement.dataset.victory!==victory){
+  status.parentElement.dataset.victory=victory
+  if(result.winners.length)animateEntrance(status,'laurel')
+ }
  if(status.textContent!==text)status.textContent=text
  fields.querySelector('[data-cyclades-gold]').hidden=!result.tied.length
  for(const group of result.groups){

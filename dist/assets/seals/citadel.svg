@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="gold" x2="36%" y2="100%"><stop offset="0%" stop-color="#fff6b8"/><stop offset="25%" stop-color="#efb34c"/><stop offset="50%" stop-color="#ab6029"/><stop offset="75%" stop-color="#f8cc64"/><stop offset="100%" stop-color="#b56526"/></linearGradient>
+<radialGradient id="wax" cx="32%" cy="24%" r="80%"><stop offset="0%" stop-color="#ff9761"/><stop offset="25%" stop-color="#e8422f"/><stop offset="50%" stop-color="#ae1d27"/><stop offset="75%" stop-color="#680f24"/><stop offset="100%" stop-color="#370f22"/></radialGradient>
+<linearGradient id="stamp" x2="36%" y2="100%"><stop offset="0%" stop-color="#861127"/><stop offset="33%" stop-color="#c32527"/><stop offset="67%" stop-color="#a11323"/><stop offset="100%" stop-color="#690f1e"/></linearGradient>
+<path id="seal" d="M48 6Q64 2 72 8C79 12 86 5 96 16S100 29 108 34Q118 40 113 55C110 66 120 71 112 83S102 87 95 100Q90 111 77 109C67 108 65 116 49 113S41 107 29 105Q15 102 15 89C14 79 4 81 5 64S12 47 10 38Q9 23 25 19C36 17 34 8 48 6Z"/>
+<g id="jewel"><path d="M60 29L66 36 60 44 54 36Z" fill="#ffd974" stroke="#65131e" stroke-width="2"/></g>
+</defs>
+<use xlink:href="#seal" y="3" stroke="#350d1b" stroke-width="3" fill="#4a0b17"/>
+<use xlink:href="#seal" stroke="#6b1523" stroke-width="2" fill="url(#wax)"/>
+<path d="M16 39Q13 27 30 24M38 18Q44 10 57 10M10 62L13 54M85 13L90 15" fill="none" stroke="#ffb57d" stroke-width="4"/>
+<circle cx="60" cy="60" r="43" fill="#fa5934" stroke="#7b101e" stroke-width="4"/>
+<circle cx="60" cy="58" r="41" fill="url(#stamp)" stroke="#690c1c" stroke-width="3"/>
+<circle cx="60" cy="58" r="36" fill="none" stroke="#ed6840" stroke-dasharray="1 5.28" stroke-width="2.5"/>
+<g transform="rotate(-8 60 60)">
+<path d="M38 72L30 44Q51 65 60 34Q69 65 90 44L82 72Z" fill="url(#gold)" stroke="#5b0d1d" stroke-width="4"/>
+<path d="M34 49Q52 66 60 39Q68 66 86 49M40 69H80" fill="none" stroke="#ffec94" stroke-width="2.5"/>
+<use xlink:href="#jewel"/>
+<g fill="#ffc971" stroke="#741221" stroke-width="2"><circle cx="31" cy="44" r="4.5"/><circle cx="89" cy="44" r="4.5"/></g>
+<path d="M60 51L65 59 60 65 55 59ZM42 57L48 60 47 65 43 63ZM78 57L72 60 73 65 77 63Z" fill="#92192b"/>
+<path d="M40 76Q60 73 80 76" fill="none" stroke="#530c1b" stroke-width="10"/>
+<path d="M40 75Q60 72 80 75" fill="none" stroke="#ffd573" stroke-width="5"/>
+<path d="M50 83L60 85 70 83 60 89Z" fill="#ff7c42"/>
+</g>
+</svg>

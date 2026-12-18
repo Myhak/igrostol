@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+<linearGradient id="bronze" x2="36%" y2="100%"><stop offset="0%" stop-color="#f7de8a"/><stop offset="25%" stop-color="#c7894a"/><stop offset="50%" stop-color="#8f4c27"/><stop offset="75%" stop-color="#db9749"/><stop offset="100%" stop-color="#814227"/></linearGradient>
+<linearGradient id="leaf" x2="36%" y2="100%"><stop offset="0%" stop-color="#e0ed7c"/><stop offset="33%" stop-color="#89be44"/><stop offset="67%" stop-color="#357844"/><stop offset="100%" stop-color="#114c36"/></linearGradient>
+<path id="gear" d="M48.4 16.5 53.0 15.6 54.3 5.3 65.7 5.3 67.0 15.6 71.6 16.5 76.1 18.0 82.4 9.8 92.3 15.5 88.3 25.0 91.8 28.2 95.0 31.7 104.5 27.7 110.2 37.6 102.0 43.9 103.5 48.4 104.4 53.0 114.7 54.3 114.7 65.7 104.4 67.0 103.5 71.6 102.0 76.1 110.2 82.4 104.5 92.3 95.0 88.3 91.8 91.8 88.3 95.0 92.3 104.5 82.4 110.2 76.1 102.0 71.6 103.5 67.0 104.4 65.7 114.7 54.3 114.7 53.0 104.4 48.4 103.5 43.9 102.0 37.6 110.2 27.7 104.5 31.7 95.0 28.2 91.8 25.0 88.3 15.5 92.3 9.8 82.4 18.0 76.1 16.5 71.6 15.6 67.0 5.3 65.7 5.3 54.3 15.6 53.0 16.5 48.4 18.0 43.9 9.8 37.6 15.5 27.7 25.0 31.7 28.2 28.2 31.7 25.0 27.7 15.5 37.6 9.8 43.9 18.0Z"/>
+<g id="screw">
+<circle cx="60" cy="22" r="3.6" fill="#492c22"/>
+<path d="M58.7 20.7L61.3 23.3" stroke="#f8d48a" stroke-width="1.6"/>
+<path d="M57 9H63" stroke="#ffedaa" stroke-width="2"/>
+</g>
+</defs>
+<use xlink:href="#gear" y="3" fill="#4a3324" stroke="#202522" stroke-width="4"/>
+<use xlink:href="#gear" fill="url(#bronze)" stroke="#3b241b" stroke-width="3"/>
+<circle cx="60" cy="60" r="43" fill="none" stroke="#ffe597" stroke-width="1.5"/>
+<circle cx="60" cy="60" r="33" fill="#183c30" stroke="#45251b" stroke-width="4"/>
+<circle cx="60" cy="60" r="29" fill="none" stroke="#6b8c4a" stroke-width="3" stroke-dasharray="1 4"/>
+<use xlink:href="#screw" transform="rotate(0 60 60)"/>
+<use xlink:href="#screw" transform="rotate(30 60 60)"/>
+<use xlink:href="#screw" transform="rotate(60 60 60)"/>
+<use xlink:href="#screw" transform="rotate(90 60 60)"/>
+<use xlink:href="#screw" transform="rotate(120 60 60)"/>
+<use xlink:href="#screw" transform="rotate(150 60 60)"/>
+<use xlink:href="#screw" transform="rotate(180 60 60)"/>
+<use xlink:href="#screw" transform="rotate(210 60 60)"/>
+<use xlink:href="#screw" transform="rotate(240 60 60)"/>
+<use xlink:href="#screw" transform="rotate(270 60 60)"/>
+<use xlink:href="#screw" transform="rotate(300 60 60)"/>
+<use xlink:href="#screw" transform="rotate(330 60 60)"/>
+<path d="M36 77Q25 54 48 39C62 29 82 32 98 12Q96 33 90 43L94 40Q87 62 77 67L81 67Q66 85 36 77Z" fill="url(#leaf)" stroke="#102b22" stroke-width="4"/>
+<path d="M40 75Q69 57 94 21L84 47 88 46 72 66 76 65Q65 78 40 75Z" fill="#277344"/>
+<path d="M37 67Q35 48 58 39L47 50M60 38L76 32" stroke="#e5f38b" stroke-width="3" fill="none"/>
+<path d="M47 70L47 56M54 63L56 46M64 54L68 41M75 43L79 36M50 68L68 67M61 58L78 55M71 48L82 44" fill="none" stroke="#bce05c" stroke-width="2.5"/>
+<path d="M25 92Q28 80 46 69" stroke="#143621" stroke-width="10" fill="none"/>
+<path d="M25 92C29 75 58 70 88 30" stroke="#d7ec75" stroke-width="4" fill="none"/>
+<path d="M25 88Q1 84 6 57Q27 61 25 88Z" fill="#80ae41" stroke="#152f23" stroke-width="3"/>
+<path d="M11 68L24 87" stroke="#dff394" stroke-width="2.5"/>
+</svg>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 88" fill="none">
+ <defs>
+  <linearGradient id="iron" x2="0" y2="1">
+   <stop stop-color="#6a4330"/><stop offset=".23" stop-color="#d89c61"/><stop offset=".42" stop-color="#fff5c3"/><stop offset=".55" stop-color="#936039"/><stop offset=".94" stop-color="#462718"/>
+  </linearGradient>
+  <g id="band" fill="url(#iron)" stroke="#29150d"><path d="M0 0h12v19H0z"/><circle cx="6" cy="8" r="2"/></g>
+  <g id="valve" stroke="#37180b" stroke-width="2">
+   <path d="M0 -21v42M-21 0h42M-15 -15l30 30m0-30-30 30" stroke="#a8441c" stroke-width="4"/>
+   <circle r="21" stroke="#632610" stroke-width="7"/><circle r="21" stroke="#e87331" stroke-width="3"/>
+   <path fill="url(#iron)" d="M-8 0l4-7h8l4 7-4 7h-8z"/>
+  </g>
+ </defs>
+ <path stroke="#301c0e" stroke-width="13" d="M-5 25h140q15 0 15 15v20q0 12 12 12h162"/>
+ <path stroke="#b48b58" stroke-width="8" d="M-5 25h140q15 0 15 15v20q0 12 12 12h162"/>
+ <path stroke="#f8d294" stroke-width="2" d="M-5 23h140q17 0 17 17v20q0 10 10 10h162"/>
+ <path fill="url(#iron)" stroke="#26160c" stroke-width="2" d="M-5 46h330v13H-5z"/>
+ <use href="#band" x="22" y="43"/><use href="#band" x="103" y="43"/><use href="#band" x="196" y="43"/><use href="#band" x="290" y="43"/>
+ <use href="#valve" x="71" y="52"/><use href="#valve" x="241" y="52"/>
+</svg>

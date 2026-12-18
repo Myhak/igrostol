@@ -4,6 +4,7 @@ import {equipmentStrength,strength,combat,genderOf,toggleGender,rollEscape,battl
 import {createSession,cardFor,current as currentDeck,select as selectDeck,act,undo} from '../engine/decks.js'
 import {battleLine} from './journal.js'
 import {collectionFor} from '../storage/index.js'
+import {animateEntrance,isPointerActivation} from './motion.js'
 const colors=['#ed6655','#3988d5','#379056','#e39b16','#9a59c8','#15a5a0','#de5998','#57586a']
 const seat=j=>({name:'',color:colors[j%colors.length]})
 const key=()=>ctx.id+'-start'
@@ -51,7 +52,7 @@ function start(g){
 }
 function adjust(p,k,attr,label,separateEquipment=false){
  const value=counterValue(p,attr,separateEquipment),[min,max]=bounds(p,attr,separateEquipment)
- return `<div class="counter bg-tracker counter-${attr}"><span class="bg-tracker__label">${label}</span>${ib('adjust','minus','Уменьшить · '+label,k+':'+attr+':-1',value<=min?'disabled':'')}
+ return `<div class="counter bg-tracker counter-${attr}"><span class="bg-tracker__label">${attr==='level'?'<i class="level-icon" aria-hidden="true"></i>':''}${label}</span>${ib('adjust','minus','Уменьшить · '+label,k+':'+attr+':-1',value<=min?'disabled':'')}
  <button class="bg-tracker__value" data-do="number" data-k="${k}:${attr}" ${String(value).length>3?'data-wide-number':''} aria-label="${e(label+' '+value+' · Ввести вручную')}" title="Ввести вручную">${value}</button>${ib('adjust','plus','Увеличить · '+label,k+':'+attr+':1',value>=max?'disabled':'')}</div>`
 }
 function totalCounter(p){
@@ -81,7 +82,8 @@ export function tracker(g){
  const actions=btn('battles','Журнал боёв · '+t.battles.length,'book')+btn('finish','Конец партии','trophy',layout?'':'primary')
  const content=`
  ${winners.length?'<div class="panel win">'+i('trophy')+' Достигли цели · '+e(winners.map(p=>p.name).join(', '))+' '+btn('finish','Сохранить итог')+'</div>':''}
- <div class="people">${t.players.map((p,k)=>`<section class="panel stack bg-card"><h2 class="person"><span style="--player:${/^#[\da-f]{6}$/i.test(p.color)?p.color:colors[0]}">${e(p.name.slice(0,1))}</span>${e(p.name)}</h2>
+ <div class="people">${t.players.map((p,k)=>`<section class="panel stack bg-card" style="--player:${/^#[\da-f]{6}$/i.test(p.color)?p.color:colors[0]}"><h2 class="person"><span>${e(p.name.slice(0,1))}</span>${e(p.name)}</h2>
+ ${separateEquipment?`<div class="level-road" aria-hidden="true" style="--progress:${Math.min(100,p.level*100/t.goal)}%;--goal:${Math.min(20,t.goal)}"></div>`:''}
  ${adjust(p,k,'level','Уровень')}${separateEquipment?adjust(p,k,'bonus','Сила от вещей',true)+totalCounter(p):
   (layout?'':adjust(p,k,'bonus','Бонусы'))+adjust(p,k,'power','Сила')}
  <div class="fighter-actions">${layout&&!separateEquipment?btn('number','Бонусы · '+p.bonus,'','subtle',k+':bonus'):''}
@@ -119,12 +121,23 @@ document.addEventListener('submit',guard(ev=>{
   remember(db,rows);db.trackers[g.id]={players:rows,goal,boxes:boxNames(g,d.extras),battles:[],...(timers?{timers}:{}),...(dungeon?{dungeon}:{})};delete db.drafts[key()]
  })
 }))
+async function trackProgress(save){
+ const before=current(),pointer=isPointerActivation()
+ await save()
+ if(!pointer||ctx.id!=='munchkin'||!current())return
+ current().players.forEach((p,index)=>{
+  if(p.level>before.players[index]?.level){
+   animateEntrance($('.people .bg-card:nth-child('+(index+1)+') .level-icon'),'crown',pointer)
+   if(p.level>=before.goal&&before.players[index].level<before.goal)animateEntrance($('.dungeon-table .win'),'laurel',pointer)
+  }
+ })
+}
 function set(k,attr,n){
  const separateEquipment=ctx.id==='munchkin'
  if(separateEquipment&&attr==='power')return
  const [min,max]=bounds(current().players[k],attr,separateEquipment)
  if(!Number.isSafeInteger(n)||n<min||n>max)throw Error('Введите целое число от '+min+' до '+max+'.')
- return change(db=>{const p=db.trackers[ctx.id].players[k];if(attr==='power')p.bonus=n-p.level;else p[attr]=n})
+ return trackProgress(()=>change(db=>{const p=db.trackers[ctx.id].players[k];if(attr==='power')p.bonus=n-p.level;else p[attr]=n}))
 }
 const readBattle=f=>{
  const modifiers=f.getAll('modifier')
@@ -134,6 +147,12 @@ const readBattle=f=>{
 function updateFight(){
  const out=$('#fight-result');if(!out)return
  const form=out.closest('form'),player=current().players[+out.dataset.k],r=combat(player,readBattle(new FormData(form)),ctx.id==='munchkin')
+ const duel=form.querySelector('.duel-score')
+ if(duel){
+  duel.querySelector('[data-hero]').textContent=r.hero
+  duel.querySelector('[data-enemy]').textContent=r.enemy
+  duel.dataset.leading=r.win?'hero':'enemy'
+ }
  out.textContent='Сила '+r.hero+' против '+r.enemy+'. '+(r.win?(r.delta===0?'Победа при равенстве.':'Преимущество · '+r.delta):'Для победы не хватает '+r.need+'.')
  const panels=form.querySelectorAll('[data-battle-result]')
  for(const panel of panels){
@@ -170,6 +189,7 @@ function fight(k){
  const multi=ctx.game.trackerFeatures?.multiMonster, tags=ctx.game.trackerFeatures?.tags
  modal('Бой · '+p.name,`
  <p>Сила игрока · ${strength(p,separateEquipment)}</p>
+ ${separateEquipment?'<div class="duel-score" aria-hidden="true"><div>Герой<strong data-hero></strong></div><div>Монстры<strong data-enemy></strong></div></div>':''}
  <div id="monsters" class="stack">${monsterFields(true)}</div>${multi?btn('addMonster','Добавить монстра','plus'):''}
  <details><summary>+ Подмога</summary>${select('Помощник','ally',opt('','Указать вручную')+t.players.map((x,j)=>j===+k?'':opt(j,x.name+' · '+strength(x,separateEquipment))).join(''))}${field('Сила помощника','helper',0,'number')}</details>
  <details><summary>+ Разовые бонусы и проклятия</summary>${field('Поправка к силе игрока','extra',0,'number')}</details>
@@ -182,9 +202,9 @@ function fight(k){
  ${submit('Записать бой')}</div>`,fd=>{
   const values=readBattle(fd),entry={...values,...combat(p,values,separateEquipment),name:p.name,result:fd.get('result'),ally:t.players[+fd.get('ally')]&&fd.get('ally')!==''?t.players[+fd.get('ally')].name:''}
   const levels=multi?Number(fd.get('levels')):0,elf=multi&&fd.has('elf')&&fd.get('ally')!==''?Number(fd.get('ally')):null
-  return change(db=>{
+  return trackProgress(()=>change(db=>{
    db.trackers[ctx.id]=battleConsequences(db.trackers[ctx.id],Number(k),entry,{levels,elf,clearBonus:fd.has('clearBonus')})
-  },null,'Бой записан')
+  },null,'Бой записан'))
  },{guardEdits:true,returnTo:$('dialog').open})
  updateFight()
 }

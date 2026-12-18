@@ -1,0 +1,193 @@
+/* Effects live inside the printed artwork. Controls and player scans stay clear. */
+.winter-print,[data-edition=broadsheet] .deck-table__engraving {position:relative}
+.winter-print i,.deck-print>i,.deck-table__engraving>i,.pulse-trace {
+ position:absolute; pointer-events:none; display:block;
+}
+.rime,.snow-dust,.motes,.sand,.ember { inset:0; opacity:0 }
+.rime {
+ background:linear-gradient(115deg,transparent 49%,#fff 50% 67%,transparent 68%) 0 0/33px 8px repeat-x,
+ radial-gradient(ellipse at 60% 10%,#c9eeff 0 2px,transparent 3px) 7px 4px/47px 26px repeat-x,
+ radial-gradient(ellipse at 50% 9%,#fff 0 4px,transparent 5px) 0 0/72px 65px repeat-x;
+}
+.snow-dust {background:radial-gradient(ellipse at 30% 20%,#fff,transparent 52%),radial-gradient(ellipse at 68% 12%,#deefff,transparent 39%);filter:blur(7px)}
+@media(prefers-reduced-motion:no-preference){
+ [data-motion=full] .winter-print::before,[data-motion=full] .winter-print::after,
+ [data-motion=full] [data-layout=field-report] .deck-table__layout::before {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(circle at 30% 20%,#fff 0 1px,transparent 2.5px) 0 0/61px 83px,
+   radial-gradient(circle at 68% 72%,#eeffffcc 1px,transparent 2px) 0 0/41px 53px;
+  animation:flurry 5s linear infinite;
+ }
+ [data-motion=full] .winter-print::after { animation-duration:9s; animation-delay:-6s; filter:blur(1px); scale:1.55 }
+ [data-motion=full] [data-layout=field-report] .deck-table__layout::before { position:fixed; z-index:-1; opacity:.5; animation-duration:11s }
+}
+@keyframes flurry { to {background-position:61px 166px,-41px 106px} }
+
+/* Split planks, brass conchos, leather and a stack of notices. */
+[data-edition=western] .deck-table__layout {
+ --stud:radial-gradient(circle at 40% 32%,#ffdfa2,#c38c46 22%,#4a2d16 52%,#29180d 62%,transparent 69%);
+ background:repeating-linear-gradient(178deg,#351b0b00 0 59px,#ffc07820 60px,#120b05cc 62px 65px),
+ var(--table-bg-image),linear-gradient(100deg,#382012,#784527,#321e12);
+ box-shadow:inset 0 0 32px #110904,0 6px 16px #120804; padding:clamp(8px,1.3vw,20px);
+}
+[data-edition=western] .deck-table__sheet {filter:drop-shadow(3px 6px 2px #1f120aaa)}
+[data-edition=western] .deck-table__ledger {
+ background:var(--stud) left 10px top 10px/15px 15px no-repeat,var(--stud) right 10px top 10px/15px 15px no-repeat,
+ var(--card-bg-image),linear-gradient(140deg,#55301a,#27160d 67%);border-color:#b88855;
+}
+[data-edition=western] .deck-table__deck {border-block:1px solid #aa7041;gap:12px}
+[data-edition=western] .deck-table__deck svg {
+ box-sizing:content-box;padding:6px;border-radius:50%;border:3px double currentColor;
+ background:radial-gradient(#773819,#25140e);box-shadow:0 2px 3px #140b07;
+}
+[data-edition=western] .deck-table__deck[data-k=spawn] svg {color:#ffdabe;background:#702419}
+[data-edition=western] .deck-table__deck[data-k=abominations] svg {color:#edd8a3;background:#242a22;border-radius:4px 4px 40% 40%}
+[data-edition=western] .deck-print {isolation:isolate; overflow:clip}
+[data-edition=western] .deck-print::after {bottom:4%;right:2%}
+.torn-copy {
+ inset:0;z-index:2;opacity:0;transform-origin:12% 0;
+ background:var(--scene) 40% 72%/cover;border:8px double #ddc498;
+ clip-path:polygon(0 0,13% 0,19% 11%,23% 4%,58% 0,60% 7%,68% 0,100% 0,100% 100%,0 100%);
+}
+.tumbleweed {width:clamp(34px,4vw,70px);aspect-ratio:1;left:8%;bottom:3%;background:url(assets/collection/tumbleweed.svg) center/contain no-repeat;filter:drop-shadow(0 3px 2px #2b1409)}
+.sand { background:radial-gradient(ellipse at 12% 90%,#ffde9a,transparent 53%),radial-gradient(ellipse at 85% 98%,#e89238,transparent 35%);opacity:.28;overflow:hidden }
+
+/* Brass-rimmed gauges and a working compass on the ship's photograph. */
+[data-edition=logbook] .deck-print::after,[data-edition=survival] .deck-print::after,
+[data-edition=botanical] .deck-print::after,[data-edition=quarantine] .deck-print::after,
+[data-edition=broadsheet] .deck-print::after {display:none}
+.compass,.machine-wheel,.quill,.pack,.anatomy {
+ width:clamp(66px,8vw,118px); aspect-ratio:1; right:3%; bottom:-14px;
+ filter:drop-shadow(2px 4px 3px #15110a70);background:center/contain no-repeat;
+}
+.compass {background-image:url(assets/collection/compass.svg)}
+.compass::before {
+ content:"";position:absolute;inset:17% 44%;
+ background:linear-gradient(90deg,transparent 50%,#0004 50%),linear-gradient(#e2502c 50%,#f7e6be 50%);
+ clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);rotate:28deg;
+}
+.compass::after {content:"";position:absolute;inset:46%;border-radius:50%;background:#ffe5a0;box-shadow:0 0 0 1px #46351e}
+.swell {inset:55% 0 0;background:repeating-radial-gradient(ellipse at 20% 140%,#d0fff800 0 9px,#c0efeb66 11px,transparent 13px 15px);mask-image:linear-gradient(transparent,#000)}
+[data-edition=logbook] .deck-table__counter-grid .deck-table__counter {
+ --trim:#c7ac72;--meter:#86d3bc; color:#fff1cf;
+ background:linear-gradient(to right,var(--meter) var(--reading),#51462e var(--reading)) bottom/100% 3px no-repeat,
+ linear-gradient(#334343,#131d1f);box-shadow:inset 0 0 0 1px #96835b;
+ padding-bottom:4px; border:0;border-radius:7px;
+}
+[data-edition=logbook] .deck-table__counter[data-low] {--meter:#ff967e;--trim:#fd9c7d;background-color:#812612}
+[data-edition=logbook] .deck-table__counter output {
+ width:100%;max-width:42px;justify-self:center;line-height:34px;border-radius:50%;
+ border:3px ridge var(--trim);background:radial-gradient(ellipse at top,#34423e,#050e10);
+ box-shadow:0 2px 4px #0009,inset 0 1px 5px #0009;color:#fff4d5;
+}
+[data-edition=logbook] .deck-table__ledger h2 {border-block:3px double #b29d70}
+[data-edition=logbook] .deck-table__deck {background:linear-gradient(90deg,#ac905b55,transparent 5%),#172425}
+[data-edition=logbook] .deck-table__deck[aria-pressed=true] {background-color:#2a4943}
+[data-edition=logbook] .deck-print {transform-origin:left center}
+
+/* Oilcloth and map folds. */
+.folds {inset:0;background:repeating-linear-gradient(90deg,transparent,#fff2 12%,#130e086b 16.4%,#ffe8ba66 16.7%,transparent 28%,transparent 33.333%),
+ linear-gradient(transparent 46%,#27180c55 49%,#ffe9b530 50%,transparent 56%)}
+.pack {background-image:url(assets/collection/pack.svg); rotate:9deg}
+[data-edition=survival] .deck-print::before {
+ content:"";position:absolute;width:18%;height:24px;top:-9px;left:-4%;rotate:-18deg;
+ background:repeating-linear-gradient(90deg,#b79d66bb 0 1px,#d2b988bd 2px 3px);box-shadow:0 1px 2px #0004;
+}
+[data-edition=survival] .deck-table__ledger .deck-table__deck {border:1px solid #ae8a56;border-left:6px solid #8a795c;box-shadow:0 4px 0 #120e0a,inset 0 0 0 3px #211b13}
+[data-edition=survival] .deck-table__deck::after {content:"";flex:none;width:12px;height:12px;margin-left:auto;border-radius:50%;background:#493f31;border:2px solid #b69b74}
+[data-edition=survival] .deck-table__deck[aria-pressed=true]::after {background:#ffc25b;box-shadow:0 0 9px #f28923}
+[data-edition=survival] .deck-table__sheet .deck-table__folio {border-top:2px dashed #665035}
+[data-edition=survival] .artifact-ledger .deck-table__deck-actions {border:2px dashed #b49a73;background:#332a21}
+[data-edition=survival] .artifact-ledger {background:repeating-linear-gradient(52deg,#fff1,transparent 1px 4px),#241e17}
+
+/* Greenery gives way to machine parts as markers accumulate. */
+.machine-wheel {background-image:url(assets/collection/gear.svg)}
+.fern {width:clamp(72px,10vw,155px);height:120%;left:-4%;bottom:-10%;background:var(--tex-leaves) left bottom/contain no-repeat;transform-origin:20% bottom;filter:drop-shadow(0 1px 1px #ffebb1)}
+[data-edition=botanical] .deck-table__ledger .widget-counter {
+ background:repeating-linear-gradient(130deg,#a35d2c 0 5px,#ebb96f 5px 10px) left bottom/var(--threat) 5px no-repeat,
+ linear-gradient(#28392d,#192019);border:2px ridge #8e937d;border-radius:4px;padding-bottom:8px;
+}
+[data-edition=botanical] .deck-table__ledger .widget-counter:is([data-alert],[data-danger]) {background-color:#57200e;box-shadow:inset 0 0 20px #ec631988;border-color:#ffc47d}
+[data-edition=botanical] .deck-table__ledger h2 {border-block:6px ridge #7a7564;padding:9px 0}
+[data-edition=botanical] .artifact-ledger::after {
+ background:url(assets/collection/works.svg) center/100% auto no-repeat,var(--tex-leaves) center/contain no-repeat;
+ opacity:.77;min-height:54px;
+}
+[data-edition=botanical] .artifact-ledger:has([data-alert],[data-danger])::after {opacity:1;filter:drop-shadow(0 0 7px #ec8325)}
+[data-edition=botanical] .deck-table__ledger:has([data-alert],[data-danger]) h2 {color:#ffd396;background:repeating-linear-gradient(120deg,#241908 0 10px,#643411 10px 20px)}
+[data-edition=botanical] .deck-table__layout:has(.widget-counter[data-alert],.widget-counter[data-danger]) .deck-print {background-color:#f49161;background-blend-mode:multiply}
+[data-edition=botanical] .field-factions button {background:linear-gradient(120deg,#cfbd86,#f3e7c9 32%,#e0d9b8);color:#182319}
+[data-edition=botanical] .field-factions button svg {width:30px;height:30px}
+
+/* Mechanical type, wandering sparks and a pen beside the woodcut. */
+[data-edition=broadsheet] .deck-table__content {border-inline:4px double #38211866;padding-inline:clamp(7px,1vw,18px)}
+[data-edition=broadsheet] .deck-table__content h1 {text-align:center;letter-spacing:.025em}
+[data-edition=broadsheet] .deck-table__content .effect {text-align:justify;hyphens:auto}
+@media(min-width:1040px){
+ [data-edition=broadsheet] .deck-table__content[data-columns] .effect {columns:2;column-gap:30px;column-rule:1px solid #38211888;text-align:left}
+}
+[data-edition=broadsheet] .deck-table__ledger h2 {
+ display:flex;align-items:center;justify-content:center;text-align:center;gap:4px;
+}
+[data-edition=broadsheet] .deck-table__ledger h2::before,[data-edition=broadsheet] .deck-table__ledger h2::after,
+.dungeon-arch::before,.dungeon-arch::after {
+ content:"";width:30px;height:46px;flex:none;background:url(assets/pilot/torch.svg) center/contain no-repeat;
+ filter:drop-shadow(0 -5px 7px #f4ac52a1);
+}
+.quill {background-image:url(assets/collection/quill.svg);bottom:3%;right:0;transform-origin:15% 92%}
+.ember,.motes {
+ background:radial-gradient(circle at 17% 48%,#ffbe46 1px,transparent 3px) 0 0/59px 67px,
+ radial-gradient(circle at 79% 87%,#fff5b0 1px,transparent 2px) 0 0/73px 81px;
+}
+[data-edition=broadsheet] .counter-markers [data-filled] {background:radial-gradient(#230d32 30%,#944fbd);box-shadow:0 0 6px #ce80ff;border-color:#f5dcad}
+[data-edition=broadsheet] .deck-table__deck {font-variant:small-caps;letter-spacing:.025em}
+
+/* Medical dossier. */
+.anatomy {background:#ddc8a7 url(assets/collection/heart.svg) center/92% no-repeat;border:4px double #723522;rotate:7deg}
+.pulse-trace {bottom:2px;left:2%;width:68%;height:44%;color:#ffcca7;filter:drop-shadow(0 1px 1px #321413)}
+[data-edition=quarantine] .deck-table__sheet {background-image:var(--card-bg-image),repeating-linear-gradient(0deg,#47322510 0 1px,transparent 1px 29px),repeating-linear-gradient(90deg,#4732250c 0 1px,transparent 1px 29px)}
+[data-edition=quarantine] .deck-table__ledger .deck-table__deck {border-left:5px solid #bc9e74;background:#322d25;border-bottom:1px dashed #928062}
+[data-edition=quarantine] .deck-table__ledger .deck-table__deck[aria-pressed=true] {border-left-color:#f18668;background:#57231e}
+[data-edition=quarantine] .field-roster button {outline:1px solid #514730;outline-offset:-5px;padding:8px 4px;box-shadow:2px 3px 0 #120d0b}
+[data-edition=quarantine] .field-roster button:nth-child(odd) {rotate:-1deg}
+[data-edition=quarantine] .deck-table__folio {border-top:3px double #765c47}
+[data-edition=quarantine] .deck-table__content {position:relative;isolation:isolate}
+[data-edition=quarantine] .deck-table__content::before {
+ content:"";position:absolute;inset:auto 0 0 auto;z-index:-1;pointer-events:none;
+ width:min(64%,490px);height:72%;opacity:.13;rotate:-6deg;
+ background:url(assets/collection/districts.svg) right bottom/contain no-repeat;
+}
+[data-edition=quarantine] .deck-table__layout:has([data-k=plague][aria-pressed=true]) .deck-table__content::before {opacity:.23}
+
+@media(max-width:600px){
+ .compass,.machine-wheel,.quill,.pack,.anatomy {width:57px;right:1%;bottom:-5px}
+ .deck-table__engraving .quill {width:40px}
+ [data-edition=logbook] .deck-table__counter-grid .deck-table__counter {grid-template-columns:48px minmax(0,1fr) 48px}
+ [data-edition=logbook] .deck-table__counter output {font-size:1rem;line-height:28px;border-width:2px}
+ [data-edition=western] .deck-table__layout {padding:4px}
+}
+@media(prefers-reduced-motion:no-preference){
+ [data-motion=full] .tumbleweed {animation:roll-west 17s linear infinite}
+ [data-motion=full] .sand {animation:sirocco 8s ease-in-out infinite alternate}
+ [data-motion=full] .compass::before {animation:needle 6s ease-in-out infinite alternate}
+ [data-motion=full] .swell {animation:tide 5s ease-in-out infinite alternate}
+ [data-motion=full] .ember,[data-motion=full] .motes {opacity:.72;animation:embers 11s linear infinite}
+ [data-motion=full] .motes {opacity:.42;animation-direction:reverse;animation-duration:18s}
+ [data-motion=full] [data-edition=survival] .deck-table__deck[aria-pressed=true]::after {animation:hazard 3.5s ease-in-out infinite alternate}
+ [data-motion=full] [data-edition=broadsheet] .deck-table__ledger h2::before,
+ [data-motion=full] [data-edition=broadsheet] .deck-table__ledger h2::after {animation:float-light 4s ease-in-out infinite alternate}
+ [data-motion=full] [data-edition=broadsheet] .deck-table__ledger h2::after {animation-delay:-3s}
+ [data-motion=full] .dungeon-arch::before,[data-motion=full] .dungeon-arch::after {animation:candle 2.4s ease-in-out infinite alternate}
+}
+@keyframes roll-west {
+ 0%,17% {left:-18%;rotate:0deg}
+ 32%,66% {translate:0 -7px}
+ 46%,73% {translate:0 0}
+ 88%,100% {left:105%;rotate:700deg}
+}
+@keyframes sirocco {from {opacity:.12;background-position:-60px 0}to {opacity:.72;background-position:60px 0}}
+@keyframes needle {0% {rotate:19deg}55% {rotate:36deg}100% {rotate:26deg}}
+@keyframes tide {from {opacity:.24}to {opacity:.86;background-position:14px 5px}}
+@keyframes embers {to {background-position:59px -67px,-73px -81px}}
+@keyframes hazard {to {box-shadow:0 0 15px 3px #ffb539;background:#ffdd85}}
+@keyframes float-light {to {translate:0 -6px;filter:drop-shadow(0 -7px 6px #ffaf45)}}

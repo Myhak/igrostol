@@ -19,7 +19,16 @@ function deckAlert(session,game,deck){
  return def&&counterValue(session,def)===def.max?def:null
 }
 const deckName=(game,deck)=>game?.visual?.deckLabels?.[deck.id]||deck.name
-const deckIcon=(game,deck)=>game?.visual?.deckIcons?.[deck.id]||deck.symbol
+const deckIcon=(game,deck)=>game?.visual?.deckIcons?.[deck.id]||
+ (deckLayout(game)==='field-report'&&deck.id==='abominations'?'sword':deck.symbol)
+
+function deckMark(game,deck,size){
+ if(deckLayout(game)==='chronicle'){
+  const n=({w0:1,w1:2,w2:3,w3:4,wildlings:5,tides:6,objectives:3,'iron-bank':4})[deck.id]
+  if(Number.isInteger(n))return `<img class="royal-letter" src="./assets/pilot/letter-${n}.svg" alt="">`
+ }
+ return i(deckIcon(game,deck),size)
+}
 
 export function deckLinks(session,game,layout='',decks=session.decks) {
  const compact=['quarantine','broadsheet','stone-quest','logbook'].includes(layout)
@@ -29,7 +38,7 @@ export function deckLinks(session,game,layout='',decks=session.decks) {
   const stock=`В колоде ${deck.pile.length}, в сбросе ${deck.discard.length}`
   return `<button type="button" class="deck-table__deck" data-do="switch" data-k="${e(deck.id)}" aria-pressed="${deck.id===session.selected}" ${compact&&layout!=='quarantine'?`aria-description="${stock}${alert?'. Максимальная угроза':''}"`:''} ${alert?'data-deck-alert':''}>
    ${compact?`<span>${name}</span>${layout==='quarantine'?`<span class="register-stock" aria-label="${stock}">${deck.pile.length}</span>`:''}`:
-    `${i(deckIcon(game,deck),24)}<span>${name}<small>Колода ${deck.pile.length} · Сброс ${deck.discard.length}</small>${alert?'<span class="deck-table__alert">Максимальная угроза</span>':''}</span>`}
+    `${deckMark(game,deck,24)}<span>${name}<small>Колода ${deck.pile.length} · Сброс ${deck.discard.length}</small>${alert?'<span class="deck-table__alert">Максимальная угроза</span>':''}</span>`}
   </button>`
  }).join('')
 }
@@ -92,12 +101,13 @@ function counterRows(game,state){
  if(!state||!counters.length)return ''
  const rows=counters.map(def=>{
   const {value,max,alert}=widgetCounter(state,def)
-  return `<div class="deck-table__counter" ${alert?'data-low':''}>
+  return `<div class="deck-table__counter" ${deckLayout(game)==='logbook'?`style="--reading:${Math.round(value/max*100)}%"`:''} ${alert?'data-low':''}>
    <span>${e(def.label)}</span>
    ${ib('tableCounter','minus','Уменьшить: '+def.label,def.id+':-1',value<=def.min?'disabled':'')}
    <output aria-label="${e(def.label)}">${value}</output>
    ${ib('tableCounter','plus','Увеличить: '+def.label,def.id+':1',value>=(max??Number.MAX_SAFE_INTEGER)?'disabled':'')}
-  </div>${deckCounterExtras(game,def)}`
+  </div>${deckCounterExtras(game,def)}${def.id==='wildling-threat'&&game.id==='thrones'?
+    `<div class="ice-wall" aria-hidden="true">${Array.from({length:6},(_,n)=>`<i ${n*2<value?'data-ice':''}></i>`).join('')}</div>`:''}`
  })
  if(deckLayout(game)==='logbook'){
   const resources=[],other=[]
@@ -119,7 +129,7 @@ function ledger(game,state,deck) {
  const label = 'Колоды'
  const logbook=deckLayout(game)==='logbook',visible=ledgerDecks(game,state)
  const list = state ? deckLinks(state,game,logbook?'logbook':'',visible) : visible
-  .map(d=>`<li>${i(d.symbol,20)}${e(d.name)}</li>`).join('')
+  .map(d=>`<li>${deckMark(game,d,20)}${e(d.name)}</li>`).join('')
  return `<aside class="deck-table__ledger" aria-label="${e(label)}">
   <h2>${e(label)}</h2>
   ${logbook?counterRows(game,state):''}
@@ -192,6 +202,16 @@ function commands(game,state,card) {
  </footer>`
 }
 
+const details={
+ 'field-report':'<i class="rime"></i><i class="snow-dust"></i>',
+ wanted:'<i class="torn-copy"></i><i class="sand"></i><i class="tumbleweed"></i>',
+ logbook:'<i class="swell"></i><i class="compass"></i>',
+ 'survival-map':'<i class="sand"></i><i class="folds"></i><i class="pack"></i>',
+ 'forest-journal':'<i class="fern"></i><i class="machine-wheel"></i>',
+ broadsheet:'<i class="ember"></i><i class="quill"></i>',
+ quarantine:'<i class="motes"></i><i class="anatomy"></i><svg class="pulse-trace" viewBox="0 0 360 44" fill="none" stroke="currentColor" stroke-width="2"><path pathLength="1" stroke-dasharray="1" d="M0 26h76l10-6 7 6h11l5 8 7-32 6 39 5-15h14l8-5 9 5h72l10-6 7 6h11l5 8 7-32 6 39 5-15h14l8-5 9 5h48"/></svg>'
+}
+
 export function themedDeckTable(game,state,deck,card,draws,effect,recent='') {
  const layout = deckLayout(game)
  const artifactLayout=isArtifactDeckLayout(layout)
@@ -204,11 +224,14 @@ export function themedDeckTable(game,state,deck,card,draws,effect,recent='') {
  const type = card ? game.types[card.type] || card.type : ''
  const typed = layout==='terminal' || layout==='logbook'
  const stamp = year || game.visual.deckStamps?.[deck?.id] || game.visual.tableSeal || (typed && type) || deck?.name || ''
+ const ornament=layout==='terminal'?'<span class="sweep"></span>':
+  layout==='chronicle'?'<span class="crack"><i></i><i></i></span>':details[layout]||''
  const image = scan
   ? `<button type="button" class="deck-table__scan" data-do="zoom" data-k="${e(card.photo)}" aria-label="Увеличить фото карты"><img src="${e(scan)}" alt="Фото карты">${i('expand')}</button>`
-  : engraving?`<div class="deck-table__engraving" aria-hidden="true"></div>`:
-   !card||layout==='forest-journal'?mark(game,'deck-table__emblem'):''
- const imageFirst=newspaper||!artifactLayout||Boolean(scan)
+  : layout==='field-report'?`<div class="winter-print${card?' winter-print--strip':''}" aria-hidden="true">${ornament}</div>`:
+   layout==='stone-quest'||(newspaper&&card)?`<div class="deck-table__engraving" aria-hidden="true">${ornament}</div>`:
+   `<div class="deck-print${card?' deck-print--strip':''}" aria-hidden="true">${ornament}</div>`
+ const imageFirst=layout!=='stone-quest'||Boolean(scan)
  const status=deckHeaderStatus(game,state)
  return `<section class="deck-table${artifactLayout?' artifact-table':''}" data-layout="${layout}">
   ${status?`<div class="mobile-game-state deck-mobile-state">${status}</div>`:''}
@@ -216,11 +239,13 @@ export function themedDeckTable(game,state,deck,card,draws,effect,recent='') {
   <div class="deck-table__layout">
    <article class="deck-table__sheet face" aria-label="Игровая карта" ${engraving&&deck?`data-sheet-deck="${e(deck.id)}"`:''}>
     <div class="deck-table__inner">
+     ${layout==='terminal'?'<div class="flight-lights" aria-hidden="true"><i></i><i></i><i></i></div>':''}
      <header class="deck-table__sheet-header">
-      ${layout!=='wanted'?'<span class="deck-table__artifact">'+e(artifact)+'</span>':''}
+      ${layout!=='wanted'?'<span class="deck-table__artifact">'+(!artifactLayout?mark(game,'deck-table__emblem'):'')+e(artifact)+'</span>':''}
       ${stamp?`<span class="deck-table__stamp"${year?' aria-hidden="true"':''}>${year?`<span>Год</span><b>${e(year.split(' ').at(-1))}</b>`:e(stamp)}</span>`:''}
      </header>
-     <div class="deck-table__content" aria-live="polite" ${scan?'data-scan':''}>
+     <div class="deck-table__content" ${newspaper&&card?.effectText?.length>165?'data-columns':''} aria-live="polite" ${scan?'data-scan':''}>
+      ${layout==='wanted'&&!card?mark(game,'deck-table__emblem'):''}
       ${imageFirst?image:''}
       <h1>${e(title)}</h1>
       ${!imageFirst?image:''}

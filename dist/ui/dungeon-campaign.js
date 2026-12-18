@@ -43,6 +43,7 @@ function bookPanel(g,d,books,book){
  }).join('')
  return `<aside class="dungeon-book">
   <h2>Книги квестов</h2>
+  <div class="dungeon-arch" aria-hidden="true"></div>
   ${select('Кампания','book',books.map(row=>opt(row.id,row.name,row.id===d.book)).join(''),'id="dungeon-book"')}
   <div class="dungeon-progress"><span>Пройдено сценариев</span><strong>${completed} / ${book.questCount}</strong></div>
   <progress aria-label="Пройдено сценариев" value="${completed}" max="${book.questCount}"></progress>
@@ -130,6 +131,7 @@ function selectScenario(book,number){
  if(book===d.book&&number===d.number)return
  draft(campaignKey(),scenarioDraft(g,d,book,number))
  renderKeepingFocus()
+ animateEntrance($('.dungeon-quest-heading'),'leaf')
 }
 
 document.addEventListener('change',ev=>{
@@ -148,11 +150,17 @@ document.addEventListener('submit',guard(ev=>{
  const g=ctx.game,d=readCampaign(ev.target,g),status=d.result
  const active=activeAttempt(attempts(g,d.book,d.number))
  const record=dungeonAttempt(g,d,status,active?.id||uid())
+ const fromPointer=isPointerActivation()
  return change(db=>{
   db.matches=[record,...db.matches.filter(match=>match.id!==record.id)]
   remember(db,[...record.players,...(record.dungeonQuest.overlord?[{name:record.dungeonQuest.overlord}]:[])])
   db.drafts[dungeonCampaignKey(g.id)]={...d,result:'active',note:status==='active'?d.note:'',questDate:status==='active'?d.questDate:today()}
- },null,'Попытка сохранена')
+ },null,'Попытка сохранена').then(()=>{
+  if(status==='passed'&&ctx.game?.id===g.id){
+   animateEntrance($('.dungeon-status[data-quest-state="passed"]'),'imprint',fromPointer)
+   animateEntrance($('.dungeon-scenario[aria-pressed=true]'),'gilt',fromPointer)
+  }
+ })
 }))
 
 export function dungeonExploration(g){

@@ -1,0 +1,11 @@
+<svg viewBox="0 0 96 76" xmlns="http://www.w3.org/2000/svg">
+<defs>
+ <linearGradient id="gold" x2=".3" y2="1"><stop stop-color="#fff3ac"/><stop offset="1" stop-color="#b7742d"/></linearGradient>
+ <g id="branch" fill="url(#gold)">
+  <path d="M56 73Q3 54 28 16Q6 54 58 70Z"/>
+  <path d="M24 24Q22 10 39 5Q35 18 24 24M20 33Q8 23 14 9Q22 16 20 33M19 48Q5 44 3 28Q15 35 19 48M30 60Q13 63 8 51Q21 51 30 60M44 68Q30 77 19 67Q32 63 44 68M22 37Q22 25 36 22Q32 34 22 37M26 50Q20 41 33 33Q33 40 26 50M38 61Q26 57 34 46Q39 52 38 61"/>
+ </g>
+</defs>
+<use href="#branch"/><use href="#branch" transform="translate(96) scale(-1 1)"/>
+<path fill="url(#gold)" d="m48 16 4 11 12 .5-9 7 3 12-10-7-10 7 3-12-9-7 12-.5Z"/>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 120 120" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="steel" x2=".28" y2="1">
+      <stop stop-color="#fff5da"/><stop offset=".27" stop-color="#b9a497"/><stop offset=".48" stop-color="#f8e6cb"/><stop offset=".51" stop-color="#6f5c5b"/><stop offset=".82" stop-color="#a78b77"/><stop offset="1" stop-color="#f0c894"/>
+    </linearGradient>
+    <linearGradient id="scarlet" x2=".2" y2="1">
+      <stop stop-color="#ff9468"/><stop offset=".33" stop-color="#ff4c35"/><stop offset=".75" stop-color="#c00f21"/><stop offset="1" stop-color="#5a0c21"/>
+    </linearGradient>
+    <g id="wing">
+      <path d="M47 48 3 28 9 51 18 55 15 57 21 70 29 73 27 77 32 86 55 96Z" fill="#190f17" stroke="#120f13" stroke-width="4"/>
+      <path d="M5 31 48 50 51 65 11 49ZM17 57 49 69 50 79 23 68ZM29 76 51 84 54 94 34 85Z" fill="url(#scarlet)" stroke="#d9675b" stroke-width="1.5"/>
+      <path d="M5 31 49 51 10 38ZM18 57 48 69 23 63ZM30 76 49 83 34 82Z" fill="#ffb987"/>
+      <path d="M11 49 51 65 49 58 10 45ZM23 68 50 79 51 75 22 65ZM34 85 54 94 51 89 33 82Z" fill="#7e1224"/>
+      <path d="M31 25 40 16 48 16 38 29ZM40 33 49 21 46 36Z" fill="#ec4d40"/>
+    </g>
+  </defs>
+  <path d="M36 10H84L106 32V74L60 116 14 74V32Z" fill="url(#steel)" stroke="#1b1319" stroke-width="4"/>
+  <path d="M39 15H81L100 35V72L60 110 20 72V35Z" fill="#17161f" stroke="#4b363a" stroke-width="3"/>
+  <path d="M23 39 40 21H80L97 39 60 65Z" fill="#302630"/>
+  <use xlink:href="#wing"/><use xlink:href="#wing" transform="translate(120) scale(-1 1)"/>
+  <path d="M60 4 87 68 70 60 60 108 50 60 33 68Z" fill="url(#steel)" stroke="#130f18" stroke-width="5"/>
+  <path d="M60 5 60 48 34 67Z" fill="#fff5e3"/>
+  <path d="M60 5 87 68 60 48Z" fill="#a89890"/>
+  <path d="M60 48 70 60 60 108Z" fill="#56454a"/>
+  <path d="M60 19 75 56 60 47 45 56Z" fill="#24151e"/>
+  <path d="M60 24 70 50 60 43 50 50Z" fill="url(#scarlet)"/>
+  <path d="M60 24V43L50 50Z" fill="#ff8a5e"/>
+  <path d="M60 52 66 59 60 84 54 59Z" fill="#3e1723"/>
+  <path d="M60 55 64 59 60 74 56 59Z" fill="#fc4539"/>
+  <path d="M56 59 60 55 64 59 60 61Z" fill="#ffdb9c"/>
+</svg>

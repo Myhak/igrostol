@@ -2,6 +2,7 @@ import {btn,boxNames,change,check,ctx,draft,e,field,guard,i,modal,namesList,on,o
  renderKeepingFocus,requireNames,select,sources,submit,takeDraftTimers,today,uid} from './common.js'
 import {elapsedTime,heroesStandings} from '../engine/records.js'
 import {draftActors,visibleRoster} from '../engine/table-widgets.js'
+import {animateEntrance} from './motion.js'
 import {collectionFor} from '../storage/index.js'
 
 const draftKey=g=>g.id+'-match'
@@ -40,7 +41,7 @@ function seatsMarkup(g,data,editing,result){
   return `<fieldset class="heroes-sheet" data-hero-seat="${j}" ${won?'data-winner':''}>
    <legend>Игрок ${j+1}</legend>
    <div class="heroes-identity">
-    <span class="heroes-seal" aria-hidden="true">${i(factionIcons[p.role]||'aether-gate',32)}</span>
+    <span class="heroes-seal" data-faction="${e(p.role||'')}" aria-hidden="true">${i(factionIcons[p.role]||'aether-gate',32)}</span>
     ${field('Имя или профиль','hero-name-'+j,p.name,'text','required list="names" maxlength="80"')}
     ${select('Фракция','hero-faction-'+j,factionOptions(g,data.extras,p.role),'required')}
    </div>
@@ -117,6 +118,10 @@ function refreshHeroes(form,g,data,boxesChanged=false){
   const faction=g.roster.find(row=>row.id===p.role)
   const seal=seat.querySelector('.heroes-seal'),icon=factionIcons[p.role]||'aether-gate'
   if(seal.dataset.icon!==icon){seal.innerHTML=i(icon,32);seal.dataset.icon=icon}
+  if(seal.dataset.faction!==p.role){
+   seal.dataset.faction=p.role||''
+   animateEntrance(seal,'banner')
+  }
   const trait=seat.querySelector('.heroes-trait'),note=faction?.note||''
   if(trait.textContent!==note)trait.textContent=note
   trait.hidden=!note
@@ -126,6 +131,7 @@ function refreshHeroes(form,g,data,boxesChanged=false){
   const output=seat.querySelector('output'),value=String(result.players[j].total)
   if(output.textContent!==value)output.textContent=value
   const won=ready&&result.players[j].win
+  if(won&&!seat.hasAttribute('data-winner'))animateEntrance(seat.querySelector('.heroes-victory'),'gilt')
   seat.toggleAttribute('data-winner',won)
   seat.querySelector('.heroes-victory').hidden=!won
  }

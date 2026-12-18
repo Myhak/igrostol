@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 160" stroke="#1b2126" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <linearGradient id="qlBarbs" x1=".3" y1="0" x2=".7" y2="1">
+      <stop stop-color="#f2dfa0"/><stop offset=".18" stop-color="#91c5b3"/><stop offset=".5" stop-color="#338480"/><stop offset=".8" stop-color="#2c5363"/><stop offset="1" stop-color="#302a48"/>
+    </linearGradient>
+    <linearGradient id="qlGold" x2=".75" y2=".6">
+      <stop stop-color="#a86629"/><stop offset=".47" stop-color="#ffeca1"/><stop offset=".75" stop-color="#d6973d"/><stop offset="1" stop-color="#86502a"/>
+    </linearGradient>
+    <path id="qlStar" d="M0-17C2-5 4-2 12 0 4 2 2 5 0 17-2 5-4 2-12 0-4-2-2-5 0-17Z" fill="#ffda76" stroke="#6f4324" stroke-width="1.7"/>
+  </defs>
+  <path d="M40 118Q40 108 34 100L44 106Q33 78 47 61L51 78Q51 56 70 41L68 58 76 37 88 28 85 40 95 25Q114 12 151 5C144 15 147 35 128 53L115 57 131 55Q123 73 100 82L118 79Q110 94 82 100L67 104 85 105Q70 115 56 113L64 118 48 116Z" fill="url(#qlBarbs)" stroke-width="3.7"/>
+  <path d="M44 115Q93 51 149 8C136 17 130 40 111 53L126 47 95 66 119 63 88 80 110 74 75 92 94 91 62 103 72 106 54 109 58 112Z" fill="#143543" stroke="none"/>
+  <path d="M47 98Q43 89 47 75M55 85Q55 67 65 54M61 79l1-12m10 3 9-27m-3 23 5-13m8-3 10-23m-3 19 13-21m-5 14 13-17m-4 10 14-13m-4 6 12-10" fill="none" stroke="#bce2be" stroke-width="2.2"/>
+  <path d="M47 110q2-9-3-18m6 11-2-17m5 13-1-14m4 10 2-18m2 12 3-13m0 8 5-18m0 12 5-20m0 14 6-16m0 10 6-17m-2 12 6-14m-1 8 10-22m-4 18 14-24m-8 20 15-24m-7 17 14-19m-4 11 15-16m-4 8 14-14" fill="none" stroke-width="1.35"/>
+  <path d="M53 109l20-4m-13-3 19-6m-15 1 32-11m-27 4 13-6m-9 1 28-14m-23 8 31-15m-23 7 28-16m-20 8 37-24m-28 15 32-25m-19 12 20-20" fill="none" stroke="#78b8af" stroke-width="1.65"/>
+  <path d="M67 111l9-2m4-11q21-6 28-13m-12-5q21-9 26-19m-6-10q18-11 24-28" fill="none" stroke="#a8cfb2" stroke-width="2.1"/>
+  <path d="M32 129C54 93 86 55 139 16 100 49 67 85 39 134Z" fill="url(#qlGold)" stroke-width="2.5"/>
+  <path d="M40 123Q67 80 104 48" stroke="#fdf1b8" stroke-width="1.5" fill="none"/>
+  <path d="M29 122Q30 117 36 114L47 124Q43 132 38 134L32 146 8 155 17 131Z" fill="url(#qlGold)" stroke-width="3.2"/>
+  <path d="M29 123l11 10m-7-15 11 10M9 154l15-15M14 150l6-17 8-5" fill="none" stroke-width="2"/>
+  <path d="M26 131l6 5-5 6-6-5Z" fill="#16383b" stroke-width="1.8"/>
+  <path d="M37 110l13 11-3 6-15-13Z" fill="#f3c86c" stroke-width="2.6"/>
+  <use xlink:href="#qlStar" transform="translate(36 36)"/>
+  <use xlink:href="#qlStar" transform="translate(56 20) scale(.5)"/>
+  <use xlink:href="#qlStar" transform="translate(115 120) scale(1.13)"/>
+  <use xlink:href="#qlStar" transform="translate(135 100) scale(.57)"/>
+  <use xlink:href="#qlStar" transform="translate(93 132) scale(.46)"/>
+  <path d="M132 28Q113 57 77 63C42 69 14 58 16 77S59 97 100 80Q144 62 143 79" fill="none" stroke="#e9b64e" stroke-dasharray="1 6" stroke-width="2.4"/>
+</svg>

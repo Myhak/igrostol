@@ -31,6 +31,62 @@ function render(hash){
  assert.ok(!text.includes('undefined'),hash);return text
 }
 const navigation=()=>nodes['.bar'].innerHTML
+test('Анимация показаний относится только к изменившемуся прибору и учитывает способ ввода',async()=>{
+ const {watchReadings}=await import('../dist/ui/edition-motion.js')
+ const calls=[]
+ const meter=value=>({textContent:value,animate(){calls.push(this.textContent);return {cancel(){}}}})
+ const readings=[meter('1'),meter('2')]
+ const original=document.querySelectorAll
+ document.querySelectorAll=()=>readings
+ try{
+  motionEvents.keydown()
+  const keyboard=watchReadings('logbook')
+  readings[0].textContent='3'
+  motionEvents.click({detail:1})
+  keyboard()
+  assert.deepEqual(calls,[])
+  const pointer=watchReadings('logbook')
+  readings[1].textContent='4'
+  pointer()
+  assert.deepEqual(calls,['4'])
+  const interrupted=watchReadings('logbook')
+  motionEvents.keydown()
+  readings[0].textContent='1'
+  interrupted()
+  assert.deepEqual(calls,['4'])
+ }finally{
+  document.querySelectorAll=original
+  motionEvents.keydown()
+ }
+})
+test('Режим движения общий для разных игр, выключение прерывает текущую анимацию',async()=>{
+ const {animateEntrance,motionMode,setMotionMode}=await import('../dist/ui/motion.js')
+ const saved=motionMode(),hash=location.hash
+ const durations=[]
+ let stopped=0
+ const el={animate(frames,{duration}){durations.push(duration);return {cancel(){stopped++}}}}
+ try{
+  motionEvents.click({detail:1})
+  setMotionMode('moderate')
+  animateEntrance(el,'reveal')
+  assert.deepEqual(durations,[790])
+  setMotionMode('off')
+  assert.equal(stopped,1)
+  animateEntrance(el,'scan')
+  assert.equal(durations.length,1)
+  for(const id of ['city','thrones','outer-rim','munchkin']){
+   render('game/'+id)
+   assert.match(settings(),/data-motion-mode[^]*value="off" selected/)
+  }
+  setMotionMode('wrong')
+  assert.equal(motionMode(),'off')
+ }finally{
+  setMotionMode(saved)
+  motionEvents.keydown()
+  location.hash=hash
+  ctx.render()
+ }
+})
 function settings(){
  ctx.actions.gameSettings()
  const html=dialog.innerHTML

@@ -23,9 +23,13 @@ function resumeEntries(g){
  return rows
 }
 
+// visualStyle only returns known local illustration names.
+const plate=style=>`<img class="edition-art" src="./assets/plates/${style}.svg" alt="" decoding="async">`
+
 function resumeButton(g,{action,key,icon,detail}){
+ const style=visualStyle(g)
  return `<li><button type="button" class="catalog-resume-link" data-do="${action}" data-k="${e(key)}"
-  aria-label="${e('Продолжить: '+gameName(g)+', '+detail)}">${i(icon,18)}
+  aria-label="${e('Продолжить: '+gameName(g)+', '+detail)}">${style?plate(style):i(icon,18)}
   <span><strong>${e(gameName(g))}</strong><small>${e(detail)}</small></span>${i('back',16)}</button></li>`
 }
 
@@ -35,7 +39,7 @@ function cover(g,active){
  const tokens=style?Object.entries(themedTokens(g)).map(([key,value])=>'--'+key+':'+value).join(';'):''
  const modes=g.modules.map(mode=>`<span>${i(moduleIcon[mode],16)}${e(modeLabel[mode])}</span>`).join('')
  return `<button class="cover ${style?'book-cover':''}" data-theme="${themeId(g)}" type="button" style="${e(tokens)}" data-do="go" data-k="game/${g.id}">
- ${style?`<span class="cover-emblem">${mark(g,'cover-mark')}</span>`:`<img src="${src(g.cover)}" alt="">`}
+ ${style?`<span class="cover-art">${plate(style)}<span class="cover-seal">${mark(g,'cover-mark')}</span></span>`:`<img src="${src(g.cover)}" alt="">`}
  ${active?'<span class="ongoing">В игре</span>':''}
  <span class="caption">${style?`<span class="artifact-label">${e(g.visual.artifact)}</span>`:''}
  <strong>${e(gameName(g))}</strong><span class="meta"><span>${i('users',16)}${g.players.min===max?max:g.players.min+'–'+max}</span>${modes}</span>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 160 160">
+  <defs>
+    <g id="twFork" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M-17 14Q6 10 21-8L32-24Q37-34 34-48L30-60M21-8L38-19 49-31Q53-43 50-47M33-27L29-38 17-49 14-60M-2 8L10-13 9-27 4-41Q4-47 8-53M10-19L20-34 18-48" stroke="#573014" stroke-width="4.3"/>
+      <path d="M-17 13Q6 9 20-9L31-25Q36-34 33-48L30-60M21-9L38-20 48-31Q52-43 50-47M32-27L28-38 16-49 14-60M-3 8L9-13 8-27 3-41Q3-47 8-53M9-20L19-34 17-48" stroke="#c68432" stroke-width="2.25"/>
+      <path d="M34-44l6-9 1-8M40-52l7-6M29-39l-2-12-5-8-7-7M26-53l-1-18M15-55l-7-8-9-3M5-47l-7-11-8-5M9-24L-1-35l-5-14M-1-36l-10-4M37-19l7-12 1-8M49-32l10-9M20-32l5-3" stroke="#814518" stroke-width="1.85"/>
+      <path d="M20-9l10-15M3-40l4 14M13-51l-4-7M33-33l-1-8M40-24l8-8" stroke="#ffe0a0" stroke-width="1.45"/>
+      <path d="M41-55q-6-4-2-11 5 5 2 11M29-41q-2-8 2-10 2 6-2 10M5-47q-1-8 5-11 0 7-5 11M45-34q-5-4-2-9 4 3 2 9" fill="#dca348" stroke="#814518" stroke-width="1.3"/>
+    </g>
+    <g id="twBow">
+      <path d="M-57 26Q-53 4-37-4L-11-13Q11-18 25-32L37-49 40-59M-27-8L-11-27 10-38 21-53M-38-2L-30-20-19-33M-50 10l8-9 19 3 13-2L7-7 12-22M25-32l14-6 10-11" stroke="#512d14" stroke-width="5"/>
+      <path d="M-57 25Q-53 3-37-5L-11-14Q11-19 25-33L37-50 40-59M-27-9L-11-28 10-39 21-53M-38-3L-30-21-19-33M-50 9l8-9 19 3 13-2L7-8 12-22M25-33l14-6 10-11" stroke="#e9ad50" stroke-width="2.75"/>
+      <path d="M-47 2l6-19 6-7M-32-18l-3-14 3-12M-14-25l5-19-4-13M-10-40l8-10 3-12M10-38l13-4 5-9M-21 4l10 5 12 1M-14 3l12 2M0-15l8-3 9-8" stroke="#9c5e22" stroke-width="1.8"/>
+      <path d="M-43-2l14-6 20-6M-11-29l12-6M12-22l12-10M-21 2l10-2" stroke="#ffdfa1" stroke-width="1.5"/>
+    </g>
+  </defs>
+  <g transform="translate(80 80)" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <g stroke="#78421b" stroke-width="2.6">
+      <path d="M-65 33Q-74 7-66-23L-50-47-21-65 10-71 41-56 58-38 69-12 67 22 51 46 31 60-3 69-24 64-43 51-61 24-63-4-53-33-29-53 0-60 29-56 50-42 63-17 59 20 34 47-3 60-41 56-55 44"/>
+      <path d="M-64-38l27 4 21-6 12 8 32-1 35 26 9 17M-52 15l4-34 40-26 40 4 16 15 3 48-26 15-46 6-26-33-2-27M-28 69l8-21-5-14-22-10-18-29-11-6M22 65l23-21 10-28 17-15M-15-72l2 18-37 34 2 42 21 24 31 7 28-4"/>
+    </g>
+    <use xlink:href="#twFork" transform="rotate(-20)"/>
+    <use xlink:href="#twFork" transform="rotate(32) scale(.93)"/>
+    <use xlink:href="#twFork" transform="rotate(93)"/>
+    <use xlink:href="#twFork" transform="rotate(151) scale(.97)"/>
+    <use xlink:href="#twFork" transform="rotate(216)"/>
+    <use xlink:href="#twFork" transform="rotate(278) scale(.98)"/>
+    <use xlink:href="#twBow" transform="translate(-2 -2) rotate(87)"/>
+    <use xlink:href="#twBow" transform="translate(7 5) rotate(204) scale(.9)"/>
+    <use xlink:href="#twBow" transform="translate(7 -2) rotate(305)"/>
+    <use xlink:href="#twBow" transform="translate(-7 17) rotate(10)"/>
+    <path d="M-66-5Q-55 36-36 45L-13 48 14 39 28 26 33 8 28-17M-24 47l24 7 16-1 16-9 10-14M15 39l23-9 16-13 7-14M-49 34l11 1 13-5 12-11" stroke="#653517" stroke-width="4.5"/>
+    <path d="M-66-6Q-55 35-36 44L-13 47 14 38 28 25 33 7 28-17M-24 46l24 7 16-1 16-9 10-14M15 38l23-9 16-13 7-14M-49 33l11 1 13-5 12-11" stroke="#ebb85e" stroke-width="2.2"/>
+  </g>
+</svg>
