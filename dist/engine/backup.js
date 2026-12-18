@@ -1,3 +1,4 @@
+import {bookKey,validBook,restoreEntry} from './legend.js'
 import {inspect} from './config.js'
 import {visits,current,cardFor} from './decks.js'
 import {maxSheetMarks} from './table-widgets.js'
@@ -50,6 +51,7 @@ export function verify(db){
    optionalText(m.tableSide)&&(m.tableFields==null||Array.isArray(m.tableFields)&&m.tableFields.every(f=>object(f)&&typeof f.id==='string'&&typeof f.label==='string'&&(typeof f.value==='string'||Number.isSafeInteger(f.value))))&&
    m.players.every(p=>validHealth(p.health)&&optionalCount(p.fame)&&optionalCount(p.remainingResources)&&
     (p.survived==null||typeof p.survived==='boolean')),'итоги матча')
+  if(m.legend!=null)require(validBook(restoreEntry(m))&&m.players.every(p=>Number.isFinite(p.total)&&Array.isArray(p.points)),'летопись')
   if(m.dungeonQuest!=null){
    const q=m.dungeonQuest
    require(object(q)&&typeof q.book==='string'&&nonnegative(q.number)&&q.number>0&&
@@ -74,6 +76,7 @@ export function verify(db){
   require(Array.isArray(t.battles)&&strings(t.boxes)&&Array.isArray(t.players)&&t.players.every(p=>typeof p.name==='string'&&Number.isFinite(p.level)&&Number.isFinite(p.bonus))&&validTimers(t.timers),'счёт')
   if(t.dungeon)verifySession(id,t.dungeon)
  }
+ if(db.drafts[bookKey]!=null)require(validBook(db.drafts[bookKey]),'черновик летописи')
  for(const d of Object.values(db.drafts))require(Array.isArray(d.players)&&strings(d.extras)&&d.players.every(p=>typeof p.name==='string'&&(!d.date||Array.isArray(p.points)))&&validTimers(d.timers),'черновик')
  for(const [id,s] of Object.entries(db.sessions))verifySession(id,s)
  return r.errors

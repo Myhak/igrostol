@@ -7,6 +7,8 @@ import {hasTableWidgets,usesRoleJournal} from '../engine/widget-config.js'
 import {resolveWidgetSide} from '../engine/table-widgets.js'
 import {widgetMobileState} from './table-widgets.js'
 import {editHeroesMatch,heroesJournal} from './heroes-journal.js'
+import {legendTable,legendStats,legendDetail,editLegend} from './legend.js'
+import {pruneUnusedPhotos} from '../storage/index.js'
 import {editDungeonAttempt} from './dungeon-campaign.js'
 import {dungeonModes,dungeonStatuses} from '../engine/dungeon-campaign.js'
 import {cycladesJournal,editCycladesMatch} from './cyclades-journal.js'
@@ -200,6 +202,7 @@ function matchDetails(g,d,draftLayout,info){
  <p class="outcome-value" aria-hidden="true" ${details.outcome?'':'hidden'}>${e(details.outcome)}</p></div></section>`
 }
 export function matchForm(g){
+ if(g.resultMode==='legend-journal')return legendTable(g)
  if(g.resultMode==='heroes-journal')return heroesJournal(g)
  if(g.resultMode==='cyclades-journal')return cycladesJournal(g)
  const d=ctx.db.drafts[key()]||initial(g)
@@ -498,7 +501,7 @@ document.addEventListener('change',ev=>{
  renderKeepingFocus()
 })
 const winner=m=>dungeonStatuses[m.dungeonQuest?.status]||teamOutcomes[m.outcome]||m.faction||m.tableSide||m.players.filter(p=>p.win).map(p=>p.name).join(', ')
-const card=m=>`<button class="matchrow" data-do="matchDetail" data-k="${e(m.id)}"><span><small>${fmt(m.date)}</small><strong>${e(m.title)}</strong>${m.dungeonQuest?`<small>${e(m.boxes[0])} · ${e(m.mission)}</small>`:''}${m.cyclades?`<small>${e(cycladesModes[m.cyclades.mode])} · ${playersText(m.players.length)}</small>`:''}<small>${e([...new Set(m.players.map(p=>p.name))].join(' · '))}</small></span><span class="winner">${i(m.dungeonQuest?'book':'trophy',19)} ${e(winner(m))}</span>${i('right',18)}</button>`
+const card=m=>`<button class="matchrow" data-do="matchDetail" data-k="${e(m.id)}"><span><small>${fmt(m.date)}</small><strong>${e(m.title)}</strong>${m.legend?'<small>'+e(m.boxes.join(' · '))+'</small>':''}${m.dungeonQuest?`<small>${e(m.boxes[0])} · ${e(m.mission)}</small>`:''}${m.cyclades?`<small>${e(cycladesModes[m.cyclades.mode])} · ${playersText(m.players.length)}</small>`:''}<small>${e([...new Set(m.players.map(p=>p.name))].join(' · '))}</small></span><span class="winner">${i(m.dungeonQuest?'book':'trophy',19)} ${e(winner(m))}</span>${i('right',18)}</button>`
 function grid(headers,rows){
  return '<div class="scroll" tabindex="0" role="region" aria-label="'+e(headers.join(', '))+'"><table><thead><tr>'+headers.map(h=>'<th scope="col">'+e(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(v=>'<td>'+e(v)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
 }
@@ -534,6 +537,7 @@ function expandedStats(s,showHealth){
 }
 function report(rows,f){
  const title=rows[0].title,game=ctx.games.find(g=>g.id===rows[0].game)
+ if(game?.resultMode==='legend-journal')return legendStats(rows.filter(m=>m.legend),grid)
  if(game?.resultMode==='cyclades-journal'){
   const people=cycladesStats(rows)
   return `<section class="panel stack"><h2>${e(title)}</h2><p>Партий · ${rows.length}</p>${grid(
@@ -593,6 +597,7 @@ export const battleLine=b=>`<div class="log"><b>${e(b.name)} · ${e(b.result)}</
 function editMatch(id){
  const m=ctx.db.matches.find(x=>x.id===id),g=m&&ctx.games.find(x=>x.id===m.game)
  if(!m)return
+ if(m.legend&&g)return editLegend(m)
  if(m.dungeonQuest)return editDungeonAttempt(m)
  if(m.cyclades&&g)return editCycladesMatch(g,m)
  if(g?.resultMode==='heroes-journal')return editHeroesMatch(g,m)
@@ -727,6 +732,7 @@ on({
  newMatch:()=>modal('Выберите игру',ctx.games.map(g=>btn('go',g.name,'book','','game/'+g.id)).join('')),
  editMatch,matchDetail:id=>{
   const m=ctx.db.matches.find(m=>m.id===id)
+  if(m.legend)return legendDetail(m)
   const game=ctx.games.find(g=>g.id===m.game),issue=storedCaseIssue(game,m),quest=m.dungeonQuest,cyclades=m.cyclades
   const teamDetails=cyclades?cycladesGroups(cyclades.format).flatMap(({id,indices})=>{
    const players=indices.map(index=>m.players[index])
@@ -766,6 +772,10 @@ on({
   const quest=ctx.db.matches.find(m=>m.id===id)?.dungeonQuest
   return confirmAction(quest?'Удалить попытку?':'Удалить матч?',
    quest?'Прогресс кампании пересчитается.':'Рейтинг пересчитается. Отменить удаление нельзя.',
-   'Удалить',()=>change(db=>db.matches=db.matches.filter(m=>m.id!==id)))
+   'Удалить',()=>change(db=>{
+    const removed=db.matches.find(m=>m.id===id)
+    db.matches=db.matches.filter(m=>m.id!==id)
+    if(removed?.legend)pruneUnusedPhotos(db)
+   }))
  }
 })

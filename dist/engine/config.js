@@ -12,7 +12,7 @@ export function normalizeCard(card){
 }
 const whole=(n,min,max)=>Number.isSafeInteger(n)&&n>=min&&n<=max
 const textList=x=>Array.isArray(x)&&x.every(str)
-const resultModes=['cooperative','factions','houses','outer-rim','heroes-journal','dungeon-campaign','cyclades-journal']
+const resultModes=['cooperative','factions','houses','outer-rim','heroes-journal','dungeon-campaign','cyclades-journal','legend-journal']
 export const validPick=p=>obj(p)&&whole(p.draw,2,100)&&p.keep===1&&['bottom','discard'].includes(p.restTo)
 export function matchesExtraSearch(name,group,query){
  const normalize=value=>(value||'').normalize('NFKC').trim().toLocaleLowerCase('ru')

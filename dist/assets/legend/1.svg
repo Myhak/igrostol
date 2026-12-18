@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 114" stroke-linejoin="round">
+<defs>
+ <linearGradient id="f1rim" x1="20%" x2="73%" y2="100%">
+  <stop stop-color="#fff5c3"/><stop offset=".13" stop-color="#c88a38"/><stop offset=".31" stop-color="#ffdf84"/><stop offset=".49" stop-color="#995022"/><stop offset=".65" stop-color="#e4af53"/><stop offset=".78" stop-color="#fff2b0"/><stop offset="1" stop-color="#9a5922"/>
+ </linearGradient>
+ <radialGradient id="f1field" cx=".35" cy=".29" r=".75">
+  <stop stop-color="#4269a5"/><stop offset=".62" stop-color="#183a71"/><stop offset="1" stop-color="#091734"/>
+ </radialGradient>
+ <linearGradient id="f1leaf" gradientUnits="userSpaceOnUse" x1="40" y1="18" x2="58" y2="90">
+  <stop stop-color="#f8c962"/><stop offset=".29" stop-color="#fff5c7"/><stop offset=".66" stop-color="#ffdb80"/><stop offset="1" stop-color="#b9752d"/>
+ </linearGradient>
+</defs>
+<path d="M50 2Q70 12 96 10V42Q96 88 50 112Q4 88 4 42V10Q30 12 50 2Z" fill="#61341b" stroke="#29150d" stroke-width="3"/>
+<path d="M50 2Q70 12 96 10V40Q96 86 50 110Q4 86 4 40V10Q30 12 50 2Z" fill="url(#f1rim)" stroke="#ffdf8a" stroke-width="1.2"/>
+<path d="M50 8Q69 17 90 16V40Q90 82 50 103Q10 82 10 40V16Q31 17 50 8Z" fill="url(#f1field)" stroke="#623113" stroke-width="2.6"/>
+<path d="M50 8Q69 17 90 16V40Q90 82 50 103Z" fill="#100817" opacity=".17"/>
+<path d="M50 11Q70 20 87 19V41Q87 79 50 100Q13 79 13 41V19Q30 20 50 11Z" fill="none" stroke="#ffd77f" stroke-width="1.1"/>
+<path d="M4 10L21 12L12 15L7 28ZM96 10L79 12L88 15L93 28ZM50 2L58 7L50 12L42 7ZM50 110L43 102L50 97L57 102Z" stroke="#804922" stroke-width="1" fill="url(#f1rim)"/>
+<path d="M50 5L53 7L50 9L47 7ZM50 100L52 102L50 105L48 102Z" fill="#183a71"/>
+<g fill="#ffefae" stroke="#613416">
+ <circle cx="9" cy="14" r="2"/><circle cx="91" cy="14" r="2"/><circle cx="8" cy="46" r="1.8"/><circle cx="92" cy="46" r="1.8"/><circle cx="22" cy="81" r="1.8"/><circle cx="78" cy="81" r="1.8"/>
+</g>
+<g fill="url(#f1leaf)" stroke="#091734" stroke-width=".8" paint-order="stroke fill">
+ <path d="M43 52C42 45 30 47 24 40Q17 33 20 24Q22 34 29 36Q24 29 29 21Q28 34 37 39Q33 33 37 26Q37 37 43 41Q40 35 44 31Q43 41 48 48ZM40 52Q35 46 20 46Q25 57 37 58L27 50Q36 53 40 57Z"/>
+ <g transform="translate(100 0) scale(-1 1)"> <path d="M43 52C42 45 30 47 24 40Q17 33 20 24Q22 34 29 36Q24 29 29 21Q28 34 37 39Q33 33 37 26Q37 37 43 41Q40 35 44 31Q43 41 48 48ZM40 52Q35 46 20 46Q25 57 37 58L27 50Q36 53 40 57Z"/></g>
+ <path d="M50 46Q39 46 34 56L39 66L41 78L50 87L59 78L61 66L66 56Q61 46 50 46Z"/>
+ <path d="M42 66L34 61L42 73L39 76L50 91L61 76L58 73L66 61L58 66L55 78L50 83L45 78Z"/>
+ <path fill="#091734" d="M38 56Q46 57 46 64Q41 63 38 56M62 56Q54 57 54 64Q59 63 62 56M44 74L50 73L56 74L50 80Z"/>
+ <path fill="#9c5e28" stroke="none" d="M50 46L57 50L50 53L46 71L46 56L41 51ZM50 82L58 76L50 89Z"/>
+ <path d="M50 17L52 22L57 24L52 26L50 31L48 26L43 24L48 22Z"/>
+</g>
+</svg>

@@ -61,19 +61,7 @@ export function admin(){
 }
 document.addEventListener('input',ev=>{if(ev.target.id==='find-item'){search=ev.target.value;$('#items').innerHTML=filtered()}})
 document.addEventListener('change',ev=>{if(ev.target.name==='adminGame')go('admin/'+ev.target.value)})
-async function compress(file){
- if(!file||!file.size)return null
- const url=URL.createObjectURL(file)
- try{
-  const img=new Image();img.src=url;await img.decode()
-  const ratio=Math.min(1,2048/Math.max(img.naturalWidth,img.naturalHeight)),canvas=document.createElement('canvas')
-  canvas.width=Math.max(1,Math.round(img.naturalWidth*ratio));canvas.height=Math.max(1,Math.round(img.naturalHeight*ratio))
-  const c=canvas.getContext('2d');c.drawImage(img,0,0,canvas.width,canvas.height)
-  const result=canvas.toDataURL('image/jpeg',.9)
-  if(!result.startsWith('data:image/jpeg'))throw Error()
-  return result
- }catch{throw Error('Не удалось открыть снимок. Попробуйте JPEG или PNG.')}finally{URL.revokeObjectURL(url)}
-}
+import {compress} from './photo.js'
 let imageTask=null,removePhoto=false
 const variant=(v={})=>`<fieldset class="variant"><legend>Вариант</legend>${field('Заголовок','choiceTitle',v.title,'text','required')}<label>Эффект<textarea name="choiceText" required>${e(v.text)}</textarea></label>${btn('removeChoice','Убрать вариант','minus','subtle')}</fieldset>`
 function labelChoices(box){

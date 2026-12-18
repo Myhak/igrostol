@@ -27,6 +27,8 @@ export function setMotionMode(value){
  try{globalThis.localStorage?.setItem(key,value)}catch{ /* Keep the choice in this tab. */ }
 }
 const entrances={
+ bookTurn:{duration:760,frames:[{transform:'rotateY(-38deg)',opacity:.46},{transform:'rotateY(0)',opacity:1}]},
+ openBook:{duration:920,frames:[{clipPath:'inset(0 46%)',opacity:.45},{clipPath:'inset(0 13%)',offset:.42},{clipPath:'inset(-5%)',opacity:1}]},
  shed:{duration:940,frames:[{opacity:0,translate:'0 -8px'},{opacity:1,offset:.12},{opacity:.88,offset:.45},{opacity:0,translate:'9px 95px'}]},
  drift:{duration:1100,frames:[{opacity:0,translate:'-12% 0'},{opacity:.88,offset:.3},{opacity:0,translate:'28% 28px'}]},
  tear:{duration:730,frames:[{opacity:1,rotate:'0deg',translate:'0 0'},{opacity:1,rotate:'-7deg',offset:.27},{opacity:0,rotate:'-16deg',translate:'-23% 60%'}]},

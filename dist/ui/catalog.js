@@ -15,6 +15,9 @@ function resumeEntries(g){
   detail:g.expansions.find(book=>book.id===dungeonQuest.book).name+' · '+scenarioName(dungeonQuest.number,dungeonQuest.title)
  }))
  const rows=[],game='game/'+g.id
+ const book=ctx.db.drafts[g.id+'-legend']
+ if(g.resultMode==='legend-journal'&&book&&(book.started||book.stage!=='setup'))
+  rows.push({action:'go',key:game,icon:'book',detail:book.stage==='end'?'Эпилог':'Летопись героя'})
  if(g.modules.includes('decks')&&deckSession(g))
   rows.push({action:'go',key:g.modules.length===1?game:'decks/'+g.id,icon:'layers',detail:'Колоды'})
  if(ctx.db.trackers[g.id]&&(g.modules.includes('score-tracker')||!g.modules.includes('decks')&&hasTableWidgets(g)))

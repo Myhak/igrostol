@@ -1,0 +1,79 @@
+{
+  "id": "call-to-adventure",
+  "name": "Дорога приключений",
+  "cover": "castle",
+  "modules": [
+    "match-log"
+  ],
+  "players": {
+    "min": 1,
+    "max": 4
+  },
+  "theme": {
+    "bg": "#101b2c",
+    "panel": "#1b3047",
+    "paper": "#f2e7d0",
+    "muted": "#b0bdc9",
+    "accent": "#dfb572",
+    "title-font": "'Cormorant SC', serif",
+    "body-font": "'PT Sans', sans-serif"
+  },
+  "designVersion": 1,
+  "catalogVersion": 1,
+  "visual": {
+    "style": "legend",
+    "matchLayout": "legend",
+    "artifact": "Летопись героя",
+    "edition": "Call to Adventure",
+    "copy": {
+      "header": "Дорога приключений",
+      "save": "Записать сыгранную партию",
+      "log": "Журнал"
+    },
+    "mark": "M12 20Q46 9 80 26Q114 9 148 20V94Q114 83 80 100Q46 83 12 94ZM80 26V100M20 27Q46 18 73 31V88Q46 75 20 85ZM140 27Q114 18 87 31V88Q114 75 140 85ZM45 35L51 53L64 57L51 61L45 76L39 61L26 57L39 53ZM96 45H130M96 56H130M96 67H120"
+  },
+  "expansions": [
+    {
+      "id": "base",
+      "name": "Дорога приключений"
+    },
+    {
+      "id": "wind",
+      "name": "Имя ветра"
+    },
+    {
+      "id": "storm",
+      "name": "Архив Буресвета"
+    },
+    {
+      "id": "origins",
+      "name": "Истоки"
+    }
+  ],
+  "decks": [],
+  "cards": [],
+  "roster": [],
+  "scores": [
+    "Триумф",
+    "Трагедия",
+    "Символы",
+    "Опыт",
+    "Герой",
+    "Антигерой",
+    "Судьба",
+    "Тьма",
+    "Имена",
+    "Противник"
+  ],
+  "types": {
+    "event": "Событие"
+  },
+  "sources": [
+    "https://gaga.ru/gaga/files/pdf/rules/ru/4993.pdf",
+    "https://gaga.ru/gaga/files/pdf/rules/ru/5084.pdf",
+    "https://hobbygames.ru/download/rules/stormlite_archive_rules.pdf",
+    "https://www.gaga-games.com/wp-content/uploads/2023/04/EO_ru.pdf"
+  ],
+  "characters": false,
+  "resultMode": "legend-journal"
+}

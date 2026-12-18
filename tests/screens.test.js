@@ -152,7 +152,7 @@ test('Редактор журнала пересчитывает очки, ст�
  }
 })
 test('Главная выводит каталог и фильтрует три режима',()=>{
- assert.equal(ctx.games.length,21)
+ assert.equal(ctx.games.length,22)
  assert.equal(render('').match(/class="cover(?: |")/g).length,ctx.games.length)
  for(const m of ['decks','match-log','score-tracker']){
   ctx.actions.filter(m);assert.equal(table.innerHTML.match(/class="cover(?: |")/g).length,ctx.games.filter(g=>g.modules.includes(m)).length)
@@ -250,11 +250,12 @@ test('Двенадцать новых игр открывают настройк
   delete ctx.db.sessions[g.id];delete ctx.db.trackers[g.id]
  }
 })
-test('Открываются прежние девять игр, редакторы, настройки, журнал и статистика',()=>{
+test('Открываются игровые столы, редакторы, настройки, журнал и статистика',()=>{
  for(const g of ctx.games){
   if(!g.visual?.style||hasNewTable(g))continue
   const fresh=render('game/'+g.id)
   if(g.visual.deckLayout)assert.match(fresh,/class="deck-table"/)
+  else if(g.resultMode==='legend-journal')assert.match(fresh,/lg-cover[\s\S]*Начать приключение/)
   else if(g.visual.matchLayout)assert.ok(fresh.includes('class="record-match '+g.visual.matchLayout+'-match stack"'))
   else if(g.visual.trackerLayout)assert.match(fresh,/class="dungeon-table stack"/)
   else assert.match(fresh,/class="banner artifact"/)

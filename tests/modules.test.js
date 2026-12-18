@@ -380,9 +380,9 @@ test('Темы используют локальные шрифты, компа�
  const {themeId,themedTokens}=await import('../dist/ui/design.js')
  const expected=['zombicide-white-death','zombicide-undead-or-alive','game-of-thrones','star-wars-outer-rim','unfathomable','unmatched','intent-to-kill','carcassonne','munchkin',
   'maximum-apocalypse','sobakistan','defenders-of-the-wild','hogwarts-battle','dungeon-saga-origins','spooktacular',
-  'pathologic','bang-star-wars','deal-with-the-devil','geroi-3','fluxx-alice','cyclades']
+  'pathologic','bang-star-wars','deal-with-the-devil','geroi-3','fluxx-alice','cyclades','call-to-adventure']
  const read=name=>readFileSync(new URL('../dist/'+name+'.css',import.meta.url),'utf8')
- const css=['themes','artifact-tables','illustrated-tables','register-tables','folio-tables','marble-auction'].map(read).join(''),fonts=read('fonts')
+ const css=['themes','artifact-tables','illustrated-tables','register-tables','folio-tables','marble-auction','legend'].map(read).join(''),fonts=read('fonts')
  for(const [index,g] of games.filter(g=>g.visual?.style).entries()){
   const id=themeId(g)
   assert.equal(id,expected[index])

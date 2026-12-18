@@ -219,8 +219,8 @@ test('Равенство жетонов возвращает победу Ище
  assert.deepEqual(new Map(stats([equal,wolves]).sides),new Map([['Волчье Сопротивление',1],['Старшая Ищейка',1]]))
 })
 
-test('Все 21 конфига валидны, в колодах новых игр по 3–5 примеров',()=>{
- assert.equal(games.length,21)
+test('Все 22 конфига валидны, в колодах новых игр по 3–5 примеров',()=>{
+ assert.equal(games.length,22)
  for(const g of games){assert.deepEqual(validate(g).errors,[],g.id);assert.ok(g.catalogVersion>=1,g.id)}
  for(const g of games.slice(9).filter(game=>game.modules.includes('decks')&&game.resultMode!=='dungeon-campaign')){
   for(const d of g.decks){
@@ -243,7 +243,7 @@ test('Каталог добавляет 12 новых игр в старую б�
  copy.profiles.push('Марина')
  copy.matches.push({id:'m1',game:'unmatched',title:'Unmatched',date:'2026-12-07',boxes:[],players:[{name:'Марина',win:true}]})
  const before=roundTrip(copy)
- assert.ok(upgradeCatalog(copy,games));assert.equal(copy.games.length,21)
+ assert.ok(upgradeCatalog(copy,games));assert.equal(copy.games.length,22)
  assert.deepEqual(copy.games.slice(0,9),before.games)
  for(const key of ['photos','sessions','matches','profiles','trackers','drafts'])assert.deepEqual(copy[key],before[key])
  assert.equal(upgradeCatalog(copy,games),false);assert.deepEqual(verify(roundTrip(copy)),[])

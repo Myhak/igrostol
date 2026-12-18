@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 140" preserveAspectRatio="none">
+ <defs>
+  <linearGradient id="tint">
+   <stop stop-color="#4f001e" stop-opacity=".36"/>
+   <stop offset=".14" stop-color="#790829" stop-opacity=".11"/>
+   <stop offset=".33" stop-color="#930428" stop-opacity="0"/>
+   <stop offset=".67" stop-color="#930428" stop-opacity="0"/>
+   <stop offset=".86" stop-color="#790829" stop-opacity=".11"/>
+   <stop offset="1" stop-color="#4f001e" stop-opacity=".36"/>
+  </linearGradient>
+  <linearGradient id="wine" gradientUnits="userSpaceOnUse" x1="0" x2="320">
+   <stop stop-color="#380516" stop-opacity=".86"/>
+   <stop offset=".24" stop-color="#820826" stop-opacity=".47"/>
+   <stop offset=".36" stop-color="#b0183a" stop-opacity="0"/>
+   <stop offset=".64" stop-color="#b0183a" stop-opacity="0"/>
+   <stop offset=".76" stop-color="#820826" stop-opacity=".47"/>
+   <stop offset="1" stop-color="#380516" stop-opacity=".86"/>
+  </linearGradient>
+ </defs>
+ <g opacity=".72">
+ <path fill="url(#tint)" d="M0 0H320V140H0Z"/>
+ <path fill="url(#wine)" d="M0 18L14 33L23 34L34 50L48 47L59 56L75 58L89 70L112 73L89 71L75 59L58 57L48 49L33 52L22 36L12 36L0 25ZM0 110L21 92L20 86L42 73L51 75L68 62L51 77L42 75L23 88L24 94L0 116ZM320 29L301 34L287 54L270 59L265 71L247 82L242 90L219 96L241 89L246 80L264 70L269 57L285 52L299 31L320 24ZM320 132L305 114L297 91L286 89L266 72L288 87L300 89L308 113L320 125Z"/>
+ <path fill="none" stroke="url(#wine)" stroke-width=".92" d="M0 68L11 66L19 55L33 51L42 73M22 35L28 21L37 19L51 0M48 48L56 32L74 28L82 21L101 18M0 99L15 97L12 75L18 68M23 93L33 103L32 119L50 140M42 74L49 88L72 94L76 106L104 118M58 56L63 66L62 76L72 94M90 71L87 81L97 87M320 75L301 59L286 53L270 30L258 31L248 22L228 18M301 33L301 18L286 0M270 58L255 49L243 51L226 36L210 31M298 90L307 67L320 64M305 115L287 117L272 135L261 140M286 88L274 97L271 109L259 113L244 140M247 82L237 65L219 60M241 90L244 102L224 119L219 138"/>
+ <path fill="none" stroke="url(#wine)" stroke-width=".52" d="M11 66L7 53L0 52M19 54L15 46L18 35M28 21L24 14L10 6M56 32L51 19L58 9L55 0M74 28L73 42L93 55M75 59L81 48L103 41M12 75L0 81M33 103L49 97L49 88M33 117L25 119L10 140M76 106L62 118L65 128L57 140M50 97L54 109L74 123L87 140M307 67L320 50M301 18L320 7M270 30L278 19L272 8L262 6M254 49L252 38L242 34L240 14L232 0M243 51L237 65L223 74L211 71M287 117L281 105L271 109M274 97L263 89L241 90M259 113L244 102M244 139L236 130L225 119M299 91L310 88L320 103"/>
+ <path fill="#f3a198" opacity=".48" d="M13 36L22 36L32 51L21 37ZM24 94L23 88L41 75L24 89ZM270 59L287 54L302 33L289 54ZM297 91L305 114L296 92L286 89Z"/>
+ </g>
+</svg>

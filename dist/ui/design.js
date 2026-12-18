@@ -18,6 +18,7 @@ const themeIds = {
  warrant:'bang-star-wars',
  contract:'deal-with-the-devil',
  atlas:'geroi-3',
+ legend:'call-to-adventure',
  storybook:'fluxx-alice',
  marble:'cyclades'
 }
@@ -29,7 +30,7 @@ export const gameName=game=>game.visual?.tableTitle||game.name
 
 export function matchLayout(game) {
  const layout=game?.visual?.matchLayout
- return game?.modules.includes('match-log') && ['comic','dossier','ledger','poster','cinema','warrant','contract','atlas','storybook','marble-auction'].includes(layout) ? layout : ''
+ return game?.modules.includes('match-log') && ['comic','dossier','ledger','poster','cinema','warrant','contract','atlas','storybook','marble-auction','legend'].includes(layout) ? layout : ''
 }
 
 export function trackerLayout(game) {
@@ -176,6 +177,7 @@ const surfaces = {
  warrant:{table:['grain'],card:['grain'],accessibleAccent:true},
  contract:{table:['grain'],card:['foxing','grain'],accessibleAccent:true},
  atlas:{table:['grain'],card:['grain'],accessibleAccent:true},
+ legend:{table:['grain'],card:['foxing','grain'],accessibleAccent:true},
  storybook:{table:['grain'],card:['grain'],accessibleAccent:true},
  marble:{table:['grain'],card:['veins','grain'],accessibleAccent:true}
 }

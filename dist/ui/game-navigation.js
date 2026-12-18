@@ -13,7 +13,7 @@ function controls(game){
  const widgets=!hasDecks&&hasTableWidgets(game)
  const report=ctx.page==='journal'||ctx.page==='stats'
  const session=ctx.db.trackers[game.id]
- const actions=widgets?widgetHeaderActions(game,session,report):''
+ const actions=game.resultMode==='legend-journal'?btn('legendGuide','Памятка','book'):widgets?widgetHeaderActions(game,session,report):''
  const scoreTracker=game.modules.includes('score-tracker')
  const battle=game.id!=='munchkin'&&scoreTracker&&!game.roleDeal&&session?.battles&&ctx.actions.pickFighter
  const finish=!report&&session&&(widgets?session.widgets&&'finishWidgetTable':scoreTracker&&'finish')
@@ -31,7 +31,7 @@ function gameLinks(game){
  const campaign=game.resultMode==='dungeon-campaign'
  const section=['journal','stats'].includes(ctx.page)||campaign&&ctx.page==='decks'?ctx.page:'game'
  const layout=matchLayout(game)
- const title=game.resultMode==='cyclades-journal'?'Запись партии':layout==='marble-auction'?'Аукцион':
+ const title=game.resultMode==='legend-journal'?'Летопись':game.resultMode==='cyclades-journal'?'Запись партии':layout==='marble-auction'?'Аукцион':
   game.modules.includes('decks')||layout==='storybook'?'Стол':game.modules.includes('score-tracker')?'Трекер':'Матч'
  const views=campaign?[['game','Кампания','book'],['decks','Исследование','chest']]:[['game',title,'layers']]
  return [...views,['journal','Журнал','book'],['stats','Статистика','chart']].map(([page,label,icon])=>
