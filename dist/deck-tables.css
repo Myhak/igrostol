@@ -997,3 +997,9 @@ body[data-deck-table] > #table { width:100%; max-width:none; padding:0; }
 @media(max-width:1020px){
  [data-layout="field-report"] .deck-mobile-state{margin-block-start:20px}
 }
+
+.recipe-notes, .held-cards { overflow-wrap: anywhere; line-height: 1.45; text-align: left; }
+.recipe-notes p { margin: .55em 0; }
+.recipe-notes summary { cursor: pointer; font-weight: 650; }
+.held-cards > div { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; padding-block: .4rem; }
+.play-mode, .physical-label { font-weight: 650; }

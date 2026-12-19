@@ -28,15 +28,19 @@
     },
     {
       "id": "x1",
-      "name": "Gears & Guns"
+      "name": "Паровая эра",
+      "originalName": "Gears & Guns"
     },
     {
       "id": "x2",
-      "name": "Running Wild"
+      "name": "Смерть на коне",
+      "originalName": "Running Wild"
     },
     {
       "id": "x3",
-      "name": "Dead West"
+      "name": "Мёртвый Запад",
+      "originalName": "Dead West",
+      "workingTitle": true
     }
   ],
   "decks": [

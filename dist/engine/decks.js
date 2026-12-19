@@ -46,7 +46,7 @@ export function createSession(game, options = {}, random) {
       const index = cards.push(structuredClone(card)) - 1
       for (let i = 0; i < card.count; ++i) pile.push(copies.push(index) - 1)
     }
-    decks.push({...structuredClone(def), pile:ordered ? pile.reverse() : shuffle(pile,random), discard:[], open:null, choice:null})
+    decks.push({...structuredClone(def), pile:ordered || def.ordered ? pile.reverse() : shuffle(pile,random), discard:[], open:null, choice:null})
   }
   check(decks.length, 'Выберите хотя бы одну колоду')
   const session={version:1,game:game.id,limits:rules.limits,setupOptions:rules.enabled,availableDecks:rules.decks.map(d=>d.id),players,expansions:[...enabled],cards,copies,decks,selected:decks[0].id,history:[]}
@@ -161,8 +161,8 @@ export function peekKeys(s,count){
 export function preparePick(s,random,rule=current(s).scenario.pick){
  const source=current(s)
  check(validPick(rule)&&source.open==null,'Сначала уберите открытую карту')
- check(source.pile.length+source.discard.length>=rule.draw,'Для выбора не хватает карт')
- const recycled=source.pile.length<rule.draw?shuffle(source.discard,random):null
+ check(source.pile.length+(source.finite?0:source.discard.length)>=rule.draw,'Для выбора не хватает карт')
+ const recycled=source.finite?null:(source.pile.length<rule.draw?shuffle(source.discard,random):null)
  return {source,rule,recycled,keys:[...(recycled||[]),...source.pile].slice(-rule.draw).reverse()}
 }
 const beforeDeck=deck=>({pile:deck.pile,discard:deck.discard,open:deck.open,choice:deck.choice,
@@ -183,6 +183,7 @@ export function act(s, command, random) {
   let widgets=s.widgets
   function mix(recycle) {
     if (recycle) {
+      check(!deck.finite,'Эта колода закончилась. Сброс остаётся вне игры.')
       check(!deck.pile.length && deck.discard.length, 'Сброс пока нельзя вернуть')
       deck.pile = deck.discard
       deck.discard = []
@@ -198,11 +199,28 @@ export function act(s, command, random) {
     deck.open = null
     deck.choice = null
   }
+  function resolveOpen() {
+    if(deck.returnTo==='bottom'||deck.returnTo==='hold'){
+      const key=deck.open
+      check(key!=null,'Сначала откройте карту')
+      if(deck.returnTo==='hold'){
+        deck.exiled=[...(deck.exiled||[]),key]
+        events.push({kind:'exile',key})
+      }else{
+        deck.pile.unshift(key)
+        events.push({kind:'put-bottom',key})
+      }
+      deck.open=null;deck.choice=null
+    }else put()
+  }
   function take() {
+    check(!deck.privatePick,'Эти карты выбирает капитан')
+    check(!deck.manual,'Карты этой партии лежат на столе')
+    check(!deck.holdLimit||(deck.exiled?.length||0)<deck.holdLimit,'Сначала завершите одну из активных карт')
     check(deck.open == null,'Сначала сбросьте открытую карту')
     if(command.tag){
       const matches=key=>cardFor(s,key)?.tags?.includes(command.tag)
-      if(!deck.pile.some(matches)&&deck.discard.some(matches)){
+      if(!deck.finite&&!deck.pile.some(matches)&&deck.discard.some(matches)){
         deck.pile=[...shuffle(deck.discard,random),...deck.pile];deck.discard=[];events.push({kind:'shuffle',recycle:true})
       }
       const index=deck.pile.findLastIndex(matches)
@@ -217,9 +235,10 @@ export function act(s, command, random) {
   }
   switch (command.type) {
     case 'draw': take(); break
-    case 'discard': put(); break
-    case 'next': put(); take(); break
-    case 'shuffle': mix(!deck.pile.length); break
+    case 'leaveDungeon': check(deck.id==='dungeons'&&deck.returnTo==='hold','Нет активного подземелья'); put(); break
+    case 'discard': resolveOpen(); break
+    case 'next': resolveOpen(); take(); break
+    case 'shuffle': check(!deck.ordered,'У этой колоды фиксированный порядок'); mix(!deck.pile.length); break
     case 'put-top':
     case 'put-bottom':
     case 'exile': {
@@ -253,6 +272,7 @@ export function act(s, command, random) {
     }
     case 'pick': {
       const {plan,key,reset}=command,rule=plan?.rule
+      check(!deck.holdLimit||(deck.exiled?.length||0)<deck.holdLimit,'Сначала завершите одну из активных карт')
       check(plan?.source===original&&validPick(rule)&&deck.open==null,'Колода изменилась. Откройте выбор заново')
       if(plan.recycled){
         check(plan.recycled.length===deck.discard.length&&new Set(plan.recycled).size===deck.discard.length&&plan.recycled.every(k=>deck.discard.includes(k)),'Некорректная стопка сброса')

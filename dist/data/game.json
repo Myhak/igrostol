@@ -28,23 +28,29 @@
     },
     {
       "id": "x1",
-      "name": "Eternal Empire"
+      "name": "Вечная империя",
+      "originalName": "Eternal Empire"
     },
     {
       "id": "x2",
-      "name": "Divine Beasts"
+      "name": "Божественные звери",
+      "originalName": "Divine Beasts"
     },
     {
       "id": "x3",
-      "name": "Crossfire"
+      "name": "Перекрёстный огонь",
+      "originalName": "Crossfire"
     },
     {
       "id": "x4",
-      "name": "Celestial Knights"
+      "name": "Небесные рыцари",
+      "originalName": "Celestial Knights",
+      "workingTitle": true
     },
     {
       "id": "x5",
-      "name": "Climbers and Terrorcotta Walkers"
+      "name": "Терроркотовые ходоки и лазуны",
+      "originalName": "Climbers and Terrorcotta Walkers"
     }
   ],
   "decks": [

@@ -66,797 +66,1105 @@
     },
     {
       "id": "x1",
-      "name": "Munchkin 2 — Unnatural Axe · Дикий топор",
+      "name": "Манчкин 2. Дикий топор",
+      "originalName": "Munchkin 2 — Unnatural Axe · Дикий топор",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     },
     {
       "id": "x2",
-      "name": "Munchkin 3 — Clerical Errors · Клирические ошибки",
+      "name": "Манчкин 3. Клирические ошибки",
+      "originalName": "Munchkin 3 — Clerical Errors · Клирические ошибки",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     },
     {
       "id": "x3",
-      "name": "Munchkin 4 – The Need For Steed · Тяга к коняге",
+      "name": "Манчкин 4. Тяга к коняге",
+      "originalName": "Munchkin 4 – The Need For Steed · Тяга к коняге",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     },
     {
       "id": "x4",
-      "name": "Munchkin 5 — De-Ranged · Следопуты",
+      "name": "Манчкин 5. Следопуты",
+      "originalName": "Munchkin 5 — De-Ranged · Следопуты",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     },
     {
       "id": "x5",
-      "name": "Munchkin 6 — Demented Dungeons · Безбашенные подземелья",
+      "name": "Манчкин 6. Безбашенные подземелья",
+      "originalName": "Munchkin 6 — Demented Dungeons · Безбашенные подземелья",
       "group": "Классический Манчкин"
     },
     {
       "id": "x6",
-      "name": "Munchkin 6 — Double Dungeons",
+      "name": "Манчкин 6. Двойные подземелья",
+      "originalName": "Munchkin 6 — Double Dungeons",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     },
     {
       "id": "x19",
-      "name": "Munchkin 6.5 — Terrible Tombs",
+      "name": "Манчкин 6,5. Бабайки из склепа",
+      "originalName": "Munchkin 6.5 — Terrible Tombs",
       "group": "Классический Манчкин"
     },
     {
       "id": "x7",
-      "name": "Munchkin 7 — Cheat With Both Hands · Двуручный чит",
+      "name": "Манчкин 7. Двуручный чит",
+      "originalName": "Munchkin 7 — Cheat With Both Hands · Двуручный чит",
       "group": "Классический Манчкин"
     },
     {
       "id": "x8",
-      "name": "Munchkin 7 — More Good Cards",
+      "name": "Манчкин 7. Ещё больше хороших карт",
+      "originalName": "Munchkin 7 — More Good Cards",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     },
     {
       "id": "x9",
-      "name": "Munchkin 8 — Half Horse, Will Travel · В хвост и в гриву",
+      "name": "Манчкин 8. В хвост и в гриву",
+      "originalName": "Munchkin 8 — Half Horse, Will Travel · В хвост и в гриву",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     },
     {
       "id": "x10",
-      "name": "Munchkin 9 — Jurassic Snark · Пранк юрского периода",
+      "name": "Манчкин 9. Пранк юрского периода",
+      "originalName": "Munchkin 9 — Jurassic Snark · Пранк юрского периода",
       "group": "Классический Манчкин"
     },
     {
       "id": "x18",
-      "name": "Munchkin 10 – Time Warp · Искривление времени",
+      "name": "Манчкин 10. Искривляние времени",
+      "originalName": "Munchkin 10 – Time Warp · Искривление времени",
       "group": "Классический Манчкин"
     },
     {
       "id": "x12",
-      "name": "Exclusive Warehouse 23 Munchkin Booster 2010",
+      "name": "Эксклюзивный набор «Склад 23» · 2010",
+      "originalName": "Exclusive Warehouse 23 Munchkin Booster 2010",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x13",
-      "name": "Exclusive Warehouse 23 Munchkin Booster 2011",
+      "name": "Эксклюзивный набор «Склад 23» · 2011",
+      "originalName": "Exclusive Warehouse 23 Munchkin Booster 2011",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x14",
-      "name": "Exclusive Warehouse 23 Munchkin Booster 2012",
+      "name": "Эксклюзивный набор «Склад 23» · 2012",
+      "originalName": "Exclusive Warehouse 23 Munchkin Booster 2012",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x15",
-      "name": "Exclusive Warehouse 23 Munchkin Booster 2013",
+      "name": "Эксклюзивный набор «Склад 23» · 2013",
+      "originalName": "Exclusive Warehouse 23 Munchkin Booster 2013",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x16",
-      "name": "Exclusive Warehouse 23 Munchkin Booster 2014",
+      "name": "Эксклюзивный набор «Склад 23» · 2014",
+      "originalName": "Exclusive Warehouse 23 Munchkin Booster 2014",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x17",
-      "name": "Moop's Monster Mashup",
+      "name": "Монстры Мупа",
+      "originalName": "Moop's Monster Mashup",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x20",
-      "name": "Munchkin Adventure Time 2 — It's a Dungeon Crawl!",
+      "name": "Время приключений 2. Поход по подземельям",
+      "originalName": "Munchkin Adventure Time 2 — It's a Dungeon Crawl!",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x21",
-      "name": "Munchkin Apocalypse 2 — Sheep Impact",
+      "name": "Апокалипсис 2. Бараний рок",
+      "originalName": "Munchkin Apocalypse 2 — Sheep Impact",
       "group": "Прочие"
     },
     {
       "id": "x22",
-      "name": "Munchkin Apocalypse: Judge Dredd",
+      "name": "Апокалипсис. Судья Дредд",
+      "originalName": "Munchkin Apocalypse: Judge Dredd",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x23",
-      "name": "Munchkin Apocalypse: Kaiju",
+      "name": "Апокалипсис. Кайдзю",
+      "originalName": "Munchkin Apocalypse: Kaiju",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x24",
-      "name": "Munchkin Apocalypse: Mars Attacks!",
+      "name": "Апокалипсис. Марс атакует!",
+      "originalName": "Munchkin Apocalypse: Mars Attacks!",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x25",
-      "name": "Munchkin Babies – Stork Naked",
+      "name": "Малыши. В чём аист принёс",
+      "originalName": "Munchkin Babies – Stork Naked",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x26",
-      "name": "Munchkin Big Box",
+      "name": "Манчкин. Большая коробка",
+      "originalName": "Munchkin Big Box",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     },
     {
       "id": "x27",
-      "name": "Munchkin Bites! 2 — Pants Macabre",
+      "name": "Манчкин кусает 2. Пляска штанов",
+      "originalName": "Munchkin Bites! 2 — Pants Macabre",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x28",
-      "name": "Munchkin Board of Health",
+      "name": "Планшет здоровья",
+      "originalName": "Munchkin Board of Health",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x29",
-      "name": "Munchkin Booty 2 — Jump The Shark",
+      "name": "Пиратский манчкин 2. Танцы с акулами",
+      "originalName": "Munchkin Booty 2 — Jump The Shark",
       "group": "Прочие"
     },
     {
       "id": "x30",
-      "name": "Munchkin Booty: Fish & Ships",
+      "name": "Пиратский манчкин. Рыбы и корабли",
+      "originalName": "Munchkin Booty: Fish & Ships",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x31",
-      "name": "Munchkin Cheats",
+      "name": "Читы",
+      "originalName": "Munchkin Cheats",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x32",
-      "name": "Munchkin Christmas Lite",
+      "name": "Рождественский манчкин. Лёгкая версия",
+      "originalName": "Munchkin Christmas Lite",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x33",
-      "name": "Munchkin Clowns",
+      "name": "Клоуны",
+      "originalName": "Munchkin Clowns",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x34",
-      "name": "Munchkin Conan",
+      "name": "Конан",
+      "originalName": "Munchkin Conan",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x35",
-      "name": "Munchkin Conan the Barbarian",
+      "name": "Конан-варвар",
+      "originalName": "Munchkin Conan the Barbarian",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x36",
-      "name": "Munchkin Cows",
+      "name": "Коровы",
+      "originalName": "Munchkin Cows",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x37",
-      "name": "Munchkin Crazy Cooks",
+      "name": "Безумные повара",
+      "originalName": "Munchkin Crazy Cooks",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x38",
-      "name": "Munchkin Cthulhu 2 — Call of Cowthulhu",
+      "name": "Ктулху 2. Зов Коровтулху",
+      "originalName": "Munchkin Cthulhu 2 — Call of Cowthulhu",
+      "workingTitle": true,
       "group": "Ктулху"
     },
     {
       "id": "x39",
-      "name": "Munchkin Cthulhu 3 — The Unspeakable Vault",
+      "name": "Ктулху 3. Неописуемый склеп",
+      "originalName": "Munchkin Cthulhu 3 — The Unspeakable Vault",
+      "workingTitle": true,
       "group": "Ктулху"
     },
     {
       "id": "x40",
-      "name": "Munchkin Cthulhu 4 — Crazed Caverns",
+      "name": "Ктулху 4. Безумные пещеры",
+      "originalName": "Munchkin Cthulhu 4 — Crazed Caverns",
+      "workingTitle": true,
       "group": "Ктулху"
     },
     {
       "id": "x41",
-      "name": "Munchkin Cthulhu Crypts of Concealment",
+      "name": "Ктулху. Склепы для хранения",
+      "originalName": "Munchkin Cthulhu Crypts of Concealment",
+      "workingTitle": true,
       "group": "Ктулху"
     },
     {
       "id": "x42",
-      "name": "Munchkin Cthulhu: Sanity Check",
+      "name": "Ктулху. Проверка рассудка",
+      "originalName": "Munchkin Cthulhu: Sanity Check",
+      "workingTitle": true,
       "group": "Ктулху"
     },
     {
       "id": "x43",
-      "name": "Munchkin Curses",
+      "name": "Проклятия",
+      "originalName": "Munchkin Curses",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x44",
-      "name": "Munchkin Dead & Deader",
+      "name": "Мёртвые и ещё мертвее",
+      "originalName": "Munchkin Dead & Deader",
+      "workingTitle": true,
       "group": "Зомби"
     },
     {
       "id": "x45",
-      "name": "Munchkin Deathly Pail",
+      "name": "Ведёрко смерти",
+      "originalName": "Munchkin Deathly Pail",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x46",
-      "name": "Munchkin Dice",
+      "name": "Кубики",
+      "originalName": "Munchkin Dice",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x47",
-      "name": "Munchkin Dragon's Trike",
+      "name": "Драконий трёхколёсник",
+      "originalName": "Munchkin Dragon's Trike",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x48",
-      "name": "Munchkin Dragons",
+      "name": "Драконы",
+      "originalName": "Munchkin Dragons",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x49",
-      "name": "Munchkin Dragons: Four More",
+      "name": "Драконы. Ещё четверо",
+      "originalName": "Munchkin Dragons: Four More",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x50",
-      "name": "Munchkin Druids",
+      "name": "Друиды",
+      "originalName": "Munchkin Druids",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x51",
-      "name": "Munchkin Duck of Doom",
+      "name": "Утка судьбы",
+      "originalName": "Munchkin Duck of Doom",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x52",
-      "name": "Munchkin Duck of Gloom",
+      "name": "Утка уныния",
+      "originalName": "Munchkin Duck of Gloom",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x53",
-      "name": "Munchkin Easter Eggs",
+      "name": "Пасхальные яйца",
+      "originalName": "Munchkin Easter Eggs",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x54",
-      "name": "Munchkin Enhancers",
+      "name": "Усилители",
+      "originalName": "Munchkin Enhancers",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x55",
-      "name": "Munchkin Fairy Dust",
+      "name": "Волшебная пыльца",
+      "originalName": "Munchkin Fairy Dust",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x56",
-      "name": "Munchkin Fairy Dust Dice",
+      "name": "Кубики волшебной пыльцы",
+      "originalName": "Munchkin Fairy Dust Dice",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x57",
-      "name": "Munchkin Fowl Play",
+      "name": "Птичьи проделки",
+      "originalName": "Munchkin Fowl Play",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x58",
-      "name": "Munchkin Fu 2 — Monky Business",
+      "name": "Манчкин Фу 2. Монашьи шалости",
+      "originalName": "Munchkin Fu 2 — Monky Business",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x59",
-      "name": "Munchkin Game Changers",
+      "name": "Меняем правила игры",
+      "originalName": "Munchkin Game Changers",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x60",
-      "name": "Munchkin Gets Promoted",
+      "name": "Промокарты",
+      "originalName": "Munchkin Gets Promoted",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x61",
-      "name": "Munchkin Gets Promoted 2",
+      "name": "Промокарты 2",
+      "originalName": "Munchkin Gets Promoted 2",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x62",
-      "name": "Munchkin Goats",
+      "name": "Козы",
+      "originalName": "Munchkin Goats",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x63",
-      "name": "Munchkin Grimm Tidings",
+      "name": "Сказки братьев Гримм",
+      "originalName": "Munchkin Grimm Tidings",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x64",
-      "name": "Munchkin Halloween Pack",
+      "name": "Набор к Хэллоуину",
+      "originalName": "Munchkin Halloween Pack",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x65",
-      "name": "Munchkin Hidden Treasures",
+      "name": "Скрытые сокровища",
+      "originalName": "Munchkin Hidden Treasures",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x66",
-      "name": "Munchkin Hipsters",
+      "name": "Хипстеры",
+      "originalName": "Munchkin Hipsters",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x67",
-      "name": "Munchkin Holiday Surprise",
+      "name": "Праздничный сюрприз",
+      "originalName": "Munchkin Holiday Surprise",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x68",
-      "name": "Munchkin Holidazed",
+      "name": "Праздничный переполох",
+      "originalName": "Munchkin Holidazed",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x69",
-      "name": "Munchkin Imaginary Frenemies",
+      "name": "Воображаемые заклятые друзья",
+      "originalName": "Munchkin Imaginary Frenemies",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x70",
-      "name": "Munchkin Kittens",
+      "name": "Котята",
+      "originalName": "Munchkin Kittens",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x71",
-      "name": "Munchkin Knights",
+      "name": "Рыцари",
+      "originalName": "Munchkin Knights",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x72",
-      "name": "Munchkin Kobolds Ate My Baby",
+      "name": "Кобольды съели моего малыша",
+      "originalName": "Munchkin Kobolds Ate My Baby",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x73",
-      "name": "Munchkin Legends",
+      "name": "Манчкин Легенды",
+      "originalName": "Munchkin Legends",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     },
     {
       "id": "x74",
-      "name": "Munchkin Legends 2 — Faun and Games",
+      "name": "Легенды 2. Игры фавнов",
+      "originalName": "Munchkin Legends 2 — Faun and Games",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     },
     {
       "id": "x75",
-      "name": "Munchkin Legends 3 — Myth Prints",
+      "name": "Легенды 3. Мифопечатки",
+      "originalName": "Munchkin Legends 3 — Myth Prints",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     },
     {
       "id": "x76",
-      "name": "Munchkin Lite",
+      "name": "Манчкин. Лёгкая версия",
+      "originalName": "Munchkin Lite",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     },
     {
       "id": "x77",
-      "name": "Munchkin Love Shark Baby",
+      "name": "Любовь, акула, малыш",
+      "originalName": "Munchkin Love Shark Baby",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x78",
-      "name": "Munchkin Magical Mess",
+      "name": "Магический переполох",
+      "originalName": "Munchkin Magical Mess",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x79",
-      "name": "Munchkin Marked for Death",
+      "name": "Отмеченные смертью",
+      "originalName": "Munchkin Marked for Death",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x80",
-      "name": "Munchkin Monster Enhancers",
+      "name": "Усилители монстров",
+      "originalName": "Munchkin Monster Enhancers",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x81",
-      "name": "Munchkin Naughty & Nice",
+      "name": "Озорники и паиньки",
+      "originalName": "Munchkin Naughty & Nice",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x82",
-      "name": "Munchkin Oz 2 — Yellow Brick Raid",
+      "name": "Оз 2. Налёт по дороге из жёлтого кирпича",
+      "originalName": "Munchkin Oz 2 — Yellow Brick Raid",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x83",
-      "name": "Munchkin Party Pack",
+      "name": "Набор для вечеринки",
+      "originalName": "Munchkin Party Pack",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x84",
-      "name": "Munchkin Pathfinder",
+      "name": "Манчкин Следопыт",
+      "originalName": "Munchkin Pathfinder",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x85",
-      "name": "Munchkin Pathfinder 2 — Guns and Razzes",
+      "name": "Следопыт 2. Пушки и насмешки",
+      "originalName": "Munchkin Pathfinder 2 — Guns and Razzes",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x86",
-      "name": "Munchkin Pathfinder 3 – Odd Ventures",
+      "name": "Следопыт 3. Странные приключения",
+      "originalName": "Munchkin Pathfinder 3 – Odd Ventures",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x87",
-      "name": "Munchkin Pathfinder: Gobsmacked!",
+      "name": "Следопыт. Ошарашенные гоблинами",
+      "originalName": "Munchkin Pathfinder: Gobsmacked!",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x88",
-      "name": "Munchkin Pathfinder: Truly Gobnoxious",
+      "name": "Следопыт. Несносные гоблины",
+      "originalName": "Munchkin Pathfinder: Truly Gobnoxious",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x89",
-      "name": "Munchkin Penny Arcade",
+      "name": "Пенни Аркейд",
+      "originalName": "Munchkin Penny Arcade",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x90",
-      "name": "Munchkin Petting Zoo",
+      "name": "Контактный зоопарк",
+      "originalName": "Munchkin Petting Zoo",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x91",
-      "name": "Munchkin Pony Excess",
+      "name": "Слишком много пони",
+      "originalName": "Munchkin Pony Excess",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x92",
-      "name": "Munchkin Princesses",
+      "name": "Принцессы",
+      "originalName": "Munchkin Princesses",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x93",
-      "name": "Munchkin Puppies",
+      "name": "Щенки",
+      "originalName": "Munchkin Puppies",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x94",
-      "name": "Munchkin Rats",
+      "name": "Крысы",
+      "originalName": "Munchkin Rats",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x95",
-      "name": "Munchkin Reindeer Games",
+      "name": "Оленьи игры",
+      "originalName": "Munchkin Reindeer Games",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x96",
-      "name": "Munchkin Reloaded",
+      "name": "Перезагрузка",
+      "originalName": "Munchkin Reloaded",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x97",
-      "name": "Munchkin Shadowrun: Hack The Future",
+      "name": "Шэдоуран. Взломай будущее",
+      "originalName": "Munchkin Shadowrun: Hack The Future",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x98",
-      "name": "Munchkin Shakespeare Drama Dice",
+      "name": "Шекспир. Кубики драмы",
+      "originalName": "Munchkin Shakespeare Drama Dice",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x99",
-      "name": "Munchkin Shakespeare Limited Engagement",
+      "name": "Шекспир. Ограниченный прокат",
+      "originalName": "Munchkin Shakespeare Limited Engagement",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x100",
-      "name": "Munchkin Side Quests 2",
+      "name": "Побочные задания 2",
+      "originalName": "Munchkin Side Quests 2",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x101",
-      "name": "Munchkin Skullkickers",
+      "name": "Череполомы",
+      "originalName": "Munchkin Skullkickers",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x102",
-      "name": "Munchkin Snakes",
+      "name": "Змеи",
+      "originalName": "Munchkin Snakes",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x103",
-      "name": "Munchkin Something Fishy",
+      "name": "Что-то тут нечисто",
+      "originalName": "Munchkin Something Fishy",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x104",
-      "name": "Munchkin Spell Skool",
+      "name": "Школа заклинаний",
+      "originalName": "Munchkin Spell Skool",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x105",
-      "name": "Munchkin Squids",
+      "name": "Кальмары",
+      "originalName": "Munchkin Squids",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x106",
-      "name": "Munchkin Starfinder 2 - Far Out",
+      "name": "Звёздный искатель 2. Далеко за пределами",
+      "originalName": "Munchkin Starfinder 2 - Far Out",
+      "workingTitle": true,
       "group": "Звёздный"
     },
     {
       "id": "x107",
-      "name": "Munchkin Starfinder Hero Pack",
+      "name": "Звёздный искатель. Набор героев",
+      "originalName": "Munchkin Starfinder Hero Pack",
+      "workingTitle": true,
       "group": "Звёздный"
     },
     {
       "id": "x108",
-      "name": "Munchkin Starfinder Space Goblins",
+      "name": "Звёздный искатель. Космические гоблины",
+      "originalName": "Munchkin Starfinder Space Goblins",
+      "workingTitle": true,
       "group": "Звёздный"
     },
     {
       "id": "x109",
-      "name": "Munchkin Starfinder The Swarm",
+      "name": "Звёздный искатель. Рой",
+      "originalName": "Munchkin Starfinder The Swarm",
+      "workingTitle": true,
       "group": "Звёздный"
     },
     {
       "id": "x110",
-      "name": "Munchkin Steampunk Science! Dice",
+      "name": "Стимпанк. Научные кубики",
+      "originalName": "Munchkin Steampunk Science! Dice",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x111",
-      "name": "Munchkin Steampunk: Girl Genius",
+      "name": "Стимпанк. Девушка-гений",
+      "originalName": "Munchkin Steampunk: Girl Genius",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x112",
-      "name": "Munchkin Stocking Stuffers",
+      "name": "Подарки в чулке",
+      "originalName": "Munchkin Stocking Stuffers",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x113",
-      "name": "Munchkin Tails",
+      "name": "Хвостатые истории",
+      "originalName": "Munchkin Tails",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x114",
-      "name": "Munchkin Tails of the Season",
+      "name": "Праздничные хвостатые истории",
+      "originalName": "Munchkin Tails of the Season",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x115",
-      "name": "Munchkin The Guild",
+      "name": "Гильдия",
+      "originalName": "Munchkin The Guild",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x116",
-      "name": "Munchkin Tricky Treats",
+      "name": "Угощения с подвохом",
+      "originalName": "Munchkin Tricky Treats",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x117",
-      "name": "Munchkin Turtle Carnage",
+      "name": "Черепашья бойня",
+      "originalName": "Munchkin Turtle Carnage",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x118",
-      "name": "Munchkin Undead",
+      "name": "Нежить",
+      "originalName": "Munchkin Undead",
+      "workingTitle": true,
       "group": "Зомби"
     },
     {
       "id": "x119",
-      "name": "Munchkin Unicorns",
+      "name": "Единороги",
+      "originalName": "Munchkin Unicorns",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x120",
-      "name": "Munchkin Unicorns and Friends",
+      "name": "Единороги и друзья",
+      "originalName": "Munchkin Unicorns and Friends",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x121",
-      "name": "Munchkin Valentines",
+      "name": "Валентинки",
+      "originalName": "Munchkin Valentines",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x122",
-      "name": "Munchkin Waiting For Santa",
+      "name": "В ожидании Санты",
+      "originalName": "Munchkin Waiting For Santa",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x123",
-      "name": "Munchkin Warhammer 40,000: Cults and Cogs",
+      "name": "Вархаммер 40 000. Культы и шестерёнки",
+      "originalName": "Munchkin Warhammer 40,000: Cults and Cogs",
+      "workingTitle": true,
       "group": "Warhammer"
     },
     {
       "id": "x124",
-      "name": "Munchkin Warhammer 40,000: Faith and Firepower",
+      "name": "Вархаммер 40 000. Вера и огневая мощь",
+      "originalName": "Munchkin Warhammer 40,000: Faith and Firepower",
+      "workingTitle": true,
       "group": "Warhammer"
     },
     {
       "id": "x125",
-      "name": "Munchkin Warhammer 40,000: Grudges and Gore",
+      "name": "Вархаммер 40 000. Обиды и кровь",
+      "originalName": "Munchkin Warhammer 40,000: Grudges and Gore",
+      "workingTitle": true,
       "group": "Warhammer"
     },
     {
       "id": "x126",
-      "name": "Munchkin Warhammer 40,000: Rank and Vile",
+      "name": "Вархаммер 40 000. Рядовые негодяи",
+      "originalName": "Munchkin Warhammer 40,000: Rank and Vile",
+      "workingTitle": true,
       "group": "Warhammer"
     },
     {
       "id": "x127",
-      "name": "Munchkin Warhammer 40,000: Savagery and Sorcery",
+      "name": "Вархаммер 40 000. Дикость и колдовство",
+      "originalName": "Munchkin Warhammer 40,000: Savagery and Sorcery",
+      "workingTitle": true,
       "group": "Warhammer"
     },
     {
       "id": "x128",
-      "name": "Munchkin Warhammer 40,000: Storming the Warp",
+      "name": "Вархаммер 40 000. Штурм Варпа",
+      "originalName": "Munchkin Warhammer 40,000: Storming the Warp",
+      "workingTitle": true,
       "group": "Warhammer"
     },
     {
       "id": "x129",
-      "name": "Munchkin Warhammer Age of Sigmar: Chaos and Order",
+      "name": "Вархаммер. Эпоха Сигмара. Хаос и порядок",
+      "originalName": "Munchkin Warhammer Age of Sigmar: Chaos and Order",
+      "workingTitle": true,
       "group": "Warhammer"
     },
     {
       "id": "x130",
-      "name": "Munchkin Warhammer Age of Sigmar: Death and Destruction",
+      "name": "Вархаммер. Эпоха Сигмара. Смерть и разрушение",
+      "originalName": "Munchkin Warhammer Age of Sigmar: Death and Destruction",
+      "workingTitle": true,
       "group": "Warhammer"
     },
     {
       "id": "x131",
-      "name": "Munchkin Warhammer Age of Sigmar: Dire Domains",
+      "name": "Вархаммер. Эпоха Сигмара. Гиблые земли",
+      "originalName": "Munchkin Warhammer Age of Sigmar: Dire Domains",
+      "workingTitle": true,
       "group": "Warhammer"
     },
     {
       "id": "x132",
-      "name": "Munchkin Warhammer Age of Sigmar: Guts and Gory",
+      "name": "Вархаммер. Эпоха Сигмара. Кишки и слава",
+      "originalName": "Munchkin Warhammer Age of Sigmar: Guts and Gory",
+      "workingTitle": true,
       "group": "Warhammer"
     },
     {
       "id": "x133",
-      "name": "Munchkin Warm Fuzzies",
+      "name": "Тёплые пушистики",
+      "originalName": "Munchkin Warm Fuzzies",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x134",
-      "name": "Munchkin Witches",
+      "name": "Ведьмы",
+      "originalName": "Munchkin Witches",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x135",
-      "name": "Munchkin Yule Log",
+      "name": "Рождественское полено",
+      "originalName": "Munchkin Yule Log",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x136",
-      "name": "Munchkin Zombies 2 — Armed and Dangerous",
+      "name": "Манчкин Зомби 2. Со всех рук",
+      "originalName": "Munchkin Zombies 2 — Armed and Dangerous",
       "group": "Зомби"
     },
     {
       "id": "x137",
-      "name": "Munchkin Zombies 3 — Hideous Hideouts",
+      "name": "Зомби 3. Жуткие убежища",
+      "originalName": "Munchkin Zombies 3 — Hideous Hideouts",
+      "workingTitle": true,
       "group": "Зомби"
     },
     {
       "id": "x138",
-      "name": "Munchkin Zombies 4 — Spare Parts",
+      "name": "Зомби 4. Запасные части",
+      "originalName": "Munchkin Zombies 4 — Spare Parts",
+      "workingTitle": true,
       "group": "Зомби"
     },
     {
       "id": "x139",
-      "name": "Munchkin Zombies Decay D6",
+      "name": "Зомби. Кубик разложения",
+      "originalName": "Munchkin Zombies Decay D6",
+      "workingTitle": true,
       "group": "Зомби"
     },
     {
       "id": "x140",
-      "name": "Munchkin Zombies Meat Lockers",
+      "name": "Зомби. Мясные шкафчики",
+      "originalName": "Munchkin Zombies Meat Lockers",
+      "workingTitle": true,
       "group": "Зомби"
     },
     {
       "id": "x141",
-      "name": "Munchkin Zombies: Grave Mistakes",
+      "name": "Зомби. Могильные ошибки",
+      "originalName": "Munchkin Zombies: Grave Mistakes",
+      "workingTitle": true,
       "group": "Зомби"
     },
     {
       "id": "x142",
-      "name": "Munchkin Zombies: The Walking Dead",
+      "name": "Зомби. Ходячие мертвецы",
+      "originalName": "Munchkin Zombies: The Walking Dead",
+      "workingTitle": true,
       "group": "Зомби"
     },
     {
       "id": "x143",
-      "name": "Munchkin: Duck of Many Things",
+      "name": "Утка множества вещей",
+      "originalName": "Munchkin: Duck of Many Things",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x144",
-      "name": "Munchkin: Not My Monkeys",
+      "name": "Не мои обезьяны",
+      "originalName": "Munchkin: Not My Monkeys",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x145",
-      "name": "Munchkin: Santa's Revenge",
+      "name": "Месть Санты",
+      "originalName": "Munchkin: Santa's Revenge",
+      "workingTitle": true,
       "group": "Бустеры"
     },
     {
       "id": "x146",
-      "name": "Munchkin: Taken for Granite",
+      "name": "Высечены в граните",
+      "originalName": "Munchkin: Taken for Granite",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x147",
-      "name": "Munchkin: The Floor is Larva",
+      "name": "Пол — личинки",
+      "originalName": "Munchkin: The Floor is Larva",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x148",
-      "name": "Munchkin: The Red Dragon Inn",
+      "name": "Таверна «Красный дракон»",
+      "originalName": "Munchkin: The Red Dragon Inn",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x149",
-      "name": "Munchkinomicon",
+      "name": "Манчкиномикон",
+      "originalName": "Munchkinomicon",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x150",
-      "name": "Munchkins & Mazes",
+      "name": "Манчкин. Подземелья и подземелья",
+      "originalName": "Munchkins & Mazes",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x151",
-      "name": "Star Munchkin 2 — The Clown Wars",
+      "name": "Звёздный манчкин 2. Войны клоунов",
+      "originalName": "Star Munchkin 2 — The Clown Wars",
       "group": "Звёздный"
     },
     {
       "id": "x152",
-      "name": "Star Munchkin 3 — Diplomatic Impunity",
+      "name": "Звёздный манчкин 3. Дипломатическая безнаказанность",
+      "originalName": "Star Munchkin 3 — Diplomatic Impunity",
+      "workingTitle": true,
       "group": "Звёздный"
     },
     {
       "id": "x153",
-      "name": "Star Munchkin: Landing Party",
+      "name": "Звёздный манчкин. Десант",
+      "originalName": "Star Munchkin: Landing Party",
+      "workingTitle": true,
       "group": "Звёздный"
     },
     {
       "id": "x154",
-      "name": "Star Munchkin: Space Ships",
+      "name": "Звёздный манчкин. Космические корабли",
+      "originalName": "Star Munchkin: Space Ships",
+      "workingTitle": true,
       "group": "Звёздный"
     },
     {
       "id": "x155",
-      "name": "Super Munchkin 2 — The Narrow S Cape",
+      "name": "Супер Манчкин 2. Улётный плащ",
+      "originalName": "Super Munchkin 2 — The Narrow S Cape",
       "group": "Прочие"
     },
     {
       "id": "x156",
-      "name": "The Good, The Bad, and the Munchkin (Complete Edition)",
+      "name": "Хороший, плохой, манчкин. Полное издание",
+      "originalName": "The Good, The Bad, and the Munchkin (Complete Edition)",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x157",
-      "name": "The Good, The Bad, and the Munchkin 2 — Beating a Dead Horse",
+      "name": "Хороший, плохой, манчкин 2. Загнанных лошадей добивают",
+      "originalName": "The Good, The Bad, and the Munchkin 2 — Beating a Dead Horse",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "x158",
-      "name": "Munchkin Side Quests",
+      "name": "Побочные задания",
+      "originalName": "Munchkin Side Quests",
+      "workingTitle": true,
       "group": "Прочие"
     },
     {
       "id": "extra0",
-      "name": "Munchkin Blender",
+      "name": "Манчкин. Блендер",
+      "originalName": "Munchkin Blender",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     },
     {
       "id": "extra1",
-      "name": "Munchkin Bosses",
+      "name": "Манчкин. Боссы",
+      "originalName": "Munchkin Bosses",
+      "workingTitle": true,
       "group": "Классический Манчкин"
     }
   ],

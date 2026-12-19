@@ -12,7 +12,7 @@ const words=text=>text.normalize('NFKC').toLocaleLowerCase('ru').replaceAll('ё'
 function resumeEntries(g){
  if(g.resultMode==='dungeon-campaign')return dungeonActiveQuests(g).map(({id,dungeonQuest})=>({
   action:'resumeDungeonQuest',key:id,icon:'book',
-  detail:g.expansions.find(book=>book.id===dungeonQuest.book).name+' · '+scenarioName(dungeonQuest.number,dungeonQuest.title)
+  detail:(()=>{const book=g.expansions.find(book=>book.id===dungeonQuest.book);return book.originalName?book.name+' · '+book.originalName+' · '+scenarioName(dungeonQuest.number,dungeonQuest.title):book.name+' · '+scenarioName(dungeonQuest.number,dungeonQuest.title)})()
  }))
  const rows=[],game='game/'+g.id
  const book=ctx.db.drafts[g.id+'-legend']

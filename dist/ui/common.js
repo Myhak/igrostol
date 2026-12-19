@@ -478,7 +478,7 @@ document.addEventListener('change',guard(ev=>{if(ev.target.name==='turn-sound')r
 export function extras(g,selected=[],{name='extras',label='Дополнения и коробки',before=''}={}){
  if(g.showExpansions===false)return ''
  const ex=g.expansions.filter(x=>x.id!=='base')
- const marks=rows=>rows.map(x=>check(x.name,name,x.id,selected.includes(x.id))).join('')
+ const marks=rows=>rows.map(x=>check(x.name,name,x.id,selected.includes(x.id),x.originalName?'data-original="'+e(x.originalName)+'" title="'+e(x.originalName)+'"':'')).join('')
  const groups=g.expansionGroups
  const list=groups?.length?[...new Set([...groups,'Прочие'])].map(name=>{
   const rows=ex.filter(x=>(groups.includes(x.group)?x.group:'Прочие')===name)
@@ -563,7 +563,7 @@ export function filterOptions(input){
   const list=input.nextElementSibling,query=input.value
   for(const el of list.querySelectorAll('.check')){
    const group=el.closest('.extra-group')?.querySelector('h3')?.textContent
-   el.hidden=!matchesExtraSearch(el.textContent,group,query)
+   el.hidden=!matchesExtraSearch(el.textContent+' '+(el.querySelector('input')?.dataset.original||''),group,query)
   }
   for(const el of list.querySelectorAll('.extra-group'))el.hidden=!el.querySelector('.check:not([hidden])')
   list.nextElementSibling.hidden=Boolean(list.querySelector('.check:not([hidden])'))

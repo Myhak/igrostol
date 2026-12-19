@@ -56,6 +56,22 @@ export function upgradeCatalog(db,defaults){
    for(const key of ['theme','visual','designVersion'])saved[key]=structuredClone(fresh[key])
    changed=true
   }
+  // Match a stock label exactly. Custom labels, historical matches and active piles stay intact.
+  for(const box of fresh.expansions||[]){
+   const local=saved.expansions?.find(x=>x.id===box.id)
+   if(!local)continue
+   if(box.originalName&&local.name===box.originalName){
+    for(const actor of saved.roster||[])if(actor.expansion===box.id&&actor.source===local.name)actor.source=box.name
+    Object.assign(local,{name:box.name,originalName:box.originalName,workingTitle:box.workingTitle})
+    changed=true
+   }
+   if(fresh.id==='hogwarts-battle'&&box.id==='x2'&&box.max===5&&local.max==null){local.max=5;changed=true}
+  }
+  if(fresh.id==='unfathomable'){
+   const notice=saved.deckPlay?.notices?.find(n=>n.text==='Прибытие в Бостон · победа людей.')
+   const replacement=fresh.deckPlay?.notices?.find(n=>n.all?.some(c=>c.counter==='distance'&&c.min===12))
+   if(notice&&replacement&&notice.text!==replacement.text){Object.assign(notice,structuredClone(replacement));changed=true}
+  }
   if(!updated)continue
   if(version<2&&fresh.showExpansions===false){
    for(const key of ['showExpansions','allowFanCharacters','showCharacterSource','note'])saved[key]=fresh[key]

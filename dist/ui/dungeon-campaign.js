@@ -87,7 +87,7 @@ export function dungeonCampaign(g){
    <form id="dungeon-campaign" class="dungeon-sheet">
     ${namesList()}
     <div class="dungeon-quest-heading">
-     <div><p>${e(book.name)}</p><h2>Сценарий ${d.number}</h2></div>
+    <div><p>${e(book.name)}${book.originalName?' · '+e(book.originalName):''}</p><h2>Сценарий ${d.number}</h2></div>
      <span class="dungeon-status" data-quest-state="${e(status)}">${e(dungeonStatuses[status]||'Нет попыток')}</span>
     </div>
     <div class="dungeon-pair">${field('Название сценария, если нужно','title',d.title)}

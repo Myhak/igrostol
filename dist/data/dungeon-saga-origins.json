@@ -44,27 +44,37 @@
   "expansions": [
     {
       "id": "base",
-      "name": "Trial of Tyranny",
+      "name": "Испытание тиранией",
+      "originalName": "Trial of Tyranny",
+      "workingTitle": true,
       "questCount": 10
     },
     {
       "id": "x1",
-      "name": "Glimmer of Greed",
+      "name": "Проблеск алчности",
+      "originalName": "Glimmer of Greed",
+      "workingTitle": true,
       "questCount": 10
     },
     {
       "id": "x2",
-      "name": "Daughters of Doom",
+      "name": "Дочери рока",
+      "originalName": "Daughters of Doom",
+      "workingTitle": true,
       "questCount": 10
     },
     {
       "id": "x3",
-      "name": "Mirrors of Malice",
+      "name": "Зеркала злобы",
+      "originalName": "Mirrors of Malice",
+      "workingTitle": true,
       "questCount": 10
     },
     {
       "id": "bonus",
-      "name": "Darkness under Dyr",
+      "name": "Тьма под Диром",
+      "originalName": "Darkness under Dyr",
+      "workingTitle": true,
       "questCount": 3
     }
   ],

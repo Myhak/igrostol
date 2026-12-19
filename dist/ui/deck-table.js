@@ -1,6 +1,8 @@
+import {offeredDecks} from '../engine/deck-recipes.js'
+import {modes} from '../engine/deck-plan.js'
 import {btn,ctx,e,i,ib,modal,on,opt,photo,players} from './common.js'
 import {copy as themeCopy,mark} from './design.js'
-import {counterValue,dangerLevels,tableCounter} from '../engine/decks.js'
+import {cardFor,current,counterValue,dangerLevels,tableCounter} from '../engine/decks.js'
 import {tableCounters} from '../engine/counters.js'
 import {widgetCounter} from '../engine/table-widgets.js'
 import {deckActionsButton,deckFeatures,deckStatuses,deckCounterExtras,deckSession} from './deck-actions.js'
@@ -35,6 +37,7 @@ export function deckLinks(session,game,layout='',decks=session.decks) {
  return playableDecks(game,decks).map(deck => {
   const alert=deckAlert(session,game,deck)
   const name=`<strong>${e(deckName(game,deck))}</strong>`
+  if(deck.manual)return '<p class="physical-label">Карты на столе</p>'
   const stock=`В колоде ${deck.pile.length}, в сбросе ${deck.discard.length}`
   return `<button type="button" class="deck-table__deck" data-do="switch" data-k="${e(deck.id)}" aria-pressed="${deck.id===session.selected}" ${compact&&layout!=='quarantine'?`aria-description="${stock}${alert?'. Максимальная угроза':''}"`:''} ${alert?'data-deck-alert':''}>
    ${compact?`<span>${name}</span>${layout==='quarantine'?`<span class="register-stock" aria-label="${stock}">${deck.pile.length}</span>`:''}`:
@@ -81,13 +84,13 @@ export function deckNavigation(game) {
  const layout=deckLayout(game),saved=ctx.db.sessions[game.id],state=deckSession(game)
  const reference=game.turnReference?.length?
   btn('turnReference','Памятка','book','','','aria-label="Памятка по ходу"'):''
- const decks=state?btn('pickDeck','Колоды','layers'):''
+ const decks=state?btn('pickDeck',state.playMode==='box'?'Подготовка':'Колоды','layers'):''
  const history=label=>btn('visits',label,'history','','','aria-label="История партии"')
  const editor=label=>btn('openGameCards',label,'cards','',game.id)
  return {
   status:layout?deckHeaderStatus(game,state):'',
   actions:layout?(isArtifactDeckLayout(layout)?reference:'')+(state?history('История')+decks:editor('Карты')):'',
-  party:(saved?history('История партии'):'')+decks+(state?btn('mix','Перемешать колоду','shuffle'):''),
+  party:(saved?history('История партии'):'')+decks+(state&&state.playMode!=='box'&&!current(state).ordered&&(!current(state).finite||current(state).pile.length)?btn('mix','Перемешать колоду','shuffle'):''),
   reference,
   manage:editor(saved?'Редактор карт':'Карты')+(!layout&&!saved?btn('go','Настроить игру','settings','','admin/'+game.id):''),
   lifecycle:saved?btn('setup','Новая партия','plus')+btn('endDeck','Завершить партию','trophy'):
@@ -123,7 +126,7 @@ function counterRows(game,state){
 
 function ledgerDecks(game,state){
  const hidden=new Set(game.decks.filter(d=>d.hideFromLedger).map(d=>d.id))
- return playableDecks(game,state?.decks??game.decks.filter(d=>!d.requiresOption&&!d.expansion)).filter(d=>!hidden.has(d.id))
+ return playableDecks(game,state?.decks??offeredDecks(game,game.decks.filter(d=>!d.requiresOption&&!d.expansion))).filter(d=>!hidden.has(d.id))
 }
 function ledger(game,state,deck) {
  const label = 'Колоды'
@@ -133,7 +136,7 @@ function ledger(game,state,deck) {
  return `<aside class="deck-table__ledger" aria-label="${e(label)}">
   <h2>${e(label)}</h2>
   ${logbook?counterRows(game,state):''}
-  ${deck?`<dl class="deck-table__counts"><div><dt>В колоде</dt><dd>${deck.pile.length}</dd></div><div><dt>В сбросе</dt><dd>${deck.discard.length}</dd></div></dl>`:''}
+  ${deck&&!deck.manual?`<dl class="deck-table__counts"><div><dt>В колоде</dt><dd>${deck.pile.length}</dd></div><div><dt>В сбросе</dt><dd>${deck.discard.length}</dd></div></dl>`:''}
   ${state?`<div class="deck-table__links">${list}</div>`:`<ul class="deck-table__links">${list}</ul>`}
   ${logbook?'':counterRows(game,state)}
   ${state?deckActionsButton(state):''}
@@ -150,7 +153,7 @@ function artifactLedger(game,state,deck){
  const counters=register&&state?.widgets?(game.counters??[]).filter(def=>def.id!==game.visual.counterSpotlight)
   .map(def=>registerCounter(game,state,def)).join(''):widgetCounters(game,state,'ledger',game.visual)
  const commands=state?deckFeatures(game,state):''
- const stock=deck&&!register?`<p class="artifact-stock">В колоде <b>${deck.pile.length}</b> <span aria-hidden="true">·</span> В сбросе <b>${deck.discard.length}</b></p>`:''
+ const stock=deck&&!deck.manual&&!register?`<p class="artifact-stock">В колоде <b>${deck.pile.length}</b> <span aria-hidden="true">·</span> В сбросе <b>${deck.discard.length}</b></p>`:''
  return `<aside class="deck-table__ledger artifact-ledger" aria-label="${e(label)}">
   <h2>${forest?i('settings',23):''}${e(label)}</h2>
   ${counters}
@@ -192,11 +195,19 @@ export function roundNavigation(state){
 function commands(game,state,card) {
  if(!state)return `<div class="deck-table__actions">${btn('setup','Настроить партию','','primary')}</div>`
  if(state.roundSheet)return roundNavigation(state)
- const label=card?themeCopy(game,'next','Сбросить и открыть следующую'):themeCopy(game,'draw','Открыть карту')
+ const d=current(state)
+ if(d.manual)return state.history.length?'<div class="deck-table__actions">'+btn('undo','Отменить действие','undo')+'</div>':''
+ const held=d.returnTo==='hold',bottom=d.returnTo==='bottom'
+ const empty=d.privatePick?d.pile.length<d.scenario.pick.draw:!d.pile.length&&(d.finite||!d.discard.length&&(!card||held))
+ const full=d.holdLimit&&(d.exiled?.length||0)+Number(Boolean(card))>=d.holdLimit
+ const disabled=empty||full||d.privatePick&&card
+ const done=held?'Оставить на столе':bottom?'Под низ колоды':'Сброс'
+ const action=d.privatePick?'pickCards':card?'next':'draw'
+ const label=full?'Сначала завершите миссию':empty?'Колода закончилась':d.privatePick?'Выбор капитана':card&&held?'Оставить и открыть следующую':card&&bottom?'Под низ и открыть следующую':card?themeCopy(game,'next','Сбросить и открыть следующую'):themeCopy(game,'draw','Открыть карту')
  return `<footer class="deck-table__actions">
-  ${btn(card?'next':'draw',label,'','primary','','data-focus="primaryCard" '+(card?'title="Сбросить и открыть следующую"':''))}
+  ${btn(action,label,'','primary','','data-focus="primaryCard" '+(disabled?'disabled':''))}
   <div class="deck-table__secondary">
-   ${btn('discard','Сброс','','secondary','',card?'title="Только сбросить"':'disabled title="Только сбросить"')}
+   ${btn('discard',done,'','secondary','',(card?'':'disabled ')+(held||bottom?'':'title="Только сбросить"'))}
    ${btn('undo','Отмена','','secondary','',state.history.length?'title="Отменить действие"':'disabled title="Отменить действие"')}
   </div>
  </footer>`
@@ -210,6 +221,15 @@ const details={
  'forest-journal':'<i class="fern"></i><i class="machine-wheel"></i>',
  broadsheet:'<i class="ember"></i><i class="quill"></i>',
  quarantine:'<i class="motes"></i><i class="anatomy"></i><svg class="pulse-trace" viewBox="0 0 360 44" fill="none" stroke="currentColor" stroke-width="2"><path pathLength="1" stroke-dasharray="1" d="M0 26h76l10-6 7 6h11l5 8 7-32 6 39 5-15h14l8-5 9 5h72l10-6 7 6h11l5 8 7-32 6 39 5-15h14l8-5 9 5h48"/></svg>'
+}
+
+function activeCards(state,d){
+ if(d.returnTo!=='hold'||!d.exiled?.length)return ''
+ const permanent=d.privatePick
+ return `<section class="held-cards"><h3>На столе · ${d.exiled.length}</h3>${d.exiled.map(key=>{
+  const c=cardFor(state,key)
+  return `<div><strong>${e(c.name)}</strong>${permanent?'':btn('returnExile',d.id==='missions'?'Завершить':'Починить','','',d.id+':'+key+':discard')}</div>`
+ }).join('')}</section>`
 }
 
 export function themedDeckTable(game,state,deck,card,draws,effect,recent='') {
@@ -252,10 +272,14 @@ export function themedDeckTable(game,state,deck,card,draws,effect,recent='') {
       ${layout==='wanted'?'<div class="deck-table__flourish" aria-hidden="true"><span></span></div>':''}
       ${effect}
       ${!state?'<p class="deck-table__intro">Выберите игроков и колоды, чтобы начать партию.</p>':''}
-      ${artifactLayout&&state&&!card?'<p class="deck-table__intro">Откройте карту выбранной колоды.</p>':''}
+      ${state?.playMode?`<p class="play-mode">${e(modes[state.playMode])}</p>
+      ${deck.manual?'<div class="recipe-notes">'+state.guide.map(line=>'<p>'+e(line)+'</p>').join('')+'</div>':
+        '<details class="recipe-notes"><summary>Подготовка и правила</summary>'+state.guide.map(line=>'<p>'+e(line)+'</p>').join('')+'</details>'}
+      ${activeCards(state,deck)}`:''}
+      ${artifactLayout&&state&&!card&&!deck.manual?'<p class="deck-table__intro">Откройте карту выбранной колоды.</p>':''}
       ${card?.sample?'<span class="deck-table__example">Карта-пример</span>':''}
      </div>
-     ${deck?`<div class="deck-table__folio bg-card__footer"><span>${e(typed && deck.timing ? deck.name+' · '+deck.timing : deck.timing || deck.name)}</span>${card?`<span>${typed?'':e(type)+' · '}${e(themeCopy(game,'entry','Карта'))} ${String(draws).padStart(2,'0')}</span>`:''}</div>`:''}
+     ${deck&&!deck.manual?`<div class="deck-table__folio bg-card__footer"><span>${e(typed && deck.timing ? deck.name+' · '+deck.timing : deck.timing || deck.name)}</span>${card?`<span>${typed?'':e(type)+' · '}${e(themeCopy(game,'entry','Карта'))} ${String(draws).padStart(2,'0')}</span>`:''}</div>`:''}
      ${commands(game,state,card)}
      ${state&&!artifactLayout?deckFeatures(game,state):''}
      <div id="deck-feedback" data-live-slot></div>
@@ -263,7 +287,7 @@ export function themedDeckTable(game,state,deck,card,draws,effect,recent='') {
    </article>
    ${artifactLayout?artifactLedger(game,state,deck):ledger(game,state,deck)}
   </div>
-  ${state?`<section class="deck-table__recent panel"><div class="panel-head"><h2>${e(artifactLayout?themeCopy(game,'log','Последние карты'):'Последние карты')}</h2>${btn('visits','Вся история','history')}</div>${recent||'<p class="muted">Здесь появятся сброшенные карты.</p>'}</section>`:''}
+  ${state&&!deck.manual?`<section class="deck-table__recent panel"><div class="panel-head"><h2>${e(artifactLayout?themeCopy(game,'log','Последние карты'):'Последние карты')}</h2>${btn('visits','Вся история','history')}</div>${recent||'<p class="muted">Здесь появятся сброшенные карты.</p>'}</section>`:''}
   ${artifactLayout&&state?`<div class="artifact-participants">${widgetPanels(game,state)}</div>`:''}
  </section>`
 }

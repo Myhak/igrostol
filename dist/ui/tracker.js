@@ -1,7 +1,7 @@
 import {copy as themeCopy,trackerLayout} from './design.js'
 import {ctx,$,on,btn,ib,e,i,uid,today,modal,change,guard,heading,banner,extras,field,plainField,check,select,opt,submit,namesList,requireNames,remember,boxNames,sources,draft,confirmAction,markDialogDirty,takeDraftTimers,photo} from './common.js'
 import {equipmentStrength,strength,combat,genderOf,toggleGender,rollEscape,battleConsequences,elapsedTime,playerKey} from '../engine/records.js'
-import {createSession,cardFor,current as currentDeck,select as selectDeck,act,undo} from '../engine/decks.js'
+import {createSession,cardFor,current as currentDeck,select as selectDeck,act,undo,restoreExiled} from '../engine/decks.js'
 import {battleLine} from './journal.js'
 import {collectionFor} from '../storage/index.js'
 import {animateEntrance,isPointerActivation} from './motion.js'
@@ -24,7 +24,7 @@ function read(form){
  }
  if(form.elements.useDungeons){
   const allowed=dungeonAvailable(ctx.game,d.extras)
-  d.useDungeons=allowed&&fd.has('useDungeons');d.dungeonSamples=fd.has('dungeonSamples')
+  d.useDungeons=allowed&&fd.has('useDungeons');d.dungeonSamples=fd.has('dungeonSamples');d.pool=fd.getAll('pool')
  }
  return d
 }
@@ -37,8 +37,10 @@ function startSettings(g,d){
  return (goals.length?select('Цель победы','goalMode',goals.map(goal=>opt(goal.value,goal.label,mode===String(goal.value))).join('')+
   opt('custom','Свой уровень',mode==='custom'))+`<div id="custom-goal" ${mode==='custom'?'':'hidden'}>
   ${field('Уровень для победы','customGoal',d.customGoal??g.goal,'number','min="2" max="99999" required '+(mode==='custom'?'':'disabled'))}</div>`:'')+
-  (features.dungeon?`<div id="dungeons-setup" class="stack" ${use?'':'hidden'}>${check(features.dungeon.label,'useDungeons','yes',d.useDungeons)}
-  ${check('Включить карты-примеры подземелий','dungeonSamples','yes',d.dungeonSamples??true)}</div>`:'')
+  (features.dungeon?`<div id="dungeons-setup" class="stack" ${use?'':'hidden'}>${check('Подземелья','useDungeons','yes',d.useDungeons)}
+  <p>Порталы замешайте в Двери. При переходе выйдите из указанных подземелий и откройте новые.</p>
+  ${g.expansions.filter(x=>features.dungeon.expansions.includes(x.id)).map(x=>'<div data-pool="'+e(x.id)+'" '+(d.extras.includes(x.id)?'':'hidden')+'>'+check(x.name,'pool',x.id,d.pool?.includes(x.id)??true)+'</div>').join('')}
+  ${check('Демонстрация · только карты-примеры','dungeonSamples','yes',d.dungeonSamples)}</div>`:'')
 }
 function start(g){
  const d=ctx.db.drafts[key()]||{extras:collectionFor(ctx.db,g)||[],players:Array.from({length:g.players.min},(_,j)=>seat(j))}
@@ -66,7 +68,16 @@ function dungeon(g,meta,content){
 }
 function dungeonCards(s){
  if(!s)return ''
- return `<section class="panel stack"><h2>Подземелья и порталы</h2><div class="feature-card-list">${s.decks.map(deck=>{
+ return `<section class="panel stack"><h2>Подземелья</h2><div class="feature-card-list">${s.decks.map(deck=>{
+  if(deck.returnTo==='hold'){
+   const keys=[...(deck.exiled||[]),...(deck.open==null?[]:[deck.open])]
+   return '<div class="log stack">'+keys.map(key=>{
+    const c=cardFor(s,key)
+    return '<article><strong>'+e(c.name)+(c.sample?' · Пример':'')+'</strong><p>'+e(c.effectText||'')+'</p>'+
+     (photo(c.photo)?'<img class="scan" alt="Фото карты" src="'+e(photo(c.photo))+'">':'')+
+     btn('leaveDungeon','Выйти','','',String(key))+'</article>'
+   }).join('')+btn('dungeonDraw',keys.length?'Открыть ещё одно подземелье':'Открыть подземелье','draw','',deck.id,deck.pile.length||deck.discard.length?'':'disabled')+'</div>'
+  }
   const card=cardFor(s,deck.open)
   return `<div class="log stack"><h3>${e(deck.name)}</h3>${card?`<strong>${e(card.name)}</strong>${card.effectText?'<p>'+e(card.effectText)+'</p>':''}
    ${card.physicalNumber?'<small>Карта № '+card.physicalNumber+'</small>':''}${card.photo&&photo(card.photo)?'<img class="scan" alt="Фото карты" src="'+e(photo(card.photo))+'">':''}`:'<p class="muted">Карта пока не открыта.</p>'}
@@ -111,10 +122,15 @@ document.addEventListener('submit',guard(ev=>{
  if(!Number.isSafeInteger(goal)||goal<2||goal>maxCounter)throw Error('Укажите корректную цель победы')
  let dungeon
  if(d.useDungeons){
-  const cards=g.cards.filter(c=>d.extras.includes(c.expansion)&&(d.dungeonSamples||!c.sample))
+  const pool=d.pool.filter(id=>d.extras.includes(id))
+  if(!pool.length)throw Error('Выберите набор подземелий')
+  const stock=ctx.defaults?.find(x=>x.id===g.id)?.cards||[]
+  const cards=g.cards.filter(c=>c.deck==='dungeons'&&pool.includes(c.expansion)&&
+   (d.dungeonSamples?c.sample:!c.sample&&(c.verified||c.effectText||c.photo||!stock.some(x=>x.id===c.id))))
+  const decks=g.decks.map(x=>x.id==='dungeons'?{...x,returnTo:'hold'}:x)
   const active=g.trackerFeatures.dungeon.decks.filter(id=>cards.some(c=>c.deck===id&&c.count>0)&&g.decks.some(deck=>deck.id===id))
   if(!active.length)throw Error('Добавьте карты подземелий или включите примеры')
-  dungeon=createSession({...g,cards,modules:['decks']},{players:rows.length,expansions:d.extras,active})
+  dungeon=createSession({...g,cards,decks,modules:['decks']},{players:rows.length,expansions:d.extras,active})
  }
  return change(db=>{
   const timers=takeDraftTimers(db,g.id)
@@ -170,6 +186,7 @@ document.addEventListener('input',ev=>{
    $('#custom-goal').hidden=!custom;form.elements.customGoal.disabled=!custom
   }
   if(form.elements.useDungeons)$('#dungeons-setup').hidden=!dungeonAvailable(ctx.game,d.extras)
+  for(const row of form.querySelectorAll('[data-pool]'))row.hidden=!d.extras.includes(row.dataset.pool)
   draft(key(),d)
  }
  if(ev.target.name==='escapeModifier')ev.target.form.querySelector('.escape-result').textContent=''
@@ -227,6 +244,11 @@ on({
   modal('Раса и класс · '+p.name,tag('Раса','race',p.race,tags.races)+tag('Класс','class',p.class,tags.classes)+submit('Сохранить'),fd=>change(db=>{
    const seat=db.trackers[ctx.id].players[key];seat.race=fd.get('race').trim();seat.class=fd.get('class').trim()
   }),{guardEdits:true})
+ },
+ leaveDungeon:value=>{
+  const s=current().dungeon,key=Number(value)
+  const next=currentDeck(s).open===key?act(s,{type:'leaveDungeon'}):restoreExiled(s,'dungeons',key,'discard')
+  return change(db=>db.trackers[ctx.id].dungeon=next)
  },
  dungeonDraw:id=>{
   const s=selectDeck(current().dungeon,id),deck=currentDeck(s),next=act(s,{type:deck.open==null?'draw':'next'})

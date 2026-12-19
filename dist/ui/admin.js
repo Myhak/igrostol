@@ -1,3 +1,4 @@
+import {gameGroups} from '../engine/deck-recipes.js'
 import {upgradeCatalog} from '../data/upgrades.js'
 import {isPhysical} from '../engine/config.js'
 import {ctx,$,table,dialog,on,btn,ib,e,i,uid,modal,change,confirmAction,guard,go,notify,field,check,select,opt,submit,sources,thumbnail,photo,extras,markDialogDirty,renderKeepingFocus} from './common.js'
@@ -74,6 +75,8 @@ function editCard(id){
  modal(id?'Редактирование карты':'Новая карта',`<p>${e(g.name)}</p>${btn('bulkCards','Массовый импорт','upload','',c.deck)}
  ${select('Дополнение','expansion',g.expansions.map(x=>opt(x.id,x.name,c.expansion===x.id)).join(''))}
  ${select('Колода','deck',g.decks.map(x=>opt(x.id,x.name,c.deck===x.id)).join(''),'required')}
+ ${gameGroups[g.id]?select('Группа для сборки колоды','deckGroup',opt('','Без группы')+gameGroups[g.id].map(group=>opt(group,group,c.deckGroup===group)).join('')):''}
+ ${['thrones','munchkin'].includes(g.id)&&!c.sample?check('Сверено с моей коробкой','verified','yes',c.verified):''}
  ${field('Название','name',c.name,'text','required')}${field('Тип','type',c.type||'event','text','required list="types"')}<datalist id="types">${Object.entries(g.types).map(([key,label])=>opt(key,label)).join('')}</datalist>
  ${isPhysical(c)?'<p class="muted">Пока используется номер физической карты. Введите эффект или прикрепите снимок. В новой партии он появится вместо подсказки.</p>':''}
  <label>Текст эффекта<textarea name="effectText" rows="3">${e(c.effectText)}</textarea></label>
@@ -89,6 +92,8 @@ function editCard(id){
   const choices=fd.getAll('choiceTitle').map((t,j)=>({title:t.trim(),text:fd.getAll('choiceText')[j].trim()}))
   const text=fd.get('scaling').trim()
   const item={...c,id:id||uid(),game:g.id,name:fd.get('name').trim(),type:fd.get('type').trim(),effectText:fd.get('effectText').trim()||null,count:+fd.get('count'),deck:fd.get('deck'),expansion:fd.get('expansion'),scaling:text?{type:'per-player',text}:null,choices:choices.length?choices:null,photo:key,sample:fd.has('sample')}
+  if(fd.has('deckGroup'))item.deckGroup=fd.get('deckGroup')
+  if(['thrones','munchkin'].includes(g.id))item.verified=fd.has('verified')
   const deck=g.decks.find(d=>d.id===item.deck)
   const required=deckBox(g,deck)
   if(required&&item.expansion!==required)throw Error('Для этой колоды выберите дополнение «'+g.expansions.find(x=>x.id===required).name+'»')

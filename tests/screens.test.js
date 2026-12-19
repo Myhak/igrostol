@@ -532,7 +532,7 @@ test('Газета Хогвартса, хроника подземелий и к
  const dungeon=ctx.games.find(g=>g.id==='dungeon-saga-origins')
  const grimoire=render('game/'+dungeon.id)
  assert.match(grimoire,/Хроника подземелий/)
- assert.match(grimoire,/Darkness under Dyr/)
+ assert.match(grimoire,/Тьма под Диром|Darkness under Dyr/)
  assert.match(grimoire,/Сохранить попытку/)
  assert.doesNotMatch(grimoire+navigation(),/Раунд|bossHp|deckActions/)
  const exploration=render('decks/'+dungeon.id)

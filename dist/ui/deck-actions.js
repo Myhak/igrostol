@@ -53,7 +53,7 @@ const destinationOptions=chosen=>Object.entries(destinations).map(([key,label])=
 const pickRule=(game,deck)=>deck.scenario.pick||game.decks.find(d=>d.id===deck.id)?.scenario.pick
 const returnTo=()=>({returnTo:dialog.open})
 
-export const deckActionsButton=state=>btn('deckActions','Действия с колодой','layers','deck-table__deck-actions','',
+export const deckActionsButton=state=>current(state).manual?'':btn('deckActions','Действия с колодой','layers','deck-table__deck-actions','',
  'aria-haspopup="dialog"'+(state.roundSheet?' disabled':''))
 
 export function deckFeatures(g,s){
@@ -66,11 +66,12 @@ export function deckFeatures(g,s){
  }
  if(g.resultMode==='outer-rim')controls.push(btn('outerPanel','Слава и репутация','trophy'))
  if(g.resultMode==='factions'){
-  if(has(g.deckPlay?.jump?.deck))controls.push(btn('jump','Совершить прыжок','draw'))
+  const points=s.decks.find(deck=>deck.id===g.deckPlay?.jump?.deck)
+  if(points)controls.push(btn('jump','Совершить прыжок','draw','','',points.privatePick&&(points.open!=null||points.pile.length<2)?'disabled':''))
   controls.push(btn('skillPanel','Проверка навыков','star'))
  }
  const rule=pickRule(g,d)
- if(rule&&!blocked)controls.push(btn('pickCards',`Тянуть ${rule.draw} на выбор`,'draw','','',d.open==null?'':'disabled'))
+ if(rule&&!blocked&&!d.privatePick)controls.push(btn('pickCards',`Тянуть ${rule.draw} на выбор`,'draw','','',d.open==null?'':'disabled'))
  return controls.length?`<div class="deck-feature-actions inline">${controls.join('')}</div>`:''
 }
 export function deckCounterExtras(game,def){
@@ -87,7 +88,7 @@ export function exileHistory(s){
  const rows=s.decks.flatMap(d=>(d.exiled||[]).map(key=>({d,key,card:cardFor(s,key)})))
  const active=playableDecks(ctx.game,s.decks)
  return rows.length?'<h3>Изъятые карты</h3>'+rows.map(({d,key,card})=>`<div class="log stack"><strong>${e(card.name)}</strong><small>${e(d.name)}</small>
-  ${active.includes(d)?`<div class="inline">${Object.entries(destinations).map(([where,label])=>btn('returnExile',label,'','',`${d.id}:${key}:${where}`)).join('')}</div>`:''}</div>`).join(''):'<p>Изъятых карт нет.</p>'
+  ${active.includes(d)?`<div class="inline">${d.returnTo==='hold'?'':Object.entries(destinations).map(([where,label])=>btn('returnExile',label,'','',`${d.id}:${key}:${where}`)).join('')}</div>`:''}</div>`).join(''):'<p>Изъятых карт нет.</p>'
 }
 const description=card=>`<strong>${e(card.name)}</strong>${card.photo&&photo(card.photo)?`<img class="scan" alt="Фото карты" src="${e(photo(card.photo))}">`:''}
  ${card.physicalNumber?'<small>Физическая карта № '+card.physicalNumber+'</small>':''}${card.effectText?'<p>'+e(card.effectText)+'</p>':''}`
@@ -103,7 +104,9 @@ function lookAt(s,n){
  modal('Подсмотренные карты',`<p>Первая оставленная карта окажется наверху стопки.</p><div id="peek-list">${peekList(s,arrangement)}</div>${submit('Применить порядок')}`,
   fd=>saveDeck(act(s,{type:'peek',rows:readPeek(fd)}),'Порядок карт сохранён'),{guardEdits:true,returnTo:true})
 }
-function pickFrom(deckId,reset){
+function pickFrom(deckId,reset,revealed=false){
+ if(!revealed&&deckSession().decks.find(d=>d.id===deckId)?.privatePick)
+  return confirmAction('Передайте устройство капитану','Только капитан смотрит обе карты. После выбора покажите остальным принятую точку.','Показать капитану',()=>pickFrom(deckId,reset,true))
  const before=deckSession(),s=before.selected===deckId?before:selectDeck(before,deckId)
  if(before.roundSheet)throw Error('Сначала вернитесь из листа раунда к столу')
  const plan=preparePick(s,undefined,pickRule(ctx.game,current(s)))
@@ -148,13 +151,18 @@ function paintSkill(){
 on({
  deckActions:()=>{
   const s=deckSession(),d=current(s),g=ctx.game,rule=pickRule(g,d)
-  const filter=g.decks.find(deck=>deck.id===d.id)?.filterByTag
+  const filter=!s.playMode&&g.decks.find(deck=>deck.id===d.id)?.filterByTag
   const tags=filter?[...new Set([...d.pile,...d.discard].flatMap(key=>cardFor(s,key).tags||[]))]:[]
-  modal(d.name,btn('peekSize','Подсмотреть карты','eye','','',d.pile.length?'':'disabled')+btn('mix','Перемешать колоду','shuffle')+
-   (d.open==null?(rule?btn('pickCards',`Тянуть ${rule.draw} на выбор`,'draw'):''):
+  modal(d.name,(d.privatePeek?btn('raven','Разведка ворона','eye','','',d.pile.length&&d.open==null?'':'disabled'):d.privatePick||d.ordered?'':btn('peekSize','Подсмотреть карты','eye','','',d.pile.length?'':'disabled'))+ (d.ordered||d.finite&&!d.pile.length?'':btn('mix','Перемешать колоду','shuffle'))+
+   (d.returnTo==='hold'||d.ordered||d.finite?'':d.open==null?(rule?btn('pickCards',`Тянуть ${rule.draw} на выбор`,'draw'):''):
     btn('putCard','Под низ колоды','down','','put-bottom')+btn('putCard','Наверх колоды','up','','put-top')+btn('exileCard','Убрать из партии','trash','danger'))+
    (tags.length&&d.open==null?`<section class="stack"><h3>${e(filter.label)}</h3>${tags.map(tag=>btn('drawTagged',tag,'draw','',tag)).join('')}</section>`:'')+btn('exiles','Изъятые карты','history'),null,returnTo())
  },
+ raven:()=>confirmAction('Передайте устройство владельцу ворона','Только владелец ворона смотрит верхнюю карту.','Посмотреть',()=>{
+  const s=deckSession(),[key]=peekKeys(s,1)
+  modal('Разведка ворона',description(cardFor(s,key))+select('Куда вернуть карту','destination',opt('top','Наверх')+opt('bottom','Под низ'))+submit('Вернуть карту'),
+   fd=>saveDeck(act(s,{type:'peek',rows:[{key,destination:fd.get('destination')}]}),'Карта возвращена'))
+ }),
  peekSize:()=>{const s=deckSession();modal('Подсмотреть карты',field('Количество карт','count',1,'number','required min="1" max="'+Math.min(5,current(s).pile.length)+'"')+submit('Подсмотреть'),fd=>lookAt(s,Number(fd.get('count'))),returnTo())},
  sortPeek:(key)=>{
   const [i,step]=key.split(':').map(Number),list=$('#peek-list'),other=i+step

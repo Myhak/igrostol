@@ -1,6 +1,8 @@
+import {deckModes,originals,planInputs,preview} from './deck-setup.js'
+import {startDeckGame} from '../engine/deck-plan.js'
 import {deckLinks,deckLayout,themedDeckTable,roundNavigation} from './deck-table.js'
 import {mark,visualStyle,copy as themeCopy} from './design.js'
-import {act,undo,visits,current,cardFor,scale,select,setPlayers,createSession,adjustCounter,dangerLevels,setDanger,turnRoundPage,chooseRoundCard,outerSeats,tableCounter} from '../engine/decks.js'
+import {act,undo,visits,current,cardFor,scale,select,setPlayers,adjustCounter,dangerLevels,setDanger,turnRoundPage,chooseRoundCard,outerSeats,tableCounter} from '../engine/decks.js'
 import {tableCounters} from '../engine/counters.js'
 import {limit,setupRules,isPhysical,playableDecks} from '../engine/config.js'
 import {collectionFor} from '../storage/index.js'
@@ -10,25 +12,12 @@ import {deckSession as session,saveDeck as save,deckActionsButton,deckFeatures,e
 import {widgetExpansions,readWidgetBoxes,deckWidgetSetup,syncWidgetSetup,newDeckWidgets,widgetPanels} from './table-widgets.js'
 import {progressionBoxes} from '../engine/table-widgets.js'
 import './deck-results.js'
-const desc=d=>d.timing||({'turn-end':'Конец хода','round-end':'Конец раунда'}[d.scenario?.when]||d.scenario?.when)
 const kind=c=>ctx.game.types[c.type]||c.type
-const readyText=cards=>'Карт в выбранных колодах · '+cards.reduce((a,c)=>a+c.count,0)+'. Пустые колоды будут пропущены.'
 function optionFields(rules){
  return rules.options.map(o=>{
   const hint=!o.available?'Доступно от '+o.minPlayers+' игроков.':o.required?'При таком составе дом участвует обязательно.':o.description
   return '<div class="rule">'+check(o.name,'options',o.id,o.enabled,!o.available||o.required?'disabled':'')+'<p class="muted">'+e(hint)+'</p></div>'
  }).join('')
-}
-function deckFields(rules,active){
- return rules.decks.map(d=>check(d.name+' · '+desc(d)+' · '+d.scenario.count,'active',d.id,active.includes(d.id))).join('')
-}
-function availableCards(g,expansions,active,samples,physical){
- return g.cards.filter(c=>active.includes(c.deck)&&['base',...expansions].includes(c.expansion)&&(!c.sample||samples)&&(!isPhysical(c)||physical))
-}
-function physicalHint(g,expansions,active,samples){
- const rows=availableCards(g,expansions,active,samples,true).filter(isPhysical)
- if(!rows.length)return ''
- return '<p class="muted">Карт без текста и фото · '+rows.length+'. Разложите физические карты по номерам в постоянном порядке или заполните эти номера в разделе «Управление → Карты».</p>'
 }
 export function setupDeck(g){
  const s=session()
@@ -39,17 +28,15 @@ export function setupDeck(g){
 }
 
 function setupDeckForm(g,inDialog=false){
- const s=ctx.db.sessions[g.id],catalog=new Map((ctx.defaults?.find(x=>x.id===g.id)?.cards||[]).map(c=>[c.id,c]))
- const mine=g.cards.some(c=>!c.sample&&!isPhysical(c)&&(!catalog.has(c.id)||c.photo||c.effectText!==catalog.get(c.id).effectText))
+ const s=ctx.db.sessions[g.id]
  const chosen=collectionFor(ctx.db,g)??s?.expansions?.filter(x=>x!=='base')??[]
  const levels=g.progression?.expansions||[]
  const level=levels.findLast(id=>s?.expansions?.includes(id))||levels.findLast(id=>chosen.includes(id))
  const ex=[...new Set([...chosen.filter(id=>!levels.includes(id)),...progressionBoxes(g,level)])]
  const n=Math.min(limit(g,ex),s?.players||Math.max(g.players.min,Math.min(4,g.players.max)))
  const rules=setupRules(g,n,ex,s?.setupOptions)
- const priorDecks=s?.availableDecks??s?.decks.map(d=>d.id)??[]
- const active=rules.decks.filter(d=>!priorDecks.includes(d.id)||s.decks.some(x=>x.id===d.id)).map(d=>d.id)
- const hint=physicalHint(g,ex,active,!mine)
+ const settings={players:n,expansions:ex,setupOptions:rules.enabled,mode:'box',inputs:{}}
+ const initial=preview(g,settings)
  return ` <form id="deck-setup" class="panel stack"><h2>Новая партия</h2>
  ${field('Количество игроков','players',n,'number','required min="'+g.players.min+'" max="'+limit(g,ex)+'"')}
  ${g.progression?widgetExpansions(g,ex,level):extras(g,ex)}
@@ -58,10 +45,12 @@ function setupDeckForm(g,inDialog=false){
  ${g.resultMode==='outer-rim'?namesList()+dropdown('Цель славы','fameGoal',[8,10,12].map(goal=>opt(goal,goal,goal===(s?.fameGoal||10))).join(''))+
   '<div id="outer-seats">'+setupSeats(s,n)+'</div>':''}
  <div id="conditions" class="stack" aria-live="polite">${optionFields(rules)}</div>
- <h3>Активные колоды</h3><div id="active-decks" aria-live="polite">${deckFields(rules,active)}</div>
- ${g.cards.some(c=>c.sample)?check('Включить карты-примеры','samples','yes',!mine):''}
- <div id="physical" class="rule" ${hint?'':'hidden'}>${check('Использовать номера физических карт','physical','yes',true)}<div id="physical-hint">${hint}</div></div>
- <p class="muted">Для каждого хода или раунда открывайте карты по очереди. Счётчик под колодой показывает позицию в серии.</p><p id="available" class="muted" role="status">${readyText(availableCards(g,ex,active,!mine,true))}</p>
+ ${deckModes()}
+ <div id="recipe-inputs" class="stack">${planInputs(g,settings)}</div>
+ <div id="recipe-notes" class="recipe-notes">${initial.notes}</div>
+ <p class="muted">Карт без текста и фото · ${g.cards.filter(c=>isPhysical(c)&&['base',...ex].includes(c.expansion)).length}</p>
+ <div id="active-decks" class="stack" hidden>${initial.fields}</div>
+ <p id="available" role="status">${e(initial.problem)}</p>
  ${s?'<p>Начало новой партии очистит текущую историю этой игры.</p>':''}
  ${inDialog?`<div class="modal-submit">${submit('Начать партию')}</div>`:submit('Начать партию')}</form>`
 }
@@ -78,39 +67,46 @@ function readSetup(form){
  setupSelections.set(form,preferences)
  const selected=[...preferences.options].filter(([,enabled])=>enabled).map(([id])=>id)
  const rules=setupRules(g,players,expansions,selected)
- const active=rules.decks.filter(d=>preferences.active.get(d.id)??true).map(d=>d.id)
- const cards=availableCards(g,expansions,active,fd.has('samples'),fd.has('physical'))
+ const inputs=Object.fromEntries([...fd].filter(([key])=>key.startsWith('plan-')).map(([key,v])=>[key.slice(5),v]))
+ const settings={players,expansions,inputs,mode:fd.get('playMode'),setupOptions:rules.enabled}
+ if(preferences.mode!==settings.mode){preferences.active.clear();preferences.mode=settings.mode}
+ const prepared=preview(g,settings,preferences.active)
  const counters=Object.fromEntries(tableCounters(g).filter(c=>c.setup).map(c=>[c.id,Number(fd.get('counter-'+c.id))]))
  const seats=Array.from({length:Math.max(0,Math.min(g.players.max,players||0))},(_,i)=>({name:fd.get('seat'+i),color:fd.get('color'+i)}))
- return {rules,expansions,players,active,cards,counters,samples:fd.has('samples'),fameGoal:Number(fd.get('fameGoal')),seats}
+ return {...settings,...prepared,rules,counters,fameGoal:Number(fd.get('fameGoal')),seats}
 }
 document.addEventListener('input',ev=>{
  const form=ev.target.closest('#deck-setup');if(!form)return
- const {rules,expansions,active,cards,samples}=readSetup(form),g=ctx.game
+ const g=ctx.game,key=ev.target.name
+ let setup=readSetup(form)
+ if(['extras','players','widget-level','playMode'].includes(key)){
+  if(key==='playMode')$('#active-decks').innerHTML=setup.fields
+  $('#recipe-inputs').innerHTML=planInputs(g,setup)
+  setup=readSetup(form)
+ }
+ const {rules,expansions,players,mode,fields,notes,problem}=setup
  form.elements.players.max=limit(g,expansions)
- if(ev.target.name==='players')form.querySelectorAll('#outer-seats .seat').forEach((row,i)=>row.hidden=i>=Number(form.elements.players.value))
- if(['extras','players','widget-level'].includes(ev.target.name))$('#conditions').innerHTML=optionFields(rules)
- if(['extras','players','options','widget-level'].includes(ev.target.name))$('#active-decks').innerHTML=deckFields(rules,active)
- syncWidgetSetup(g,form,Number(form.elements.players.value),expansions)
- const hint=physicalHint(g,expansions,active,samples)
- $('#physical').hidden=!hint
- $('#physical-hint').innerHTML=hint
- $('#available').textContent=readyText(cards)
+ if(key==='players')form.querySelectorAll('#outer-seats .seat').forEach((row,i)=>row.hidden=i>=players)
+ if(['extras','players','widget-level'].includes(key))$('#conditions').innerHTML=optionFields(rules)
+ if(key!=='active')$('#active-decks').innerHTML=fields
+ $('#active-decks').hidden=mode==='box'
+ $('#recipe-notes').innerHTML=notes
+ $('#available').textContent=problem
+ syncWidgetSetup(g,form,players,expansions)
 })
 document.addEventListener('submit',guard(ev=>{
  if(ev.target.id!=='deck-setup')return
  ev.preventDefault()
- const {rules,expansions,players,active,cards,counters,fameGoal,seats}=readSetup(ev.target),g=ctx.game
- const s=createSession({...g,cards},{players,expansions,active,setupOptions:rules.enabled,counters,fameGoal,seats})
+ const settings=readSetup(ev.target),g=ctx.game
+ const {expansions,players,problem}=settings
+ if(problem)throw Error(problem)
+ const s=startDeckGame(g,settings,originals(g))
  const widgets=newDeckWidgets(g,ev.target,players,expansions)
  if(widgets)s.widgets={...widgets,counters:s.widgets?.counters??widgets.counters}
- s.decks=s.decks.filter(d=>d.pile.length)
- if(!s.decks.length)throw Error('В выбранных колодах нет карт. Включите примеры или добавьте свои карты.')
- s.selected=s.decks[0].id
  const start=()=>change(db=>{
   const timers=takeDraftTimers(db,g.id)
   db.sessions[g.id]={...s,boxLabels:g.expansions.filter(box=>expansions.includes(box.id)).map(box=>box.name),...(timers?{timers}:{})}
- },null,'Колоды перемешаны')
+ },null,s.playMode==='box'?'Партия начата':'Колоды подготовлены')
  return ctx.db.sessions[g.id]?confirmAction('Начать заново?','Текущая партия и история отмены будут удалены.','Начать',start):start()
 }))
 function details(c,choice,n,live=false,showChoices=false){
@@ -151,6 +147,9 @@ export function deckScreen(g){
  const recent=log.map((v,k)=>({v,k})).filter(({v})=>v.discarded&&activeIds.has(v.deck)).slice(0,5)
  const effect=c?details(c,sheet?.cards[sheet.index].choice??(live?d.choice:null),s.players,true,Boolean(sheet)):''
  if(layout)return themedDeckTable(g,s,d,c,draws,effect,recent.map(({v,k})=>row(v,k)).join(''))
+ if(d.manual)return heading(g,players(s.players))+ '<section class="panel stack"><h2>Играем с коробкой</h2>'+
+  s.guide.map(line=>'<p>'+e(line)+'</p>').join('')+deckFeatures(g,s)+widgetPanels(g,s,'ledger')+widgetPanels(g,s)+
+  (s.history.length?btn('undo','Отменить действие','undo'):'')+'</section>'
  const drawLabel=themeCopy(g,'draw',g.visual?.draw||'Открыть карту')
  const nextLabel=themeCopy(g,'next','Сбросить и открыть следующую')
  const logLabel=themeCopy(g,'log','Последние карты')
@@ -189,7 +188,8 @@ function history(log=false,exiles=false){
  const rows=exiles?exileHistory(s):log?s.history.slice().reverse().map(x=>'<div class="log"><b>'+e(x.label||(x.command==='round'?actionNames.round:deckName(x.deck)))+'</b>'+x.events.map(v=>{
   if(v.kind==='counter'||v.kind==='danger')return '<div>'+e((v.label||'Опасность')+' · '+v.value)+'</div>'
   const c=cardFor(s,v.key)
-  const extra=v.kind==='peek'?v.cards.map(row=>cardFor(s,row.key).name+' → '+locations[row.destination]).join(' · '):
+  const hidden=s.decks.find(d=>d.id===x.deck)
+  const extra=(hidden?.privatePeek&&v.kind==='peek'||hidden?.privatePick&&v.kind==='pick')?'':v.kind==='peek'?v.cards.map(row=>cardFor(s,row.key).name+' → '+locations[row.destination]).join(' · '):
    v.kind==='pick'?v.keys.filter(k=>k!==v.key).map(k=>cardFor(s,k).name+' → '+locations[v.destination]).join(' · '):v.destination?locations[v.destination]:''
   return '<div>'+(v.deck?e(deckName(v.deck))+' · ':'')+e(actionNames[v.kind]||v.kind)+(c?' · '+e(c.name):'')+(extra?' · '+e(extra):'')+(v.choice!=null&&c?.choices?.[v.choice]?' · '+e(c.choices[v.choice].title):'')+'</div>'
  }).join('')+'</div>').join(''):visits(s).map(row).join('')
@@ -211,7 +211,7 @@ on({
   dialog.close()
   table.innerHTML=setupDeck(ctx.game)
  },
- pickDeck:()=>modal(themeCopy(ctx.game,'decks','Колоды'),deckLinks(session(),ctx.game),null,{returnTo:dialog.open}),
+ pickDeck:()=>modal(themeCopy(ctx.game,'decks','Колоды'),session().playMode==='box'?session().guide.map(line=>'<p>'+e(line)+'</p>').join(''):deckLinks(session(),ctx.game),null,{returnTo:dialog.open}),
  roundPage:async direction=>{
   await save(turnRoundPage(session(),Number(direction)))
   ;($('[data-do="roundPage"][data-k="'+direction+'"]:not(:disabled)')||$('[data-do="endRoundSheet"]'))?.focus?.({preventScroll:true})

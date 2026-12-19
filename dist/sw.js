@@ -1,4 +1,4 @@
-const cacheName='igrostol-1aa9719781d2c267'
+const cacheName='igrostol-5bf3d18bb588b9d1'
 const files=[
   "./",
   "./app.js",
@@ -260,6 +260,8 @@ const files=[
   "./engine/config.js",
   "./engine/counters.js",
   "./engine/cyclades.js",
+  "./engine/deck-plan.js",
+  "./engine/deck-recipes.js",
   "./engine/decks.js",
   "./engine/dungeon-campaign.js",
   "./engine/legend.js",
@@ -290,6 +292,7 @@ const files=[
   "./ui/cyclades-journal.js",
   "./ui/deck-actions.js",
   "./ui/deck-results.js",
+  "./ui/deck-setup.js",
   "./ui/deck-table.js",
   "./ui/deck.js",
   "./ui/design.js",

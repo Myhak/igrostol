@@ -25,7 +25,9 @@
     },
     {
       "id": "x1",
-      "name": "Незаконченное дело · Unfinished Business"
+      "name": "Незавершённые дела",
+      "originalName": "Незаконченное дело · Unfinished Business",
+      "workingTitle": true
     }
   ],
   "decks": [
